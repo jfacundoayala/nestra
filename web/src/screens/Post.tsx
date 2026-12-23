@@ -33,7 +33,7 @@ export function Post({ go }: { go: Go }) {
           <option value="give">{t('handOver')}</option>
           <option value="sell">{t('sell')}</option>
         </select>
-        {selling && <NumberField label={t('basePrice')} value={price} onChange={setPrice} />}
+        {selling && <NumberField cents label={t('basePrice')} value={price} min={0.01} onChange={setPrice} />}
         <label>{t('areaAndState')}
           <input maxLength={48} required value={place} placeholder={t('unused')} onChange={(e) => setPlace(e.target.value)} />
         </label>

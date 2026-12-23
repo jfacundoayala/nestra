@@ -3,7 +3,7 @@ import type { Go } from '../App'
 import { Bot, CopyRequest, Line, Page, sizeText, Steps } from '../components/Basics'
 import { LimitBoard } from '../components/LimitBoard'
 import { SheetPlan } from '../components/SheetPlan'
-import { OpenKnown } from '../components/OpenKnown'
+import { OpenKnown, useLeave } from '../components/OpenKnown'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { EMILY, EMILY_DEPOSIT, PIECES } from '../purchase/demo'
@@ -32,10 +32,11 @@ export function Agent({ order, go }: { order?: string; go: Go }) {
 function Account() {
   const { t } = useLanguage()
   const { busy, problem, openAccount, fingerprint } = useVisit()
+  const leave = useLeave()
   return (
     <>
       {problem && <p role="alert">{t(problem === 'unknown' ? 'noAccount' : 'notPrepared')}</p>}
-      <button className="cta wide" disabled={busy || !fingerprint} onClick={openAccount}>{t(busy ? 'preparing' : 'enterFingerprint')}</button>
+      <button className="cta wide" disabled={busy || !fingerprint} onClick={() => { if (leave()) openAccount() }}>{t(busy ? 'preparing' : 'enterFingerprint')}</button>
       <small>{t(fingerprint ? 'fingerprintHelp' : 'agentNoFingerprint')}</small>
       <OpenKnown />
     </>
@@ -79,7 +80,7 @@ function Order({ mailbox }: { mailbox: string }) {
   const look = async () => setOrder(await (await import('../stellar/order')).readAgentOrder(mailbox))
   // Until the shop has it ready the page looks again by itself. A network that
   // does not answer is not a wrong link: that is tried again too.
-  const settled = order === 'failed' || (order && order.moment !== 'waiting')
+  const settled = order === 'failed' || (order && order.moment !== 'waiting' && (order.moment !== 'refunded' || order.returned === order.limit))
   useEffect(() => {
     if (settled) return
     const again = () => look().catch((error) => { console.error(error); if ((error as Error).name === 'NotAnOrder') setOrder('failed') })
@@ -88,7 +89,8 @@ function Order({ mailbox }: { mailbox: string }) {
     return () => clearInterval(timer)
   }, [mailbox, settled])
   // Closing the purchase is the agent's last step. If it forgot, or the network failed, the order would wait for ever.
-  const waiting = order !== 'failed' && order?.moment === 'waiting' ? order : undefined
+  // The same with the money of a purchase that came undone.
+  const waiting = order && order !== 'failed' && (order.moment === 'waiting' || (order.moment === 'refunded' && order.returned < order.limit)) ? order : undefined
   useEffect(() => {
     if (!waiting) return
     const close = async () => (await import('../stellar/order')).closeOrder(waiting)

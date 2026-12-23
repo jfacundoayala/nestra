@@ -13,6 +13,8 @@ interface VisitState {
   problem?: Problem
   /** The person already made their NESTRA account in this browser. */
   account?: string
+  /** They are in the middle of a purchase without an account, which cannot change hands. */
+  unfinished: boolean
   /** This device can ask for a fingerprint or a face. */
   fingerprint: boolean
   /** Gets things ready behind the scenes, before the person chooses how to enter. */
@@ -32,7 +34,7 @@ const stellar = () => import('./stellar/visit')
 const fresh = (secret: string): Visit => ({ nestra: network!.nestra, demo: network!.demo, secret, links: {} })
 
 export function VisitProvider({ children }: { children: ReactNode }) {
-  const { visit: saved, update } = useStore()
+  const { step, visit: saved, update } = useStore()
   // A visit from an older deployment is of no use.
   const visit = saved?.nestra === network?.nestra ? saved : undefined
   const [busy, setBusy] = useState(false)
@@ -77,6 +79,7 @@ export function VisitProvider({ children }: { children: ReactNode }) {
     busy,
     problem,
     account: visit?.account?.address,
+    unfinished: !!network && !visit?.account && !['none', 'picked', 'returned'].includes(step),
     fingerprint: 'PublicKeyCredential' in globalThis,
     arrive: () => {
       if (!network || visit?.id !== undefined) return
@@ -115,14 +118,20 @@ export function VisitProvider({ children }: { children: ReactNode }) {
       if (!visit) return
       void run(async () => {
         const { advance, finish, readStep } = await stellar()
+        let done: Step | undefined
+        let problem: unknown
         try {
           const hash = await advance(visit, next)
+          done = next
           update(({ visit: now = visit }) => ({ visit: { ...now, links: { ...now.links, [next]: hash } } }))
           if (next === 'picked') void finish(visit).catch(console.error) // she does not have to wait for it
-        } finally {
-          // Also after an error: the network may have done it all the same.
-          update({ step: await readStep(visit) })
+        } catch (error) {
+          problem = error
         }
+        // Also after an error: the network may have done it all the same, and then there is nothing to tell.
+        const now = await readStep(visit).catch(() => done)
+        if (now) update({ step: now })
+        if (problem && now !== next) throw problem
       })
     },
   }

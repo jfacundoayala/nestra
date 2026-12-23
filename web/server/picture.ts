@@ -1,5 +1,6 @@
 import { isMaterial, nameForAi } from '../src/data/offers'
-import { gemini, hasPictures, isSealed, json, limit } from './gemini'
+import { gemini, hasPictures, isSealed, json } from './gemini'
+import { limit } from './limit'
 
 /** The picture of one idea, only when somebody asks to see it (rule I5). */
 const MODEL = process.env.INSPIRE_PICTURE_MODEL || 'gemini-nano-banana-2.1'

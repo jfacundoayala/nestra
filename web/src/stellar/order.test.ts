@@ -3,7 +3,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 
 const contract = (n: number) => StrKey.encodeContract(new Uint8Array(32).fill(n) as Buffer)
 const [mailbox, other, person] = [contract(1), contract(2), contract(3)]
-const answers = vi.hoisted(() => ({ gateSays: '', buyer: '', state: 0, reviewUntil: 0n }))
+const answers = vi.hoisted(() => ({ gateSays: '', buyer: '', state: 0, reviewUntil: 0n, returned: 0n, waiting: 0n }))
 
 vi.mock('./account', () => ({ sendAs: async () => '' }))
 vi.mock('./contract', () => ({ HELD: 0, orderArg: (value: unknown) => value }))
@@ -14,12 +14,13 @@ vi.mock('./client', () => {
     read: async (_: string, { method }: { method: string }) =>
       method === 'get_order' ? { purchase: 0, shared: 0, seat: 0, limit: 200_000_000n, owner: person, refund: person }
         : method === 'address_of' ? answers.gateSays
-          : { review_until: answers.reviewUntil, shared: [{ seats: [{ buyer: answers.buyer, returned: 0n, state: answers.state }] }] },
+          : method === 'claim' ? answers.waiting
+            : { review_until: answers.reviewUntil, shared: [{ seats: [{ buyer: answers.buyer, limit: 200_000_000n, returned: answers.returned, state: answers.state }] }] },
   }
 })
 
 const { readAgentOrder } = await import('./order')
-beforeEach(() => Object.assign(answers, { gateSays: mailbox, buyer: mailbox, state: 0, reviewUntil: 0n }))
+beforeEach(() => Object.assign(answers, { gateSays: mailbox, buyer: mailbox, state: 0, reviewUntil: 0n, returned: 0n, waiting: 0n }))
 
 test('G10: an order of ours is shown with its owner and its moment', async () => {
   expect(await readAgentOrder(mailbox)).toMatchObject({ owner: person, moment: 'waiting' })
@@ -27,6 +28,14 @@ test('G10: an order of ours is shown with its owner and its moment', async () =>
   expect((await readAgentOrder(mailbox)).moment).toBe('ready')
   answers.state = 2
   expect((await readAgentOrder(mailbox)).moment).toBe('paid')
+})
+
+test('G10: an order that came undone says so, also when nobody has asked for the money yet', async () => {
+  Object.assign(answers, { reviewUntil: 1n, state: 3, returned: 53_152_000n, waiting: 146_848_000n })
+  expect(await readAgentOrder(mailbox)).toMatchObject({ moment: 'refunded', returned: 53_152_000n })
+  // Nobody delivered in time, and the contract still says "held".
+  Object.assign(answers, { reviewUntil: 0n, state: 0 })
+  expect((await readAgentOrder(mailbox)).moment).toBe('refunded')
 })
 
 test('G10: a look-alike contract that our door did not make is not shown', async () => {

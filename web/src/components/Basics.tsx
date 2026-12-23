@@ -87,12 +87,12 @@ export function Heart({ id }: { id: string }) {
   )
 }
 
-export function NumberField({ label, value, onChange, min = 1, max = 5000 }: {
-  label: string; value: number | ''; onChange: (value: number) => void; min?: number; max?: number
+export function NumberField({ label, value, onChange, min = 1, max = 5000, cents }: {
+  label: string; value: number | ''; onChange: (value: number) => void; min?: number; max?: number; cents?: boolean
 }) {
   return (
     <label>{label}
-      <input type="number" inputMode="numeric" min={min} max={max} value={value || ''} onChange={(e) => onChange(+e.target.value)} />
+      <input type="number" inputMode={cents ? 'decimal' : 'numeric'} step={cents ? 0.01 : 1} min={min} max={max} value={value || ''} onChange={(e) => onChange(Math.min(max, +e.target.value))} />
     </label>
   )
 }

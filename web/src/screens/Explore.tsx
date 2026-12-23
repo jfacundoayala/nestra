@@ -3,6 +3,7 @@ import type { Go } from '../App'
 import { NumberField, offerPlace, Page, sizeText, useMaterialName } from '../components/Basics'
 import { OfferCard } from '../components/OfferCard'
 import { allOffers, type Kind, type Offer } from '../data/offers'
+import { plain } from '../data/wish'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { useStore } from '../store'
@@ -24,10 +25,11 @@ export function Explore({ go }: { go: Go }) {
     if (!size) return false
     return (min.w <= size.w && min.h <= size.h) || (turn && min.w <= size.h && min.h <= size.w)
   }
+  const wanted = plain(query).split(/\s+/)
   const found = allOffers(posts).filter((offer) => {
     const inFilter = filter === 'all' || (filter === 'favourites' ? favourites.includes(offer.id) : offer.kind === filter)
-    const words = [name(offer.material), offer.size ? sizeText(offer.size) : '', t(offer.tag), offerPlace(offer, t)].join(' ')
-    return inFilter && bigEnough(offer) && words.toLowerCase().includes(query.trim().toLowerCase())
+    const words = plain([name(offer.material), offer.size ? sizeText(offer.size) : '', t(offer.tag), offerPlace(offer, t)].join(' '))
+    return inFilter && bigEnough(offer) && wanted.every((word) => words.includes(word))
   })
   return (
     <Page title={t('exploreTitle')} back={() => go('home')}>

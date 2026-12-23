@@ -2,7 +2,8 @@ import { fitIn, PURPOSES, readIdeas, SLUGS, type Idea, type Purpose } from '../s
 import { answer as written, clean, LONGEST, notSafe } from '../src/data/wish'
 import { isMaterial, nameForAi } from '../src/data/offers'
 import { GAP } from '../src/layout/pack'
-import { gemini, hasKey, hasPictures, json, limit, sealed } from './gemini'
+import { gemini, hasKey, hasPictures, json, sealed } from './gemini'
+import { limit } from './limit'
 
 /**
  * NESTRA Inspire: the AI proposes and our code checks that every part fits.

@@ -3,8 +3,8 @@ export type Money = bigint
 
 export const UNIT = 10_000_000n
 const BPS = 10_000n
-export const BUYER_FEE_BPS = 400n
-export const SELLER_FEE_BPS = 400n
+const BUYER_FEE_BPS = 400n
+const SELLER_FEE_BPS = 400n
 
 /** "19.80" -> 198_000_000n. Text in, so no decimals are lost on the way. */
 export function money(text: string): Money {

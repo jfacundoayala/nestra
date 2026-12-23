@@ -20,6 +20,8 @@ const chain = vi.hoisted(() => ({
   shop: 'demo',
   valid: true, settle: { success: true, transaction: 'paid-tx' } as { success: boolean; transaction: string; errorReason?: string },
   after: [] as Promise<unknown>[],
+  /** What the contract would give back now. */
+  back: 0n,
 }))
 const fails = vi.hoisted(() => (method: string) => {
   const at = chain.down.indexOf(method)
@@ -59,9 +61,13 @@ vi.mock('../src/stellar/client', () => {
       fails(method)
       if (method === 'address_of') return MAILBOX
       if (method === 'authorized') return true
+      if (method === 'claim') {
+        if (chain.status === 'Open' || !chain.back) throw new NoAnswer()
+        return chain.back
+      }
       if (method === 'balance') return chain.mailbox
       if (method === 'get_order') return { purchase: 5, shared: 0, seat: 2, limit: chain.paid, owner: chain.owner || REFUND, refund: chain.owner || REFUND }
-      const seat = { buyer: chain.isIn ? MAILBOX : chain.taken ? OTHER : null, returned: chain.returned, state: 0 }
+      const seat = { buyer: chain.isIn ? MAILBOX : chain.taken ? OTHER : null, limit: chain.paid, returned: chain.returned, state: 0 }
       return { supplier: chain.shop, status: [chain.status], stock: 5, deadline: 9_999_999_999n, review_until: chain.ready, orders: [], shared: [{ seats: [seat, seat, seat] }] }
     },
     send: async (_: unknown, { method }: { method: string }) => {
@@ -73,8 +79,13 @@ vi.mock('../src/stellar/client', () => {
         if (enough) chain.isIn = chain.taken = true
         return { hash: 'enter-tx', value: enough }
       }
-      if (method === 'settle') chain.status = 'Settled'
-      if (method === 'collect') chain.returned = 53_152_000n
+      if (method === 'settle') [chain.status, chain.back] = ['Settled', 53_152_000n]
+      if (method === 'collect') {
+        const value = chain.back
+        chain.returned += value
+        chain.back = 0n
+        return { hash: 'collect-tx', value }
+      }
       if (method === 'ready') chain.ready = 1n
       return { hash: `${method}-tx`, value: 53_152_000n }
     },
@@ -92,7 +103,7 @@ const later = () => Promise.all(chain.after)
 beforeEach(() => {
   vi.restoreAllMocks()
   vi.spyOn(console, 'error').mockImplementation(() => {})
-  Object.assign(chain, { down: [], sent: [], isIn: false, taken: false, paid: 200_000_000n, owner: '', late: false, shop: 'demo', mailbox: 0n, status: 'Open', returned: 0n, ready: 0n, valid: true, settle: { success: true, transaction: 'paid-tx' }, after: [] })
+  Object.assign(chain, { down: [], sent: [], isIn: false, taken: false, paid: 200_000_000n, owner: '', late: false, shop: 'demo', mailbox: 0n, status: 'Open', returned: 0n, ready: 0n, valid: true, settle: { success: true, transaction: 'paid-tx' }, after: [], back: 0n })
 })
 
 test('an agent pays, is in, gets the change, and the shop has it ready', async () => {
@@ -148,11 +159,29 @@ test('only the purchases of our own shop are sold here', async () => {
   expect(chain.sent).toEqual([])
 })
 
-test('G4: a short payment goes back, and the answer says so', async () => {
+test('G4: a short payment goes back, the answer says so, and the order can still be paid', async () => {
   chain.mailbox = 100_000_000n
   const { status, body } = await get()
-  expect([status, body.error]).toEqual([409, expect.stringContaining('Only 10.00 USDC had arrived')])
+  expect([status, body.error]).toEqual([402, expect.stringContaining('Less than the deposit had arrived, and it went back')])
   expect(chain.mailbox).toBe(0n)
+  // A stranger sends a crumb to get in the way, and the agent pays all the same.
+  chain.mailbox = 1n
+  expect((await get(true)).status).toBe(200)
+})
+
+test('an order that came undone after the change gets the rest too', async () => {
+  await get(true)
+  expect((await get()).body.change).toBe('already sent to your refund address')
+  chain.back = 146_848_000n
+  expect((await get()).body.change).toBe('14.68 USDC')
+})
+
+test('somebody who asks without end is told to wait, and the others are not', async () => {
+  const from = (who: string) => handle(new Request('https://nestra.test/api/agents/nothing', { headers: { 'x-real-ip': who } }))
+  const answers = await Promise.all(Array.from({ length: 121 }, () => from('1.1.1.1')))
+  expect(answers.filter(({ status }) => status === 429)).toHaveLength(1)
+  expect(answers.at(-1)!.headers.get('retry-after')).toBe('60')
+  expect((await from('2.2.2.2')).status).toBe(404)
 })
 
 test('G4: if someone takes the spot while the agent pays, the money goes back and the answer says so', async () => {

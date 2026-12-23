@@ -3,7 +3,7 @@ import { address, i128, net, u32, type Call } from './client'
 
 /** The parts of the contract's data that the page and the server read or send. */
 
-export interface Seat { buyer?: string | null; returned: bigint; state: number }
+export interface Seat { buyer?: string | null; /** What they put in. */ limit: bigint; returned: bigint; state: number }
 export interface Campaign {
   supplier: string
   status: [string, ...unknown[]]

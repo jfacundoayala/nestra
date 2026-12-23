@@ -171,7 +171,7 @@ test('W7: on another phone the same fingerprint opens the account and finds the 
   await stranger.goto('/#/purchase')
   await stranger.getByRole('button', { name: 'Ya tengo una cuenta' }).click()
   await expect(stranger.getByText('Esa huella no tiene una cuenta de NESTRA.')).toBeVisible()
-  expect(await stranger.evaluate(() => JSON.parse(localStorage.getItem('nestra-demo-1')!).visit)).toBeUndefined()
+  expect(await stranger.evaluate(() => JSON.parse(localStorage.getItem('nestra-demo-1') ?? '{}').visit)).toBeUndefined()
 })
 
 test('W3: if the network asks her to approve something else, there is no fingerprint', async ({ page }) => {

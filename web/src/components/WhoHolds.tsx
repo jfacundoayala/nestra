@@ -5,7 +5,7 @@ import { network } from '../stellar/network'
 import { useStore, type Step } from '../store'
 
 const NOW: Record<Step, TextKey> = {
-  none: 'holdsYou', deposited: 'holdsDeposit', closed: 'holdsClosed', refunded: 'holdsCost', ready: 'holdsCost', reported: 'holdsReported', picked: 'holdsPaid',
+  none: 'holdsYou', deposited: 'holdsDeposit', closed: 'holdsClosed', refunded: 'holdsCost', ready: 'holdsCost', reported: 'holdsReported', picked: 'holdsPaid', undone: 'holdsUndone', returned: 'holdsReturned',
 }
 
 /** Where the person's money is right now, and who could move it (rule W2). */

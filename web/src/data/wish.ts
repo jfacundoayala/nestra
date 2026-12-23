@@ -19,7 +19,8 @@ export const LONGEST = 120
 export const clean = (question: string) =>
   question.replace(/\S+@\S+|\b(?:https?:|www\.)\S+|\+?\d[\d\s().-]{5,}\d/gi, ' ').replace(/[^\p{L}\p{N}\s.,;:¿?¡!'%×/-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, LONGEST)
 
-const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+/** Without capitals or accents, so "carton" finds "Cartón". */
+export const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
 /** Each word, and what it was before "-ito": "cajitas" is also "caja". */
 const wordsOf = (text: string) => (plain(text).match(/[a-z0-9]+/g) ?? []).flatMap((word) => {
   const root = word.replace(/c?it[oa]s?$/, '')

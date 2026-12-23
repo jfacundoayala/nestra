@@ -85,22 +85,22 @@ export class OverLimit extends Error { override name = 'OverLimit' }
 const saysNo = (error: unknown, code: 302 | 303) => error instanceof NoAnswer && String(error.cause).includes(`Error(Contract, #${code})`)
 
 let buying: Promise<string> | undefined
-/** An order that nobody could tell whether it got in. */
-let unsure: { hash: string; purchase: number } | undefined
 /** The practice agent is in the middle of a purchase, maybe from before the person left this screen. */
 export const isBuying = () => !!buying
+/** The page keeps an order that nobody could tell whether it got in, so not even a reload buys twice. */
+type Remember = (unsure: Visit['unsure']) => void
 /** Sends the practice agent to buy, and answers with the operation. While it is on its way there is no second one. */
-export const practiceBuy = (visit: Visit) => (buying ??= buy(visit).finally(() => { buying = undefined }))
+export const practiceBuy = (visit: Visit, remember: Remember) => (buying ??= buy(visit, remember).finally(() => { buying = undefined }))
 
 /** It does what a real agent would, with its own key: looks at the public list, buys with the permission, and asks for the receipt. */
-async function buy(visit: Visit): Promise<string> {
+async function buy(visit: Visit, remember: Remember): Promise<string> {
   const agent = Keypair.fromSecret(visit.practice!)
   const owner = visit.account!.address
   const order = (purchase: number) => ({ purchase, owner, refund: owner })
-  if (unsure) { // before taking another spot, whether the last one got in
-    const { hash, purchase } = unsure
+  if (visit.unsure) { // before taking another spot, whether the last one got in
+    const { hash, purchase } = visit.unsure
     const done = await happened(hash)
-    unsure = undefined
+    remember(undefined)
     if (done) { void closeOrder(order(purchase)); return hash }
   }
   await Promise.all([fund(agent.publicKey()), moneyOf(visit).then((money) => (money < EMILY_DEPOSIT ? fillPocket(visit) : undefined))])
@@ -112,7 +112,7 @@ async function buy(visit: Visit): Promise<string> {
       return hash
     } catch (error) {
       if (saysNo(error, 302)) throw new OverLimit()
-      if (error instanceof Unsure) unsure = { hash: error.hash, purchase: spot!.purchase }
+      if (error instanceof Unsure) remember({ hash: error.hash, purchase: spot!.purchase })
       // Someone else took that spot first: there will be another one in the list.
       if (tries === 4 || !(saysNo(error, 303) || error instanceof Failed)) throw error
     }

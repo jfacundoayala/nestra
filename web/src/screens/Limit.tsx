@@ -58,7 +58,7 @@ export function Limit({ go }: { go: Go }) {
 
   const buy = (who = visit!) => run('limitBuying', async () => {
     try {
-      return { text: 'limitBought', proof: await (await stellar()).practiceBuy(who) }
+      return { text: 'limitBought', proof: await (await stellar()).practiceBuy(who, (unsure) => update(({ visit: now }) => ({ visit: { ...now!, unsure } }))) }
     } catch (error) {
       if ((error as Error).name === 'OverLimit') return { text: 'limitOver', refused: true }
       throw error

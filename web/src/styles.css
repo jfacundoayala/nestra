@@ -81,6 +81,9 @@ article h1 { margin: 20px 0; }
 .known { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
 .known small { flex: 1; margin: 0; }
 .piece-row { margin: 14px 0; }
+.broken { max-width: 460px; margin: 60px auto; display: grid; gap: 14px; }
+.broken span { display: block; }
+.broken p span + span { margin-top: 10px; }
 .check { display: block; margin-top: 16px; }
 .shares { margin-top: 12px; }
 

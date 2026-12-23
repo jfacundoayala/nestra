@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
+import jsQR from 'jsqr'
 
-/** The demo, step by step, on the smallest phone (docs/DEMO.md). */
+/** The demo, step by step, on the smallest phone (docs/test-guide.md). */
 test('A1: Emily takes the last spot, the price drops for everyone and she picks up her piece', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Entrar como Emily' }).click()
@@ -221,12 +222,14 @@ test('W4: the sheet has a link, a WhatsApp message and a QR', async ({ page }) =
   expect(message.endsWith(link)).toBe(true)
   for (const part of ['14,68', '22,00', '43,68', '40,56', 'Falta 1 lugar']) expect(message).toContain(part)
   await expect(page.locator('.qr')).toBeVisible()
-  const read = await page.evaluate(async () => {
-    if (!('BarcodeDetector' in window)) return null
-    const found = await new (window as any).BarcodeDetector({ formats: ['qr_code'] }).detect(document.querySelector('.qr')).catch(() => [])
-    return found[0]?.rawValue ?? null
+  // Read from the picture itself, like the camera of a phone.
+  const { pixels, side } = await page.locator('.qr').evaluate((qr: HTMLImageElement) => {
+    const side = 300
+    const paper = Object.assign(document.createElement('canvas'), { width: side, height: side }).getContext('2d')!
+    paper.drawImage(qr, 0, 0, side, side)
+    return { side, pixels: [...paper.getImageData(0, 0, side, side).data] }
   })
-  if (read !== null) expect(read).toBe(link)
+  expect(jsQR(new Uint8ClampedArray(pixels), side, side)?.data).toBe(link)
   const head = await (await page.request.get('/')).text()
   expect(head).toContain('og:image')
   expect(head).not.toContain('%SITE%')
@@ -280,3 +283,68 @@ test('W6: it opens in the language of the browser, and a link can choose', async
     await context.close()
   }
 })
+
+/** Each screen of the visit, with buttons, from paying in to having the piece. */
+const VISIT = ['Depositar 20,00', 'Ver mi compra', 'Cerrar la compra', 'Recuperar 5,32', 'Simular aviso del comercio', 'Ya lo retiré']
+
+test('W8: two tabs of the same browser show the same purchase, and none erases what the other did', async ({ page, context }) => {
+  const other = await context.newPage()
+  await page.goto('/#/explore')
+  await other.goto('/#/explore')
+  await page.getByRole('button', { name: 'Favorito', exact: true }).nth(0).click()
+  await other.getByRole('button', { name: 'Favorito', exact: true }).nth(1).click()
+  for (const tab of [page, other]) for (const n of [0, 1]) await expect(tab.getByRole('button', { name: 'Favorito', exact: true }).nth(n)).toHaveAttribute('aria-pressed', 'true')
+  for (const tab of [page, other]) await tab.goto('/#/last-spot')
+  await page.getByRole('button', { name: VISIT[0] }).click()
+  await other.getByRole('button', { name: VISIT[1] }).click()
+  await other.getByRole('button', { name: VISIT[2] }).click()
+  await page.goto('/#/purchase')
+  await expect(page.getByText('Tu precio final es 14,68 USDC.')).toBeVisible()
+})
+
+test('W8: a browser that keeps nothing can still do the whole visit', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError') } }))
+  await page.goto('/#/last-spot')
+  for (const name of VISIT) await page.getByRole('button', { name, exact: name === VISIT[5] }).click()
+  await expect(page.getByText('Cómo se repartieron tus 14,68')).toBeVisible()
+})
+
+test('W8: a screen that breaks says so in both languages, and there is a way out', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => localStorage.setItem('nestra-demo-1', JSON.stringify({ posts: [{ id: 'own-1', material: 'mdf', w: 1, h: 1, sale: true, price: 'not a price', place: 'x' }] })))
+  await page.goto('/?broken#/explore')
+  await expect(page.getByRole('alert')).toContainText('Algo falló en esta pantalla')
+  await expect(page.getByRole('alert')).toContainText('Something failed on this screen')
+  await page.getByRole('button', { name: 'Empezar otra vez' }).click()
+  await page.getByRole('button', { name: 'Entrar como Emily' }).click()
+  await expect(page.getByText('¡Último lugar!')).toBeVisible()
+})
+
+test('a price can have cents, and one out of range breaks nothing', async ({ page }) => {
+  await page.goto('/#/post')
+  await page.getByLabel('Ceder con aporte').selectOption('sell')
+  const price = page.getByLabel('Precio base')
+  await price.fill('')
+  await price.pressSequentially('9.55')
+  await expect(price).toHaveValue('9.55')
+  await expect(page.getByText('9,93')).toBeVisible()
+  await price.fill('1e30')
+  await expect(price).toHaveValue('5000')
+  await price.fill('9.55')
+  await page.getByPlaceholder('Centro · Sin uso').fill('Centro')
+  await page.getByRole('button', { name: 'Publicar en esta demo' }).click()
+  await expect(page.getByText('9,93')).toBeVisible()
+})
+
+test('the search finds the words in any order, with or without accents', async ({ page }) => {
+  await page.goto('/#/explore')
+  const search = page.getByRole('searchbox')
+  const all = await page.locator('.gallery > *').count()
+  for (const [words, found] of [['acrilico', true], ['  ', true], ['acrílico transparente', true], ['transparente acrilico', true], ['acrilico eucalipto', false]] as const) {
+    await search.fill(words)
+    const n = await page.locator('.gallery > *').count()
+    expect(n > 0, words).toBe(found)
+    if (words.trim()) expect(n, words).toBeLessThan(all)
+  }
+})
+

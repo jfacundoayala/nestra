@@ -9,6 +9,7 @@ import { show } from '../src/purchase/money'
 import { address, fund, net, NoAnswer, read, send, u32, type Call } from '../src/stellar/client'
 import { orderArg, type Campaign, type Order } from '../src/stellar/contract'
 import { finish, prepare } from '../src/stellar/visit'
+import { limit } from './limit'
 
 /**
  * The door for AI agents: any of them can find the open spot and take it by
@@ -77,6 +78,9 @@ async function openPurchase() {
     return open
   })
 }
+
+/** Reading the list and the orders costs questions to the network, so nobody may ask without end. */
+const mayAsk = limit(120, 1200, 60_000)
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body, null, 2), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'PAYMENT-REQUIRED, PAYMENT-RESPONSE', ...headers } })
@@ -159,9 +163,12 @@ const getReady = (purchase: number) => waitUntil(inLine(async () => {
 async function sendChange({ purchase }: Order, mailbox: string): Promise<Record<string, string>> {
   try {
     if ((await campaignOf(purchase))?.status[0] === 'Open') await act({ contract: net.nestra, method: 'settle', args: [u32(purchase)] })
+    // The change and, if the purchase came undone, all the rest. The contract says no when it is nothing.
+    const waiting = await ask<bigint>(net.nestra, 'claim', u32(purchase), address(mailbox)).catch(refused(0n))
+    const sent = waiting > 0n && (await act({ contract: mailbox, method: 'collect', args: [] }))
     const now = (await campaignOf(purchase))!
-    const sent = now.shared[0]!.seats[EMILY]!.returned === 0n && (await act({ contract: mailbox, method: 'collect', args: [] }))
-    if (now.review_until === 0n) getReady(purchase)
+    const { returned, limit } = now.shared[0]!.seats[EMILY]!
+    if (now.review_until === 0n && returned < limit) getReady(purchase)
     return sent ? { change: usdc(sent.value as bigint), changeSent: proof('tx', sent.hash) } : { change: 'already sent to your refund address' }
   } catch (error) {
     console.error(error)
@@ -206,15 +213,17 @@ async function takeSpot(request: Request, url: URL) {
   }
   const mailbox = await ask<string>(net.gate, 'address_of', orderArg(order))
   const arrived = await balance(mailbox)
+  let before = ''
   if (arrived > 0n) {
     const late = await enter(order)
     if (late.value) return json(200, receipt(order, mailbox, url.origin, { spotTaken: proof('tx', late.hash), ...(await sendChange(order, mailbox)) }))
-    const why = arrived < order.limit ? `Only ${usdc(arrived)} had arrived, and this order needs ${usdc(order.limit)}.` : 'The spot was gone.'
-    return json(409, { error: `${why} Your money went back.`, refundTransaction: proof('tx', late.hash) })
+    if (arrived >= order.limit) return json(409, { error: 'The spot was gone. Your money went back.', refundTransaction: proof('tx', late.hash) })
+    // A short payment goes back, and so does the crumb a stranger may send to get in the way. The order goes on.
+    before = `Less than the deposit had arrived, and it went back: ${proof('tx', late.hash)}. `
   }
   // Whoever only wants the receipt is never asked for money.
-  if (url.searchParams.has('receipt')) return json(404, { error: 'This order is not in the purchase, or not yet. There is nothing to pay here.', seeOpenSpots: `${url.origin}/api/agents` })
-  if (!(await isFree(order.purchase))) return json(410, { error: 'That spot is gone. Nothing was charged.', seeOpenSpots: `${url.origin}/api/agents` })
+  if (url.searchParams.has('receipt')) return json(404, { error: `${before}This order is not in the purchase, or not yet. There is nothing to pay here.`, seeOpenSpots: `${url.origin}/api/agents` })
+  if (!(await isFree(order.purchase))) return json(410, { error: `${before}That spot is gone. Nothing was charged.`, seeOpenSpots: `${url.origin}/api/agents` })
 
   if (!(await canReceive(order.refund))) return json(400, { error: 'refund: that address cannot receive USDC yet. Open its USDC trustline first. Nothing was charged.' })
   const requirements: PaymentRequirements = {
@@ -225,7 +234,7 @@ async function takeSpot(request: Request, url: URL) {
     return json(402, required, { 'PAYMENT-REQUIRED': encodePaymentRequiredHeader(required), ...headers })
   }
   const header = request.headers.get('PAYMENT-SIGNATURE')
-  if (!header) return mustPay('Payment required')
+  if (!header) return mustPay(`${before}Payment required`)
   let payment: PaymentPayload
   try {
     payment = decodePaymentSignatureHeader(header)
@@ -263,6 +272,7 @@ export async function handle(request: Request): Promise<Response> {
   // Someone checking that the link works. It prepares nothing.
   if (request.method === 'HEAD') return new Response(null, { headers: { 'content-type': 'application/json' } })
   if (request.method !== 'GET') return json(405, { error: 'Only GET' }, { allow: 'GET, HEAD, OPTIONS' })
+  if (!mayAsk(request)) return json(429, { error: 'Too many requests. Nothing was charged. Try again in a minute.' }, { 'retry-after': '60' })
   try {
     if (url.pathname === '/api/agents') return await listSpots(url.origin)
     if (url.pathname === '/api/agents/order') return await takeSpot(request, url)

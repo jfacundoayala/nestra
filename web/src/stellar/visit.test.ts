@@ -1,0 +1,76 @@
+import { beforeEach, expect, test, vi } from 'vitest'
+import { EMILY_DEPOSIT, EMILY_REFUND, snapshot } from '../purchase/demo'
+import { withFee } from '../purchase/money'
+import type { Step } from '../store'
+
+/** What the contract answers. The real one is in e2e/chain.spec.ts. */
+const contract = vi.hoisted(() => ({ campaign: {} as object, quote: 0n as bigint | undefined, claim: 0n, down: '' }))
+class NoAnswer extends Error {}
+vi.mock('./account', () => ({}))
+vi.mock('./find', () => ({}))
+vi.mock('./client', () => ({
+  address: (value: string) => value, u32: (value: number) => value, net: { nestra: 'nestra' }, NoAnswer,
+  read: async (_: string, { method }: { method: string }) => {
+    if (contract.down === method) throw new Error('the network did not answer')
+    if (method === 'claim' && !contract.claim) throw new NoAnswer('nothing to claim')
+    return { get: contract.campaign, quote: contract.quote, claim: contract.claim }[method]
+  },
+}))
+const { newKey, readStep } = await import('./visit')
+
+const visit = { nestra: 'nestra', demo: 'demo', secret: newKey(), account: { address: 'emily', credential: '' }, id: 7, links: {} }
+const [HELD, DISPUTED, PAID, REFUNDED] = [0, 1, 2, 3]
+/** Emily's spot in a purchase: how it stands, what already came back, and what would come back now. */
+function spot(status: string, state: number, returned = 0n, claim = 0n, reviewUntil = 0n, buyer: string | null = 'emily') {
+  const seat = { buyer, limit: EMILY_DEPOSIT, returned, state }
+  Object.assign(contract, { campaign: { status: [status], review_until: reviewUntil, shared: [{ seats: [seat, seat, seat] }] }, quote: withFee(snapshot(!!buyer).price), claim, down: '' })
+}
+const step = () => readStep(visit)
+const REST = EMILY_DEPOSIT - EMILY_REFUND
+beforeEach(() => spot('Open', HELD))
+
+test('A1: the screen follows each moment of the contract', async () => {
+  const moments: [Step, Parameters<typeof spot>][] = [
+    ['none', ['Open', HELD, 0n, 0n, 0n, null]],
+    ['deposited', ['Open', HELD]],
+    ['closed', ['Settled', HELD, 0n, EMILY_REFUND]],
+    ['refunded', ['Settled', HELD, EMILY_REFUND]],
+    ['ready', ['Settled', HELD, EMILY_REFUND, 0n, 9n]],
+    ['reported', ['Settled', DISPUTED, EMILY_REFUND, 0n, 9n]],
+    ['picked', ['Settled', PAID, EMILY_REFUND, 0n, 9n]],
+  ]
+  for (const [is, args] of moments) {
+    spot(...args)
+    expect(await step()).toBe(is)
+  }
+})
+
+test('W2: a purchase that came undone never looks ready to pick up', async () => {
+  const undone: [string, Parameters<typeof spot>][] = [
+    ['the arbiter agreed with her', ['Settled', REFUNDED, EMILY_REFUND, REST, 9n]],
+    ['nobody decided in time', ['Settled', DISPUTED, EMILY_REFUND, REST, 9n]],
+    ['the shop did not deliver', ['Settled', HELD, EMILY_REFUND, REST]],
+    ['the shop did not deliver, and she had taken nothing back', ['Settled', HELD, 0n, EMILY_DEPOSIT]],
+    ['the group did not fill up', ['Failed', HELD, 0n, EMILY_DEPOSIT]],
+  ]
+  for (const [why, args] of undone) {
+    spot(...args)
+    if (args[0] === 'Failed') contract.quote = undefined
+    expect(await step(), why).toBe('undone')
+  }
+  spot('Settled', REFUNDED, EMILY_DEPOSIT, 0n, 9n)
+  expect(await step()).toBe('returned')
+})
+
+test('a network that does not answer is not an answer', async () => {
+  for (const down of ['get', 'quote', 'claim']) {
+    spot('Settled', REFUNDED, EMILY_REFUND, REST, 9n)
+    contract.down = down
+    await expect(step(), down).rejects.toThrow('did not answer')
+  }
+})
+
+test('if the contract ever gave another price, the page would stop', async () => {
+  contract.quote = 1n
+  await expect(step()).rejects.toThrow('the contract says 1')
+})

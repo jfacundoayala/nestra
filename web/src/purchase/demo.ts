@@ -4,16 +4,16 @@ import type { Placed } from '../layout/pack'
 
 /** The official example (docs/project.md, section 4). People and prices are made up. */
 
-export const TIERS: Tier[] = [
+const TIERS: Tier[] = [
   { minUnits: 3, price: money('42') },
   { minUnits: 5, price: money('39') },
 ]
-export const ORDERS: Order[] = [
+const ORDERS: Order[] = [
   { who: 'signShop', units: 2 },
   { who: 'maker', units: 2 },
 ]
 /** Work = preparation (18, split like the sheet) plus each one's own cutting (9, 7 and 5). */
-export const SEATS: Seat[] = [
+const SEATS: Seat[] = [
   { who: 'sarah', weight: 60n, work: money('19.80') },
   { who: 'mike', weight: 24n, work: money('11.32') },
   { who: 'emily', weight: 16n, work: money('7.88') },

@@ -2,13 +2,26 @@
  * Builds the site and its server functions for Vercel, in the folder Vercel
  * reads (Build Output API). Publishes nothing: `npm run build:vercel`.
  */
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { build } from 'vite'
 
 const out = new URL('../.vercel/output/', import.meta.url)
 const path = (relative) => decodeURIComponent(new URL(relative, out).pathname).replace(/^\/([A-Z]:)/, '$1')
 /** Each function, what it answers, and the most seconds it may take. */
 const FUNCTIONS = { agents: ['/api/agents(?:/order)?', 300], inspire: ['/api/inspire', 60], picture: ['/api/picture', 60] }
+
+/** The page talks to this site and to the network of its deployment. Even a script that got in could not talk to anyone else. */
+const { rpc, friendbot, history } = JSON.parse(await readFile(new URL(`../deployments/${process.env.VITE_NETWORK ?? 'testnet'}.json`, import.meta.url), 'utf8'))
+const POLICY = [
+  "default-src 'self'",
+  `connect-src 'self' ${[rpc, friendbot, history].filter(Boolean).join(' ')}`,
+  "img-src 'self' data:",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  // Nobody may show NESTRA inside another page to trick a person into tapping.
+  "frame-ancestors 'none'",
+].join('; ')
 
 await rm(out, { recursive: true, force: true })
 await build({ build: { outDir: path('static'), emptyOutDir: true } })
@@ -33,8 +46,7 @@ await mkdir(path('.'), { recursive: true })
 await writeFile(path('config.json'), JSON.stringify({
   version: 3,
   routes: [
-    // Nobody may show NESTRA inside another page to trick a person into tapping.
-    { src: '/(.*)', headers: { 'content-security-policy': "frame-ancestors 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin' }, continue: true },
+    { src: '/(.*)', headers: { 'content-security-policy': POLICY, 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin' }, continue: true },
     { src: '/assets/(.*)', headers: { 'cache-control': 'public, max-age=31536000, immutable' }, continue: true },
     ...Object.entries(FUNCTIONS).map(([name, [src]]) => ({ src, dest: `/api/${name}` })),
     { handle: 'filesystem' },

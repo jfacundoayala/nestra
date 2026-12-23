@@ -3,7 +3,7 @@ import { EMILY, EMILY_DEPOSIT, snapshot } from '../purchase/demo'
 import { withFee } from '../purchase/money'
 import type { Step, Visit } from '../store'
 import { createAccount, findAccount, sendAs } from './account'
-import { address, buyUsdc, fund, i128, net, read, send, u32, variant, type Call } from './client'
+import { address, buyUsdc, fund, i128, net, NoAnswer, read, send, u32, variant, type Call } from './client'
 import { DISPUTED, PAID, pay, type Campaign } from './contract'
 import { findPurchase } from './find'
 
@@ -70,11 +70,11 @@ function callFor(step: Step, id: number, emily: string): Call {
   switch (step) {
     case 'deposited': return nestra('take', u32(0), u32(EMILY), address(emily), i128(EMILY_DEPOSIT))
     case 'closed': return nestra('settle')
-    case 'refunded': return nestra('claim', address(emily))
+    case 'refunded': case 'returned': return nestra('claim', address(emily))
     case 'ready': return { contract: net.demo, method: 'ready', args: [u32(id)] }
     case 'reported': return nestra('dispute', address(emily))
     case 'picked': return nestra('confirm', address(emily))
-    case 'none': throw new Error('nothing to send')
+    case 'none': case 'undone': throw new Error('nothing to send')
   }
 }
 
@@ -96,15 +96,23 @@ export async function finish(visit: Visit) {
 /** Where Emily stands, as the contract tells it. */
 export async function readStep(visit: Visit): Promise<Step> {
   const emily = emilyOf(visit)
-  const ask = <T>(method: string) => read<T>(payerOf(visit), { contract: net.nestra, method, args: [u32(visit.id!)] })
-  const [campaign, quote] = await Promise.all([ask<Campaign>('get'), ask<bigint>('quote')])
+  const ask = <T>(method: string, ...args: Call['args']) => read<T>(payerOf(visit), { contract: net.nestra, method, args: [u32(visit.id!), ...args] })
+  const [campaign, quote, waiting] = await Promise.all([
+    ask<Campaign>('get'),
+    ask<bigint>('quote'),
+    // What she would get back right now. The contract says no when it is nothing.
+    ask<bigint>('claim', address(emily)).catch((error) => { if (error instanceof NoAnswer) return 0n; throw error }),
+  ])
   const seat = campaign.shared[0]!.seats[EMILY]!
   const joined = seat.buyer === emily
   // The screens show our own sums. If the contract ever disagreed, we stop.
-  if (quote !== withFee(snapshot(joined).price)) throw new Error(`the contract says ${quote}`)
+  // One that nobody bought in time has no price.
+  if (campaign.status[0] !== 'Failed' && quote !== withFee(snapshot(joined).price)) throw new Error(`the contract says ${quote}`)
   if (!joined) return 'none'
   if (campaign.status[0] === 'Open') return 'deposited'
   if (seat.state === PAID) return 'picked'
+  // Everything she put in comes back: nobody delivered, the arbiter agreed with her, or nobody decided in time.
+  if (seat.returned + waiting === seat.limit) return waiting ? 'undone' : 'returned'
   if (seat.state === DISPUTED) return 'reported'
   if (seat.returned === 0n) return 'closed'
   return campaign.review_until === 0n ? 'refunded' : 'ready'

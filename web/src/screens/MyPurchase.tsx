@@ -4,7 +4,7 @@ import { OpenKnown } from '../components/OpenKnown'
 import { WhoHolds } from '../components/WhoHolds'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
-import { EMILY_DEAL, EMILY_REFUND } from '../purchase/demo'
+import { EMILY_DEAL, EMILY_DEPOSIT, EMILY_REFUND } from '../purchase/demo'
 import { network } from '../stellar/network'
 import { useStore, type Step } from '../store'
 import { useVisit } from '../visit'
@@ -18,10 +18,12 @@ const MOMENTS: Record<Exclude<Step, 'none'>, { done: number; text: TextKey; butt
   ready: { done: 3, text: 'pickUp', button: 'pickedUp', next: 'picked' },
   reported: { done: 3, text: 'reported', button: 'solved', next: 'picked' },
   picked: { done: 4, text: 'done' },
+  undone: { done: 0, text: 'undone', button: 'takeAll', next: 'returned' },
+  returned: { done: 0, text: 'returned' },
 }
 
 const PROOFS: [Step, TextKey][] = [
-  ['deposited', 'proofDeposited'], ['closed', 'proofClosed'], ['refunded', 'proofRefunded'], ['ready', 'proofReady'], ['reported', 'proofReported'], ['picked', 'proofPicked'],
+  ['deposited', 'proofDeposited'], ['closed', 'proofClosed'], ['refunded', 'proofRefunded'], ['ready', 'proofReady'], ['reported', 'proofReported'], ['picked', 'proofPicked'], ['returned', 'proofReturned'],
 ]
 
 /** Nobody decides for the arbiter during a visit, so these are two decisions we made in other test purchases. */
@@ -73,10 +75,10 @@ export function MyPurchase({ go }: { go: Go }) {
     )
   }
   const { done, text, button, next } = MOMENTS[step]
-  const values = { cost: amount(EMILY_DEAL.cost), refund: amount(EMILY_REFUND) }
+  const values = { deposit: amount(EMILY_DEPOSIT), cost: amount(EMILY_DEAL.cost), refund: amount(EMILY_REFUND) }
   return (
     <Page title={t('myPurchase')} back={() => go('last-spot')}>
-      <Steps steps={STEPS} done={done} />
+      {done > 0 && <Steps steps={STEPS} done={done} />}
       <div className="panel" aria-live="polite">
         <p className="say">{t(text, values)}</p>
         {(step === 'ready' || step === 'reported') && <small>{t('confirmWarning')}</small>}
