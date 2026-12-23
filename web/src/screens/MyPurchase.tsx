@@ -15,11 +15,12 @@ const MOMENTS: Record<Exclude<Step, 'none'>, { done: number; text: TextKey; butt
   closed: { done: 2, text: 'finalPrice', button: 'takeBack', next: 'refunded' },
   refunded: { done: 2, text: 'tookBack', button: 'simulateReady', next: 'ready' },
   ready: { done: 3, text: 'pickUp', button: 'pickedUp', next: 'picked' },
+  reported: { done: 3, text: 'reported', button: 'solved', next: 'picked' },
   picked: { done: 4, text: 'done' },
 }
 
 const PROOFS: [Step, TextKey][] = [
-  ['deposited', 'proofDeposited'], ['closed', 'proofClosed'], ['refunded', 'proofRefunded'], ['ready', 'proofReady'], ['picked', 'proofPicked'],
+  ['deposited', 'proofDeposited'], ['closed', 'proofClosed'], ['refunded', 'proofRefunded'], ['ready', 'proofReady'], ['reported', 'proofReported'], ['picked', 'proofPicked'],
 ]
 
 /** Each step has its own public transaction. */
@@ -48,7 +49,7 @@ export function MyPurchase({ go }: { go: Go }) {
     return (
       <Page title={t('myPurchase')} back={() => go('home')}>
         <p>{t('noPurchase')}</p>
-        <button className="cta" onClick={() => go('last-spot')}>{t('seeLastSpot')} ↗</button>
+        <button className="cta" onClick={() => go('last-spot')}>{t('seeLastSpot')}</button>
       </Page>
     )
   }
@@ -65,9 +66,10 @@ export function MyPurchase({ go }: { go: Go }) {
       </ol>
       <div className="panel" aria-live="polite">
         <p className="say">{t(text, values)}</p>
-        {step === 'ready' && <small>{t('confirmWarning')}</small>}
+        {(step === 'ready' || step === 'reported') && <small>{t('confirmWarning')}</small>}
         {problem && <p role="alert">{t(problem === 'refused' ? 'refused' : 'notSent')}</p>}
         {button && next && <button className="cta wide" disabled={busy} onClick={() => advance(next)}>{busy ? t('sending') : t(button, values)}</button>}
+        {step === 'ready' && <button className="outline wide" disabled={busy} onClick={() => { if (confirm(t('agentComplainAsk'))) advance('reported') }}>{t('agentComplain')}</button>}
         {step === 'picked' && (
           <div className="box">
             <b>{t('whoGotPaid', values)}</b>
@@ -79,7 +81,7 @@ export function MyPurchase({ go }: { go: Go }) {
       </div>
       <WhoHolds />
       <Proofs />
-      <button className="small" onClick={() => go('what-if')}>{t('whatIfTitle')} ↗</button>
+      <button className="small" onClick={() => go('what-if')}>{t('whatIfTitle')}</button>
       <small className="notice">{t(real ? 'onStellar' : 'notOnStellar')}.</small>
     </Page>
   )

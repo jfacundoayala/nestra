@@ -134,6 +134,21 @@ test('W2: she always sees who has her money', async ({ page }) => {
   await expect(holds).toContainText('el árbitro es el equipo de NESTRA')
 })
 
+test('E5: she can report a problem instead of confirming, and then solve it', async ({ page }) => {
+  await page.goto('/#/last-spot')
+  for (const button of ['Depositar 20,00', 'Ver mi compra', 'Cerrar la compra', 'Recuperar 5,32', 'Simular aviso del comercio']) await page.getByRole('button', { name: button }).click()
+  // Saying no to the question changes nothing.
+  page.once('dialog', (dialog) => dialog.dismiss())
+  await page.getByRole('button', { name: 'Hay un problema' }).click()
+  await expect(page.getByRole('button', { name: 'Ya lo retiré', exact: true })).toBeVisible()
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Hay un problema' }).click()
+  await expect(page.getByText('Avisaste un problema.')).toBeVisible()
+  await expect(page.getByTestId('holds')).toContainText('El árbitro elige entre dos salidas')
+  await page.getByRole('button', { name: 'Se resolvió: ya lo retiré' }).click()
+  await expect(page.getByText('Cómo se repartieron tus 14,68')).toBeVisible()
+})
+
 test('W4: the sheet has a link, a WhatsApp message and a QR', async ({ page }) => {
   await page.goto('/#/last-spot')
   await page.getByText('Compartir esta placa').click()

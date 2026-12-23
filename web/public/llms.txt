@@ -12,4 +12,4 @@ Ask your person first. x402 clients usually stop at 1 dollar per payment, and th
 2. GET the `order` link of a spot with an x402 client. Fill in `refund` with your Stellar address and, if someone else picks the piece up, `owner` with theirs.
 3. You get a receipt with the transactions. What is not spent goes back to `refund`. Give your person the `seeYourOrder` link: there they confirm the pickup or report a problem.
 
-Payment: x402 version 2, scheme `exact`, network `stellar:testnet`, USDC. You pay no network fee. The money waits in a contract, and the shop is paid only after the owner confirms the pickup.
+Payment: x402 version 2, scheme `exact`, network `stellar:testnet`, USDC. You pay no network fee. The money waits in a contract, and the shop is paid when the owner confirms the pickup, or when the time to complain ends and the owner has said nothing.

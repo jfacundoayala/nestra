@@ -13,7 +13,8 @@ interface Campaign {
   review_until: bigint
   shared: { seats: { buyer?: string | null; returned: bigint; state: number }[] }[]
 }
-/** `OrderState::Paid` in the contract. */
+/** `OrderState` in the contract. */
+const DISPUTED = 1
 const PAID = 2
 
 export const newKey = () => Keypair.random().secret()
@@ -73,6 +74,7 @@ function callFor(step: Step, id: number, caro: string): Call {
     case 'closed': return nestra('settle')
     case 'refunded': return nestra('claim', address(caro))
     case 'ready': return { contract: net.demo, method: 'ready', args: [u32(id)] }
+    case 'reported': return nestra('dispute', address(caro))
     case 'picked': return nestra('confirm', address(caro))
     case 'none': throw new Error('nothing to send')
   }
@@ -81,8 +83,8 @@ function callFor(step: Step, id: number, caro: string): Call {
 /** Does the step on the network and returns its transaction. */
 export async function advance(visit: Visit, step: Step): Promise<string> {
   const call = callFor(step, visit.id!, caroOf(visit))
-  // Only paying in and confirming need her approval. Anyone can send the rest.
-  if (visit.account && (step === 'deposited' || step === 'picked')) return sendAs(visit.account, visit.secret, call, step === 'deposited' ? CARO_DEPOSIT : 0n)
+  // Paying in, reporting and confirming need her approval. Anyone can send the rest.
+  if (visit.account && ['deposited', 'reported', 'picked'].includes(step)) return sendAs(visit.account, visit.secret, call, step === 'deposited' ? CARO_DEPOSIT : 0n)
   return (await send(Keypair.fromSecret(visit.secret), call)).hash
 }
 
@@ -105,6 +107,7 @@ export async function readStep(visit: Visit): Promise<Step> {
   if (!joined) return 'none'
   if (campaign.status[0] === 'Open') return 'deposited'
   if (seat.state === PAID) return 'picked'
+  if (seat.state === DISPUTED) return 'reported'
   if (seat.returned === 0n) return 'closed'
   return campaign.review_until === 0n ? 'refunded' : 'ready'
 }

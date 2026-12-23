@@ -26,7 +26,7 @@ export function Savings({ go }: { go: Go }) {
       <small>{t('savingsSource')}</small>
       <div className="box line">
         <span>{t('oneSpotLeft', { alone: amount(CARO_ALONE), cost: amount(CARO_DEAL.cost) })}</span>
-        <button className="cta" onClick={() => go('last-spot')}>{t('takeSpot')} ↗</button>
+        <button className="cta" onClick={() => go('last-spot')}>{t('takeSpot')}</button>
       </div>
     </div>
   )

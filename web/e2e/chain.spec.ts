@@ -114,14 +114,19 @@ test('A16: with a fingerprint she makes her account, pays in and picks up', asyn
   await page.getByRole('button', { name: 'Simular aviso del comercio' }).click()
   await expect(page.getByRole('button', { name: 'Ya lo retiré' })).toBeEnabled()
   await page.reload()
-  await page.getByRole('button', { name: 'Ya lo retiré' }).click()
+  // E5: a complaint freezes her part. Once it is solved, she confirms.
+  page.on('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Hay un problema' }).click()
+  await expect(page.getByText('Avisaste un problema.')).toBeVisible()
+  expect((await ask(nestra, 'get', id)).shared[0].seats[2].state).toBe(1)
+  await page.reload()
+  await page.getByRole('button', { name: 'Se resolvió: ya lo retiré' }).click()
   await expect(page.getByText('Cómo se repartieron tus 14,68')).toBeVisible()
   expect((await ask(nestra, 'get', id)).shared[0].seats[2].state).toBe(2)
   expect(await balance()).toBe(53_152_000n)
-  expect(touches.count).toBe(2) // paying in and confirming; the rest needs no approval
+  expect(touches.count).toBe(3) // paying in, reporting and confirming; the rest needs no approval
 
   // Starting over keeps the account and does not ask for a new one.
-  page.on('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Reiniciar demo' }).click()
   await page.goto('/#/last-spot')
   await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeEnabled()

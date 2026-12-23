@@ -12,7 +12,7 @@ export function Project({ go }: { go: Go }) {
     <Page title={t('myProject')} back={() => go('home')}>
       <p>{t('projectLead')}</p>
       <div className="panel">
-        {step !== 'none' && <button className="outline" onClick={() => go('purchase')}>{t('myPurchase')} · MDF 3 mm ↗</button>}
+        {step !== 'none' && <button className="outline" onClick={() => go('purchase')}>{t('myPurchase')} · MDF 3 mm</button>}
         {list.map((entry, i) => (
           <div className="box line" key={i}>
             <span>{entry}</span>

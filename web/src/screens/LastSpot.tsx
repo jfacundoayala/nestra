@@ -56,7 +56,7 @@ export function LastSpot({ go }: { go: Go }) {
         </tbody>
       </table>
       {joined ? (
-        <button className="cta wide" onClick={() => go('purchase')}>{t('seeMyPurchase')} ↗</button>
+        <button className="cta wide" onClick={() => go('purchase')}>{t('seeMyPurchase')}</button>
       ) : (
         <>
           <p className="terms">{t('beforeDeposit', { deposit: amount(CARO_DEPOSIT), cost: amount(CARO_DEAL.cost), refund: amount(CARO_REFUND) })}</p>
@@ -76,7 +76,7 @@ export function LastSpot({ go }: { go: Go }) {
       )}
       {account && <small className="notice">{t('approveHelp')}</small>}
       <WhoHolds />
-      <button className="small" onClick={() => go('what-if')}>{t('whatIfTitle')} ↗</button>
+      <button className="small" onClick={() => go('what-if')}>{t('whatIfTitle')}</button>
       <Share />
       <small className="notice">{t('automatic')}. {t(real ? 'onStellar' : 'notOnStellar')}.</small>
     </article>

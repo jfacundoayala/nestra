@@ -113,7 +113,7 @@ test('an order that says nonsense is refused before any payment', async ({ baseU
     expect((await fetch(`${baseURL}/api/agents/order?${query}`)).status, query).toBe(400)
 })
 
-test('G8: the agent pays, and only its person confirms the pickup or complains, with a fingerprint', async ({ page, browser, baseURL }) => {
+test('G10: the agent pays, and only its person confirms the pickup or complains, with a fingerprint', async ({ page, browser, baseURL }) => {
   const { recognises } = await phone(page)
   await page.goto('/#/agent')
   await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()

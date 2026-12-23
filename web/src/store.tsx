@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
 /** Where Caro is in the purchase. With a deployment, the contract answers this. */
-export type Step = 'none' | 'deposited' | 'closed' | 'refunded' | 'ready' | 'picked'
+export type Step = 'none' | 'deposited' | 'closed' | 'refunded' | 'ready' | 'reported' | 'picked'
 
 export interface Post { id: string; material: string; w: number; h: number; sale: boolean; price: string; place: string }
 /** The account a person made with their fingerprint. */

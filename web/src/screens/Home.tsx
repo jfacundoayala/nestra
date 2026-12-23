@@ -1,6 +1,7 @@
 import type { Go, Screen } from '../App'
 import { OfferCard } from '../components/OfferCard'
 import { Savings } from '../components/Savings'
+import { Gains } from '../components/Gains'
 import { StackArt } from '../components/StackArt'
 import { allOffers } from '../data/offers'
 import { useLanguage } from '../i18n'
@@ -17,7 +18,7 @@ export function Home({ go }: { go: Go }) {
           <h1>{t('title')} <em>{t('titleEnd')}</em></h1>
           <p>{t('lead')}</p>
           <div className="actions">
-            <button className="cta" onClick={() => go('last-spot')}>{t('enterAsCaro')} ↗</button>
+            <button className="cta" onClick={() => go('last-spot')}>{t('enterAsCaro')}</button>
             <button className="outline" onClick={() => go('explore')}>{t('seeOpen')}</button>
           </div>
           <small className="notice">{t('automatic')}</small>
@@ -27,15 +28,16 @@ export function Home({ go }: { go: Go }) {
       <section>
         {TILES.map(([to, name, text]) => (
           <button key={to} className={`tile ${to}`} onClick={() => go(to)}>
-            <span className="line"><b>Nestra {name}</b><i>↗</i></span>
+            <span className="line"><b>Nestra {name}</b><i aria-hidden="true">→</i></span>
             <span>{t(text)}</span>
           </button>
         ))}
       </section>
       <Savings go={go} />
+      <Gains />
       <div className="band line">
         <h2>{t('available')}</h2>
-        <button className="small" onClick={() => go('explore')}>{t('seeAll')} ↗</button>
+        <button className="small" onClick={() => go('explore')}>{t('seeAll')}</button>
       </div>
       <div className="gallery">{allOffers([]).slice(0, 3).map((offer) => <OfferCard key={offer.id} offer={offer} go={go} />)}</div>
       <p className="motto">{t('motto')}</p>

@@ -99,7 +99,7 @@ async function listSpots(origin: string) {
       expectedCost: usdc(CARO_DEAL.cost),
       included: 'cutting and service fee',
       whatIsNotSpent: 'goes back to your refund address',
-      pickup: 'Taller Norte, Resistencia, Argentina. Only the owner can confirm the pickup, and only then the shop is paid.',
+      pickup: 'Taller Norte, Resistencia, Argentina. Only the owner can confirm the pickup. The shop is paid then, or when the time to complain ends and the owner has said nothing.',
       order: `${origin}/api/agents/order?purchase=${purchase}&refund={your Stellar address}&owner={address of the person who picks it up, optional}`,
     }],
     howToPay: 'GET the order link with any x402 client (scheme "exact", network stellar:testnet, USDC). You pay no network fee. x402 clients usually stop at 1 dollar per payment: ask your person to allow this deposit.',

@@ -53,7 +53,7 @@ export function Ideas({ material: id, size, title = 'inspireTitle', next }: {
           </div>
         )
       })}
-      {proposals.length > 0 && next && <button className="cta" onClick={next.go}>{t(next.text)} ↗</button>}
+      {proposals.length > 0 && next && <button className="cta" onClick={next.go}>{t(next.text)}</button>}
     </div>
   )
 }

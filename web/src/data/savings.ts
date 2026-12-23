@@ -2,8 +2,8 @@ import type { TextKey } from '../i18n/texts'
 
 /**
  * Prices published by Argentine shops, read on 23 December 2026, in pesos.
- * The sums are in nestra-docs/docs/cuentas_precios.py: the sheet is shared by
- * the part each one uses, plus the cutting and the 4 % service fee.
+ * The sums are in scripts/prices.py: each one pays for the part of the sheet
+ * they use, plus the cutting and the 4 % service fee.
  */
 export const SAVINGS: { id: string; name: TextKey; piece: string; people: number; alone: number; nestra: number }[] = [
   { id: 'acrylic', name: 'savingsAcrylic', piece: '59 × 59 cm', people: 8, alone: 49_500, nestra: 32_143 },

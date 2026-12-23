@@ -54,7 +54,7 @@ export function App() {
   const { restart } = useStore()
   const { real, busy } = useVisit()
   const [screen, go] = useScreen()
-  const menu: [Screen, string][] = [['home', t('home')], ['cut', 'Cut'], ['bulk', 'Bulk'], ['explore', 'Explore']]
+  const menu: [Screen, string][] = [['home', t('home')], ['cut', 'Cut'], ['bulk', 'Bulk'], ['explore', 'Explore'], ['inspire', 'Inspire']]
   return (
     <>
       <header>
@@ -66,7 +66,7 @@ export function App() {
         </nav>
         <div className="actions">
           <button className="small" aria-label={t('otherLanguageLabel')} onClick={switchLanguage}>{t('otherLanguage')}</button>
-          <button className="small" onClick={() => go('project')}>{t('myProject')} ↗</button>
+          <button className="small" onClick={() => go('project')}>{t('myProject')}</button>
         </div>
       </header>
       <main key={screen}><Current screen={screen} go={go} /></main>
