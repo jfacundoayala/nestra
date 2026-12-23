@@ -68,6 +68,7 @@ Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`contr
 | W4 | A sheet can be shared by link, WhatsApp and QR code |
 | W5 | A visitor can make a purchase fail and see the money come back |
 | W6 | It opens in the language of the browser |
+| W7 | On another device, the same fingerprint opens the account and finds the purchase it is in |
 | I1 | An idea is shown only if its parts really fit in the material |
 | I3 | If the AI does not answer, the ideas we wrote are shown |
 | I4 | The AI gets the material, the size, what it is for and, if someone writes one, a question of up to 120 letters. E-mails, links and long numbers are taken out first. Nothing else about the person |

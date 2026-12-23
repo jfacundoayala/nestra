@@ -4,6 +4,7 @@
   "passphrase": "Test SDF Network ; September 2015",
   "friendbot": "https://friendbot.stellar.org",
   "explorer": "https://stellar.expert/explorer/testnet",
+  "history": "https://horizon-testnet.stellar.org",
   "nestra": "CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ",
   "demo": "CAHYEA6Q7KF47NT3LCG3PXALW46FROLMZTAB6OOX4TWEIY6FHP3YDCKJ",
   "gate": "CAC6IRSJMOVM5ENYZXQOSGQU7RBGTQGIAP6WUGOV4ZXOD7SMWP6C5KEJ",

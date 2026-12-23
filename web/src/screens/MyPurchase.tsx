@@ -1,5 +1,6 @@
 import type { Go } from '../App'
 import { Line, Page, Steps } from '../components/Basics'
+import { OpenKnown } from '../components/OpenKnown'
 import { WhoHolds } from '../components/WhoHolds'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
@@ -67,6 +68,7 @@ export function MyPurchase({ go }: { go: Go }) {
       <Page title={t('myPurchase')} back={() => go('home')}>
         <p>{t('noPurchase')}</p>
         <button className="cta" onClick={() => go('last-spot')}>{t('seeLastSpot')}</button>
+        <OpenKnown alone />
       </Page>
     )
   }

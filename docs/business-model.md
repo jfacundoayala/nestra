@@ -81,10 +81,10 @@ If we had to pay for it, there is not much room: one sheet of MDF 5.5 mm leaves 
 
 | What | Cost on the test network |
 |---|---:|
-| Emily's whole purchase, five operations | 0.046 XLM |
-| An agent's order, four operations | 0.170 XLM |
+| Emily's whole purchase, five operations | 0.035 XLM |
+| An agent's order with x402, four operations | 0.127 XLM |
 
-They are the fees of the [operations we published](transactions.md), without opening accounts. The real network can charge something else. Hosting, support, the arbiter and an audit are not estimated yet.
+They are the fees of the [operations we published](transactions.md), without opening accounts, and `node scripts/fees.mjs` asks Stellar for them again. With XLM at 0.115 dollars (CoinGecko, 23 December 2026), a whole purchase costs the network less than half a cent. The real network can charge something else. Hosting, support, the arbiter and an audit are not estimated yet.
 
 ## What NESTRA keeps
 

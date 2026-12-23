@@ -8,8 +8,8 @@ cd "$(dirname "$0")/.."
 NET="$1"
 case "$NET" in
   # The local network calls itself testnet, so x402 works there untouched.
-  local) RPC=http://localhost:8000/rpc; FRIENDBOT=http://localhost:8000/friendbot; EXPLORER= ;;
-  testnet) RPC=https://soroban-testnet.stellar.org; FRIENDBOT=https://friendbot.stellar.org; EXPLORER=https://stellar.expert/explorer/testnet ;;
+  local) RPC=http://localhost:8000/rpc; FRIENDBOT=http://localhost:8000/friendbot; EXPLORER=; HISTORY=http://localhost:8000 ;;
+  testnet) RPC=https://soroban-testnet.stellar.org; FRIENDBOT=https://friendbot.stellar.org; EXPLORER=https://stellar.expert/explorer/testnet; HISTORY=https://horizon-testnet.stellar.org ;;
   *) echo "use: scripts/deploy.sh local|testnet"; exit 1 ;;
 esac
 PASS='Test SDF Network ; September 2015'
@@ -85,6 +85,7 @@ cat > "deployments/$NET.json" <<JSON
   "passphrase": "$PASS",
   "friendbot": "$FRIENDBOT",
   "explorer": "$EXPLORER",
+  "history": "$HISTORY",
   "nestra": "$NESTRA",
   "demo": "$DEMO",
   "gate": "$GATE",

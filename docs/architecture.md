@@ -33,7 +33,7 @@ flowchart LR
     N --> U
 ```
 
-There is no database. Open purchases, free spots and balances are read from the contract. The browser remembers which purchase belongs to this visit.
+There is no database. Open purchases, free spots and balances are read from the contract. The browser remembers which purchase belongs to this visit, and [a new phone can find it](#accounts).
 
 ## Who decides what
 
@@ -85,6 +85,8 @@ Money is never a decimal number in the code. It is a `bigint` counted in the sma
 |---|---|
 | **Fingerprint or face** | A smart account by OpenZeppelin, opened with [Smart Account Kit](https://github.com/stellar/smart-account-kit). In the demo, one touch pays in and another confirms the pickup |
 | **Try it without an account** | A test key made in the browser, for trying the demo |
+
+**Finding the account from another phone** (`web/src/stellar/find.ts`). Google and Apple copy a passkey to the person's other devices, but a passkey does not say which account it opens. The usual answer is to ask an indexer, one more service to trust. The address of the account comes from two things: the passkey and the key that created it. So we write the public half of that key in the passkey's own record. On a new phone, one touch brings both. The page works out the address, checks in Stellar's public history how the account was created, and asks the contract for the purchase it is in. Test `W7` does it between two phones.
 
 Closing the purchase, taking money back and the rest of the steps need no approval, because their outcome is fixed: the money can only go to its owner.
 

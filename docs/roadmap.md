@@ -11,7 +11,7 @@ Each stage starts only if the one before it worked. The limits we already know a
 | A limit that also says what to buy | Today it says how much and until when. The agent chooses the spot |
 | Agents that need no XLM when they buy with a limit | Today they pay the network fee. With x402 they do not |
 | The 4% minimum saving, enforced in the code | Today it is a rule of the business |
-| A second device for the same account | Today, losing the device means losing the account |
+| A second key for the same account | Today it opens on another device if Google or Apple copied the passkey there. Without any copy, the account is lost |
 | A page to recover your money if our site is down | Today it takes [one command with Stellar's own tool](transactions.md#taking-money-back-without-our-site) |
 | A screen for the arbiter | Today the team decides [from the command line](transactions.md#a-buyer-complains-and-the-arbiter-decides) |
 

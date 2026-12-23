@@ -134,6 +134,10 @@ export const TEXTS = {
     'Only your fingerprint or face approves a payment. Before asking, we check it is exactly what you tapped.',
   ],
   myAccount: ['Mi cuenta de NESTRA', 'My NESTRA account'],
+  openKnown: ['Ya tengo una cuenta', 'I already have an account'],
+  opening: ['Abriendo tu cuenta…', 'Opening your account…'],
+  openKnownHelp: ['Se abre con la misma huella o cara, también desde otro teléfono.', 'It opens with the same fingerprint or face, also on another phone.'],
+  noAccount: ['Esa huella no tiene una cuenta de NESTRA. Puedes crear una.', 'That fingerprint has no NESTRA account. You can create one.'],
   notPrepared: ['No pudimos preparar tu cuenta de prueba. Intenta otra vez.', 'We could not set up your test account. Try again.'],
   refused: [
     'Lo que se iba a aprobar no era lo que tocaste. Lo frenamos y tu plata no se movió.',

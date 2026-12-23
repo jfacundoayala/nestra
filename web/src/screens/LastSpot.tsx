@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { Go } from '../App'
 import { sizeText } from '../components/Basics'
+import { OpenKnown } from '../components/OpenKnown'
 import { Share } from '../components/Share'
 import { SheetPlan } from '../components/SheetPlan'
 import { Uses } from '../components/Uses'
@@ -63,7 +64,7 @@ export function LastSpot({ go }: { go: Go }) {
       ) : (
         <>
           <p className="terms">{t('beforeDeposit', { deposit: amount(EMILY_DEPOSIT), cost: amount(EMILY_DEAL.cost), refund: amount(EMILY_REFUND) })}</p>
-          {problem && <p role="alert">{t(problem === 'refused' ? 'refused' : prepared ? 'notSent' : 'notPrepared')}</p>}
+          {problem && <p role="alert">{t(problem === 'refused' ? 'refused' : problem === 'unknown' ? 'noAccount' : prepared ? 'notSent' : 'notPrepared')}</p>}
           {prepared || busy ? (
             <button className="cta wide" disabled={busy} onClick={() => advance('deposited')}>
               {busy ? t(prepared ? 'sending' : 'preparing') : t('deposit', { deposit: amount(EMILY_DEPOSIT) })}
@@ -73,6 +74,7 @@ export function LastSpot({ go }: { go: Go }) {
               {fingerprint && <button className="cta wide" onClick={() => enter('fingerprint')}>{t(account ? 'retry' : 'enterFingerprint')}</button>}
               {fingerprint && !account && <small className="notice">{t('fingerprintHelp')}</small>}
               {!account && <button className={fingerprint ? 'outline wide' : 'cta wide'} onClick={() => enter('trial')}>{t('enterTrial')}</button>}
+              <OpenKnown join />
             </>
           )}
         </>

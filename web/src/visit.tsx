@@ -3,13 +3,14 @@ import { network } from './stellar/network'
 import { useStore, type Step, type Visit } from './store'
 
 /** Emily's steps for the screens: on Stellar when there is a deployment, simulated when there is not. */
+type Problem = 'failed' | 'refused' | 'unknown'
 interface VisitState {
   real: boolean
   /** Her purchase exists and she can act. */
   prepared: boolean
   busy: boolean
-  /** 'refused': the approval was not what she tapped, so nothing was signed. */
-  problem?: 'failed' | 'refused'
+  /** 'refused': the approval was not what she tapped, so nothing was signed. 'unknown': no account behind that fingerprint. */
+  problem?: Problem
   /** The person already made their NESTRA account in this browser. */
   account?: string
   /** This device can ask for a fingerprint or a face. */
@@ -19,10 +20,13 @@ interface VisitState {
   enter: (how: 'fingerprint' | 'trial') => void
   /** Only the NESTRA account, without joining the demo's purchase. */
   openAccount: () => void
+  /** The account they made on another device, and the purchase it is in (rule W7). `join`: if it is in none, one is prepared. */
+  openKnown: (join?: boolean) => void
   advance: (next: Step) => void
 }
 
 const VisitContext = createContext<VisitState | null>(null)
+const WHY: Record<string, Problem> = { NotWhatWasTapped: 'refused', NoAccount: 'unknown' }
 /** The Stellar library is large, so it only loads when it is needed. */
 const stellar = () => import('./stellar/visit')
 const fresh = (secret: string): Visit => ({ nestra: network!.nestra, demo: network!.demo, secret, links: {} })
@@ -32,7 +36,7 @@ export function VisitProvider({ children }: { children: ReactNode }) {
   // A visit from an older deployment is of no use.
   const visit = saved?.nestra === network?.nestra ? saved : undefined
   const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<'failed' | 'refused'>()
+  const [problem, setProblem] = useState<Problem>()
   const running = useRef(false)
 
   async function run(work: () => Promise<void>) {
@@ -44,7 +48,7 @@ export function VisitProvider({ children }: { children: ReactNode }) {
       await work()
     } catch (error) {
       console.error(error)
-      setProblem((error as Error)?.name === 'NotWhatWasTapped' ? 'refused' : 'failed')
+      setProblem(WHY[(error as Error)?.name] ?? 'failed')
     }
     running.current = false
     setBusy(false)
@@ -93,6 +97,17 @@ export function VisitProvider({ children }: { children: ReactNode }) {
         const account = await makeAccount(mine)
         // A purchase already started without the account cannot change hands.
         update({ step: 'none', visit: { ...mine, account, id: undefined, links: {} } })
+      })
+    },
+    openKnown: (join) => {
+      if (!network || visit?.account) return
+      void run(async () => {
+        const { newKey, openKnown, prepare } = await stellar()
+        const known = await openKnown(visit ?? fresh(newKey()))
+        update(known)
+        if (!join || known.visit.id !== undefined) return
+        const id = await prepare(known.visit)
+        update(({ visit: now }) => ({ visit: { ...now!, id } }))
       })
     },
     advance: (next) => {

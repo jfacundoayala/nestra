@@ -134,6 +134,46 @@ test('A16: with a fingerprint she makes her account, pays in and picks up', asyn
   expect((await savedVisit(page)).account.address).toBe(visit.account.address)
 })
 
+test('W7: on another phone the same fingerprint opens the account and finds the purchase', async ({ page, browser }) => {
+  const { nestra } = net()
+  const first = await phone(page)
+  await page.goto('/#/last-spot')
+  await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()
+  await page.getByRole('button', { name: 'Depositar 20,00' }).click()
+  await expect(page.getByTestId('units')).toHaveText('5')
+  const { account, id, secret } = await savedVisit(page)
+
+  // A new phone, which only has what Google or Apple copied: the fingerprint.
+  const other = await (await browser.newContext()).newPage()
+  const second = await phone(other)
+  await second.receive(await first.kept())
+  await other.goto('/#/project')
+  await other.getByRole('button', { name: 'Ya tengo una cuenta' }).click()
+  await other.getByRole('button', { name: 'Mi compra · MDF 3 mm' }).click()
+  await expect(other.getByRole('button', { name: 'Cerrar la compra' })).toBeEnabled()
+  const opened = await savedVisit(other)
+  expect([opened.account.address, opened.id]).toEqual([account.address, id])
+  expect(opened.secret).not.toBe(secret)
+
+  // And it obeys there too: only the owner's fingerprint can report a problem.
+  await other.getByRole('button', { name: 'Cerrar la compra' }).click()
+  await other.getByRole('button', { name: 'Recuperar 5,32' }).click()
+  await other.getByRole('button', { name: 'Simular aviso del comercio' }).click()
+  other.on('dialog', (dialog) => dialog.accept())
+  await other.getByRole('button', { name: 'Hay un problema' }).click()
+  await expect(other.getByText('Avisaste un problema.')).toBeVisible()
+  expect((await ask(nestra, 'get', nativeToScVal(id, { type: 'u32' }))).shared[0].seats[2].state).toBe(1)
+
+  // A fingerprint from somewhere else opens nothing.
+  const stranger = await (await browser.newContext()).newPage()
+  const third = await phone(stranger)
+  await third.receive((await first.kept()).map((one) => ({ ...one, userHandle: btoa('somebody') })))
+  await stranger.goto('/#/purchase')
+  await stranger.getByRole('button', { name: 'Ya tengo una cuenta' }).click()
+  await expect(stranger.getByText('Esa huella no tiene una cuenta de NESTRA.')).toBeVisible()
+  expect(await stranger.evaluate(() => JSON.parse(localStorage.getItem('nestra-demo-1')!).visit)).toBeUndefined()
+})
+
 test('W3: if the network asks her to approve something else, there is no fingerprint', async ({ page }) => {
   const { rpc: url, usdc } = net()
   const { touches } = await phone(page)

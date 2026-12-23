@@ -5,6 +5,8 @@ export interface Network {
   passphrase: string
   friendbot: string
   explorer: string
+  /** Stellar's public history, to find an account from another device. */
+  history: string
   nestra: string
   demo: string
   /** Where orders paid with x402 come in. */

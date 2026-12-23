@@ -22,6 +22,8 @@ No wallet, no registration and no real money. Every visitor gets their own purch
 
 **Want to complain?** Before tapping **I picked it up**, tap **Something is wrong**. Your money stays set aside and the shop is not paid. Nobody plays the arbiter in the demo, so tap **It is solved: I picked it up** to finish.
 
+**Do you have a second device with the same Google or Apple account?** If you entered with your fingerprint, open **My project** there and tap **I already have an account**. Your purchase appears.
+
 ## 3. Make it fail
 
 Open **What if something goes wrong?**

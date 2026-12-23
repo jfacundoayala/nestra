@@ -78,6 +78,8 @@ article h1 { margin: 20px 0; }
 .actions + .two { margin-top: 18px; }
 .cta + input[type='search'] { margin-top: 16px; }
 .cta + .notice, .notice + .outline { margin-top: 10px; }
+.known { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.known small { flex: 1; margin: 0; }
 .piece-row { margin: 14px 0; }
 .check { display: block; margin-top: 16px; }
 .shares { margin-top: 12px; }

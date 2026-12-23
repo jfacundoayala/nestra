@@ -3,6 +3,7 @@ import type { Go } from '../App'
 import { Bot, CopyRequest, Line, Page, sizeText, Steps } from '../components/Basics'
 import { LimitBoard } from '../components/LimitBoard'
 import { SheetPlan } from '../components/SheetPlan'
+import { OpenKnown } from '../components/OpenKnown'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { EMILY, EMILY_DEPOSIT, PIECES } from '../purchase/demo'
@@ -33,9 +34,10 @@ function Account() {
   const { busy, problem, openAccount, fingerprint } = useVisit()
   return (
     <>
-      {problem && <p role="alert">{t('notPrepared')}</p>}
+      {problem && <p role="alert">{t(problem === 'unknown' ? 'noAccount' : 'notPrepared')}</p>}
       <button className="cta wide" disabled={busy || !fingerprint} onClick={openAccount}>{t(busy ? 'preparing' : 'enterFingerprint')}</button>
       <small>{t(fingerprint ? 'fingerprintHelp' : 'agentNoFingerprint')}</small>
+      <OpenKnown />
     </>
   )
 }

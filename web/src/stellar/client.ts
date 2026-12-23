@@ -1,4 +1,4 @@
-import { Account, Asset, Config, Contract, Keypair, nativeToScVal, Operation, rpc, scValToNative, TransactionBuilder, type Transaction, type xdr } from '@stellar/stellar-sdk'
+import { Account, Address, Asset, Config, Contract, Keypair, nativeToScVal, Operation, rpc, scValToNative, TransactionBuilder, xdr, type Transaction } from '@stellar/stellar-sdk'
 import { network } from './network'
 
 /** Sends and reads contract calls. Nothing here knows about the purchase. */
@@ -12,6 +12,7 @@ const server = new rpc.Server(net.rpc)
 export const u32 = (value: number) => nativeToScVal(value, { type: 'u32' })
 export const i128 = (value: bigint) => nativeToScVal(value, { type: 'i128' })
 export const address = (value: string) => nativeToScVal(value, { type: 'address' })
+export const symbol = (value: string) => nativeToScVal(value, { type: 'symbol' })
 /** A contract enum without data. */
 export const variant = (value: string) => nativeToScVal([value], { type: ['symbol'] })
 
@@ -102,6 +103,22 @@ export async function read<T>(reader: string, call: Call): Promise<T> {
   const answer = await server.simulateTransaction(build(new Account(reader, '0'), call))
   if (!rpc.Api.isSimulationSuccess(answer) || !answer.result) throw new NoAnswer(`${call.method}: no answer`, { cause: 'error' in answer ? answer.error : undefined })
   return scValToNative(answer.result.retval) as T
+}
+
+/** One of the few things a contract keeps next to its code, such as its settings. */
+export async function written<T>(contract: string, name: string): Promise<T | undefined> {
+  const { val } = await server.getContractData(contract, xdr.ScVal.scvLedgerKeyContractInstance())
+  const data = val.type === 'contractData' ? val.contractData.val : undefined
+  const entry = data?.type === 'scvContractInstance' ? data.instance.storage?.find(({ key }) => (scValToNative(key) as unknown[])[0] === name) : undefined
+  return entry && (scValToNative(entry.val) as T)
+}
+
+/** Reads many records of a contract in one question. Those that do not exist are left out. */
+export async function records<K, V>(contract: string, keys: xdr.ScVal[]): Promise<[K, V][]> {
+  if (!keys.length) return []
+  const owner = new Address(contract).toScAddress()
+  const { entries } = await server.getLedgerEntries(...keys.map((key) => xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({ contract: owner, key, durability: xdr.ContractDataDurability.persistent }))))
+  return entries.flatMap(({ val }) => (val.type === 'contractData' ? [[scValToNative(val.contractData.key), scValToNative(val.contractData.val)] as [K, V]] : []))
 }
 
 /** The number of the last ledger. Dates on Stellar are counted in ledgers, one every 5 seconds or so. */

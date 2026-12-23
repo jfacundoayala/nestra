@@ -1,6 +1,7 @@
 import type { Go } from '../App'
 import { Page } from '../components/Basics'
 import { OfferCard } from '../components/OfferCard'
+import { OpenKnown } from '../components/OpenKnown'
 import { allOffers } from '../data/offers'
 import { useLanguage } from '../i18n'
 import { useStore } from '../store'
@@ -25,6 +26,7 @@ export function Project({ go }: { go: Go }) {
           <button className="outline" onClick={() => go('post')}>{t('offerOffcut')}</button>
           <button className="outline" onClick={() => go('agent')}>{t('agentTitle')}</button>
         </div>
+        <OpenKnown alone />
       </div>
       <div className="gallery">{allOffers(posts).filter((o) => favourites.includes(o.id)).map((o) => <OfferCard key={o.id} offer={o} go={go} />)}</div>
     </Page>

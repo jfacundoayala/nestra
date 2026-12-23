@@ -1,0 +1,21 @@
+import { useLanguage } from '../i18n'
+import { useVisit } from '../visit'
+
+/**
+ * For who made their account on another device, or cleared this browser (rule W7).
+ * `join`: and go on with this purchase. `alone`: the screen does not say on its own how it goes.
+ */
+export function OpenKnown({ join, alone }: { join?: boolean; alone?: boolean }) {
+  const { t } = useLanguage()
+  const { real, account, fingerprint, busy, problem, openKnown } = useVisit()
+  if (!real || account || !fingerprint) return null
+  return (
+    <>
+      {alone && problem && <p role="alert">{t(problem === 'unknown' ? 'noAccount' : 'notPrepared')}</p>}
+      <div className="known">
+        <button className="small" disabled={busy} onClick={() => openKnown(join)}>{t(alone && busy ? 'opening' : 'openKnown')}</button>
+        <small>{t('openKnownHelp')}</small>
+      </div>
+    </>
+  )
+}

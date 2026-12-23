@@ -129,7 +129,7 @@ We have not found another Stellar project that does this. If you know one, pleas
 | Piece of Stellar | What it does here |
 |---|---|
 | Soroban contract | Group, price steps, shared sheet, refunds and payments |
-| Smart account with fingerprint or face | It is the person's NESTRA account. In our test, a whole purchase takes two touches, and another finger moves nothing |
+| Smart account with fingerprint or face | It is the person's NESTRA account. In our test, a whole purchase takes two touches, another finger moves nothing, and a new phone finds the account and its purchase |
 | USDC | What people pay with. We have no token of our own |
 | x402 and allowances | An AI agent takes a spot, with its own money or within a limit its person signed. The money stays protected until the pickup |
 | The network's own market | It turns test XLM into USDC, so the demo can refill itself |
@@ -255,6 +255,7 @@ cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx pla
 | The contract refuses a cutting plan with overlapping parts | Test `A18` in [`web/e2e/chain.spec.ts`](web/e2e/chain.spec.ts) |
 | When an agent buys, only its person confirms or complains | Test `G10` in [`web/e2e/agent.spec.ts`](web/e2e/agent.spec.ts) |
 | Another finger cannot move your money | Test `A16` in [`web/e2e/chain.spec.ts`](web/e2e/chain.spec.ts) |
+| A new phone with the same fingerprint opens the account and finds the purchase, without a server of ours | Test `W7` in [`web/e2e/chain.spec.ts`](web/e2e/chain.spec.ts) |
 | An agent can buy with the official x402 client | Test `A14` in [`web/e2e/agent.spec.ts`](web/e2e/agent.spec.ts) |
 | An agent with a limit buys alone, never holds the money, and Stellar refuses what goes over the limit | Tests `A19` and `G11` in [`web/e2e/agent.spec.ts`](web/e2e/agent.spec.ts), and [`contracts/permit/src/test.rs`](contracts/permit/src/test.rs) |
 | That agent cannot buy from itself, and its person finds what it bought | `the_agent_cannot_buy_from_itself`, `the_person_finds_what_was_bought` |
@@ -285,7 +286,8 @@ What we found wrong, how we fixed it and what we decided to leave is in [our rev
 
 - **Not audited.** No real money until an external audit.
 - The web page checks that the parts fit on the sheet. The workshop approves the plan by signing it. The contract can check a plan (`check_layout`) but does not demand it to open a purchase.
-- The fingerprint account lives in one device's browser for now. Lose that device or clear its data and you lose the account. We have not confirmed that a published audit covers the exact version we use, and we have tested it with a simulated fingerprint, not yet on a real phone.
+- The fingerprint account opens on another device only if the phone copies its passkeys there, as Google and Apple do. There is no second key yet: lose every copy and you lose the account.
+- We have tested the fingerprint with a simulated one, not yet on a real phone, and we have not confirmed that a published audit covers the exact version of the account we use.
 - If a shop says the goods are ready and they are not, a buyer who does not report it in time loses.
 - A complaint waits for the arbiter, who has no screen yet. In the demo nobody answers, and the deadline is about a month away, so the way out is to tap **It is solved**. We made [both decisions in two other purchases](docs/transactions.md#a-buyer-complains-and-the-arbiter-decides), from the command line.
 - NESTRA does not exchange pesos for USDC.

@@ -2,9 +2,10 @@ import { Keypair } from '@stellar/stellar-sdk'
 import { EMILY, EMILY_DEPOSIT, snapshot } from '../purchase/demo'
 import { withFee } from '../purchase/money'
 import type { Step, Visit } from '../store'
-import { createAccount, sendAs } from './account'
+import { createAccount, findAccount, sendAs } from './account'
 import { address, buyUsdc, fund, i128, net, read, send, u32, variant, type Call } from './client'
 import { DISPUTED, PAID, pay, type Campaign } from './contract'
+import { findPurchase } from './find'
 
 /** Emily's visit: her test account, her own purchase and each step she takes. */
 
@@ -19,6 +20,13 @@ export const warmUp = (visit: Visit) => fund(payerOf(visit))
 export async function makeAccount(visit: Visit) {
   await fund(payerOf(visit))
   return createAccount(visit.secret)
+}
+
+/** The account they already have, and the purchase it is in. */
+export async function openKnown(visit: Visit) {
+  const [account] = await Promise.all([findAccount(visit.secret), fund(payerOf(visit))])
+  const known: Visit = { ...visit, account, id: await findPurchase(account.address), links: {} }
+  return { visit: known, step: known.id === undefined ? 'none' as const : await readStep(known) }
 }
 
 /** Below this the demo contract could run out: about five visits, with 7 decimals. */
