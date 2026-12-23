@@ -6,6 +6,9 @@
 //!
 //! There is no admin. The arbiter can only send a disputed order's money to its
 //! buyer or to its supplier, and every step has a deadline with a default exit.
+// Removing the `&` that Clippy points at changes the compiled file, and the one
+// on Stellar would no longer match this source.
+#![allow(clippy::needless_borrows_for_generic_args)]
 use soroban_sdk::{contract, contracterror, contractevent, contractimpl, contracttype, panic_with_error, token, Address, Env, Vec};
 
 mod sheet;
@@ -515,7 +518,7 @@ impl Nestra {
         }
         let mut prev: Option<Tier> = None;
         for t in tiers.iter() {
-            let ordered = prev.map_or(true, |p| t.min_qty > p.min_qty && t.unit_price < p.unit_price);
+            let ordered = prev.is_none_or(|p| t.min_qty > p.min_qty && t.unit_price < p.unit_price);
             if t.min_qty == 0 || t.unit_price <= 0 || t.unit_price > MAX_UNIT_PRICE || t.min_qty > stock || !ordered
                 || t.min_qty > max_per_buyer.saturating_mul(MAX_BUYERS)
             {

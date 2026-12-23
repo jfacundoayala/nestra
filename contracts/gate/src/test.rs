@@ -217,7 +217,7 @@ fn a_stranger_cannot_bounce_a_good_payment() {
     e.set_auths(&[SorobanAuthorizationEntry {
         credentials: SorobanCredentials::Address(SorobanAddressCredentials { address: evil.clone().into(), nonce: 7, signature_expiration_ledger: 100, signature: ScVal::Void }),
         root_invocation: SorobanAuthorizedInvocation {
-            function: SorobanAuthorizedFunction::ContractFn(InvokeContractArgs { contract_address: t.nestra.address.clone().into(), function_name: "create".try_into().unwrap(), args: args.try_into().unwrap() }),
+            function: SorobanAuthorizedFunction::ContractFn(InvokeContractArgs { contract_address: t.nestra.address.clone().into(), function_name: "create".try_into().unwrap(), args: args.into() }),
             sub_invocations: Default::default(),
         },
     }]);

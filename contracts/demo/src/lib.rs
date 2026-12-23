@@ -6,6 +6,8 @@
 //! numbers are the official example (docs/project.md, section 4).
 //! Only for the test network: anyone may call it and it gives test USDC away.
 //! The USDC comes out of this contract's own balance, and anyone can add more.
+// Prices are written in cents: 19_80 is 19.80.
+#![allow(clippy::mistyped_literal_suffixes, clippy::inconsistent_digit_grouping)]
 use soroban_sdk::{
     contract, contractclient, contractevent, contractimpl, contracttype, symbol_short, token::{StellarAssetClient, TokenClient}, vec, Address, BytesN, ContractExecutable, Env, Executable, IntoVal,
     Symbol, Val, Vec,

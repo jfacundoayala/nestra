@@ -427,7 +427,7 @@ fn random_campaigns(seed: u64) {
         let mut paid = std::vec::Vec::new();
         for (b, _, m) in &bs {
             if r(2) == 0 { let _ = t.c.try_claim(&id, b); }
-            let won = want.map_or(false, |p| *m >= with_fee(p));
+            let won = want.is_some_and(|p| *m >= with_fee(p));
             let act = r(5);
             if won && delivered {
                 if act >= 2 { t.c.dispute(&id, b); disputed += 1; }
@@ -724,7 +724,7 @@ fn a_workshop_that_cannot_receive_does_not_stop_the_supplier() {
     sac.set_authorized(&s.w, &false);
     t.c.confirm(&id, caro); t.c.confirm(&id, &all[2]);   // two payments wait, one on top of the other
     assert_eq!((t.bal(&t.sup), t.bal(&s.w)), (59_904_000 + 224_640_000, 0));
-    fails!(t.c.try_collect_owed(&caro), NothingToClaim);
+    fails!(t.c.try_collect_owed(caro), NothingToClaim);
     assert!(t.c.try_collect_owed(&s.w).is_err());
     sac.set_authorized(&s.w, &true);
     assert_eq!(t.c.collect_owed(&s.w), 75_648_000 + 190_080_000);
@@ -1034,9 +1034,9 @@ fn random_shared_purchases() {
             assert_eq!(t.c.open_shared(&id, &plan(&t.env, &list)), s);
             let skip = if r(3) == 0 { r(n as u64) as usize } else { n };
             let total: i128 = list.iter().map(|x| x.0 as i128).sum();
-            for j in 0..n {
+            for (j, &(weight, work)) in list.iter().enumerate() {
                 if j == skip { continue; }
-                let dep = up(p1 * list[j].0 as i128 / total + p1 + list[j].1) + r(U as u64) as i128;
+                let dep = up(p1 * weight as i128 / total + p1 + work) + r(U as u64) as i128;
                 let b = t.buyer(); t.c.take(&id, &s, &(j as u32), &b, &dep);
                 seats.push((b, dep, s as usize, j));
             }
@@ -1141,3 +1141,7 @@ fn small_shops_and_workshops_use_the_same_contract() {
         t.c.collect_fees(); assert_eq!(t.held(), 0);
     }
 }
+
+// ---------- any step, in any order ----------
+
+mod any_order;
