@@ -31,7 +31,7 @@ def read_mutants():
 
 
 def run(command, folder, target):
-    done = subprocess.run(command, cwd=folder, env={**os.environ, 'CARGO_TARGET_DIR': str(target), 'NESTRA_ROUNDS': '10'},
+    done = subprocess.run(command, cwd=folder, env={**os.environ, 'CARGO_TARGET_DIR': str(target), 'NESTRA_ROUNDS': '20'},
                           capture_output=True, text=True, encoding='utf-8', errors='replace')
     return done.returncode, done.stdout + done.stderr
 
@@ -50,6 +50,12 @@ def check(file, work, target):
     return (code, said) if code else run(['cargo', 'test', '--locked'], work / 'gate', target)
 
 
+def failures(said):
+    """The tests that failed. Those that follow one rule go first: they say more than the random ones."""
+    failed = set(re.findall(r'^test test::(?:\w+::)?(\w+) \.\.\. FAILED', said, re.M))
+    return sorted(failed, key=lambda t: (t.startswith(('any_', 'random_')), t))
+
+
 def worker(number, base, jobs, results):
     work, target = base / f'copy{number}', base / f'target{number}'
     shutil.copytree(CONTRACTS, work, ignore=shutil.ignore_patterns('target', 'test_snapshots', 'wasm'), dirs_exist_ok=True)
@@ -58,7 +64,7 @@ def worker(number, base, jobs, results):
     for file in ('nestra/src/lib.rs', 'gate/src/lib.rs'):
         code, said = check(file, work, target)
         if code:
-            results.append((-1, file, 'the tests fail before breaking anything', said[-1500:]))
+            results.append((-1, file, 'the tests fail before breaking anything', failures(said) or said[-1500:]))
             return
     while True:
         try:
@@ -73,8 +79,7 @@ def worker(number, base, jobs, results):
             path.write_text(right.replace(before, after), encoding='utf-8', newline='\n')
             code, said = check(file, work, target)
             path.write_text(right, encoding='utf-8', newline='\n')
-            # The tests that follow one rule say more than the random ones.
-            failed = sorted(set(re.findall(r'^test test::(?:\w+::)?(\w+) \.\.\. FAILED', said, re.M)), key=lambda t: (t.startswith(('any_', 'random_')), t))
+            failed = failures(said)
             if failed:
                 verdict, detail = 'caught', f'`{failed[0]}`' + (f' and {len(failed) - 1} more' if len(failed) > 1 else '')
             elif code:
