@@ -1,0 +1,33 @@
+# Publishing
+
+## The contracts
+
+You need Rust with the `wasm32v1-none` target and the Stellar CLI 30.0.1.
+
+```sh
+sh scripts/deploy.sh testnet
+```
+
+It compiles the contracts, tests those exact files, publishes them, buys test USDC for the demo and writes the addresses in [`deployments/testnet.json`](../deployments), where the page reads them. The keys stay in the Stellar CLI's own folder.
+
+## The site
+
+`npm run build:vercel`, inside `web`, leaves the page and its three server functions in `.vercel/output`. [`vercel.json`](../vercel.json) tells Vercel to use it, so importing the repository is enough, with no settings to change.
+
+| Variable | Needed | For |
+|---|---|---|
+| `GEMINI_API_KEY` | No | Ideas made by AI in Inspire. Without it, the page shows the ideas we wrote |
+| `INSPIRE_PICTURES` | No | `on` allows AI pictures, which Google charges for |
+| `VITE_NETWORK` | No | `testnet` by default. `none` is a simulation without network |
+| `SITE_URL` | No | The address used in link previews. On Vercel it is found automatically |
+
+**Choose the address before people create accounts.** A fingerprint account belongs to the address where it was made, and does not work on another one.
+
+## Checking a published site
+
+```sh
+cd web
+SITE=https://your-site.vercel.app VITE_NETWORK=testnet npx playwright test chain agent
+```
+
+These are the same tests that run while developing: real purchases, with real test money.

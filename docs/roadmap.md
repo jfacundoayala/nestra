@@ -1,0 +1,26 @@
+# Roadmap
+
+Each stage starts only if the one before it worked. The limits we already know are in the [README](../README.md#known-limits).
+
+## Finish what is open
+
+| What | What is missing |
+|---|---|
+| Fingerprint account on real phones | Tested so far with a fingerprint simulated by the browser |
+| Inspire with real AI answers | A key in the server. Until then it shows the ideas we wrote |
+| Agents that sign on Stellar directly | Today they come in through x402 |
+| The 4% minimum saving, enforced in the code | Today it is a rule of the business |
+| A second device for the same account | Today, losing the device means losing the account |
+| A page to recover your money if our site is down | Today it takes the Stellar command line |
+
+## Stages
+
+| Stage | What we do | We go on if |
+|---|---|---|
+| **1. Pilot in Resistencia**, 30 days | Three purchases with one shop and 15 people from outside the team. They pay in pesos, outside the contract, and each step is recorded on testnet | One in three buys again, and the shop wants to continue |
+| **2. The shop runs it alone** | It publishes, marks orders as ready and gets paid without our help. Offcuts are sold for real | One shop publishes on its own |
+| **3. More ways to pay** | USDC from other networks, and pesos | One payment of each kind arrives well |
+| **4. Getting ready for real money** | External audit and legal review | No serious finding is left open |
+| **5. Growing** | More schools, materials with special cuts, more cities | |
+
+**If the pilot goes badly:** if people buy once and do not return, we try another material or a shorter wait. If purchases do not fill up, we rethink the project.

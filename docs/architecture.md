@@ -1,0 +1,111 @@
+# Architecture
+
+**The money and the rules live on Stellar. The page shows and helps, but does not decide.** If the page is down, the contract still gives everyone what is theirs.
+
+```mermaid
+flowchart LR
+    subgraph Phone
+        W[NESTRA page]
+        F[Fingerprint or face]
+    end
+    subgraph Server["Server functions"]
+        A[Door for agents]
+        I[Inspire]
+    end
+    subgraph Stellar["Stellar testnet"]
+        N[NESTRA contract]
+        G[Gate]
+        M[Mailbox, one per order]
+        D[Demo and its people]
+        U[USDC from Circle]
+    end
+    AI[Anyone's AI agent] -- x402 --> A
+    W --> F
+    W -- reads and sends --> N
+    W --> D
+    W --> I
+    A --> G
+    G --> M
+    M --> N
+    D --> N
+    N --> U
+```
+
+There is no database. Open purchases, free spots and balances are read from the contract. The browser remembers which purchase belongs to this visit.
+
+## Who decides what
+
+| Question | Page | Contract |
+|---|---|---|
+| Where each part goes on the sheet | **Decides** | Can check a finished plan |
+| Final price and who receives what | Shows it | **Decides** |
+| Who may confirm, complain or be paid | | **Decides** |
+| Deadlines | Shows them | **Enforces them** |
+
+Fitting parts is hard work and checking them is cheap. That is why they are apart. Before showing a price, the page also compares its own sums with the contract's, and stops if they differ.
+
+## The contracts
+
+| Contract | What it does | Holds money |
+|---|---|---|
+| [`nestra`](../contracts/nestra) | The purchase: price steps, shared units, refunds, complaints and payments. See [The contract](contract.md) | Yes, until the pickup |
+| [`gate`](../contracts/gate) | Tells the address of the mailbox of an x402 order, and creates it once the money is there | No |
+| [`mailbox`](../contracts/mailbox) | Takes one spot with the payment it received, or sends it back. Obeys only the order's owner | Only on the way |
+| [`demo`](../contracts/demo) | Prepares a purchase for each visitor in one operation. NESTRA gives it no privilege: there it is one more shop | Test USDC for visitors |
+| [`person`](../contracts/person) | One automatic person of the demo, such as Ana or Beto | Test USDC |
+
+**Why the demo's people are contracts.** They sign without a secret key. Nothing has to be guarded in a server, and whoever clones the repository gets a working demo without configuring anything.
+
+None of them can be replaced or upgraded after publishing. If one has a mistake, a new one is published and open purchases finish in the old one.
+
+## The page
+
+React and TypeScript, built with Vite.
+
+| Folder | What is inside | Knows about Stellar |
+|---|---|---|
+| `web/src/screens` | One file per screen | No |
+| `web/src/components` | Pieces used by several screens | No |
+| `web/src/layout` | Fitting parts on a sheet | No |
+| `web/src/purchase` | Prices, in whole numbers with 7 decimals | No |
+| `web/src/i18n` | Every text, in Spanish and English | No |
+| `web/src/stellar` | Reads, signs and sends | **Only here** |
+| `web/server` | The three server functions | Yes |
+| `web/e2e` | The demo, tested in a real browser | |
+
+Money is never a decimal number in the code. It is a `bigint` counted in the smallest unit of USDC.
+
+## Accounts
+
+| Way in | What it is |
+|---|---|
+| **Fingerprint or face** | A smart account by OpenZeppelin, opened with [Smart Account Kit](https://github.com/stellar/smart-account-kit). In the demo, one touch pays in and another confirms the pickup |
+| **Try it without an account** | A test key made in the browser, for trying the demo |
+
+Closing the purchase, taking money back and the rest of the steps need no approval, because their outcome is fixed: the money can only go to its owner.
+
+The network fee is paid by a test account that the browser creates. In a real service, a relayer would pay it.
+
+## The server
+
+Three functions, each with a single file and no state that matters.
+
+| Function | What it does | If it fails |
+|---|---|---|
+| `/api/agents` | Lists open spots and relays x402 payments. See [Agents](agents.md) | The money is in the order's mailbox, and anyone can finish the order |
+| `/api/inspire` | Asks Gemini for ideas and keeps only those whose parts fit | The page shows the ideas we wrote |
+| `/api/picture` | A concept picture of one idea. Off by default | The idea is shown without it |
+
+## What we decided, and what we left out
+
+| Decision | Why | What we left out |
+|---|---|---|
+| Everyone takes their own refund | One broken account cannot block the rest | Paying everybody back at once |
+| No administrator | Nobody can change the rules with money inside | An upgradeable contract |
+| The contract does not know about millimetres | It handles weights and amounts, so the same contract works for sheets, boxes or rolls | Fitting parts on the network |
+| No database for money or rules | Less to break and less to explain | A server of our own |
+| One mailbox per x402 order | The order cannot be changed after it is paid | One shared address with notes in each payment |
+
+## Tools
+
+Soroban SDK 30.1.0, protocol 30, Stellar CLI 30.0.1, React 19, Vite 8, TypeScript 7, Vitest and Playwright. Everything we did not write is listed in [THIRD_PARTY.md](../THIRD_PARTY.md).
