@@ -119,6 +119,7 @@ test('A16: with a fingerprint she makes her account, pays in and picks up', asyn
   await page.getByRole('button', { name: 'Hay un problema' }).click()
   await expect(page.getByText('Avisaste un problema.')).toBeVisible()
   expect((await ask(nestra, 'get', id)).shared[0].seats[2].state).toBe(1)
+  if (net().network === 'testnet') await expect(page.getByRole('link', { name: 'Devolvió la plata' })).toHaveAttribute('href', /\/testnet\/tx\/e0952cf6/)
   await page.reload()
   await page.getByRole('button', { name: 'Se resolvió: ya lo retiré' }).click()
   await expect(page.getByText('Cómo se repartieron tus 14,68')).toBeVisible()

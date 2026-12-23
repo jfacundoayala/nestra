@@ -23,6 +23,23 @@ const PROOFS: [Step, TextKey][] = [
   ['deposited', 'proofDeposited'], ['closed', 'proofClosed'], ['refunded', 'proofRefunded'], ['ready', 'proofReady'], ['reported', 'proofReported'], ['picked', 'proofPicked'],
 ]
 
+/** Nobody decides for the arbiter during a visit, so these are two decisions we made in other test purchases. */
+const DECISIONS: [TextKey, string][] = [
+  ['decidedBuyer', 'e0952cf66ebee8461315946e7eb80356462b2a26d806cd9cb75e3e65449321b8'],
+  ['decidedShop', '1665d45541b174809673ef394c07263f631242f54f6a0c313e2ed5b71fbe549c'],
+]
+
+function Decisions() {
+  const { t } = useLanguage()
+  if (network?.network !== 'testnet') return null
+  return (
+    <div className="proofs">
+      <b>{t('decisions')}</b>
+      {DECISIONS.map(([name, hash]) => <a key={hash} href={`${network!.explorer}/tx/${hash}`} target="_blank" rel="noreferrer">{t(name)} ↗</a>)}
+    </div>
+  )
+}
+
 /** Each step has its own public transaction. */
 function Proofs() {
   const { t } = useLanguage()
@@ -80,6 +97,7 @@ export function MyPurchase({ go }: { go: Go }) {
         )}
       </div>
       <WhoHolds />
+      {step === 'reported' && <Decisions />}
       <Proofs />
       <button className="small" onClick={() => go('what-if')}>{t('whatIfTitle')}</button>
       <small className="notice">{t(real ? 'onStellar' : 'notOnStellar')}.</small>
