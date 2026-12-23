@@ -1,0 +1,57 @@
+name: tests
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts/nestra
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:vercel
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env:
+          VITE_NETWORK: none
+
+  # The whole demo with real transactions, on a Stellar network of its own.
+  chain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: rustup target add wasm32v1-none
+      - uses: stellar/stellar-cli@v30.0.1
+      # It calls itself testnet, so the official x402 client works with it.
+      - run: |
+          docker run -d --name nestra-local -p 8000:8000 -e NETWORK_PASSPHRASE='Test SDF Network ; September 2015' stellar/quickstart:testing --local --enable core,rpc,lab,horizon,friendbot
+          for i in $(seq 90); do curl -s -X POST localhost:8000/rpc -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' | grep -q healthy && curl -s localhost:8000/friendbot | grep -qi 'addr\|status' && exit 0; sleep 2; done; exit 1
+      - run: sh scripts/deploy.sh local # builds, tests and publishes the contracts
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run e2e
+        working-directory: web
+        env:
+          VITE_NETWORK: local
