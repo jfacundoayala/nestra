@@ -227,7 +227,7 @@ sh contracts/build.sh                             # Rust, wasm32v1-none and Stel
 (cd contracts/demo && cargo test --locked)        # 8 pass
 (cd contracts/gate && cargo test --locked)        # 9 pass
 (cd contracts/permit && cargo test --locked)      # 16 pass
-(cd web && npm test)                              # 145 pass
+(cd web && npm test)                              # 163 pass
 (cd web && npx playwright install chromium)       # the first time
 (cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 14 pass, the simulated demo in a browser
 ```

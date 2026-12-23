@@ -13,6 +13,8 @@ export interface Idea {
   versions: Piece[][]
   /** Its picture, already finished: public/ideas/<slug>-<material>.webp (scripts/idea_pictures.py). */
   slug?: string
+  /** It takes no part out of the sheet, but something has to be cut all the same. */
+  cuts?: true
   steps?: [string[], string[]]
   /** The AI thought of it, not us. */
   ai?: boolean
@@ -26,6 +28,8 @@ interface Written extends Omit<Idea, 'versions'> {
   purposes: Purpose[]
   /** What people call it, in both languages and without accents. A part of a word is enough. */
   words: string
+  /** What people keep in it. It counts only when they do not ask for that very thing. */
+  holds?: string
   /** Without it, every material will do except paper, which has its own ideas. */
   only?: string[]
   /** `mm` is the thickness: the parts that go between others are that much shorter. */
@@ -50,7 +54,7 @@ export const WRITTEN: Written[] = [
     versions: () => [6, 4, 2].map((count) => [one(90, 90, count)]),
   },
   {
-    slug: 'organizer', only: THIN, purposes: ['study', 'home', 'gift'], words: 'organiza escritorio oficina office lapic portalapic birome utiles orden desk pencil pen stationery tidy',
+    slug: 'organizer', only: THIN, purposes: ['study', 'home', 'gift'], words: 'organiza escritorio oficina office lapic portalapic birome utiles orden desk pencil pen stationery tidy', holds: 'cuaderno libreta agenda apunte notebook notepad journal planner',
     title: ['Organizador de escritorio', 'Desk organiser'], how: ['Lápices de un lado y cuadernos del otro.', 'Pencils on one side and notebooks on the other.'],
     steps: [['Corta la base, el fondo, el frente y los tres lados cortos.', 'Prueba todo sin pegar.', 'Pega primero el fondo, después los lados y al final el frente.'], ['Cut the base, the back, the front and the three short sides.', 'Try it all without glue.', 'Glue the back first, then the sides and the front last.']],
     versions: (mm) => [[200, 100, 100, 50], [140, 80, 80, 40]].map(([w, d, back, low]) => [one(w!, d!), one(w!, back!), one(w!, low!), one(d! - 2 * mm, low!, 3)]),
@@ -136,11 +140,11 @@ export const WRITTEN: Written[] = [
   {
     slug: 'notebook', only: SHEETS, purposes: ['study', 'gift', 'sell'], words: 'cuaderno libreta anotador agenda apunte notebook notepad journal planner',
     title: ['Cuaderno cosido', 'Sewn notebook'], how: ['Diez hojas dobladas al medio y una tapa de color.', 'Ten sheets folded in half and a coloured cover.'],
-    steps: [['Dobla las hojas al medio, todas juntas.', 'Haz cinco agujeros en el doblez y cóselos con hilo.', 'Recorta el borde para que quede parejo.'], ['Fold the sheets in half, all together.', 'Make five holes along the fold and sew them with thread.', 'Trim the edge so that it is even.']],
+    steps: [['Pon una hoja de color debajo de las diez: es la tapa.', 'Dóblalas al medio, todas juntas.', 'Haz cinco agujeros en el doblez y cóselos con hilo.'], ['Put a coloured sheet under the ten: that is the cover.', 'Fold them in half, all together.', 'Make five holes along the fold and sew them with thread.']],
     versions: () => [],
   },
   {
-    slug: 'templates', only: SHEETS, purposes: ['study', 'sell'], words: 'plantilla molde patron template pattern stencil',
+    slug: 'templates', only: SHEETS, cuts: true, purposes: ['study', 'sell'], words: 'plantilla molde patron template pattern stencil',
     title: ['Plantillas para cortar', 'Cutting templates'], how: ['Dibuja las partes en papel antes de tocar la placa: entran más y sobra menos.', 'Draw the parts on paper before you touch the sheet: more fit and less is left over.'],
     steps: [['Dibuja o imprime cada parte a tamaño real.', 'Ponlas sobre la placa lo más juntas que puedas.', 'Sujétalas con cinta y corta por la línea.'], ['Draw or print each part at its real size.', 'Lay them on the sheet as close together as you can.', 'Hold them with tape and cut along the line.']],
     versions: () => [],
@@ -148,13 +152,13 @@ export const WRITTEN: Written[] = [
   {
     slug: 'envelopes', only: SHEETS, purposes: ['gift', 'sell'], words: 'sobres carta invitacion envelope letter invitation',
     title: ['Sobres', 'Envelopes'], how: ['Una hoja por sobre, solo con dobleces y pegamento.', 'One sheet for each, with nothing but folds and glue.'],
-    steps: [['Dobla los dos costados hacia el centro.', 'Dobla la parte de abajo y pégala sobre los costados.', 'Dobla la de arriba: es la tapa.'], ['Fold both sides towards the middle.', 'Fold the bottom up and glue it over the sides.', 'Fold the top down: that is the flap.']],
+    steps: [['Dobla los dos costados hacia el centro.', 'Dobla la parte de abajo y pégala sobre los costados.', 'Dobla las dos esquinas de arriba en punta y baja esa punta: es la tapa.'], ['Fold both sides towards the middle.', 'Fold the bottom up and glue it over the sides.', 'Fold the two top corners to a point and bring that point down: that is the flap.']],
     versions: () => [],
   },
   {
     slug: 'folded-box', only: SHEETS, purposes: ['gift', 'home', 'play'], words: 'caja cajita origami papiroflexia box folded',
     title: ['Cajita doblada', 'Folded box'], how: ['Un cuadrado de papel que se dobla, sin pegamento.', 'A square of paper that you fold, without glue.'],
-    steps: [['Corta el cuadrado y marca las dos diagonales.', 'Lleva las cuatro puntas al centro y dobla cada lado otra vez hasta el centro.', 'Abre dos puntas, levanta los costados y vuelve a meter las puntas.'], ['Cut the square and crease both diagonals.', 'Bring the four corners to the middle and fold each side to the middle again.', 'Open two corners, lift the sides and tuck the corners back in.']],
+    steps: [['Corta el cuadrado, marca las dos diagonales y lleva las cuatro puntas al centro.', 'Dobla cada lado hasta el centro, marca bien y desdóblalo.', 'Abre dos puntas opuestas, levanta los otros dos costados y dobla las puntas hacia adentro, hasta el centro.'], ['Cut the square, crease both diagonals and bring the four corners to the middle.', 'Fold each side to the middle, crease it well and unfold it.', 'Open two opposite corners, lift the other two sides and fold the corners over them, back to the middle.']],
     versions: () => [[one(190, 190)], [one(150, 150)]],
   },
   {
@@ -205,7 +209,7 @@ const joined = (pieces: Piece[]) => pieces.reduce<Piece[]>((list, piece) => {
   return same ? list.map((other) => (other === same ? { ...same, count: same.count + piece.count } : other)) : [...list, piece]
 }, [])
 /** One of ours, for this material. */
-export const forMaterial = ({ slug, title, how, steps, versions }: Written, material: string): Idea => ({ slug, title, how, steps, versions: versions(thickness(material)).map(joined) })
+export const forMaterial = ({ slug, title, how, steps, cuts, versions }: Written, material: string): Idea => ({ slug, title, how, steps, cuts, versions: versions(thickness(material)).map(joined) })
 
 /** What the AI answers, or what our server passes on. Anything with another shape is left out. */
 export function readIdeas(answer: unknown): Idea[] {
@@ -230,10 +234,12 @@ export function pictureFile({ slug }: Idea, material: string): string | undefine
 
 export interface Proposal { idea: Idea; pieces: Piece[]; placed: Placed[] }
 
+/** Narrower than this it is a strip, and there is nothing to paint or to show on it. */
+const LEAST = 40
 /** The biggest version whose parts really fit in this sheet (rule I1). */
 export function fitIn(idea: Idea, sheet: Size, noCuts: boolean): Proposal | undefined {
-  if (!idea.versions.length) return { idea, pieces: [], placed: [] }
-  if (noCuts) return
+  if (noCuts && (idea.versions.length || idea.cuts)) return
+  if (!idea.versions.length) return Math.min(sheet.w, sheet.h) < LEAST ? undefined : { idea, pieces: [], placed: [] }
   for (const pieces of idea.versions) {
     const placed = pack(pieces, true, sheet)
     if (placed) return { idea, pieces, placed }
@@ -252,10 +258,20 @@ export function examples(material: string, sheet: Size, most: number): Proposal[
   return found
 }
 
+const list = (names: string[], and: string) => names.join(', ').replace(/, ([^,]*)$/, ` ${and} $1`)
+/** What it is for. In a small piece, only what they see: nothing is promised that does not fit. */
+export function goodFor(material: string, shown: Proposal[]): Both {
+  const { good, first } = USES[material]!
+  if (first.slice(0, 3).every((slug, i) => shown[i]?.idea.slug === slug)) return good
+  if (!shown.length) return ['Es muy angosta para nuestras ideas.', 'It is too narrow for our ideas.']
+  const [es, en] = ([0, 1] as const).map((n) => shown.map(({ idea }) => idea.title[n].toLowerCase()))
+  return [`Alcanza para: ${list(es!, 'y')}.`, `Enough for: ${list(en!, 'and')}.`]
+}
+
 /** The smallest sheet its smallest version needs, in steps of 10 mm. */
 export function needs(idea: Idea): Size | undefined {
   const pieces = idea.versions.at(-1)
-  if (!pieces) return
+  if (!pieces) return { w: LEAST, h: LEAST }
   let best: Size | undefined
   for (let w = 100; w <= 700; w += 10)
     for (let h = Math.ceil(w / 20) * 10; h <= w; h += 10) // no longer than twice its width, like the sheets people have

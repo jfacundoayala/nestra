@@ -1,6 +1,6 @@
 import { fitIn, PURPOSES, readIdeas, SLUGS, type Idea, type Purpose } from '../src/data/ideas'
 import { answer as written, clean, LONGEST, notSafe } from '../src/data/wish'
-import { MATERIALS, PAPER } from '../src/data/offers'
+import { isMaterial, nameForAi } from '../src/data/offers'
 import { GAP } from '../src/layout/pack'
 import { gemini, hasKey, hasPictures, json, limit, sealed } from './gemini'
 
@@ -49,12 +49,11 @@ Only things that are safe to make at home. Nothing that touches food, holds a pe
 const FOR: Record<Purpose, string> = { study: 'college work', gift: 'a gift', home: 'the home', sell: 'a small business or a market stall', play: 'playing, over 3 years old' }
 
 export async function askGemini({ material, w, h, noCuts, purpose, question }: Question, ai = gemini()): Promise<unknown> {
-  const name = material === PAPER ? 'A4 printer paper, as many sheets as needed' : MATERIALS.find((m) => m.id === material)!.name[1]
   const answer = await ai.interactions.create({
     model: MODEL,
     store: false,
     system_instruction: SYSTEM,
-    input: `Material: ${name}. Piece: ${w} × ${h} mm.${noCuts ? ' They cannot cut it: use it whole and leave "pieces" empty.' : ''}${purpose ? ` It is for ${FOR[purpose]}.` : ''}${question ? ` What they want: ${JSON.stringify(question)}` : ''}`,
+    input: `Material: ${nameForAi(material)}. Piece: ${w} × ${h} mm.${noCuts ? ' They cannot cut it: use it whole and leave "pieces" empty.' : ''}${purpose ? ` It is for ${FOR[purpose]}.` : ''}${question ? ` What they want: ${JSON.stringify(question)}` : ''}`,
     generation_config: { thinking_level: 'low', max_output_tokens: 8000 },
     response_format: { type: 'text', mime_type: 'application/json', schema: SCHEMA },
   }, { timeout_ms: 25_000, retries: { strategy: 'none' } })
@@ -66,7 +65,7 @@ function readQuestion(body: string): Question | undefined {
   try {
     const { material, w, h, noCuts, purpose, question } = JSON.parse(body)
     const size = (n: unknown) => Number.isInteger(n) && (n as number) >= 20 && (n as number) <= 5000
-    if ((material !== PAPER && !MATERIALS.some((m) => m.id === material)) || !size(w) || !size(h) || typeof noCuts !== 'boolean') return
+    if (!isMaterial(material) || !size(w) || !size(h) || typeof noCuts !== 'boolean') return
     if (purpose !== undefined && !PURPOSES.includes(purpose)) return
     // The only free text. Cleaned here too, because the page is not the only one that can ask (rule I4).
     if (question !== undefined && (typeof question !== 'string' || question.length > LONGEST)) return

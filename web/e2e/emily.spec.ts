@@ -118,6 +118,13 @@ test('A21: every material in the market shows, in small, what it is for and what
     await expect(page.getByTestId('idea')).toHaveCount(3) // for that same material, without asking again
     await expect(page.locator('.inspire')).toContainText(name)
   }
+  // A material that paper cannot be, and a saved link to a post that was taken down: both have an answer.
+  await page.goto('/#/inspire/reams')
+  await page.getByLabel('¿Qué tienes en mente? (opcional)').fill('posavasos')
+  await page.getByRole('button', { name: 'Ver ideas' }).click()
+  await expect(page.getByTestId('note')).toContainText('va mejor en MDF')
+  await page.goto('/#/inspire/own-1')
+  await expect(page.getByText('Esa publicación ya no está.')).toBeVisible()
 })
 
 const ideas = (...pieces: { w: number; h: number; count: number }[][]) =>

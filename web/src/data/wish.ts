@@ -1,4 +1,5 @@
 import type { Size } from '../layout/pack'
+import { MATERIALS, PAPER } from './offers'
 import { fitIn, forMaterial, needs, suits, WRITTEN, type Idea, type Proposal, type Purpose } from './ideas'
 
 type Unsafe = 'weight' | 'food' | 'heat' | 'baby'
@@ -51,15 +52,24 @@ const WHOLE = /sin (hacer )?cort|no (puedo|quiero|se) cort|(no|without) cut/
  * appears if its parts really fit (rule I1), and what cannot be made is said.
  */
 export function answer(material: string, sheet: Size, noCuts: boolean, { purpose, question = '' }: Wish = {}, first: Idea[] = []): Answer {
-  const words = wordsOf(question)
+  // "Un sobre" is an envelope; "sobre la mesa" is only where it goes.
+  const said = plain(question).replace(/\b(un|el|mi|cada) sobre\b/g, '$1 sobres')
+  const words = wordsOf(said)
   // "Something for the table" is not a table.
-  const things = wordsOf(plain(question).replace(/\b(para|en|sobre|for|on|in)\s+((el|la|los|las|mi|mis|un|una|the|my|a)\s+)?\w+/g, ' '))
-  const whole = noCuts || WHOLE.test(plain(question))
+  const things = wordsOf(said.replace(/\b(para|en|sobre|for|on|in)\s+((el|la|los|las|mi|mis|un|una|the|my|a)\s+)?\w+/g, ' '))
+  const whole = noCuts || WHOLE.test(said)
   // "Phone stand" is closer to the stand for the phone than to any other stand.
-  const most = Math.max(...WRITTEN.map((idea) => hits(words, idea.words)))
-  const wanted = most ? WRITTEN.filter((idea) => hits(words, idea.words) === most) : []
+  const closest = (ideas: typeof WRITTEN) => {
+    const most = Math.max(...ideas.map((idea) => hits(words, idea.words)))
+    return most ? ideas.filter((idea) => hits(words, idea.words) === most) : []
+  }
+  // Paper and boards have different ideas. First, what this material can be: on a board, a box for letters is a box.
+  const alike = WRITTEN.filter((idea) => suits(idea, PAPER) === (material === PAPER))
+  const keeps = alike.filter(({ holds = '' }) => has(words, holds) && !has(things, holds))
+  const wanted = [closest(alike), keeps, closest(WRITTEN)].find((ideas) => ideas.length) ?? []
   const purposes = (Object.keys(FOR) as Purpose[]).filter((one) => one === purpose || has(words, FOR[one]))
-  const score = (idea: (typeof WRITTEN)[number]) => (wanted.includes(idea) ? 2 : 0) + (idea.purposes.some((one) => purposes.includes(one)) ? 1 : 0)
+  // In "a box for letters", the box goes before the letters.
+  const score = (idea: (typeof WRITTEN)[number]) => (wanted.includes(idea) ? (has(things, idea.words) ? 2.5 : 2) : 0) + (idea.purposes.some((one) => purposes.includes(one)) ? 1 : 0)
   const fitting = WRITTEN.filter((idea) => suits(idea, material))
     .map((idea) => ({ points: score(idea), found: fitIn(forMaterial(idea, material), sheet, whole) }))
     .filter((one): one is { points: number; found: Proposal } => !!one.found)
@@ -72,8 +82,9 @@ export function answer(material: string, sheet: Size, noCuts: boolean, { purpose
 
   function noteFor(): Note | undefined {
     const named = WRITTEN.some((idea) => has(things, idea.words))
-    const unsafe = NOT_SAFE.find(([why, list]) => (why === 'weight' || why === 'heat' ? !named && has(things, list) : !wanted.length && has(words, list)))
+    const unsafe = NOT_SAFE.find(([why, list]) => (why === 'weight' || why === 'heat' ? !named && has(things, list) : wanted.every(({ slug }) => slug === 'templates') && has(words, list)))
     if (unsafe) return { why: unsafe[0] }
+    if (!fitting.length && !wanted.length) return whyNot(WRITTEN.find((idea) => suits(idea, material) && !idea.versions(0).length)!)
     if (wanted.length) return best ? undefined : whyNot(wanted.find((idea) => suits(idea, material)) ?? wanted[0]!)
     if (has(words, PRICE)) return { why: 'price' }
     if (purposes.length) return best ? undefined : whyNot(WRITTEN.find((idea) => score(idea) && suits(idea, material))!)
@@ -82,8 +93,8 @@ export function answer(material: string, sheet: Size, noCuts: boolean, { purpose
 
   function whyNot(written: (typeof WRITTEN)[number]): Note {
     const idea = forMaterial(written, material)
-    if (!suits(written, material)) return { why: 'material', idea, materials: written.only! }
-    return whole ? { why: 'cuts', idea } : { why: 'small', idea, size: needs(idea)! }
+    if (!suits(written, material)) return { why: 'material', idea, materials: written.only ?? MATERIALS.map((m) => m.id) }
+    return whole && (idea.versions.length || idea.cuts) ? { why: 'cuts', idea } : { why: 'small', idea, size: needs(idea)! }
   }
 }
 /** Words that ask for nothing in particular: "¿qué puedo hacer con esto?" */

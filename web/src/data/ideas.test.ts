@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { examples, fitIn, forMaterial, needs, pictureFile, suits, TOOLS, USES, WRITTEN } from './ideas'
+import { examples, fitIn, forMaterial, goodFor, needs, pictureFile, suits, TOOLS, USES, WRITTEN } from './ideas'
 import { allOffers, MATERIALS, PAPER, pieceOf } from './offers'
 import { answer } from './wish'
 
@@ -74,4 +74,15 @@ test('paper has its own ideas, and the ones for boards are not for paper', () =>
   expect(ideas(PAPER).map((idea) => idea.slug)).toEqual(['notebook', 'templates', 'envelopes', 'folded-box', 'pennants'])
   expect(answer('mdf', { w: 300, h: 200 }, false, { question: 'un cuaderno cosido' }).note).toMatchObject({ why: 'material', materials: [PAPER] })
   expect(answer(PAPER, { w: 210, h: 297 }, false, { question: 'una cajita' }).proposals[0]!.idea.slug).toBe('folded-box')
+  // A template is drawn on a whole sheet, but it is for cutting.
+  expect(answer(PAPER, { w: 210, h: 297 }, true).proposals.map(({ idea }) => idea.slug)).toEqual(['notebook', 'envelopes'])
+})
+
+test('I8: a small piece only promises what fits in it', () => {
+  const text = (material: string, size: { w: number; h: number }) => goodFor(material, examples(material, size, 3))
+  expect(text('eucalyptus', { w: 300, h: 200 })).toEqual(USES.eucalyptus!.good)
+  expect(text('eucalyptus', { w: 60, h: 40 })[0]).toMatch(/^Alcanza para: cartel pintado, .+ y .+\.$/)
+  expect(examples('mdf', { w: 5000, h: 10 }, 3)).toEqual([])
+  expect(text('mdf', { w: 5000, h: 10 })[1]).toBe('It is too narrow for our ideas.')
+  expect(answer('mdf', { w: 5000, h: 10 }, false).note).toMatchObject({ why: 'small', size: { w: 40, h: 40 } })
 })

@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { MATERIALS, PAPER } from './offers'
 import { answer, clean } from './wish'
 
 const BIG = { w: 600, h: 400 }
@@ -62,6 +63,33 @@ test('what does not fit says which size it needs, and what can be made instead',
   expect(answer('mdf', BIG, true, { question: 'una caja' }).note).toMatchObject({ why: 'cuts' })
   expect(answer('mdf', BIG, false, { question: 'una caja sin cortar' }).note).toMatchObject({ why: 'cuts' })
   expect(answer('mdf', { w: 60, h: 60 }, false, { purpose: 'play' }).note).toMatchObject({ why: 'small', idea: { slug: 'tangram' } })
+})
+
+test.each([
+  ['caja para cartas e invitaciones', 'box'], ['un organizador para mis cuadernos y apuntes', 'organizer'], ['algo para mis cuadernos', 'organizer'],
+  ['something for my notebooks', 'organizer'], ['un cuaderno', 'material'], ['a notebook', 'material'], ['un molde para galletas', 'food'],
+])('on a board, what paper can be does not get in the way: %s: %s', (question, why) => {
+  expect(ask(question)).toBe(why)
+})
+
+test.each([
+  ['un sobre', 'envelopes'], ['un sobre para un regalo', 'envelopes'], ['a letter', 'envelopes'], ['una caja para cartas', 'folded-box'], ['plantilla para una maqueta de edificio', 'templates'],
+  ['un molde para galletas', 'food'], ['cookie stencil', 'food'], ['posavasos', 'material'], ['a tangram', 'material'],
+])('on paper: %s: %s', (question, why) => {
+  expect(ask(question, { w: 210, h: 297 }, PAPER)).toBe(why)
+})
+
+test('whatever is asked for, of any material, has an answer', () => {
+  const said = ['posavasos', 'maqueta', 'cartel', 'tangram', 'cuadro', 'una caja', 'un reloj', 'sujetalibros', 'un cuaderno', 'un sobre', 'guirnalda', 'plantilla', 'una silla', 'xyzw', '']
+  for (const material of [...MATERIALS.map((m) => m.id), PAPER])
+    for (const size of [{ w: 20, h: 20 }, { w: 60, h: 40 }, { w: 210, h: 297 }, { w: 5000, h: 10 }])
+      for (const noCuts of [false, true])
+        for (const question of said) {
+          const { proposals, note } = answer(material, size, noCuts, { question })
+          expect(proposals.length > 0 || !!note, `${material} ${size.w} ${question}`).toBe(true)
+          if (note?.why === 'material') expect(note.materials.length).toBeGreaterThan(0)
+          if (note?.why === 'small') expect(note.size.w).toBeGreaterThan(0)
+        }
 })
 
 test('a purpose puts its ideas first', () => {

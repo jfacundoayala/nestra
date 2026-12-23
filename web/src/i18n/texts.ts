@@ -331,6 +331,7 @@ export const TEXTS = {
   simulateHold: ['Simular reserva', 'Simulate a reservation'],
   held: ['Reserva simulada', 'Simulated reservation'],
   cancelHold: ['Cancelar reserva', 'Cancel reservation'],
+  postGone: ['Esa publicación ya no está.', 'That post is no longer there.'],
   usesTitle: ['Qué puedes hacer con esto', 'What you can make with it'],
   usesNote: ['Imágenes 3D de ejemplo. Toca una para ver los cortes y los pasos.', '3D example pictures. Tap one for the cuts and the steps.'],
   usesMore: ['Más ideas con Inspire ✦', 'More ideas with Inspire ✦'],

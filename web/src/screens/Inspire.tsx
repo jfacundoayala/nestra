@@ -23,6 +23,13 @@ export function Inspire({ from, go }: { from?: string; go: Go }) {
   const offer = published.find((o) => o.id === chosen) ?? published[0]!
   const typed = { material, size }
   const ready = size.w > 0 && size.h > 0
+  // A saved link to a post its owner has taken down.
+  if (from && !published.some((o) => o.id === from)) return (
+    <Page title={t('inspirePage')} back={() => go('explore')}>
+      <p>{t('postGone')}</p>
+      <button className="cta" onClick={() => go('explore')}>{t('inspireOther')}</button>
+    </Page>
+  )
   return (
     <Page title={t('inspirePage')} back={() => go(from ? pageOf(offer) : 'home')}>
       <p>{t('inspireLead')}</p>

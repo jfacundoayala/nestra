@@ -1,4 +1,4 @@
-import { MATERIALS } from '../src/data/offers'
+import { isMaterial, nameForAi } from '../src/data/offers'
 import { gemini, hasPictures, isSealed, json, limit } from './gemini'
 
 /** The picture of one idea, only when somebody asks to see it (rule I5). */
@@ -11,11 +11,10 @@ interface Wanted { material: string; title: string; how: string }
 type Draw = (wanted: Wanted) => Promise<Picture>
 
 export async function draw({ material, title, how }: Wanted, ai = gemini()): Promise<Picture> {
-  const name = MATERIALS.find((m) => m.id === material)!.name[1]
   const answer = await ai.interactions.create({
     model: MODEL,
     store: false,
-    input: `A realistic photo of a small handmade object, finished and in use on a plain table, in daylight. Object: ${title}. How it is made: ${how} Material: ${name}; show its real colour, thickness and edges. No people, no text, no logos.`,
+    input: `A realistic photo of a small handmade object, finished and in use on a plain table, in daylight. Object: ${title}. How it is made: ${how} Material: ${nameForAi(material)}; show its real colour, thickness and edges. No people, no text, no logos.`,
     response_format: { type: 'image', mime_type: 'image/jpeg', aspect_ratio: '4:3', image_size: '1K' },
   }, { timeout_ms: 50_000, retries: { strategy: 'none' } })
   const picture = answer.output_image
@@ -34,7 +33,7 @@ export async function handle(request: Request, paint: Draw | undefined = hasPict
   const query = new URL(request.url).searchParams
   const [material, title, how, given] = ['material', 'title', 'how', 'seal'].map((name) => query.get(name) ?? '') as [string, string, string, string]
   if (!paint) return json(503, { error: 'Pictures are off in this server' })
-  if (!MATERIALS.some((m) => m.id === material) || !isSealed(material, title, how, given)) return json(403, { error: 'Only for ideas of NESTRA Inspire' })
+  if (!isMaterial(material) || !isSealed(material, title, how, given)) return json(403, { error: 'Only for ideas of NESTRA Inspire' })
   let picture = known.get(given)
   if (!picture) {
     if (!mayAsk(request)) return json(429, { error: 'No more pictures today' })

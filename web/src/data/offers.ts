@@ -12,6 +12,9 @@ export const MATERIALS = [
 /** The paper of the group of reams. It is sold by the ream and nobody cuts it with others, so it is not one of the materials to post. */
 export const PAPER = 'reams'
 const A4 = { w: 210, h: 297 }
+export const isMaterial = (id: unknown) => id === PAPER || MATERIALS.some((m) => m.id === id)
+/** For the AI, that reads English. */
+export const nameForAi = (id: string) => (id === PAPER ? 'A4 printer paper, as many sheets as needed' : MATERIALS.find((m) => m.id === id)!.name[1])
 
 export type Look = 'sheet' | 'wood' | 'paper' | 'dark' | 'acrylic'
 export type Kind = 'spot' | 'group' | 'offcut'

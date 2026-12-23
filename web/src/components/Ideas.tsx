@@ -65,7 +65,7 @@ export function Ideas({ material: id, size, title = 'inspireTitle', open, next, 
               idea: 'idea' in note ? pick(note.idea.title) : '',
               size: 'size' in note ? sizeText(note.size) : '',
               materials: 'materials' in note ? note.materials.map(name).join(', ') : '',
-            })} <b>{t('inspireCanDo')}</b></span>
+            })}{shown.length > 0 && <> <b>{t('inspireCanDo')}</b></>}</span>
             {(note.why === 'small' || note.why === 'material') && <button className="small" onClick={() => go('explore')}>{t('inspireOther')}</button>}
           </div>
         )}
@@ -106,7 +106,7 @@ export function IdeaCard({ idea, pieces, placed, material, size, delay = 0 }: Pr
       <span>{pick(idea.how)}</span>
       <div className="cuts">
         <SheetPlan placed={placed} sheet={size} material={material} tall={84} label={() => ''} />
-        <small>{pieces.length ? <>{pieces.map((p) => `${p.count} × ${sizeText(p)}`).join(', ')}. {t('inspireUses', { n: `${used}` })}</> : t(material === PAPER ? 'noCuts' : 'inspireWhole')}</small>
+        <small>{pieces.length ? <>{pieces.map((p) => `${p.count} × ${sizeText(p)}`).join(', ')}. {t('inspireUses', { n: `${used}` })}</> : !idea.cuts && t(material === PAPER ? 'noCuts' : 'inspireWhole')}</small>
       </div>
       {idea.steps && (
         <details>
