@@ -1,6 +1,6 @@
 #![no_std]
 //! The stage of the NESTRA demo. It plays everyone except the visitor, who is
-//! Caro, and sets up a new purchase for each visit in a single transaction.
+//! Emily, and sets up a new purchase for each visit in a single transaction.
 //!
 //! It has no privilege in the NESTRA contract: there it is one more shop. The
 //! numbers are the official example (docs/project.md, section 4).
@@ -16,10 +16,10 @@ use soroban_sdk::{
 const DAY: u32 = 17_280;
 const DAY_SECS: u64 = 86_400;
 const CENT: i128 = 100_000;
-/// What Caro puts in, and the money each visitor gets.
-pub const CARO_DEPOSIT: i128 = 20_00 * CENT;
-const ANA_DEPOSIT: i128 = 58_00 * CENT;
-const BETO_DEPOSIT: i128 = 32_00 * CENT;
+/// What Emily puts in, and the money each visitor gets.
+pub const EMILY_DEPOSIT: i128 = 20_00 * CENT;
+const SARAH_DEPOSIT: i128 = 58_00 * CENT;
+const MIKE_DEPOSIT: i128 = 32_00 * CENT;
 /// Most the two whole-sheet buyers accept per sheet: the first tier, 42 + 4 %.
 const SHEET_LIMIT: i128 = 43_68 * CENT;
 /// Deadlines for the scenes about something going wrong, so nobody waits.
@@ -27,8 +27,8 @@ const SHORT: u64 = 5;
 
 /// Order of the cast in storage.
 const WORKSHOP: u32 = 0;
-const ANA: u32 = 1;
-const BETO: u32 = 2;
+const SARAH: u32 = 1;
+const MIKE: u32 = 2;
 const SIGN_SHOP: u32 = 3;
 const MAKER: u32 = 4;
 const CAST: u32 = 5;
@@ -56,9 +56,9 @@ pub trait PersonCalls {
 #[contracttype]
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 pub enum Scene {
-    /// One place is left, and it is Caro's size.
+    /// One place is left, and it is Emily's size.
     LastSpot,
-    /// Caro is in and the purchase closed, but the shop never delivers.
+    /// Emily is in and the purchase closed, but the shop never delivers.
     NoDelivery,
     /// Nobody takes the last place and the time runs out.
     NobodyCame,
@@ -129,7 +129,7 @@ impl Demo {
         let s = stage(&env);
         let nestra = NestraClient::new(&env, &s.nestra);
         StellarAssetClient::new(&env, &s.token).trust(&visitor);
-        s.give(&env, &visitor, CARO_DEPOSIT);
+        s.give(&env, &visitor, EMILY_DEPOSIT);
 
         let (open, delivery) = if scene == Scene::LastSpot { (29 * DAY_SECS, 7 * DAY_SECS) } else { (SHORT, SHORT) };
         let tiers = vec![&env, Tier { min_qty: 3, unit_price: 42_00 * CENT }, Tier { min_qty: 5, unit_price: 39_00 * CENT }];
@@ -140,13 +140,13 @@ impl Demo {
         let seat = |weight: u32, cents: i128| SeatPlan { reserved: None, weight, work: cents * CENT };
         let seats = vec![&env, seat(60, 19_80), seat(24, 11_32), seat(16, 7_88)];
         s.act(&env, WORKSHOP, Symbol::new(&env, "open_shared"), (id, seats).into_val(&env), 0);
-        s.take(&env, id, ANA, 0, ANA_DEPOSIT);
-        s.take(&env, id, BETO, 1, BETO_DEPOSIT);
+        s.take(&env, id, SARAH, 0, SARAH_DEPOSIT);
+        s.take(&env, id, MIKE, 1, MIKE_DEPOSIT);
         s.join(&env, id, SIGN_SHOP);
         s.join(&env, id, MAKER);
 
         if scene == Scene::NoDelivery {
-            env.invoke_contract::<()>(&s.nestra, &symbol_short!("take"), (id, 0u32, 2u32, visitor.clone(), CARO_DEPOSIT).into_val(&env));
+            env.invoke_contract::<()>(&s.nestra, &symbol_short!("take"), (id, 0u32, 2u32, visitor.clone(), EMILY_DEPOSIT).into_val(&env));
             nestra.settle(&id);
         }
         Prepared { visitor, id, scene }.publish(&env);
@@ -161,7 +161,7 @@ impl Demo {
     /// The other four take their change back and confirm they got their goods.
     pub fn finish(env: Env, id: u32) {
         let s = stage(&env);
-        for who in ANA..CAST {
+        for who in SARAH..CAST {
             // Anyone can send them their change earlier; then there is none left.
             let _ = NestraClient::new(&env, &s.nestra).try_claim(&id, &s.person(who));
             s.act(&env, who, symbol_short!("confirm"), (id, s.person(who)).into_val(&env), 0);

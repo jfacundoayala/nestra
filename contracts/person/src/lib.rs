@@ -1,5 +1,5 @@
 #![no_std]
-//! One automatic person of the NESTRA demo (Ana, Beto, the sign shop...).
+//! One automatic person of the NESTRA demo (Sarah, Mike, the sign shop...).
 //! It does only what the demo contract that created it says. Test money only.
 use soroban_sdk::{
     auth::{ContractContext, InvokerContractAuthEntry, SubContractInvocation},

@@ -584,29 +584,29 @@ fn plan(e: &Env, list: &[(u32, i128)]) -> Vec<SeatPlan> {
     for (weight, work) in list { v.push_back(SeatPlan { reserved: None, weight: *weight, work: *work }); }
     v
 }
-/// Ana 60 %, Beto 24 %, Caro 16 % of the sheet. Workshop: 18 of preparation by
+/// Sarah 60 %, Mike 24 %, Emily 16 % of the sheet. Workshop: 18 of preparation by
 /// the same weights, plus 9, 7 and 5 of cutting.
 fn demo_plan(e: &Env) -> Vec<SeatPlan> { plan(e, &[(60, 198_000_000), (24, 113_200_000), (16, 78_800_000)]) }
-/// The demo up to the moment before Caro: two orders of 2 and two places taken.
-fn before_caro(s: &S) -> (u32, [Address; 5]) {
+/// The demo up to the moment before Emily: two orders of 2 and two places taken.
+fn before_emily(s: &S) -> (u32, [Address; 5]) {
     let (t, id) = (&s.t, s.id);
     let (sign, maker) = (t.join(id, 2, 50), t.join(id, 2, 50));
     let sh = t.c.open_shared(&id, &demo_plan(&t.env));
-    let (ana, beto, caro) = (t.buyer(), t.buyer(), t.buyer());
-    t.c.take(&id, &sh, &0, &ana, &(60*U)); t.c.take(&id, &sh, &1, &beto, &(34*U));
-    (sh, [sign, maker, ana, beto, caro])
+    let (sarah, mike, emily) = (t.buyer(), t.buyer(), t.buyer());
+    t.c.take(&id, &sh, &0, &sarah, &(60*U)); t.c.take(&id, &sh, &1, &mike, &(34*U));
+    (sh, [sign, maker, sarah, mike, emily])
 }
 
 /// The numbers of the demo, to the last decimal (docs/project.md, section 4).
 #[test]
 fn the_last_place_completes_the_sheet_and_lowers_everyones_price() {
     let s = shared_with(400, 400, 10); let (t, id) = (&s.t, s.id);
-    let (sh, all) = before_caro(&s); let caro = &all[4];
+    let (sh, all) = before_emily(&s); let emily = &all[4];
     assert_eq!(t.c.quote(&id), Some(436_800_000));      // 4 units: 42 + 4 %
-    t.c.take(&id, &sh, &2, caro, &(20*U));
+    t.c.take(&id, &sh, &2, emily, &(20*U));
     assert_eq!(t.c.quote(&id), Some(405_600_000));      // the sheet counts: 39 + 4 %
     t.end(); assert_eq!(t.c.settle(&id), Status::Settled(39*U));
-    assert_eq!(t.c.claim(&id, caro), 53_152_000);       // 20 - 14.6848
+    assert_eq!(t.c.claim(&id, emily), 53_152_000);       // 20 - 14.6848
     t.c.deliver(&id);
     for b in &all { let _ = t.c.try_claim(&id, b); t.c.confirm(&id, b); }
     let paid = [811_200_000, 811_200_000, 449_280_000, 215_072_000, 146_848_000];
@@ -616,17 +616,17 @@ fn the_last_place_completes_the_sheet_and_lowers_everyones_price() {
     assert_eq!(t.held(), 0);
 }
 
-/// C12 in the demo: with 5 sheets in stock, Caro takes the last one and the
+/// C12 in the demo: with 5 sheets in stock, Emily takes the last one and the
 /// purchase closes on the spot, days before its date. Nobody has to wait.
 #[test]
-fn the_demo_closes_as_soon_as_caro_comes_in() {
+fn the_demo_closes_as_soon_as_emily_comes_in() {
     let s = shared_with(400, 400, 5); let (t, id) = (&s.t, s.id);
-    let (sh, all) = before_caro(&s); let caro = &all[4];
+    let (sh, all) = before_emily(&s); let emily = &all[4];
     fails!(t.c.try_settle(&id), TooEarly);              // one sheet still for sale
-    t.c.take(&id, &sh, &2, caro, &(20*U));
+    t.c.take(&id, &sh, &2, emily, &(20*U));
     assert!(t.env.ledger().timestamp() < END);
     assert_eq!(t.c.settle(&id), Status::Settled(39*U));
-    assert_eq!(t.c.claim(&id, caro), 53_152_000);
+    assert_eq!(t.c.claim(&id, emily), 53_152_000);
     t.c.deliver(&id);
     for b in &all { let _ = t.c.try_claim(&id, b); t.c.confirm(&id, b); }
     assert_eq!((t.bal(&t.sup), t.bal(&s.w)), (1_872_000_000, 374_400_000));
@@ -636,14 +636,14 @@ fn the_demo_closes_as_soon_as_caro_comes_in() {
 #[test]
 fn an_unfinished_sheet_does_not_count_and_gives_everything_back() {
     let s = shared_with(400, 400, 10); let (t, id) = (&s.t, s.id);
-    let (_, all) = before_caro(&s); let (ana, beto) = (&all[2], &all[3]);
+    let (_, all) = before_emily(&s); let (sarah, mike) = (&all[2], &all[3]);
     t.end(); assert_eq!(t.c.settle(&id), Status::Settled(42*U));
     t.c.deliver(&id);
-    fails!(t.c.try_confirm(&id, ana), WrongState);
-    fails!(t.c.try_dispute(&id, ana), WrongState);
-    assert_eq!((t.c.claim(&id, ana), t.c.claim(&id, beto)), (60*U, 34*U));
+    fails!(t.c.try_confirm(&id, sarah), WrongState);
+    fails!(t.c.try_dispute(&id, sarah), WrongState);
+    assert_eq!((t.c.claim(&id, sarah), t.c.claim(&id, mike)), (60*U, 34*U));
     t.at(END + DELIVERY + REVIEW); t.c.release(&id);
-    assert_eq!((t.bal(ana), t.bal(beto), t.bal(&s.w)), (10_000*U, 10_000*U, 0));
+    assert_eq!((t.bal(sarah), t.bal(mike), t.bal(&s.w)), (10_000*U, 10_000*U, 0));
 }
 
 #[test]
@@ -734,14 +734,14 @@ fn the_parts_of_a_sheet_add_up_exactly() {
 #[test]
 fn a_workshop_that_cannot_receive_does_not_stop_the_supplier() {
     let s = shared_with(400, 400, 10); let (t, id) = (&s.t, s.id);
-    let (sh, all) = before_caro(&s); let caro = &all[4];
-    t.c.take(&id, &sh, &2, caro, &(20*U));
+    let (sh, all) = before_emily(&s); let emily = &all[4];
+    t.c.take(&id, &sh, &2, emily, &(20*U));
     t.end(); t.c.settle(&id); t.c.deliver(&id);
     let sac = StellarAssetClient::new(&t.env, &t.tok);
     sac.set_authorized(&s.w, &false);
-    t.c.confirm(&id, caro); t.c.confirm(&id, &all[2]);   // two payments wait, one on top of the other
+    t.c.confirm(&id, emily); t.c.confirm(&id, &all[2]);   // two payments wait, one on top of the other
     assert_eq!((t.bal(&t.sup), t.bal(&s.w)), (59_904_000 + 224_640_000, 0));
-    fails!(t.c.try_collect_owed(caro), NothingToClaim);
+    fails!(t.c.try_collect_owed(emily), NothingToClaim);
     assert!(t.c.try_collect_owed(&s.w).is_err());
     sac.set_authorized(&s.w, &true);
     assert_eq!(t.c.collect_owed(&s.w), 75_648_000 + 190_080_000);
@@ -752,17 +752,17 @@ fn a_workshop_that_cannot_receive_does_not_stop_the_supplier() {
 #[test]
 fn a_place_can_complain_like_any_order() {
     let s = shared_with(400, 400, 10); let (t, id) = (&s.t, s.id);
-    let (sh, all) = before_caro(&s); let (ana, beto, caro) = (&all[2], &all[3], &all[4]);
-    t.c.take(&id, &sh, &2, caro, &(20*U));
+    let (sh, all) = before_emily(&s); let (sarah, mike, emily) = (&all[2], &all[3], &all[4]);
+    t.c.take(&id, &sh, &2, emily, &(20*U));
     t.end(); t.c.settle(&id); t.c.deliver(&id);
-    t.c.dispute(&id, caro); t.c.dispute(&id, beto);
-    t.c.resolve(&id, caro, &false); t.c.resolve(&id, beto, &true);
-    assert_eq!(t.c.claim(&id, caro), 20*U);
-    t.at(END + REVIEW + 1); t.c.release(&id);          // Ana and the two orders said nothing
+    t.c.dispute(&id, emily); t.c.dispute(&id, mike);
+    t.c.resolve(&id, emily, &false); t.c.resolve(&id, mike, &true);
+    assert_eq!(t.c.claim(&id, emily), 20*U);
+    t.at(END + REVIEW + 1); t.c.release(&id);          // Sarah and the two orders said nothing
     for b in &all { let _ = t.c.try_claim(&id, b); }
-    assert_eq!(t.bal(caro), 10_000*U);
-    assert_eq!((t.bal(ana), t.bal(beto)), (10_000*U - 449_280_000, 10_000*U - 215_072_000));
-    // Workshop: Ana's and Beto's work, minus 4 %. Supplier: 4 units and 84 % of the sheet.
+    assert_eq!(t.bal(emily), 10_000*U);
+    assert_eq!((t.bal(sarah), t.bal(mike)), (10_000*U - 449_280_000, 10_000*U - 215_072_000));
+    // Workshop: Sarah's and Mike's work, minus 4 %. Supplier: 4 units and 84 % of the sheet.
     assert_eq!(t.bal(&s.w), (198_000_000 + 113_200_000) * 96 / 100);
     assert_eq!(t.bal(&t.sup), (4 * 39*U + 39*U * 84 / 100) * 96 / 100);
     t.c.collect_fees();
@@ -781,7 +781,7 @@ fn every_step_leaves_an_event() {
     see(ev![Created { id, supplier: t.sup.clone() }]);
     let w = Address::generate(e); t.c.set_workshop(&id, &w);
     see(ev![WorkshopSet { id, workshop: w.clone() }]);
-    let (sign, maker, ana, beto, caro) = (t.buyer(), t.buyer(), t.buyer(), t.buyer(), t.buyer());
+    let (sign, maker, sarah, mike, emily) = (t.buyer(), t.buyer(), t.buyer(), t.buyer(), t.buyer());
     t.c.join(&id, &sign, &2, &(50*U));
     see(ev![Joined { id, buyer: sign.clone(), qty: 2, deposit: 100*U }]);
     t.c.join(&id, &maker, &2, &(50*U));
@@ -789,32 +789,32 @@ fn every_step_leaves_an_event() {
     see(ev![SharedOpened { id, shared: 0, seats: 3 }]);
     let extra = t.c.open_shared(&id, &demo_plan(e)); t.c.drop_shared(&id, &extra);
     see(ev![SharedDropped { id, shared: 1 }]);
-    t.c.take(&id, &sh, &0, &ana, &(60*U));
-    see(ev![SeatTaken { id, shared: 0, seat: 0, buyer: ana.clone(), deposit: 60*U, complete: false }]);
-    t.c.take(&id, &sh, &1, &beto, &(34*U)); t.c.take(&id, &sh, &2, &caro, &(20*U));
-    see(ev![SeatTaken { id, shared: 0, seat: 2, buyer: caro.clone(), deposit: 20*U, complete: true }]);
+    t.c.take(&id, &sh, &0, &sarah, &(60*U));
+    see(ev![SeatTaken { id, shared: 0, seat: 0, buyer: sarah.clone(), deposit: 60*U, complete: false }]);
+    t.c.take(&id, &sh, &1, &mike, &(34*U)); t.c.take(&id, &sh, &2, &emily, &(20*U));
+    see(ev![SeatTaken { id, shared: 0, seat: 2, buyer: emily.clone(), deposit: 20*U, complete: true }]);
     t.end(); t.c.settle(&id);
     see(ev![Closed { id, price: 39*U }]);
-    t.c.claim(&id, &caro);
-    see(ev![Returned { id, buyer: caro.clone(), amount: 53_152_000 }]);
+    t.c.claim(&id, &emily);
+    see(ev![Returned { id, buyer: emily.clone(), amount: 53_152_000 }]);
     t.c.deliver(&id);
     see(ev![Ready { id, review_until: END + REVIEW }]);
-    t.c.dispute(&id, &caro);
-    see(ev![Disputed { id, buyer: caro.clone() }]);
+    t.c.dispute(&id, &emily);
+    see(ev![Disputed { id, buyer: emily.clone() }]);
     t.c.dispute(&id, &maker);
-    t.c.resolve(&id, &caro, &false);
-    see(ev![Undone { id, buyer: caro.clone() }]);
+    t.c.resolve(&id, &emily, &false);
+    see(ev![Undone { id, buyer: emily.clone() }]);
     t.c.resolve(&id, &maker, &true);
     see(ev![Paid { id, buyer: maker.clone(), supplier: 748_800_000, workshop: 0, fee: 62_400_000 }]);
     // The workshop cannot receive: the event says its money is waiting.
     let sac = StellarAssetClient::new(e, &t.tok);
     sac.set_authorized(&w, &false);
-    t.c.confirm(&id, &ana);
-    see(ev![Paid { id, buyer: ana.clone(), supplier: 224_640_000, workshop: 190_080_000, fee: 34_560_000 }, Owed { id, workshop: w.clone(), amount: 190_080_000 }]);
-    // Nobody else answered: an order and Beto's place are paid by time.
+    t.c.confirm(&id, &sarah);
+    see(ev![Paid { id, buyer: sarah.clone(), supplier: 224_640_000, workshop: 190_080_000, fee: 34_560_000 }, Owed { id, workshop: w.clone(), amount: 190_080_000 }]);
+    // Nobody else answered: an order and Mike's place are paid by time.
     t.at(END + REVIEW); t.c.release(&id);
     see(ev![Paid { id, buyer: sign.clone(), supplier: 748_800_000, workshop: 0, fee: 62_400_000 },
-        Paid { id, buyer: beto.clone(), supplier: 89_856_000, workshop: 108_672_000, fee: 16_544_000 },
+        Paid { id, buyer: mike.clone(), supplier: 89_856_000, workshop: 108_672_000, fee: 16_544_000 },
         Owed { id, workshop: w.clone(), amount: 108_672_000 }]);
     sac.set_authorized(&w, &true);
     t.c.collect_owed(&w);
@@ -967,10 +967,10 @@ fn orders_and_places_fit_in_fifty_payments() {
 #[test]
 fn a_sold_out_purchase_can_close_before_the_date() {
     let s = shared_with(400, 400, 6); let (t, id) = (&s.t, s.id);
-    let (sh, all) = before_caro(&s); let caro = &all[4];
+    let (sh, all) = before_emily(&s); let emily = &all[4];
     let open = t.c.open_shared(&id, &demo_plan(&t.env));
     fails!(t.c.try_settle(&id), TooEarly);
-    t.c.take(&id, &sh, &2, caro, &(20*U));
+    t.c.take(&id, &sh, &2, emily, &(20*U));
     fails!(t.c.try_settle(&id), TooEarly);              // 5 of 6
     t.join(id, 1, 50);
     assert_eq!(t.c.settle(&id), Status::Settled(39*U));
