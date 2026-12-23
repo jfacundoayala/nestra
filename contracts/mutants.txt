@@ -569,3 +569,94 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 # The mailbox is created twice
 -if mailbox.executable().is_none() {
 +if true {
+
+=== permit/src/lib.rs
+
+# G11: anyone gives a permission in the name of another person
+-        owner.require_auth();
+-        let now
++        let now
+
+# G11: whoever asks can use the permission
+-        agent.require_auth();
+
+# G12: the change goes to the agent
+-refund: owner.clone() };
++refund: agent.clone() };
+
+# G12: the order belongs to the agent
+-owner: owner.clone(), refund
++owner: agent.clone(), refund
+
+# G13: only the token says that it is over the limit
+-if limit > Self::left(env.clone(), owner.clone()) {
++if false {
+
+# G13: the permission is for more than what was signed
+-&env.current_contract_address(), &limit, &until);
++&env.current_contract_address(), &(limit * 2), &until);
+
+# G14: the date is not looked at, only the token's
+-permit.filter(|p| p.until >= env.ledger().sequence())
++permit
+
+# G14: it ends one ledger early
+-p.until >= env
++p.until > env
+
+# G14: the network forgets the permission before its date
+-        saved.extend_ttl(&key, until - now, until - now);
+
+# G15: stopping leaves the allowance
+-        TokenClient::new(&env, &setup(&env).token).approve(&owner, &env.current_contract_address(), &0, &0);
+
+# G15: stopping leaves the agent
+-        env.storage().temporary().remove(&Key::Permit(owner.clone()));
+
+# G15: anyone can stop it
+-        owner.require_auth();
+-        env.storage().temporary().remove(&Key::Permit(owner.clone()));
++        env.storage().temporary().remove(&Key::Permit(owner.clone()));
+
+# G16: a spot that is gone does not undo the purchase
+-if !gate.enter(&order) {
++if !gate.enter(&order) && false {
+
+# G16: the same order is paid twice
+-if mailbox.executable().is_some() && Mailbox
++if false && Mailbox
+
+# A mailbox that exists counts as bought
+-mailbox.executable().is_some() && MailboxClient::new(&env, &mailbox).is_in()
++mailbox.executable().is_some()
+
+# A permission with no limit or no date is accepted
+-if limit <= 0 || until < now {
++if false {
+
+# G18: the agent can buy from any shop
+-if seller != shop =>
++if seller != shop && false =>
+
+# G16: an order that is in is told as over the limit
+-        // Asked first,
++        if limit > Self::left(env.clone(), owner.clone()) { panic_with_error!(&env, Error::OverLimit) }
++        // Asked first,
+
+# The shared unit and the spot are swapped
+-Order { purchase, shared, seat,
++Order { purchase, shared: seat, seat: shared,
+
+# The shared unit is always the first
+-Order { purchase, shared, seat,
++Order { purchase, shared: shared * 0, seat,
+
+# G19: the order is not written down for the person
+-        orders.push_back(mailbox.clone());
+
+# G19: the network forgets the list before the order ends
+-        saved.extend_ttl(&key, 110 * DAY, 120 * DAY);
+
+# The list of orders grows without end
+-if orders.len() == REMEMBERED {
++if false {

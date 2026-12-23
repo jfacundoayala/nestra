@@ -19,12 +19,12 @@ jobs:
       - run: rustup toolchain install 1.99.1 --profile minimal --component clippy && rustup default 1.99.1
       - run: cargo test --locked
         working-directory: contracts/nestra
-      # The tests of the gate and the demo read compiled files, which are not in
+      # The tests of the gate, the permit and the demo read compiled files, which are not in
       # git. The job of the whole demo builds them and runs those tests.
       - name: Clippy, with no warnings allowed
         run: |
           for c in nestra mailbox person; do (cd "contracts/$c" && cargo clippy --locked --all-targets -- -D warnings) || exit 1; done
-          for c in gate demo; do (cd "contracts/$c" && cargo clippy --locked -- -D warnings) || exit 1; done
+          for c in gate permit demo; do (cd "contracts/$c" && cargo clippy --locked -- -D warnings) || exit 1; done
 
   web:
     name: Web (types, tests, build and simulated demo)
@@ -68,7 +68,7 @@ jobs:
       - run: sh scripts/deploy.sh local # builds, tests and publishes the contracts
       - run: npm ci && npx playwright install --with-deps chromium
         working-directory: web
-      # caro.spec.ts is the simulation, and the job above runs it.
+      # emily.spec.ts is the simulation, and the job above runs it.
       - run: npm run e2e -- chain agent
         working-directory: web
         env:

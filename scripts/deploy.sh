@@ -34,7 +34,7 @@ key() { # creates the account the first time and prints its address
 
 sh contracts/build.sh >&2
 # The files about to be published, and not only their source, have to pass.
-for name in demo gate; do (cd "contracts/$name" && cargo test --locked >&2); done
+for name in demo gate permit; do (cd "contracts/$name" && cargo test --locked >&2); done
 DEPLOYER=$(key deployer); TREASURY=$(key treasury); ARBITER=$(key arbiter)
 export STELLAR_ACCOUNT="nestra-$NET-deployer"
 
@@ -52,6 +52,7 @@ stellar tx new change-trust --line "$USDC" --source-account "nestra-$NET-treasur
 NESTRA=$(stellar contract deploy --wasm contracts/wasm/nestra.wasm -- --config "{\"token\":\"$TOKEN\",\"treasury\":\"$TREASURY\",\"arbiter\":\"$ARBITER\",\"buyer_fee_bps\":$FEE_BPS,\"seller_fee_bps\":$FEE_BPS,\"review_secs\":$REVIEW_SECS,\"arbiter_secs\":$ARBITER_SECS}")
 MAILBOX=$(stellar contract upload --wasm contracts/wasm/nestra_mailbox.wasm)
 GATE=$(stellar contract deploy --wasm contracts/wasm/nestra_gate.wasm -- --nestra "$NESTRA" --token "$TOKEN" --mailbox "$MAILBOX")
+PERMIT=$(stellar contract deploy --wasm contracts/wasm/nestra_permit.wasm -- --gate "$GATE")
 PERSON=$(stellar contract upload --wasm contracts/wasm/nestra_person.wasm)
 DEMO=$(stellar contract deploy --wasm contracts/wasm/nestra_demo.wasm -- --nestra "$NESTRA" --token "$TOKEN" --person "$PERSON")
 
@@ -87,6 +88,7 @@ cat > "deployments/$NET.json" <<JSON
   "nestra": "$NESTRA",
   "demo": "$DEMO",
   "gate": "$GATE",
+  "permit": "$PERMIT",
   "usdc": "$TOKEN",
   "usdcIssuer": "$ISSUER",
   "treasury": "$TREASURY",
@@ -98,7 +100,8 @@ cat > "deployments/$NET.json" <<JSON
     "demo": "$(sha256sum contracts/wasm/nestra_demo.wasm | cut -d' ' -f1)",
     "person": "$PERSON",
     "gate": "$(sha256sum contracts/wasm/nestra_gate.wasm | cut -d' ' -f1)",
-    "mailbox": "$MAILBOX"
+    "mailbox": "$MAILBOX",
+    "permit": "$(sha256sum contracts/wasm/nestra_permit.wasm | cut -d' ' -f1)"
   },
   "date": "$(date -u +%Y-%m-%dT%H:%MZ)"
 }

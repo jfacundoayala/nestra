@@ -50,7 +50,7 @@ def check(file, work, target):
         return run(['cargo', 'test', '--locked'], work / 'nestra', target)
     # The tests of the gate use the compiled files of the gate and the mailbox.
     code, said = build(name, work, target)
-    return (code, said) if code else run(['cargo', 'test', '--locked'], work / 'gate', target)
+    return (code, said) if code else run(['cargo', 'test', '--locked'], work / ('permit' if name == 'permit' else 'gate'), target)
 
 
 def failures(said):
@@ -59,12 +59,14 @@ def failures(said):
     return sorted(failed, key=lambda t: (t.startswith(('any_', 'random_')), t))
 
 
-def worker(number, base, jobs, results):
+def worker(number, base, jobs, results, files):
     work, target = base / f'copy{number}', base / f'target{number}'
     shutil.copytree(CONTRACTS, work, ignore=shutil.ignore_patterns('target', 'test_snapshots', 'wasm'), dirs_exist_ok=True)
+    for file in work.glob('*/src/*.rs'):
+        file.touch()  # so a run that was cut in the middle does not leave a broken rule compiled
     for name in ('nestra', 'mailbox', 'gate'):
         build(name, work, target)
-    for file in ('nestra/src/lib.rs', 'gate/src/lib.rs'):
+    for file in files:
         code, said = check(file, work, target)
         if code:
             results.append((-1, file, 'the tests fail before breaking anything', failures(said) or said[-1500:]))
@@ -105,11 +107,11 @@ def main():
     part, parts = map(int, asked.part.split('/'))
     mutants = mutants[part - 1::parts]
     base = Path(asked.dir or tempfile.mkdtemp())
-    jobs, results = Queue(), []
+    jobs, results, files = Queue(), [], sorted({m[0] for m in mutants})
     for job in enumerate(mutants):
         jobs.put(job)
     with ThreadPoolExecutor(asked.jobs) as pool:
-        started = [pool.submit(worker, n, base, jobs, results) for n in range(min(asked.jobs, len(mutants)))]
+        started = [pool.submit(worker, n, base, jobs, results, files) for n in range(min(asked.jobs, len(mutants)))]
     for s in started:
         s.result()
     if not asked.dir:

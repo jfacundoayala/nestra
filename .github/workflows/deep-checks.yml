@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        contract: [nestra, gate, mailbox, demo, person]
+        contract: [nestra, gate, mailbox, permit, demo, person]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: docker run --rm -e INPUT_TARGET=/scoutme -e INPUT_SCOUT_ARGS="--output-format md" -v "$PWD/contracts/${{ matrix.contract }}:/scoutme" coinfabrik/scout@sha256:93be7dedd4ec1f1eb5b054ca2a55cb91c132369e11aaf6c853ace47ec68a7ed7

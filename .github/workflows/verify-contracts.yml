@@ -21,7 +21,7 @@ jobs:
       - name: Compare with testnet
         run: |
           failed=0
-          for name in nestra gate demo; do
+          for name in nestra gate permit demo; do
             file=contracts/wasm/nestra_$name.wasm
             [ "$name" = nestra ] && file=contracts/wasm/nestra.wasm
             id=$(jq -r ".$name" deployments/testnet.json)
