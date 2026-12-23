@@ -8,7 +8,7 @@ import { phone } from './phone'
 
 /**
  * A14: an agent we did not write buys with x402. It uses only the official x402
- * client and what our public pages say. VITE_NETWORK=local npm run e2e
+ * client and what our public pages say. VITE_NETWORK=local npm run e2e -- chain agent
  */
 const file = `../deployments/${process.env.VITE_NETWORK}.json`
 test.skip(!existsSync(file), 'needs a deployment')
@@ -56,7 +56,12 @@ test('A14: an agent finds the open spot, pays with x402 and is in the purchase',
 
   // Without paying there is a price and nothing else.
   const link = (who: Keypair) => spot.order.replace(/&refund=.*/, `&refund=${who.publicKey()}`)
-  expect((await fetch(link(agent))).status).toBe(402)
+  const price = await fetch(link(agent))
+  expect(price.status).toBe(402)
+  // It does not have to believe our server: the contract says where to pay.
+  const order = { limit: 200_000_000n, owner: agent.publicKey(), purchase: spot.purchase, refund: agent.publicKey(), seat: 2, shared: 0 }
+  const asked = nativeToScVal(order, { type: { limit: ['symbol', 'i128'], owner: ['symbol', 'address'], purchase: ['symbol', 'u32'], refund: ['symbol', 'address'], seat: ['symbol', 'u32'], shared: ['symbol', 'u32'] } })
+  expect((await price.json()).accepts[0].payTo).toBe(await ask(net.gate, 'address_of', asked))
 
   const answer = await payingFetch(agent)(link(agent))
   const receipt = await answer.json()

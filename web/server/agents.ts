@@ -1,12 +1,13 @@
-import { waitUntil } from '@vercel/functions'
-import { Keypair, nativeToScVal, StrKey, xdr } from '@stellar/stellar-sdk'
+import { getCache, waitUntil } from '@vercel/functions'
+import { Keypair, StrKey, type xdr } from '@stellar/stellar-sdk'
 import { decodePaymentSignatureHeader, encodePaymentRequiredHeader, encodePaymentResponseHeader } from '@x402/core/http'
 import type { PaymentPayload, PaymentRequirements } from '@x402/core/types'
 import { createEd25519Signer } from '@x402/stellar'
 import { ExactStellarScheme } from '@x402/stellar/exact/facilitator'
 import { CARO, CARO_DEAL, CARO_DEPOSIT, PIECES } from '../src/purchase/demo'
 import { show } from '../src/purchase/money'
-import { address, fund, i128, net, read, send, u32, type Call } from '../src/stellar/client'
+import { address, fund, net, NoAnswer, read, send, u32, type Call } from '../src/stellar/client'
+import { orderArg, type Campaign, type Order } from '../src/stellar/contract'
 import { finish, prepare } from '../src/stellar/visit'
 
 /**
@@ -29,31 +30,20 @@ const x402 = new ExactStellarScheme([signer], {
   inclusionFeeStroops: 10_000,
 })
 
-interface Order { purchase: number; owner: string; refund: string }
-/** A contract struct is a map with its fields in alphabetical order. */
-const orderArg = ({ purchase, owner, refund }: Order) => {
-  const fields = { limit: i128(CARO_DEPOSIT), owner: address(owner), purchase: u32(purchase), refund: address(refund), seat: u32(CARO), shared: u32(0) }
-  return xdr.ScVal.scvMap(Object.entries(fields).map(([key, val]) => new xdr.ScMapEntry({ key: nativeToScVal(key, { type: 'symbol' }), val })))
-}
-
 const ask = <T>(contract: string, method: string, ...args: xdr.ScVal[]) => read<T>(payer.publicKey(), { contract, method, args })
+/**
+ * What to think when a contract says no. If it was the network that failed, we
+ * know nothing: an agent that already paid must never read "nothing was charged".
+ */
+const refused = <T>(instead: T) => (error: unknown): T => {
+  if (error instanceof NoAnswer) return instead
+  throw error
+}
 const balance = (who: string) => ask<bigint>(net.usdc, 'balance', address(who))
 /** An address that never held USDC cannot get any: its change would be stuck in the mailbox. */
-const canReceive = (who: string) => ask<boolean>(net.usdc, 'authorized', address(who)).catch((error: Error) => {
-  if (error.message === 'authorized: no answer') return false // the token refused; anything else is the network
-  throw error
-})
-const isIn = (mailbox: string) => ask<boolean>(mailbox, 'is_in').catch(() => false) // it may not exist yet
-
-interface Campaign {
-  supplier: string
-  status: [string]
-  stock: number
-  deadline: bigint
-  orders: { qty: number }[]
-  shared: { seats: { buyer?: string | null; returned: bigint }[] }[]
-}
-const campaignOf = (purchase: number) => ask<Campaign>(net.nestra, 'get', u32(purchase)).catch(() => undefined)
+const canReceive = (who: string) => ask<boolean>(net.usdc, 'authorized', address(who)).catch(refused(false))
+const isIn = (mailbox: string) => ask<boolean>(mailbox, 'is_in').catch(refused(false)) // it may not exist yet
+const campaignOf = (purchase: number) => ask<Campaign>(net.nestra, 'get', u32(purchase)).catch(refused(undefined))
 /** Nobody should pay for a spot without time left to get in. */
 const MARGIN_SECS = 120
 /** The same questions `take` asks. Only our own shop: anyone can publish in the contract. */
@@ -75,10 +65,19 @@ function inLine<T>(work: () => Promise<T>): Promise<T> {
 
 /** The purchase with an open spot that agents see. When it fills up, there is another. */
 let open: number | undefined
-const openPurchase = () => inLine(async () => {
-  if (open === undefined || !(await isFree(open))) open = await prepare({ nestra: net.nestra, secret, links: {} })
-  return open
-})
+/** The servers come and go. Each new one looks here before it prepares another purchase. */
+const SHARED = `open-purchase-${net.nestra}`
+async function openPurchase() {
+  if (open !== undefined && (await isFree(open))) return open
+  return inLine(async () => {
+    open = (await getCache().get(SHARED).catch(() => undefined)) as number | undefined ?? open
+    if (open === undefined || !(await isFree(open))) {
+      open = await prepare({ nestra: net.nestra, secret, links: {} })
+      await getCache().set(SHARED, open, { ttl: 20 * 86_400 }).catch(console.error)
+    }
+    return open
+  })
+}
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body, null, 2), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'PAYMENT-REQUIRED, PAYMENT-RESPONSE', ...headers } })
@@ -114,7 +113,7 @@ function readOrder(query: URLSearchParams): Order | string {
   if (!Number.isInteger(purchase) || purchase < 0 || purchase > 0xffffffff) return 'purchase: a number from /api/agents'
   if (!valid(refund)) return 'refund: the Stellar address where unspent money goes back (G… or C…)'
   if (!valid(owner)) return 'owner: the Stellar address of the person who picks it up (G… or C…)'
-  return { purchase, refund, owner }
+  return { purchase, shared: 0, seat: CARO, limit: CARO_DEPOSIT, owner, refund }
 }
 
 /** A server that has just started has no XLM yet. */
@@ -124,19 +123,32 @@ const act = (call: Call) => inLine(async () => {
 })
 const enter = (order: Order) => act({ contract: net.gate, method: 'enter', args: [orderArg(order)] })
 
+/**
+ * The made-up shop has it ready and the other people pick theirs up. It happens
+ * after we answer, and `waitUntil` keeps the server awake. Without this step the
+ * owner could not confirm, so opening the order again also tries it again.
+ */
+const getReady = (purchase: number) => waitUntil(inLine(async () => {
+  for (let tries = 1; ; tries++) {
+    try {
+      await fund(payer.publicKey())
+      if ((await campaignOf(purchase))?.review_until === 0n) await send(payer, { contract: net.demo, method: 'ready', args: [u32(purchase)] })
+      return await finish({ id: purchase, nestra: net.nestra, secret, links: {} })
+    } catch (error) {
+      if (tries === 3) throw error
+      await new Promise((done) => setTimeout(done, 1000 * tries))
+    }
+  }
+}).catch(console.error))
+
 /** Closes the purchase, which is now full, and sends the change back. Anyone can do it, so it is safe to repeat. */
 async function sendChange({ purchase }: Order, mailbox: string): Promise<Record<string, string>> {
   try {
     if ((await campaignOf(purchase))?.status[0] === 'Open') await act({ contract: net.nestra, method: 'settle', args: [u32(purchase)] })
-    if ((await campaignOf(purchase))?.shared[0]?.seats[CARO]?.returned !== 0n) return { change: 'already sent to your refund address' }
-    const { hash, value } = await act({ contract: mailbox, method: 'collect', args: [] })
-    // Only the first time: the made-up shop has it ready and the other people pick theirs up.
-    // The hosting would otherwise stop as soon as we answer.
-    waitUntil(inLine(async () => {
-      await send(payer, { contract: net.demo, method: 'ready', args: [u32(purchase)] })
-      await finish({ id: purchase, nestra: net.nestra, secret, links: {} })
-    }).catch(console.error))
-    return { change: usdc(value as bigint), changeSent: proof('tx', hash) }
+    const now = (await campaignOf(purchase))!
+    const sent = now.shared[0]!.seats[CARO]!.returned === 0n && (await act({ contract: mailbox, method: 'collect', args: [] }))
+    if (now.review_until === 0n) getReady(purchase)
+    return sent ? { change: usdc(sent.value as bigint), changeSent: proof('tx', sent.hash) } : { change: 'already sent to your refund address' }
   } catch (error) {
     console.error(error)
     return { change: 'not sent yet. Open this same link again to get it.' }
@@ -164,9 +176,12 @@ async function takeSpot(request: Request, url: URL) {
     if ((await balance(mailbox)) > 0n) await enter(order) // paid twice: the second one goes back
     return json(200, receipt(order, mailbox, url.origin, await sendChange(order, mailbox)))
   }
-  if ((await balance(mailbox)) >= CARO_DEPOSIT) {
+  const arrived = await balance(mailbox)
+  if (arrived > 0n) {
     const late = await enter(order)
-    return late.value ? json(200, receipt(order, mailbox, url.origin, { spotTaken: proof('tx', late.hash), ...(await sendChange(order, mailbox)) })) : json(409, { error: 'The spot was gone. Your money went back.', refundTransaction: proof('tx', late.hash) })
+    if (late.value) return json(200, receipt(order, mailbox, url.origin, { spotTaken: proof('tx', late.hash), ...(await sendChange(order, mailbox)) }))
+    const why = arrived < order.limit ? `Only ${usdc(arrived)} had arrived, and this order needs ${usdc(order.limit)}.` : 'The spot was gone.'
+    return json(409, { error: `${why} Your money went back.`, refundTransaction: proof('tx', late.hash) })
   }
   if (!(await isFree(order.purchase))) return json(410, { error: 'That spot is gone. Nothing was charged.', seeOpenSpots: `${url.origin}/api/agents` })
 
@@ -174,9 +189,9 @@ async function takeSpot(request: Request, url: URL) {
   const requirements: PaymentRequirements = {
     scheme: 'exact', network: NETWORK, asset: net.usdc, amount: String(CARO_DEPOSIT), payTo: mailbox, maxTimeoutSeconds: 60, extra: { areFeesSponsored: true },
   }
-  const mustPay = (error: string) => {
+  const mustPay = (error: string, headers: Record<string, string> = {}) => {
     const required = { x402Version: 2, error, resource: { url: url.href, description: 'A spot on a shared MDF sheet', mimeType: 'application/json' }, accepts: [requirements] }
-    return json(402, required, { 'PAYMENT-REQUIRED': encodePaymentRequiredHeader(required) })
+    return json(402, required, { 'PAYMENT-REQUIRED': encodePaymentRequiredHeader(required), ...headers })
   }
   const header = request.headers.get('PAYMENT-SIGNATURE')
   if (!header) return mustPay('Payment required')
@@ -186,12 +201,18 @@ async function takeSpot(request: Request, url: URL) {
   } catch {
     return mustPay('That payment header cannot be read')
   }
+  // Checked before standing in line, so payments that are worth nothing delay nobody.
+  const checked = await x402.verify(payment, requirements).catch(() => undefined)
+  if (!checked?.isValid) return mustPay(checked?.invalidReason ?? 'That payment could not be checked. Nothing was charged.')
   const settled = await inLine(async () => {
     await fund(payer.publicKey())
     return x402.settle(payment, requirements)
   })
-  if (!settled.success) return mustPay(settled.errorReason ?? 'The payment did not go through')
   const paid = { 'PAYMENT-RESPONSE': encodePaymentResponseHeader(settled) }
+  if (!settled.success) {
+    if (!settled.transaction) return mustPay(settled.errorReason ?? 'The payment did not go through', paid)
+    return json(202, { error: 'We could not see your payment confirmed. Open this same link again: if it arrived it will be used, and you will not pay twice.', payment: proof('tx', settled.transaction) }, paid)
+  }
   const links = { payment: proof('tx', settled.transaction) }
   try {
     const entered = await enter(order)
@@ -206,6 +227,11 @@ async function takeSpot(request: Request, url: URL) {
 /** Everything under /api/agents. */
 export async function handle(request: Request): Promise<Response> {
   const url = new URL(request.url)
+  // An agent that runs in a web page asks first whether it may send its payment.
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET', 'access-control-allow-headers': 'PAYMENT-SIGNATURE', 'access-control-max-age': '86400' } })
+  // Someone checking that the link works. It prepares nothing.
+  if (request.method === 'HEAD') return new Response(null, { headers: { 'content-type': 'application/json' } })
+  if (request.method !== 'GET') return json(405, { error: 'Only GET' }, { allow: 'GET, HEAD, OPTIONS' })
   try {
     if (url.pathname === '/api/agents') return await listSpots(url.origin)
     if (url.pathname === '/api/agents/order') return await takeSpot(request, url)
