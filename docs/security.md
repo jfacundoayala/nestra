@@ -13,7 +13,7 @@
 | NESTRA | Receive its fee | Move deposits, change the rules or replace the contract |
 | Anyone | Close a finished purchase, send a refund to its owner, trigger an overdue payment | Choose where the money goes |
 
-In this prototype the NESTRA team holds the arbiter key. In a real service it should be someone independent.
+In this prototype the NESTRA team holds the arbiter key. **That is a conflict of interest:** NESTRA earns its fee only if the shop is paid. The contract refuses the same address for both roles, but it cannot know that two addresses belong to the same team. In a real service it should be someone independent.
 
 ## What must never break
 
@@ -23,7 +23,12 @@ In this prototype the NESTRA team holds the arbiter key. In a real service it sh
 4. Every deposit has a date by which it can leave.
 5. The money can only reach the buyer, the shop, the workshop or NESTRA's fee account.
 
-Tests called `random_campaigns_1` to `4` and `random_shared_purchases` build 2,150 random purchases and work out on their own how much everyone should end up with.
+Two kinds of random tests look for a way to break this:
+
+- `any_step_in_any_order_1` to `4` let anyone do anything, in any order. After **each** step they add up what the contract owes and compare it with what it holds. Few of these purchases get as far as paying a shared sheet, and the next ones cover that.
+- `random_campaigns_1` to `4` and `random_shared_purchases` build 2,150 purchases and work out on their own how much everyone should end up with.
+
+Accounts that cannot receive have their own tests: `a_workshop_that_cannot_receive_does_not_stop_the_supplier` and `money_the_supplier_cannot_receive_goes_back_in_the_end`.
 
 ## In the page
 
@@ -33,31 +38,31 @@ Tests called `random_campaigns_1` to `4` and `random_shared_purchases` build 2,1
 
 ## In the server
 
-- It decides nothing about the money. It relays x402 payments and asks the AI for ideas.
+- It decides nothing about the money. It relays x402 payments and asks the AI for ideas. It does say where to pay, and [the contract lets anyone check it](agents.md#check-the-address-before-you-pay).
 - `GEMINI_API_KEY` lives only there. Everything else is generated when it starts, and holds only test money.
 - Limits on the use of the AI are kept in memory, per server. They slow abuse down but do not stop someone determined.
+- The door for agents has no limit of its own, so someone could keep it busy. Anyone can also use up the demo's test USDC by calling the demo contract directly. The page buys more when it runs low, and the purchase contract depends on neither.
 
 ## How it was reviewed
 
 These were our own reviews, done with AI agents that did not see each other's conclusions. **They do not replace an audit.**
 
-| Round | Confirmed findings |
-|---|---|
-| 1 | 4 defects and 5 untested cases |
-| 2 | 1 serious defect and 6 smaller ones |
-| 3 | 4 smaller ones |
-| Review of the agent door | 1 serious defect and 5 smaller ones |
-
-All the defects were fixed. The two serious ones:
+They found two serious problems, both fixed:
 
 - **A workshop could lock a purchase forever** by opening and withdrawing sheets without end, until the stored purchase was too large to close. Now a purchase accepts 12 shared sheets in total.
-- **The compiled file of the mailbox was an old, deliberately broken version**, left over from a test. The source was right and the file was not. Now the contracts are always compiled again, and `deploy.sh` publishes only after the tests of the demo and the gate pass, which run those compiled files together. The 61 tests of the purchase run on its source.
+- **The compiled file of the mailbox was an old, deliberately broken version**, left over from a test. The source was right and the file was not. Now the contracts are always compiled again, `deploy.sh` publishes only after the tests of the demo and the gate pass with those same files, and GitHub [compares them with the ones on Stellar](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml).
 
-We also broke the rules of the contracts on purpose, one at a time. The tests noticed **86 of 88** changes. This is our own report: the list is not in the repository. The other two are spare checks: one that no case can reach, and one that the USDC contract makes as well.
+| To see | Read |
+|---|---|
+| The 24 problems we found, each with its test, and the five small ones we decided to leave | [What we found](audits/reviews.md) |
+| Each threat, what stops it and what is still open | [What someone could try](audits/threat-model.md) |
+| The rules of the contracts, broken on purpose one at a time | [Rules broken on purpose](audits/broken-rules.md) |
+| What Clippy and Scout say | [Static analysis](audits/static-analysis.md) |
 
 ## Known risks
 
 - If the shop says the goods are ready and they are not, a buyer who does not report it in time loses.
+- If a buyer complains without a reason and the arbiter does not answer in time, that buyer gets the money back and may already have the goods. The others keep the lower price that order helped to reach. A real service needs an arbiter who answers.
 - If the issuer of USDC freezes an account, that payment cannot leave. For a frozen shop, 30 days after the time to complain the buyer gets everything back.
 - Someone with several accounts and enough money can fill a purchase. They get their money back, but they bother everyone.
 - Sizes and account addresses are public on Stellar. Names, phone numbers and postal addresses are never stored there.

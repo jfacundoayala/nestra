@@ -11,5 +11,6 @@
 | Look for the rules behind a test name such as `W3` or `A18` | [Rules and acceptance tests](rules.md) |
 | Know who pays, how much and why | [Business model](business-model.md) |
 | Know what could go wrong with the money | [Security](security.md) |
+| See what we found wrong, and how we looked for it | [Reviews](audits/README.md) |
 | See what comes next | [Roadmap](roadmap.md) |
 | Publish my own copy | [Publishing](publishing.md) |

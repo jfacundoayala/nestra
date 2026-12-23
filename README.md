@@ -10,6 +10,7 @@
   <a href="docs/transactions.md">Every transaction</a> ·
   <a href="docs/test-guide.md">Test guide</a> ·
   <a href="docs/README.md">Documentation</a> ·
+  <a href="docs/security.md">Security</a> ·
   <a href="AGENTS.md">For coding agents</a>
 </p>
 
@@ -31,10 +32,12 @@
 | | |
 |---|---|
 | **Try it**, no wallet needed | **[nestramarket.vercel.app](https://nestramarket.vercel.app)** |
+| **Go straight to** | [The last spot](https://nestramarket.vercel.app/#/last-spot) · [Make it fail](https://nestramarket.vercel.app/#/what-if) · [Buy with your agent](https://nestramarket.vercel.app/#/agent) · [Inspire](https://nestramarket.vercel.app/#/inspire) |
 | **Video**, 2 minutes | [English](docs/video/nestra-demo-en.mp4) · [Spanish](docs/video/nestra-demo-es.mp4). GitHub plays it on the file's page |
 | **The contract** that holds the money | [`CDPDANCH…TM5RMQ`](https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ) on Stellar testnet |
 | **The door for AI agents** (x402) | [`CAC6IRSJ…6C5KEJ`](https://stellar.expert/explorer/testnet/contract/CAC6IRSJMOVM5ENYZXQOSGQU7RBGTQGIAP6WUGOV4ZXOD7SMWP6C5KEJ) and [`/api/agents`](https://nestramarket.vercel.app/api/agents) |
-| **Full purchases**, step by step | [A purchase, a refund and an agent's order](docs/transactions.md), with a link for each operation |
+| **Is it the same code?** | GitHub builds the contracts from this source and [compares them with the ones on Stellar](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml). [The five hashes](docs/transactions.md#the-code-here-is-the-code-on-stellar) |
+| **Full purchases**, step by step | [A purchase, three refunds, a complaint decided by the arbiter and an agent's order](docs/transactions.md), with a link for each operation |
 | **Everything explained** | [The project, from start to finish](docs/project.md) |
 
 ![Three steps of the demo: one open spot on a shared sheet, the sheet complete with the price lower for everyone, and where the money went](docs/images/last-spot.png)
@@ -53,9 +56,11 @@ It happened to Lucía. She planned the cuts of her first Industrial Design proje
 
 | Material | Shared by | Loose piece | With NESTRA | You save |
 |---|---|---:|---:|---:|
-| Acrylic 3 mm, 59 × 59 cm | 8 pieces | ARS 49,500 | **ARS 32,143** | **35%** |
-| MDF 5.5 mm, 100 × 90 cm | 6 pieces of different sizes | ARS 17,450 | **ARS 11,827** | **32%** |
+| Acrylic 3 mm, 59 × 59 cm | 6 people, 8 pieces: two of them take two | ARS 49,500 | **ARS 32,143** | **35%** |
+| MDF 5.5 mm, 100 × 90 cm | 6 people, pieces of different sizes. They save 6% to 32%, and this is the largest | ARS 17,450 | **ARS 11,827** | **32%** |
 | MDF 18 mm, 180 × 90 cm | 3 pieces | ARS 44,062 | **ARS 35,164** | **20%** |
+
+The shop with the cutting price we use charges almost double for delicate boards. If that applied to acrylic, it would save 27% and not 35%. [Every price and its source](docs/business-model.md#where-each-price-comes-from).
 
 It does not always pay off. For small pieces of cheap board, cutting costs more than what you save. That is why our rule is to list a purchase only if it saves buyers at least 4%, fee included.
 
@@ -69,9 +74,9 @@ It does not always pay off. For small pieces of cheap board, cutting costs more 
 
 Every visitor gets their own purchase.
 
-**Then make it fail.** Tap **What if something goes wrong?** and make the shop not deliver, or the group not fill up. The deadlines last seconds, and you watch the money come back. You can also drag one part onto another and ask the contract to check the cutting plan.
+**Then make it fail.** Open [What if something goes wrong?](https://nestramarket.vercel.app/#/what-if) and make the shop not deliver, or the group not fill up. The deadlines last seconds, and you watch the money come back. You can also drag one part onto another and ask the contract to check the cutting plan.
 
-**And open Inspire.** Start from a posted material, from one you need or from an offcut you already have. It shows only ideas whose parts really fit, with the cutting plan.
+**And open [Inspire](https://nestramarket.vercel.app/#/inspire).** Start from a posted material, from one you need or from an offcut you already have. It shows only ideas whose parts really fit, with the cutting plan.
 
 ## How it works
 
@@ -104,7 +109,7 @@ flowchart LR
 
 ## Bring your own agent
 
-NESTRA has no agent of its own. It opens the door to the one you already use, if it can pay with [x402](https://x402.org).
+NESTRA has no agent of its own. It opens the door to the one you already use, if it can pay with [x402](https://x402.org). **[Copy the request for your agent](https://nestramarket.vercel.app/#/agent)**, or let it start at [`/api/agents`](https://nestramarket.vercel.app/api/agents).
 
 1. The agent asks for `/api/agents` and sees the open spots: material, size, deposit and expected cost.
 2. It opens the order link and gets the price. The address to pay is a **mailbox** that belongs to that order only.
@@ -112,7 +117,7 @@ NESTRA has no agent of its own. It opens the door to the one you already use, if
 4. The purchase closes and the change goes back to the agent.
 5. A person picks the piece up. The order names who confirms: with a NESTRA account, they open the link in the receipt and use their fingerprint or face. If it names nobody, that is the agent's own account.
 
-x402 is made for paying a seller at once. Here the money reaches the mailbox and stays protected until the pickup. If the spot was taken, or the payment was short, late or repeated, the money goes back to the address the order fixed, which has to be able to receive USDC. Nobody has to believe the agent, or us.
+x402 is made for paying a seller at once. Here the money reaches the mailbox and stays protected until the pickup. If the spot was taken, or the payment was short, late or repeated, the money goes back to the address the order fixed, which has to be able to receive USDC. Before paying, anyone can ask the contract for the address of their order and compare it with the one we give: see [Check the address](docs/agents.md#check-the-address-before-you-pay).
 
 The official x402 client stops at 1 dollar per payment, so a person has to allow the deposit first.
 
@@ -149,7 +154,7 @@ Anyone who needs less material than what is sold: Architecture, Industrial and G
 
 ## Business model
 
-4% from the buyer and 4% from the seller, only when a purchase goes through. Buyers always see one final price. With the published prices above, NESTRA would earn ARS 4,738 on a sheet of MDF 5.5 mm and ARS 19,780 on a sheet of acrylic, before taxes.
+4% from the buyer and 4% from the seller, only when a purchase goes through. Buyers always see one final price. With the published prices above, NESTRA would earn ARS 4,738 on a sheet of MDF 5.5 mm and ARS 19,780 on a sheet of acrylic, before taxes. Why a shop would say yes, who brings the buyers, what it costs to run and where it does **not** work are in the [business model](docs/business-model.md).
 
 ## Architecture
 
@@ -213,10 +218,10 @@ To publish your own copy, see [Publishing](docs/publishing.md).
 
 ```sh
 sh contracts/build.sh                             # Rust, wasm32v1-none and Stellar CLI 30.0.1
-(cd contracts/nestra && cargo test --locked)      # 61 pass
+(cd contracts/nestra && cargo test --locked)      # 68 pass
 (cd contracts/demo && cargo test --locked)        # 8 pass
 (cd contracts/gate && cargo test --locked)        # 9 pass
-(cd web && npm test)                              # 46 pass
+(cd web && npm test)                              # 57 pass
 (cd web && npx playwright install chromium)       # the first time
 (cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 12 pass, the simulated demo in a browser
 ```
@@ -237,18 +242,23 @@ cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx pla
 | If the group fails or the shop is late, everything goes back | `failed_campaign_refunds_everything`, `undelivered_purchase_returns_everything` |
 | A complaint freezes one order and no other | `a_complaint_freezes_only_that_order` |
 | A forgotten payment still reaches the shop | `forgetting_the_payment_does_not_give_the_goods_away` |
-| No money is lost or left over | `random_campaigns_1` to `4` and `random_shared_purchases` |
+| The money comes back even without our site | [A refund made with Stellar's command line](docs/transactions.md#taking-money-back-without-our-site) |
+| No money is lost or left over | `any_step_in_any_order_1` to `4`: random steps by anyone, in any order, and the money is checked after each one. Also `random_campaigns_1` to `4` and `random_shared_purchases` |
 | Before the fingerprint, the web checks that the operation is exactly what you tapped | [`web/src/stellar/guard.test.ts`](web/src/stellar/guard.test.ts), and test `W3` in [`web/e2e/chain.spec.ts`](web/e2e/chain.spec.ts), where a lying network node is stopped |
 | You can make a purchase fail and see the money come back | Test `W5` in [`web/e2e/chain.spec.ts`](web/e2e/chain.spec.ts) |
 | The contract refuses a cutting plan with overlapping parts | Test `A18` in [`web/e2e/chain.spec.ts`](web/e2e/chain.spec.ts) |
 | When an agent buys, only its person confirms or complains | Test `G10` in [`web/e2e/agent.spec.ts`](web/e2e/agent.spec.ts) |
 | Another finger cannot move your money | Test `A16` in [`web/e2e/chain.spec.ts`](web/e2e/chain.spec.ts) |
 | An agent can buy with the official x402 client | Test `A14` in [`web/e2e/agent.spec.ts`](web/e2e/agent.spec.ts) |
+| The address an agent pays is the one the contract gives | Test `A14` in [`web/e2e/agent.spec.ts`](web/e2e/agent.spec.ts) |
+| If the network fails, an agent that paid is never told "nothing was charged" | [`web/server/agents.test.ts`](web/server/agents.test.ts) |
 | A short, late or repeated x402 payment goes back | [`contracts/gate/src/test.rs`](contracts/gate/src/test.rs) |
 | A link to a contract that is not ours is not shown as an order | [`web/src/stellar/order.test.ts`](web/src/stellar/order.test.ts) |
 | Every idea in Inspire fits its material | [`web/src/data/ideas.test.ts`](web/src/data/ideas.test.ts), [`web/server/inspire.test.ts`](web/server/inspire.test.ts) |
 
-We also broke the contract's rules on purpose, one at a time, to see whether the tests noticed. They caught 86 of 88 changes. This is our own report: the list is not in the repository. The other two are spare checks: one that no case can reach, and one that the USDC contract makes as well.
+We also broke 128 rules of the contracts on purpose, one at a time. The tests noticed 126, and the other two repeat another check. [Each change and the test that caught it](docs/audits/broken-rules.md).
+
+What we found wrong, how we fixed it and what we decided to leave is in [our reviews](docs/audits/README.md).
 
 ## What is real and what is not
 
@@ -256,7 +266,7 @@ We also broke the contract's rules on purpose, one at a time, to see whether the
 |---|---|
 | The contract, every deposit, refund and payment, on Stellar's public test network | People, shops, workshops and the prices in the demo |
 | The account opened with a fingerprint or face | The shop's notice that the goods are ready: you tap it |
-| The check that parts fit, done by the web page | Offers in Explore, and selling or giving away offcuts |
+| The check that parts fit, done by the web page | Offers in Explore and Bulk, and selling or giving away offcuts |
 
 ## Known limits
 
@@ -264,7 +274,7 @@ We also broke the contract's rules on purpose, one at a time, to see whether the
 - The web page checks that the parts fit on the sheet. The workshop approves the plan by signing it. The contract can check a plan (`check_layout`) but does not demand it to open a purchase.
 - The fingerprint account lives in one device's browser for now. Lose that device or clear its data and you lose the account. We have not confirmed that a published audit covers the exact version we use, and we have tested it with a simulated fingerprint, not yet on a real phone.
 - If a shop says the goods are ready and they are not, a buyer who does not report it in time loses.
-- A complaint waits for the arbiter, who has no screen yet. In the demo nobody answers, and the deadline is about a month away, so the way out is to tap **It is solved**.
+- A complaint waits for the arbiter, who has no screen yet. In the demo nobody answers, and the deadline is about a month away, so the way out is to tap **It is solved**. We made [both decisions in two other purchases](docs/transactions.md#a-buyer-complains-and-the-arbiter-decides), from the command line.
 - NESTRA does not exchange pesos for USDC.
 - Inspire's AI has only been tested with made-up answers, not with a real one yet. The published site shows the ideas we wrote.
 - The owner of an order bought by an agent can confirm or complain on our page only with a NESTRA account. With another wallet, they sign on the order contract.
@@ -274,9 +284,8 @@ We also broke the contract's rules on purpose, one at a time, to see whether the
 
 ## AI and prior work
 
-[PENDING: both of us confirm this section]
-
-- Everything here was written during the hackathon. [PENDING: start dates of the contract and of Lucía's web prototype]
+- All the code in this repository was written during the hackathon, from 21 December 2026. We worked in a folder on our own computer first, and the public history starts on 23 December.
+- It follows a web prototype that Lucía made to explain the idea. Its look and its texts were our reference. Its code is not here.
 - We used Claude Code to write and review code and documents. The decisions are ours.
 - Third-party code is listed in [THIRD_PARTY.md](THIRD_PARTY.md). Our code is under the [MIT licence](LICENSE).
 
