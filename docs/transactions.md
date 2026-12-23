@@ -32,6 +32,42 @@ Caro's account was opened with a fingerprint, played by the browser: [`CA4MVCR6F
 | 1. Caro pays in 20.00 and the purchase closes | [`40571987…`](https://stellar.expert/explorer/testnet/tx/40571987cbcae6cc406f360279d5cfc3e906c4a944527b6a43fd67b30390531b) |
 | 2. The deadline passes and the 20.00 go back. The shop is not paid | [`f3499430…`](https://stellar.expert/explorer/testnet/tx/f3499430b504f10ce445362f17e9aff10dcb42bb2082f0e7db7fac84cb66dcfe) |
 
+## The group does not fill up
+
+Ana and Beto paid for their part of a sheet, and nobody took the last spot. Only that sheet is cancelled: the people who ordered whole sheets in the same purchase go on.
+
+| Step | Operation |
+|---|---|
+| 1. Ana pays in 58.00 and Beto 32.00 | [`c5a49e56…`](https://stellar.expert/explorer/testnet/tx/c5a49e562444388a64b6d09d51b8afc62d58dd6b76efd2951c9bde51b56576db) |
+| 2. Time runs out and the purchase closes | [`8d9983db…`](https://stellar.expert/explorer/testnet/tx/8d9983db827f9aefa39c96a80798d1832135997728524c2ae665961a5ea843ad) |
+| 3. 58.00 go back to Ana | [`4bebd393…`](https://stellar.expert/explorer/testnet/tx/4bebd393dbbbe8f82d92bd08fb6928beaf492e43d2a9a71681387604186dfb22) |
+| 4. 32.00 go back to Beto | [`947dda2e…`](https://stellar.expert/explorer/testnet/tx/947dda2e829e31304098c67d21594a71d3bbb319bd03c2ac8ac9673bc859e0bc) |
+
+## A buyer complains and the arbiter decides
+
+Two purchases with the same complaint and opposite decisions. The buyer's steps were made on the site. The site has no screen for the arbiter: in this prototype the team holds that key and used the command line.
+
+| Step | The arbiter refunds | The arbiter pays the shop |
+|---|---|---|
+| 1. The buyer pays in 20.00 | [`053a3181…`](https://stellar.expert/explorer/testnet/tx/053a3181f9878e1bf2e9867989295f6ca33906c019ff92eb78a025265a6985de) | [`16e0b089…`](https://stellar.expert/explorer/testnet/tx/16e0b0891ed8b020127f306cbc1fa548bfdf76ce4d12611c606857b58196c939) |
+| 2. After the purchase closes, 5.32 go back | [`4f9dddcb…`](https://stellar.expert/explorer/testnet/tx/4f9dddcbc9ed71f845c2326c4e7da750a064c38164f8bd90a33a16de6980c7d4) | [`919c2207…`](https://stellar.expert/explorer/testnet/tx/919c22070ccf82b2fb71465dafe3f14ac0d59842c0ee6b3ce731e3f9c784b50a) |
+| 3. The shop says the order is ready | [`c8c6423c…`](https://stellar.expert/explorer/testnet/tx/c8c6423c70e8354fe65ccbbff570af869d2354f5eb3d6baebc2750c5ab89cdf2) | [`c08a533b…`](https://stellar.expert/explorer/testnet/tx/c08a533bb0e1e3f128c360d6f4b0cdea06c58b36ff2765ce6aa6c5868af463ff) |
+| 4. The buyer reports a problem, and the payment stops | [`5b2a0a8d…`](https://stellar.expert/explorer/testnet/tx/5b2a0a8de94cdd707c9fabeb5f6d8458fbacdec11df2a9af90b6ecfc8b17aa61) | [`01210553…`](https://stellar.expert/explorer/testnet/tx/01210553c8a23a5e9a3091a19fdf4de74ec9cfeb549885702bcbfd3b2ced1a3e) |
+| 5. The arbiter decides | [`e0952cf6…`](https://stellar.expert/explorer/testnet/tx/e0952cf66ebee8461315946e7eb80356462b2a26d806cd9cb75e3e65449321b8) | [`1665d455…`](https://stellar.expert/explorer/testnet/tx/1665d45541b174809673ef394c07263f631242f54f6a0c313e2ed5b71fbe549c): shop 5.99, workshop 7.56 |
+| 6. The other 14.68 go back to the buyer | [`e88ea9b0…`](https://stellar.expert/explorer/testnet/tx/e88ea9b001db316e81c5ce841ea77acffb8df1c89d99c94cb9b2eac01b489b79) | |
+
+## Taking money back without our site
+
+If our site disappears, the money does not. The refund in step 6 above was requested with Stellar's own command line, from an account that is not the buyer's, and **the 14.68 went to the buyer all the same**. The contract does not let whoever asks choose where the money goes.
+
+```sh
+stellar contract invoke --network testnet --source <any account with test XLM> \
+  --id CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ \
+  -- claim --id <purchase> --buyer <the buyer's address>
+```
+
+It works once the purchase is closed and there is something to give back.
+
 ## An AI agent buys with x402
 
 The agent used the official x402 client and what [`/api/agents`](https://nestramarket.vercel.app/api/agents) says. Nothing else.
@@ -48,7 +84,17 @@ The order's own contract: [`CAOOD74EDJPXOXENUULU4TZG3JSEJGNJJRIYTZCROK7FVTSEUW75
 
 ## The code here is the code on Stellar
 
-Build the contracts and compare. The hashes are in [`deployments/testnet.json`](../deployments/testnet.json).
+GitHub does this check: it builds the five contracts from this source and compares them with the ones people use. [See the runs](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml). GitHub asks you to sign in to read the details, so these are the hashes it compares, the same as in [`deployments/testnet.json`](../deployments/testnet.json):
+
+| Contract | What it is | SHA-256 |
+|---|---|---|
+| `nestra` | The purchase | `1bfc9d07a2fc23a1ab3201e25f2a5d2b49604b8f96d921e00a4a71eb6bc2bd01` |
+| `gate` | The door for agents | `3da6ae3a00948a77b20565c62f5f826ba7068516e49325b0d394d91a04a39a97` |
+| `mailbox` | One per agent's order | `e3a1fe4883f067176af60f0a04ab98e28a432a196ef8adb3cec400fec44f25a9` |
+| `demo` | Prepares each visit | `c8e269a73382a6a27756d8ce23d2efb3f62ec279e6bb88cb50bc0853f0a23572` |
+| `person` | The other people of the demo | `c7c1d5e36e806f19e0e3cff1a1d8b2b55f84fdbfe12c441233fdb9caae69165a` |
+
+To repeat it yourself:
 
 ```sh
 sh contracts/build.sh
@@ -57,4 +103,4 @@ stellar contract fetch --network testnet --id CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXE
 sha256sum /tmp/published.wasm
 ```
 
-Both lines should say `1bfc9d07a2fc23a1ab3201e25f2a5d2b49604b8f96d921e00a4a71eb6bc2bd01`. The build uses the versions fixed in `Cargo.lock`, Rust 1.99.1 and the Stellar CLI 30.0.1.
+Both lines should say `1bfc9d07a2fc23a1ab3201e25f2a5d2b49604b8f96d921e00a4a71eb6bc2bd01`. The gate says which mailbox it uses if you call its `get_setup`. The build uses the versions fixed in `Cargo.lock`, Rust 1.99.1 and the Stellar CLI 30.0.1.

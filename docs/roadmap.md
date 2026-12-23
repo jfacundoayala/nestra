@@ -11,7 +11,8 @@ Each stage starts only if the one before it worked. The limits we already know a
 | Agents that sign on Stellar directly | Today they come in through x402 |
 | The 4% minimum saving, enforced in the code | Today it is a rule of the business |
 | A second device for the same account | Today, losing the device means losing the account |
-| A page to recover your money if our site is down | Today it takes the Stellar command line |
+| A page to recover your money if our site is down | Today it takes [one command with Stellar's own tool](transactions.md#taking-money-back-without-our-site) |
+| A screen for the arbiter | Today the team decides [from the command line](transactions.md#a-buyer-complains-and-the-arbiter-decides) |
 
 ## Stages
 
