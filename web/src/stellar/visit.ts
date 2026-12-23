@@ -4,18 +4,9 @@ import { withFee } from '../purchase/money'
 import type { Step, Visit } from '../store'
 import { createAccount, sendAs } from './account'
 import { address, buyUsdc, fund, i128, net, read, send, u32, variant, type Call } from './client'
+import { DISPUTED, PAID, type Campaign } from './contract'
 
 /** Caro's visit: her test account, her own purchase and each step she takes. */
-
-/** The parts of the contract's `Campaign` that the screens need. */
-interface Campaign {
-  status: [string, ...unknown[]]
-  review_until: bigint
-  shared: { seats: { buyer?: string | null; returned: bigint; state: number }[] }[]
-}
-/** `OrderState` in the contract. */
-const DISPUTED = 1
-const PAID = 2
 
 export const newKey = () => Keypair.random().secret()
 const payerOf = (visit: Visit) => Keypair.fromSecret(visit.secret).publicKey()

@@ -6,10 +6,11 @@ const [mailbox, other, person] = [contract(1), contract(2), contract(3)]
 const answers = vi.hoisted(() => ({ gateSays: '', buyer: '', state: 0, reviewUntil: 0n }))
 
 vi.mock('./account', () => ({ sendAs: async () => '' }))
+vi.mock('./contract', () => ({ HELD: 0, orderArg: (value: unknown) => value }))
 vi.mock('./client', () => {
   const same = (value: unknown) => value
   return {
-    net: { gate: 'gate', nestra: 'nestra' }, address: same, i128: same, u32: same, fund: async () => {},
+    net: { gate: 'gate', nestra: 'nestra' }, address: same, i128: same, u32: same, fund: async () => {}, NoAnswer: class extends Error {},
     read: async (_: string, { method }: { method: string }) =>
       method === 'get_order' ? { purchase: 0, shared: 0, seat: 0, limit: 200_000_000n, owner: person, refund: person }
         : method === 'address_of' ? answers.gateSays

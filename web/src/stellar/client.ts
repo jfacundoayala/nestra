@@ -61,18 +61,32 @@ export async function buyUsdc(signer: Keypair, xlm: string, atLeast: string): Pr
   await submit(signer, transaction, 'buyUsdc')
 }
 
+/** The contract itself said no. Any other error is the network, and says nothing about the money. */
+export class NoAnswer extends Error { override name = 'NoAnswer' }
+
 /** Asks the contract something. Signs nothing and costs nothing. */
 export async function read<T>(reader: string, call: Call): Promise<T> {
   const answer = await server.simulateTransaction(build(new Account(reader, '0'), call))
-  if (!rpc.Api.isSimulationSuccess(answer) || !answer.result) throw new Error(`${call.method}: no answer`, { cause: 'error' in answer ? answer.error : undefined })
+  if (!rpc.Api.isSimulationSuccess(answer) || !answer.result) throw new NoAnswer(`${call.method}: no answer`, { cause: 'error' in answer ? answer.error : undefined })
   return scValToNative(answer.result.retval) as T
 }
 
-const funding = new Map<string, Promise<unknown>>()
+const funding = new Map<string, Promise<void>>()
+
+/** The test network drops requests when several arrive at once, so it is asked up to four times. */
+async function ask(who: string, left = 3): Promise<void> {
+  try {
+    await server.getAccount(who).catch(() => server.fundAddress(who, net.friendbot))
+  } catch (error) {
+    if (!left) throw error
+    await new Promise((resolve) => setTimeout(resolve, 300 + Math.random() * 900))
+    await ask(who, left - 1)
+  }
+}
 
 /** Asks the test network for XLM, unless the account already exists. */
 export async function fund(who: string): Promise<void> {
-  const asking = funding.get(who) ?? server.getAccount(who).catch(() => server.fundAddress(who, net.friendbot))
+  const asking = funding.get(who) ?? ask(who)
   funding.set(who, asking)
   try {
     await asking
