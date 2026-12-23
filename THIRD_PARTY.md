@@ -1,0 +1,22 @@
+# Third-party code
+
+Everything in this repository is ours except what is listed here. Exact versions are in each `Cargo.lock` and in `web/package-lock.json`.
+
+| Piece | Version | Licence | Used for |
+|---|---|---|---|
+| [soroban-sdk](https://github.com/stellar/rs-soroban-sdk) | 30.1.0 | Apache-2.0 | The contracts |
+| [@stellar/stellar-sdk](https://github.com/stellar/js-stellar-sdk) | 17.5.0 | Apache-2.0 | Talking to Stellar from the web |
+| [@google/genai](https://www.npmjs.com/package/@google/genai) | 3.12.0 | Apache-2.0 | The ideas and pictures of Inspire, from the server |
+| [smart-account-kit](https://www.npmjs.com/package/smart-account-kit) | 0.11.1 | Apache-2.0 | The account opened with a fingerprint or face |
+| [@x402/core, @x402/stellar](https://github.com/x402-foundation/x402) | 2.35.0 | Apache-2.0 | Payments from AI agents |
+| [@vercel/functions](https://github.com/vercel/vercel) | 4.0.7 | Apache-2.0 | Lets the server finish a purchase after it answers |
+| [React](https://react.dev) | 19.3.1 | MIT | The screens |
+
+**Two contracts we did not write.** The fingerprint account and the contract that checks its signatures are OpenZeppelin's smart account code, as already published on Stellar testnet. We use them untouched, by hash. `scripts/deploy.sh` downloads them for the local network and stops if the hash is not the expected one.
+
+| Contract | Wasm hash |
+|---|---|
+| Account | `c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1` |
+| Signature verifier | `e63a030d0f1a1481e36059a4837c433083b33e704c1f9625b7314795b6d72b76` |
+
+Tools used only to build and test: Vite, TypeScript, Vitest, Playwright, @x402/fetch and the Stellar CLI.
