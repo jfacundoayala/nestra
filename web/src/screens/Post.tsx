@@ -1,0 +1,48 @@
+import { useState } from 'react'
+import type { Go } from '../App'
+import { Line, MaterialField, NumberField, Page } from '../components/Basics'
+import { HAND_OVER, sale } from '../data/offers'
+import { useLanguage } from '../i18n'
+import { money } from '../purchase/money'
+import { useStore } from '../store'
+
+export function Post({ go }: { go: Go }) {
+  const { t, amount } = useLanguage()
+  const { posts, draft, update } = useStore()
+  const [material, setMaterial] = useState(draft?.material ?? 'eucalyptus')
+  const [size, setSize] = useState({ w: draft?.w ?? 400, h: draft?.h ?? 250 })
+  const [selling, setSelling] = useState(false)
+  const [price, setPrice] = useState(10)
+  const [place, setPlace] = useState('')
+  const split = selling ? sale(money(price.toFixed(2))) : HAND_OVER
+  const ready = size.w > 0 && size.h > 0 && place.trim() && (!selling || price > 0)
+  const publish = () => {
+    const id = `own-${Date.now()}`
+    update({ draft: undefined, posts: [...posts, { id, material, ...size, sale: selling, price: price.toFixed(2), place: place.trim() }] })
+    go(`offer/${id}`)
+  }
+  return (
+    <Page title={t('offerOffcut')} back={() => go('explore')}>
+      <form className="panel" onSubmit={(e) => { e.preventDefault(); if (ready) publish() }}>
+        <MaterialField value={material} onChange={setMaterial} />
+        <div className="line">
+          <NumberField label={`${t('width')} (mm)`} value={size.w} onChange={(w) => setSize({ ...size, w })} />
+          <NumberField label={`${t('height')} (mm)`} value={size.h} onChange={(h) => setSize({ ...size, h })} />
+        </div>
+        <select aria-label={t('handOver')} value={selling ? 'sell' : 'give'} onChange={(e) => setSelling(e.target.value === 'sell')}>
+          <option value="give">{t('handOver')}</option>
+          <option value="sell">{t('sell')}</option>
+        </select>
+        {selling && <NumberField label={t('basePrice')} value={price} onChange={setPrice} />}
+        <label>{t('areaAndState')}
+          <input maxLength={48} required value={place} placeholder={t('unused')} onChange={(e) => setPlace(e.target.value)} />
+        </label>
+        <Line label={t('buyerPays')}>{amount(split.pays)}</Line>
+        <Line label={t('youReceive')}>{amount(split.owner)}</Line>
+        <Line label="NESTRA">{amount(split.pays - split.owner)}</Line>
+        <button className="cta" disabled={!ready}>{t('postHere')}</button>
+        <small className="notice">{t('simulated')}</small>
+      </form>
+    </Page>
+  )
+}

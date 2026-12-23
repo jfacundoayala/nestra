@@ -1,0 +1,33 @@
+import { useState } from 'react'
+import type { Go } from '../App'
+import { SAVINGS } from '../data/savings'
+import { useLanguage } from '../i18n'
+import { CARO_ALONE, CARO_DEAL } from '../purchase/demo'
+
+/** The same piece, bought loose or with others, with real shop prices (rule W1). */
+export function Savings({ go }: { go: Go }) {
+  const { t, amount, english } = useLanguage()
+  const [chosen, setChosen] = useState(SAVINGS[0]!)
+  const pesos = (value: number) => (english ? `ARS ${value.toLocaleString('en-US')}` : `$ ${value.toLocaleString('es-AR')}`)
+  const part = chosen.nestra / chosen.alone
+  return (
+    <div className="panel savings" data-testid="savings">
+      <h2>{t('savingsTitle')}</h2>
+      <div className="actions">
+        {SAVINGS.map((one) => (
+          <button key={one.id} className={one === chosen ? 'small chosen' : 'small'} aria-pressed={one === chosen} onClick={() => setChosen(one)}>{t(one.name)}</button>
+        ))}
+      </div>
+      <div aria-live="polite">
+        <div className="bar"><span>{t('savingsAlone', { piece: chosen.piece })}</span><b>{pesos(chosen.alone)}</b><i /></div>
+        <div className="bar with"><span>{t('savingsWith', { people: chosen.people })}</span><b>{pesos(chosen.nestra)}</b><i style={{ width: `${part * 100}%` }} /></div>
+        <p className="big">{t('savingsLess', { percent: Math.round((1 - part) * 100) })}</p>
+      </div>
+      <small>{t('savingsSource')}</small>
+      <div className="box line">
+        <span>{t('oneSpotLeft', { alone: amount(CARO_ALONE), cost: amount(CARO_DEAL.cost) })}</span>
+        <button className="cta" onClick={() => go('last-spot')}>{t('takeSpot')} ↗</button>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,23 @@
+import { defineConfig } from '@playwright/test'
+
+const port = process.env.PORT ?? '4180'
+
+// The smallest phone we support. Locally it uses the Edge already installed.
+export default defineConfig({
+  testDir: 'e2e',
+  // Each step is a real transaction and takes a while, more so on the public network.
+  timeout: process.env.VITE_NETWORK === 'testnet' ? 240_000 : 90_000,
+  expect: { timeout: process.env.VITE_NETWORK === 'testnet' ? 60_000 : 30_000 },
+  use: {
+    baseURL: process.env.SITE ?? `http://localhost:${port}`,
+    locale: 'es-AR',
+    viewport: { width: 360, height: 740 },
+    channel: process.env.CI ? undefined : 'msedge',
+  },
+  // SITE=https://… tests a site that is already running, such as the published one.
+  webServer: process.env.SITE ? undefined : {
+    command: `npm run dev -- --port ${port} --strictPort`,
+    url: `http://localhost:${port}`,
+    reuseExistingServer: !process.env.CI,
+  },
+})

@@ -1,0 +1,203 @@
+import { expect, test } from '@playwright/test'
+
+/** The demo, step by step, on the smallest phone (docs/DEMO.md). */
+test('A1: Caro takes the last spot, the price drops for everyone and she picks up her piece', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Entrar como Caro' }).click()
+  await expect(page.getByTestId('units')).toHaveText('4')
+  await expect(page.getByTestId('signShop')).toContainText('87,36')
+  await expect(page.getByText('Depositas 20,00 USDC. Si la placa se completa, pagas 14,68 USDC y recuperas 5,32 USDC.')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Depositar 20,00' }).click()
+  await expect(page.getByTestId('units')).toHaveText('5')
+  // The drop has to be seen without scrolling.
+  for (const who of ['units', 'signShop', 'maker', 'caro']) await expect(page.getByTestId(who)).toBeInViewport({ ratio: 1 })
+  await expect(page.getByTestId('signShop').locator('s')).toHaveText('87,36 USDC')
+  await expect(page.getByTestId('signShop').locator('b')).toHaveText('81,12 USDC')
+
+  await page.getByRole('button', { name: 'Ver mi compra' }).click()
+  await page.getByRole('button', { name: 'Cerrar la compra' }).click()
+  await expect(page.getByText('Tu precio final es 14,68 USDC.')).toBeVisible()
+  await page.getByRole('button', { name: 'Recuperar 5,32' }).click()
+  await page.getByRole('button', { name: 'Simular aviso del comercio' }).click()
+  await page.getByRole('button', { name: 'Ya lo retiré' }).click()
+  for (const part of ['5,99', '7,56', '1,13']) await expect(page.getByText(part)).toBeVisible()
+})
+
+test('A12: no screen is wider than a 360 px phone, in both languages', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/')
+  for (const language of ['es', 'en']) {
+    for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'project', 'post', 'what-if', 'agent', 'offer/eucalyptus']) {
+      await page.evaluate((to) => { location.hash = `/${to}` }, screen)
+      await expect(page.locator('main h1')).toBeVisible()
+      const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+      expect(extra, `${screen} (${language})`).toBeLessThanOrEqual(0)
+    }
+    await page.getByRole('button', { name: /Ver en inglés|See in Spanish/ }).click()
+  }
+  expect(errors).toEqual([])
+})
+
+test('A17 without an AI key: Inspire starts from a posted material, a needed one or an offcut', async ({ page }) => {
+  await page.goto('/#/inspire')
+  await page.getByRole('button', { name: 'Ver ideas' }).click()
+  await expect(page.getByTestId('idea')).toHaveCount(3)
+  await page.getByRole('button', { name: 'Tomar este lugar' }).click()
+  await expect(page.getByText('¡Último lugar!')).toBeVisible()
+
+  await page.goto('/#/inspire')
+  await page.getByRole('button', { name: 'El que necesito' }).click()
+  await page.getByRole('button', { name: 'Ver ideas' }).click()
+  await page.getByText('Ver el corte').first().click()
+  await expect(page.locator('.plan .piece').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Buscar este material' }).click()
+  await expect(page.getByRole('heading', { name: 'Explora materiales' })).toBeVisible()
+
+  await page.goto('/#/inspire')
+  await page.getByRole('button', { name: 'Un sobrante mío' }).click()
+  await page.getByLabel('Ancho (mm)').fill('350')
+  await page.getByRole('button', { name: 'Ver ideas' }).click()
+  await page.getByRole('button', { name: 'O publica tu sobrante' }).click()
+  await expect(page.getByLabel('Ancho (mm)')).toHaveValue('350')
+})
+
+const ideas = (...pieces: { w: number; h: number; count: number }[][]) =>
+  JSON.stringify({ ideas: pieces.map((p, i) => ({ titleEs: `Idea ${i}`, titleEn: `Idea ${i} en`, howEs: 'Lija.', howEn: 'Sand.', pieces: p })) })
+
+test('A17 with an AI: its ideas appear first, and one that does not fit never does', async ({ page }) => {
+  let asked: unknown
+  await page.route('**/api/inspire', (route) => {
+    asked = route.request().postDataJSON()
+    return route.fulfill({ contentType: 'application/json', body: ideas([{ w: 5000, h: 700, count: 1 }], [{ w: 200, h: 100, count: 1 }], [{ w: 100, h: 80, count: 2 }], [{ w: 90, h: 90, count: 1 }]) })
+  })
+  await page.goto('/#/inspire')
+  await page.getByRole('button', { name: 'Un sobrante mío' }).click()
+  await page.getByRole('button', { name: 'Ver ideas' }).click()
+  await expect(page.getByText('Idea de la IA')).toHaveCount(3)
+  await expect(page.getByText('Idea 0')).toHaveCount(0)
+  expect(asked).toEqual({ material: 'mdf', w: 300, h: 200, noCuts: false })
+  // The ideas were for that size: with another one they go away.
+  await page.getByLabel('Ancho (mm)').fill('100')
+  await expect(page.getByTestId('idea')).toHaveCount(0)
+})
+
+test('I5: the picture of an idea is made only when asked, says it is a concept, and may fail', async ({ page }) => {
+  const one = (name: string) => ({ ai: true, title: [name, `${name} en`], how: ['Lija.', 'Sand.'], versions: [], seal: name })
+  let pictures = 0
+  await page.route('**/api/inspire', (route) => route.fulfill({ json: [one('Buena'), one('Mala')] }))
+  await page.route('**/api/picture?*', (route) => {
+    pictures++
+    return route.request().url().includes('Mala') ? route.fulfill({ status: 429 }) : route.fulfill({ path: 'public/preview.png' })
+  })
+  await page.goto('/#/inspire')
+  await page.getByRole('button', { name: 'Un sobrante mío' }).click()
+  await page.getByRole('button', { name: 'Ver ideas' }).click()
+  await expect(page.getByTestId('idea')).toHaveCount(3)
+  // The third is a written one: it has no picture to ask for.
+  await expect(page.getByRole('button', { name: 'Ver cómo quedaría' })).toHaveCount(2)
+  expect(pictures).toBe(0)
+  await page.getByRole('button', { name: 'Ver cómo quedaría' }).first().click()
+  await expect(page.getByRole('img', { name: 'Buena' })).toBeVisible()
+  await expect(page.getByText('Idea conceptual, hecha con IA')).toBeVisible()
+  await page.getByRole('button', { name: 'Ver cómo quedaría' }).click()
+  await expect(page.getByRole('alert')).toContainText('no pudimos hacer la imagen')
+  expect(pictures).toBe(2)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+  await page.getByTestId('idea').first().screenshot({ path: 'test-results/picture.png' })
+})
+
+test('W1: the home compares a loose piece with a shared sheet and leads to the open spot', async ({ page }) => {
+  await page.goto('/')
+  const savings = page.getByTestId('savings')
+  await expect(savings).toContainText('$ 49.500')
+  await expect(savings).toContainText('35 % menos')
+  await savings.getByRole('button', { name: 'MDF 18 mm' }).click()
+  await expect(savings).toContainText('20 % menos')
+  await savings.getByRole('button', { name: 'Tomar este lugar' }).click()
+  await expect(page.getByTestId('units')).toHaveText('4')
+})
+
+test('W2: she always sees who has her money', async ({ page }) => {
+  await page.goto('/#/last-spot')
+  const holds = page.getByTestId('holds')
+  await expect(holds).toContainText('Tú. Todavía no pusiste nada.')
+  await page.getByRole('button', { name: 'Depositar 20,00' }).click()
+  await expect(holds).toContainText('Tus 20,00 USDC están apartados')
+  await page.getByRole('button', { name: 'Ver mi compra' }).click()
+  for (const [button, text] of [['Cerrar la compra', '5,32 USDC que ya puedes recuperar'], ['Recuperar 5,32', 'ya volvieron a ti'], ['Simular aviso', 'guarda 14,68'], ['Ya lo retiré', 'No queda nada tuyo']] as const) {
+    await page.getByRole('button', { name: button }).click()
+    await expect(holds).toContainText(text)
+  }
+  await holds.getByText('¿Quién la puede mover?').click()
+  await expect(holds).toContainText('el árbitro es el equipo de NESTRA')
+})
+
+test('W4: the sheet has a link, a WhatsApp message and a QR', async ({ page }) => {
+  await page.goto('/#/last-spot')
+  await page.getByText('Compartir esta placa').click()
+  const link = new URL('/#/last-spot', page.url()).href
+  const message = new URL((await page.getByRole('link', { name: 'WhatsApp' }).getAttribute('href'))!).searchParams.get('text')!
+  expect(message.endsWith(link)).toBe(true)
+  for (const part of ['14,68', '22,00', '43,68', '40,56', 'Falta 1 lugar']) expect(message).toContain(part)
+  await expect(page.locator('.qr')).toBeVisible()
+  const read = await page.evaluate(async () => {
+    if (!('BarcodeDetector' in window)) return null
+    const found = await new (window as any).BarcodeDetector({ formats: ['qr_code'] }).detect(document.querySelector('.qr')).catch(() => [])
+    return found[0]?.rawValue ?? null
+  })
+  if (read !== null) expect(read).toBe(link)
+  const head = await (await page.request.get('/')).text()
+  expect(head).toContain('og:image')
+  expect(head).not.toContain('%SITE%')
+  expect((await page.request.get('/preview.png')).headers()['content-type']).toBe('image/png')
+})
+
+test('W5: the visitor makes it fail and the money comes back', async ({ page }) => {
+  await page.goto('/#/last-spot')
+  await page.getByRole('button', { name: '¿Y si algo sale mal?' }).click()
+  await page.getByRole('button', { name: 'Que el comercio no entregue' }).click()
+  await expect(page.getByText('Volvieron a ti 20,00 USDC. El comercio no cobró.')).toBeVisible()
+  await page.getByRole('button', { name: 'Que no se complete el grupo' }).click()
+  await expect(page.getByText('Volvieron a Ana 58,00 USDC.')).toBeVisible()
+  await expect(page.getByText('Volvieron a Beto 32,00 USDC.')).toBeVisible()
+})
+
+test('A18: a part dragged onto another, or out of the sheet, is refused', async ({ page }) => {
+  await page.goto('/#/what-if')
+  const panel = page.getByTestId('OnTop')
+  const check = panel.getByRole('button', { name: 'Revisar el plano' })
+  await check.click()
+  await expect(panel).toContainText('Aprobado')
+  const caro = panel.getByText('Caro', { exact: true })
+  const drag = async (dx: number, dy: number) => {
+    await caro.scrollIntoViewIfNeeded()
+    const box = (await caro.boundingBox())!
+    await page.mouse.move(box.x + 20, box.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 20 + dx, box.y + 20 + dy, { steps: 4 })
+    await page.mouse.up()
+  }
+  await drag(0, -50)
+  await expect(panel).not.toContainText('Aprobado')
+  await check.click()
+  await expect(panel).toContainText('Rechazado: dos piezas se pisan')
+  await panel.getByRole('button', { name: 'Volver al plano original' }).click()
+  await drag(200, 0)
+  await check.click()
+  await expect(panel).toContainText('Rechazado: una pieza se sale')
+  await expect(panel).toContainText('En esta simulación lo revisa la página')
+  await panel.screenshot({ path: 'test-results/ontop.png' })
+})
+
+test('W6: it opens in the language of the browser, and a link can choose', async ({ browser }) => {
+  for (const [locale, address, lang] of [['es-AR', '/', 'es'], ['en-US', '/', 'en'], ['pt-BR', '/', 'en'], ['es-AR', '/?lang=en', 'en'], ['en-US', '/?lang=es', 'es']]) {
+    const context = await browser.newContext({ locale })
+    const page = await context.newPage()
+    await page.goto(address!)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang!)
+    await expect(page.locator('h1')).toContainText(lang === 'es' ? 'Compra lo justo' : 'Buy just what you need')
+    await context.close()
+  }
+})

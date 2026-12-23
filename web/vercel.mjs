@@ -1,0 +1,42 @@
+/**
+ * Builds the site and its server functions for Vercel, in the folder Vercel
+ * reads (Build Output API). Publishes nothing: `npm run build:vercel`.
+ */
+import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { build } from 'vite'
+
+const out = new URL('../.vercel/output/', import.meta.url)
+const path = (relative) => decodeURIComponent(new URL(relative, out).pathname).replace(/^\/([A-Z]:)/, '$1')
+/** Each function, what it answers, and the most seconds it may take. */
+const FUNCTIONS = { agents: ['/api/agents(?:/order)?', 300], inspire: ['/api/inspire', 60], picture: ['/api/picture', 60] }
+
+await rm(out, { recursive: true, force: true })
+await build({ build: { outDir: path('static'), emptyOutDir: true } })
+
+for (const [name, [, maxDuration]] of Object.entries(FUNCTIONS)) {
+  const folder = `functions/api/${name}.func/`
+  const entry = `virtual:${name}`
+  await build({
+    publicDir: false,
+    plugins: [{
+      name: 'function',
+      resolveId: (id) => (id === entry ? id : undefined),
+      load: (id) => (id === entry ? `import { handle } from '/server/${name}.ts'\nimport { toNode } from '/server/node.ts'\nexport default toNode((request) => handle(request))` : undefined),
+    }],
+    ssr: { noExternal: true },
+    build: { ssr: true, target: 'node24', outDir: path(folder), emptyOutDir: true, rolldownOptions: { input: { index: entry }, output: { entryFileNames: 'index.mjs', codeSplitting: false } } },
+  })
+  await writeFile(path(`${folder}.vc-config.json`), JSON.stringify({ runtime: 'nodejs24.x', handler: 'index.mjs', launcherType: 'Nodejs', maxDuration }, null, 2))
+}
+
+await mkdir(path('.'), { recursive: true })
+await writeFile(path('config.json'), JSON.stringify({
+  version: 3,
+  routes: [
+    // Nobody may show NESTRA inside another page to trick a person into tapping.
+    { src: '/(.*)', headers: { 'content-security-policy': "frame-ancestors 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin' }, continue: true },
+    { src: '/assets/(.*)', headers: { 'cache-control': 'public, max-age=31536000, immutable' }, continue: true },
+    ...Object.entries(FUNCTIONS).map(([name, [src]]) => ({ src, dest: `/api/${name}` })),
+    { handle: 'filesystem' },
+  ],
+}, null, 2))

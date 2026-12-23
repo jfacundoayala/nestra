@@ -1,0 +1,63 @@
+export interface Size { w: number; h: number }
+export interface Piece extends Size { count: number }
+export interface Placed extends Size { x: number; y: number; piece: number }
+
+/** All sizes in millimetres. GAP is both the edge margin and the space between pieces. */
+export const SHEET: Size = { w: 1200, h: 800 }
+export const GAP = 10
+const MAX_COPIES = 10
+
+const clear = (a: Placed, b: Placed) =>
+  a.x + a.w + GAP <= b.x || b.x + b.w + GAP <= a.x || a.y + a.h + GAP <= b.y || b.y + b.h + GAP <= a.y
+
+const insideSheet = (p: Placed, sheet: Size) =>
+  p.x >= GAP && p.y >= GAP && p.x + p.w <= sheet.w - GAP && p.y + p.h <= sheet.h - GAP
+
+/** True when every piece is inside the sheet and none is on top of another. */
+export const fits = (placed: Placed[], sheet = SHEET): boolean => !problemOf(placed, sheet)
+
+export type Problem = 'outside' | 'overlap'
+/** What is wrong with a plan, in the order the contract looks at it (contracts/nestra/src/sheet.rs). */
+export function problemOf(placed: Placed[], sheet = SHEET): Problem | undefined {
+  for (const [i, p] of placed.entries()) {
+    if (!insideSheet(p, sheet)) return 'outside'
+    if (!placed.slice(0, i).every((q) => clear(p, q))) return 'overlap'
+  }
+}
+
+const valid = ({ w, h, count }: Piece) =>
+  [w, h, count].every((n) => Number.isInteger(n) && n > 0) && count <= MAX_COPIES
+
+/**
+ * Places each piece in the first free corner. It is a simple search: null means
+ * it found no layout, not that no layout exists.
+ */
+export function pack(pieces: Piece[], canTurn: boolean, sheet = SHEET): Placed[] | null {
+  if (!pieces.every(valid)) return null
+  const placed: Placed[] = []
+  for (const [index, piece] of pieces.entries()) {
+    for (let copy = 0; copy < piece.count; copy++) {
+      const spot = firstSpot(placed, index, piece, canTurn, sheet)
+      if (!spot) return null
+      placed.push(spot)
+    }
+  }
+  return placed
+}
+
+function firstSpot(placed: Placed[], piece: number, { w, h }: Size, canTurn: boolean, sheet: Size): Placed | null {
+  const rows = [GAP, ...placed.map((p) => p.y + p.h + GAP)]
+  const columns = [GAP, ...placed.map((p) => p.x + p.w + GAP)]
+  const turns: Size[] = canTurn ? [{ w, h }, { w: h, h: w }] : [{ w, h }]
+  for (const size of turns)
+    for (const y of rows)
+      for (const x of columns) {
+        const spot = { ...size, x, y, piece }
+        if (fits([...placed, spot], sheet)) return spot
+      }
+  return null
+}
+
+/** Part of the sheet these pieces cover, from 0 to 100. */
+export const coverage = (sizes: Size[]): number =>
+  (sizes.reduce((sum, s) => sum + s.w * s.h, 0) / (SHEET.w * SHEET.h)) * 100

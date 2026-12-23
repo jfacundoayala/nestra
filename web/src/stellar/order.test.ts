@@ -1,0 +1,39 @@
+import { StrKey } from '@stellar/stellar-sdk'
+import { beforeEach, expect, test, vi } from 'vitest'
+
+const contract = (n: number) => StrKey.encodeContract(new Uint8Array(32).fill(n) as Buffer)
+const [mailbox, other, person] = [contract(1), contract(2), contract(3)]
+const answers = vi.hoisted(() => ({ gateSays: '', buyer: '', state: 0, reviewUntil: 0n }))
+
+vi.mock('./account', () => ({ sendAs: async () => '' }))
+vi.mock('./client', () => {
+  const same = (value: unknown) => value
+  return {
+    net: { gate: 'gate', nestra: 'nestra' }, address: same, i128: same, u32: same, fund: async () => {},
+    read: async (_: string, { method }: { method: string }) =>
+      method === 'get_order' ? { purchase: 0, shared: 0, seat: 0, limit: 200_000_000n, owner: person, refund: person }
+        : method === 'address_of' ? answers.gateSays
+          : { review_until: answers.reviewUntil, shared: [{ seats: [{ buyer: answers.buyer, returned: 0n, state: answers.state }] }] },
+  }
+})
+
+const { readAgentOrder } = await import('./order')
+beforeEach(() => Object.assign(answers, { gateSays: mailbox, buyer: mailbox, state: 0, reviewUntil: 0n }))
+
+test('G10: an order of ours is shown with its owner and its moment', async () => {
+  expect(await readAgentOrder(mailbox)).toMatchObject({ owner: person, moment: 'waiting' })
+  answers.reviewUntil = 1n
+  expect((await readAgentOrder(mailbox)).moment).toBe('ready')
+  answers.state = 2
+  expect((await readAgentOrder(mailbox)).moment).toBe('paid')
+})
+
+test('G10: a look-alike contract that our door did not make is not shown', async () => {
+  answers.gateSays = other
+  await expect(readAgentOrder(mailbox)).rejects.toThrow('not an order of NESTRA')
+})
+
+test('G10: an order that did not get into the purchase is not shown', async () => {
+  answers.buyer = other
+  await expect(readAgentOrder(mailbox)).rejects.toThrow('did not get in')
+})

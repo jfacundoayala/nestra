@@ -1,0 +1,86 @@
+import type { Go } from '../App'
+import { Line, Page } from '../components/Basics'
+import { WhoHolds } from '../components/WhoHolds'
+import { useLanguage } from '../i18n'
+import type { TextKey } from '../i18n/texts'
+import { CARO_DEAL, CARO_REFUND } from '../purchase/demo'
+import { network } from '../stellar/network'
+import { useStore, type Step } from '../store'
+import { useVisit } from '../visit'
+
+const STEPS: TextKey[] = ['stepDeposited', 'stepGroup', 'stepReady', 'stepPicked']
+/** For each moment: steps already done, what to say, the one big button and where it leads. */
+const MOMENTS: Record<Exclude<Step, 'none'>, { done: number; text: TextKey; button?: TextKey; next?: Step }> = {
+  deposited: { done: 1, text: 'soldOut', button: 'close', next: 'closed' },
+  closed: { done: 2, text: 'finalPrice', button: 'takeBack', next: 'refunded' },
+  refunded: { done: 2, text: 'tookBack', button: 'simulateReady', next: 'ready' },
+  ready: { done: 3, text: 'pickUp', button: 'pickedUp', next: 'picked' },
+  picked: { done: 4, text: 'done' },
+}
+
+const PROOFS: [Step, TextKey][] = [
+  ['deposited', 'proofDeposited'], ['closed', 'proofClosed'], ['refunded', 'proofRefunded'], ['ready', 'proofReady'], ['picked', 'proofPicked'],
+]
+
+/** Each step has its own public transaction. */
+function Proofs() {
+  const { t } = useLanguage()
+  const { visit } = useStore()
+  const { account } = useVisit()
+  const done = PROOFS.filter(([step]) => visit?.links[step])
+  if (!network || !done.length) return null
+  return (
+    <div className="proofs">
+      <b>{t('proof')}</b>
+      {done.map(([step, name]) => (
+        <a key={step} href={`${network!.explorer}/tx/${visit!.links[step]}`} target="_blank" rel="noreferrer">{t(name)} ↗</a>
+      ))}
+      {account && <a data-testid="account" href={`${network.explorer}/contract/${account}`} target="_blank" rel="noreferrer">{t('myAccount')} {account.slice(0, 4)}…{account.slice(-4)} ↗</a>}
+    </div>
+  )
+}
+
+export function MyPurchase({ go }: { go: Go }) {
+  const { t, amount } = useLanguage()
+  const { step } = useStore()
+  const { real, busy, problem, advance } = useVisit()
+  if (step === 'none') {
+    return (
+      <Page title={t('myPurchase')} back={() => go('home')}>
+        <p>{t('noPurchase')}</p>
+        <button className="cta" onClick={() => go('last-spot')}>{t('seeLastSpot')} ↗</button>
+      </Page>
+    )
+  }
+  const { done, text, button, next } = MOMENTS[step]
+  const values = { cost: amount(CARO_DEAL.cost), refund: amount(CARO_REFUND) }
+  return (
+    <Page title={t('myPurchase')} back={() => go('last-spot')}>
+      <ol className="steps">
+        {STEPS.map((label, i) => (
+          <li key={label} className={i < done ? 'done' : ''} aria-current={i === done - 1 ? 'step' : undefined}>
+            <span aria-hidden="true">{i < done ? '✓' : i + 1}</span>{t(label)}
+          </li>
+        ))}
+      </ol>
+      <div className="panel" aria-live="polite">
+        <p className="say">{t(text, values)}</p>
+        {step === 'ready' && <small>{t('confirmWarning')}</small>}
+        {problem && <p role="alert">{t(problem === 'refused' ? 'refused' : 'notSent')}</p>}
+        {button && next && <button className="cta wide" disabled={busy} onClick={() => advance(next)}>{busy ? t('sending') : t(button, values)}</button>}
+        {step === 'picked' && (
+          <div className="box">
+            <b>{t('whoGotPaid', values)}</b>
+            <Line label={t('shop')}>{amount(CARO_DEAL.shop)}</Line>
+            <Line label={t('workshop')}>{amount(CARO_DEAL.workshop)}</Line>
+            <Line label="NESTRA">{amount(CARO_DEAL.nestra)}</Line>
+          </div>
+        )}
+      </div>
+      <WhoHolds />
+      <Proofs />
+      <button className="small" onClick={() => go('what-if')}>{t('whatIfTitle')} ↗</button>
+      <small className="notice">{t(real ? 'onStellar' : 'notOnStellar')}.</small>
+    </Page>
+  )
+}

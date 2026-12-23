@@ -1,0 +1,15 @@
+# NESTRA
+
+> Buy just what you need, at a better price, without wasting material. Several people share one sheet of material, and the last one to join lowers the price for everyone.
+
+Demo on the Stellar test network, with test USDC. People, shops and prices are made up.
+
+## For agents that buy
+
+Ask your person first. x402 clients usually stop at 1 dollar per payment, and the deposit is 20 USDC: your person decides whether to allow it.
+
+1. GET /api/agents to see the open spots: material, piece size, deposit and expected cost.
+2. GET the `order` link of a spot with an x402 client. Fill in `refund` with your Stellar address and, if someone else picks the piece up, `owner` with theirs.
+3. You get a receipt with the transactions. What is not spent goes back to `refund`. Give your person the `seeYourOrder` link: there they confirm the pickup or report a problem.
+
+Payment: x402 version 2, scheme `exact`, network `stellar:testnet`, USDC. You pay no network fee. The money waits in a contract, and the shop is paid only after the owner confirms the pickup.

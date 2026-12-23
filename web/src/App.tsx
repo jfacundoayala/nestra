@@ -1,0 +1,79 @@
+import { useEffect, useState } from 'react'
+import { useLanguage } from './i18n'
+import { Agent } from './screens/Agent'
+import { Bulk } from './screens/Bulk'
+import { Cut } from './screens/Cut'
+import { Explore } from './screens/Explore'
+import { Home } from './screens/Home'
+import { Inspire } from './screens/Inspire'
+import { LastSpot } from './screens/LastSpot'
+import { MyPurchase } from './screens/MyPurchase'
+import { OfferDetail } from './screens/OfferDetail'
+import { Post } from './screens/Post'
+import { Project } from './screens/Project'
+import { WhatIf } from './screens/WhatIf'
+import { useStore } from './store'
+import { useVisit } from './visit'
+
+export type Screen = 'home' | 'cut' | 'bulk' | 'explore' | 'inspire' | 'last-spot' | 'purchase' | 'project' | 'post' | 'what-if' | 'agent' | `offer/${string}` | `order/${string}`
+export type Go = (screen: Screen) => void
+
+const read = () => (location.hash.slice(2) || 'home') as Screen
+
+/** The screen lives in the address, so the back button and shared links work. */
+function useScreen(): [Screen, Go] {
+  const [screen, setScreen] = useState(read)
+  useEffect(() => {
+    const change = () => { setScreen(read()); scrollTo(0, 0) }
+    addEventListener('hashchange', change)
+    return () => removeEventListener('hashchange', change)
+  }, [])
+  return [screen, (next) => { location.hash = `/${next}` }]
+}
+
+function Current({ screen, go }: { screen: Screen; go: Go }) {
+  if (screen.startsWith('offer/')) return <OfferDetail id={screen.slice(6)} go={go} />
+  if (screen.startsWith('order/')) return <Agent order={screen.slice(6)} go={go} />
+  switch (screen) {
+    case 'cut': return <Cut go={go} />
+    case 'bulk': return <Bulk go={go} />
+    case 'explore': return <Explore go={go} />
+    case 'inspire': return <Inspire go={go} />
+    case 'last-spot': return <LastSpot go={go} />
+    case 'purchase': return <MyPurchase go={go} />
+    case 'project': return <Project go={go} />
+    case 'post': return <Post go={go} />
+    case 'what-if': return <WhatIf go={go} />
+    case 'agent': return <Agent go={go} />
+    default: return <Home go={go} />
+  }
+}
+
+export function App() {
+  const { t, switchLanguage } = useLanguage()
+  const { restart } = useStore()
+  const { real, busy } = useVisit()
+  const [screen, go] = useScreen()
+  const menu: [Screen, string][] = [['home', t('home')], ['cut', 'Cut'], ['bulk', 'Bulk'], ['explore', 'Explore']]
+  return (
+    <>
+      <header>
+        <button className="brand" onClick={() => go('home')}><span className="mark" />NESTRA</button>
+        <nav>
+          {menu.map(([to, label]) => (
+            <button key={to} className={screen === to ? 'active' : ''} aria-current={screen === to ? 'page' : undefined} onClick={() => go(to)}>{label}</button>
+          ))}
+        </nav>
+        <div className="actions">
+          <button className="small" aria-label={t('otherLanguageLabel')} onClick={switchLanguage}>{t('otherLanguage')}</button>
+          <button className="small" onClick={() => go('project')}>{t('myProject')} ↗</button>
+        </div>
+      </header>
+      <main key={screen}><Current screen={screen} go={go} /></main>
+      <footer>
+        <span>{t(real ? 'testnetDemo' : 'localDemo')}</span>
+        <button disabled={busy} onClick={() => { if (confirm(t('restartAsk'))) { restart(); go('home') } }}>{t('restart')}</button>
+      </footer>
+    </>
+  )
+}

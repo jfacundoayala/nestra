@@ -1,0 +1,35 @@
+import type { Go } from '../App'
+import { REAMS, type Offer } from '../data/offers'
+import { useLanguage } from '../i18n'
+import { CARO_DEAL } from '../purchase/demo'
+import { withFee } from '../purchase/money'
+import { useStore } from '../store'
+import { Heart, offerPlace, Picture, sizeText, useMaterialName } from './Basics'
+
+export function OfferCard({ offer, go }: { offer: Offer; go: Go }) {
+  const { t, amount } = useLanguage()
+  const { step, held } = useStore()
+  const name = useMaterialName()
+  const taken = offer.kind === 'spot' && step !== 'none'
+  const price =
+    offer.kind === 'spot' ? t('lastSpotPrice', { price: amount(CARO_DEAL.cost) })
+    : offer.kind === 'group' ? REAMS.tiers.map((tier) => amount(withFee(tier.price))).join(' → ')
+    : amount(offer.split!.pays)
+  const open = () => go(offer.kind === 'spot' ? 'last-spot' : offer.kind === 'group' ? 'bulk' : `offer/${offer.id}`)
+  return (
+    <div className="card">
+      <button onClick={open}>
+        <Picture look={offer.look} tag={taken ? t('lastSpotTaken') : t(offer.tag)} />
+        <div className="details">
+          <b className="name">{name(offer.material)}</b>
+          {offer.size && <span>{sizeText(offer.size)}</span>}
+          <small>{offerPlace(offer, t)}</small>
+          <small className="notice">{t(offer.kind === 'offcut' ? 'simulated' : 'example')}</small>
+        </div>
+      </button>
+      <div className="details foot">
+        <div className="line"><b>{held.includes(offer.id) ? t('held') : price}</b><Heart id={offer.id} /></div>
+      </div>
+    </div>
+  )
+}

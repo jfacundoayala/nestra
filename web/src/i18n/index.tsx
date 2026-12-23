@@ -1,0 +1,41 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { show, type Money } from '../purchase/money'
+import { TEXTS, type TextKey } from './texts'
+
+type Values = Record<string, string | number>
+interface Language {
+  english: boolean
+  t: (key: TextKey, values?: Values) => string
+  amount: (value: Money) => string
+  percent: (value: number) => string
+  switchLanguage: () => void
+}
+
+const LanguageContext = createContext<Language | null>(null)
+
+/** `?lang=` wins; without it, the language of the browser. */
+const startsInEnglish = () =>
+  !(new URLSearchParams(location.search).get('lang') ?? navigator.language).toLowerCase().startsWith('es')
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [english, setEnglish] = useState(startsInEnglish)
+  useEffect(() => { document.documentElement.lang = english ? 'en' : 'es' }, [english])
+  const language = useMemo<Language>(() => {
+    const mark = english ? '.' : ','
+    return {
+      english,
+      t: (key, values = {}) =>
+        TEXTS[key][english ? 1 : 0].replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? '')),
+      amount: (value) => `${show(value, mark)}\u00a0USDC`,
+      percent: (value) => `${value.toFixed(1).replace('.', mark)}${english ? '%' : ' %'}`,
+      switchLanguage: () => setEnglish(!english),
+    }
+  }, [english])
+  return <LanguageContext value={language}>{children}</LanguageContext>
+}
+
+export function useLanguage(): Language {
+  const language = useContext(LanguageContext)
+  if (!language) throw new Error('useLanguage needs LanguageProvider')
+  return language
+}
