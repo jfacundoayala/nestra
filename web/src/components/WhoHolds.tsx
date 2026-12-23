@@ -1,6 +1,6 @@
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
-import { CARO_DEAL, CARO_DEPOSIT, CARO_REFUND } from '../purchase/demo'
+import { EMILY_DEAL, EMILY_DEPOSIT, EMILY_REFUND } from '../purchase/demo'
 import { network } from '../stellar/network'
 import { useStore, type Step } from '../store'
 
@@ -12,7 +12,7 @@ const NOW: Record<Step, TextKey> = {
 export function WhoHolds() {
   const { t, amount } = useLanguage()
   const { step } = useStore()
-  const values = { deposit: amount(CARO_DEPOSIT), cost: amount(CARO_DEAL.cost), refund: amount(CARO_REFUND) }
+  const values = { deposit: amount(EMILY_DEPOSIT), cost: amount(EMILY_DEAL.cost), refund: amount(EMILY_REFUND) }
   return (
     <div className="box holds" data-testid="holds">
       <b>{t('whoHolds')}</b>

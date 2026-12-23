@@ -1,7 +1,7 @@
 import type { Go } from '../App'
 import { REAMS, type Offer } from '../data/offers'
 import { useLanguage } from '../i18n'
-import { CARO_DEAL } from '../purchase/demo'
+import { EMILY_DEAL } from '../purchase/demo'
 import { withFee } from '../purchase/money'
 import { useStore } from '../store'
 import { Heart, offerPlace, Picture, sizeText, useMaterialName } from './Basics'
@@ -12,7 +12,7 @@ export function OfferCard({ offer, go }: { offer: Offer; go: Go }) {
   const name = useMaterialName()
   const taken = offer.kind === 'spot' && step !== 'none'
   const price =
-    offer.kind === 'spot' ? t('lastSpotPrice', { price: amount(CARO_DEAL.cost) })
+    offer.kind === 'spot' ? t('lastSpotPrice', { price: amount(EMILY_DEAL.cost) })
     : offer.kind === 'group' ? REAMS.tiers.map((tier) => amount(withFee(tier.price))).join(' → ')
     : amount(offer.split!.pays)
   const open = () => go(offer.kind === 'spot' ? 'last-spot' : offer.kind === 'group' ? 'bulk' : `offer/${offer.id}`)

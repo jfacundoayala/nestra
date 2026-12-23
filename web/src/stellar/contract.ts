@@ -1,5 +1,5 @@
 import { nativeToScVal, xdr } from '@stellar/stellar-sdk'
-import { address, i128, u32 } from './client'
+import { address, i128, net, u32, type Call } from './client'
 
 /** The parts of the contract's data that the page and the server read or send. */
 
@@ -19,7 +19,11 @@ export const HELD = 0
 export const DISPUTED = 1
 export const PAID = 2
 
-/** An order paid with x402. The address of its mailbox comes from these fields. */
+/** What a person can do with their USDC here: pay it, or let a contract use some until a date. */
+export const pay = (from: string, to: string, amount: bigint): Call => ({ contract: net.usdc, method: 'transfer', args: [address(from), address(to), i128(amount)] })
+export const allowance = (from: string, to: string, limit: bigint, until: number): Call => ({ contract: net.usdc, method: 'approve', args: [address(from), address(to), i128(limit), u32(until)] })
+
+/** An agent's order. The address of its mailbox comes from these fields. */
 export interface Order { purchase: number; shared: number; seat: number; limit: bigint; owner: string; refund: string }
 /** A contract struct is a map with its fields in alphabetical order. */
 export function orderArg({ limit, owner, purchase, refund, seat, shared }: Order) {

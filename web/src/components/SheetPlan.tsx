@@ -2,9 +2,13 @@ import type { PointerEvent, ReactNode } from 'react'
 import { SHEET, type Placed, type Size } from '../layout/pack'
 
 /** The sheet seen from above. Colours are repeated, so every piece also has its label. */
-export function SheetPlan({ placed, label, className, sheet = SHEET, onMove }: {
+export function SheetPlan({ placed, label, className, sheet = SHEET, material = '', tall, onMove }: {
   placed: Placed[]
   sheet?: Size
+  /** Its id, to give the sheet its colour. */
+  material?: string
+  /** The most it may measure on the screen, for sheets of any shape. */
+  tall?: number
   label: (piece: Placed) => ReactNode
   className?: (piece: Placed) => string
   /** With it, pieces can be dragged. In millimetres. */
@@ -21,7 +25,7 @@ export function SheetPlan({ placed, label, className, sheet = SHEET, onMove }: {
     piece.onpointerup = piece.onpointercancel = () => { piece.onpointermove = null }
   }
   return (
-    <div className="plan" style={{ aspectRatio: sheet.w / sheet.h }}>
+    <div className={`plan ${material}`} style={{ aspectRatio: sheet.w / sheet.h, maxWidth: tall && (tall * sheet.w) / sheet.h }}>
       {placed.map((p, i) => (
         <div
           key={i}

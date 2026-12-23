@@ -1,39 +1,156 @@
 import { pack, type Piece, type Placed, type Size } from '../layout/pack'
+import { MATERIALS } from './offers'
 
-/** Sample ideas, several by Lucía Paz. They are also the fallback for when the AI does not answer. */
 type Both = [string, string]
+export const PURPOSES = ['study', 'gift', 'home', 'sell', 'play'] as const
+export type Purpose = (typeof PURPOSES)[number]
+
+/** Something to make. The written ones, several by Lucía Paz, are also the answer when the AI gives none. */
 export interface Idea {
   title: Both
   how: Both
   /** The parts to cut, from the biggest version to the smallest. Empty: it uses the material whole. */
   versions: Piece[][]
+  /** Its picture, already finished: public/ideas/<slug>-<material>.webp (scripts/idea_pictures.py). */
+  slug?: string
+  steps?: [string[], string[]]
   /** The AI thought of it, not us. */
   ai?: boolean
-  /** Our server's proof that the idea is its own. Needed to ask for the picture. */
+  /** Our server's proof that the idea is its own. Needed to ask for a picture made by the AI. */
   seal?: string
 }
 
-export const IDEAS: Idea[] = [
+interface Written extends Omit<Idea, 'versions'> {
+  slug: string
+  steps: [string[], string[]]
+  purposes: Purpose[]
+  /** What people call it, in both languages and without accents. A part of a word is enough. */
+  words: string
+  /** Without it, every material will do. */
+  only?: string[]
+  /** `mm` is the thickness: the parts that go between others are that much shorter. */
+  versions: (mm: number) => Piece[][]
+}
+
+const THIN = ['mdf', 'greyboard', 'acrylic']
+const one = (w: number, h: number, count = 1): Piece => ({ w, h, count })
+
+export const WRITTEN: Written[] = [
   {
+    slug: 'model-base', purposes: ['study'], words: 'maqueta arquitectura edificio casita terreno topograf entrega model architect building landscape terrain base',
     title: ['Base para maqueta', 'Base for a model'], how: ['Una hoja A3, A4 o A5 para apoyar tu maqueta.', 'An A3, A4 or A5 base for your model.'],
-    versions: [[{ w: 420, h: 297, count: 1 }], [{ w: 297, h: 210, count: 1 }], [{ w: 210, h: 148, count: 1 }]],
+    steps: [['Corta la base a la medida.', 'Marca con lápiz dónde va cada volumen.', 'Pega la maqueta de abajo hacia arriba.'], ['Cut the base to size.', 'Mark where each volume goes with a pencil.', 'Glue the model from the bottom up.']],
+    versions: () => [[one(420, 297)], [one(297, 210)], [one(210, 148)]],
   },
   {
-    title: ['Juego de posavasos', 'Set of coasters'], how: ['Lija los bordes y protege la superficie.', 'Sand the edges and seal the surface.'],
-    versions: [6, 4, 2].map((count) => [{ w: 90, h: 90, count }]),
+    slug: 'coasters', purposes: ['gift', 'home', 'sell'], words: 'posavaso apoyavaso taza cafe coaster mug cup',
+    title: ['Juego de posavasos', 'Set of coasters'], how: ['Van debajo de la taza y cuidan la mesa.', 'They go under the mug and look after the table.'],
+    steps: [['Corta los cuadrados y redondea las esquinas.', 'Lija los bordes.', 'Pinta tu diseño y protégelo con laca al agua.'], ['Cut the squares and round the corners.', 'Sand the edges.', 'Paint your design and protect it with water-based varnish.']],
+    versions: () => [6, 4, 2].map((count) => [one(90, 90, count)]),
   },
   {
-    title: ['Carteles para tu puesto', 'Signs for your stall'], how: ['Pinta precios o tu marca. Usa pinturas aptas para la superficie.', 'Paint prices or your brand. Use paint that suits the surface.'],
-    versions: [[{ w: 200, h: 140, count: 3 }], [{ w: 150, h: 100, count: 3 }], [{ w: 120, h: 80, count: 2 }]],
+    slug: 'organizer', only: THIN, purposes: ['study', 'home', 'gift'], words: 'organiza escritorio oficina office lapic portalapic birome utiles orden cuaderno desk pencil pen stationery tidy',
+    title: ['Organizador de escritorio', 'Desk organiser'], how: ['Lápices de un lado y cuadernos del otro.', 'Pencils on one side and notebooks on the other.'],
+    steps: [['Corta la base, el fondo, el frente y los tres lados cortos.', 'Prueba todo sin pegar.', 'Pega primero el fondo, después los lados y al final el frente.'], ['Cut the base, the back, the front and the three short sides.', 'Try it all without glue.', 'Glue the back first, then the sides and the front last.']],
+    versions: (mm) => [[200, 100, 100, 50], [140, 80, 80, 40]].map(([w, d, back, low]) => [one(w!, d!), one(w!, back!), one(w!, low!), one(d! - 2 * mm, low!, 3)]),
   },
   {
+    slug: 'box', only: THIN, purposes: ['gift', 'home', 'sell'], words: 'caja cajita cofre estuche joyero alhajero souvenir guardar envase packag box chest case jewel storage store',
+    title: ['Caja con tapa', 'Box with a lid'], how: ['Para regalar, guardar o entregar lo que vendes.', 'To give, to keep things or to deliver what you sell.'],
+    steps: [['Corta la base, la tapa y las cuatro paredes.', 'Pega las paredes largas y después las cortas.', 'Pega el rectángulo chico debajo de la tapa: así no se corre.'], ['Cut the base, the lid and the four walls.', 'Glue the long walls and then the short ones.', 'Glue the small rectangle under the lid, so that it stays in place.']],
+    versions: (mm) => [[160, 110, 60], [100, 80, 40]].map(([w, d, h]) => [one(w!, d!, 2), one(w! - 2 * mm - 2, d! - 2 * mm - 2), one(w!, h!, 2), one(d! - 2 * mm, h!, 2)]),
+  },
+  {
+    slug: 'signs', purposes: ['sell'], words: 'cartel letrero promo sign label',
+    title: ['Carteles para tu puesto', 'Signs for your stall'], how: ['Precios, promociones o tu marca, a la vista.', 'Prices, offers or your brand, in plain sight.'],
+    steps: [['Corta los carteles.', 'Pinta el fondo y, cuando seque, el texto.', 'Apóyalos en un soporte o contra lo que vendes.'], ['Cut the signs.', 'Paint the background and, once dry, the text.', 'Stand them on a holder or against what you sell.']],
+    versions: () => [[one(200, 140, 3)], [one(150, 100, 3)], [one(120, 80, 2)]],
+  },
+  {
+    slug: 'frame', only: THIN, purposes: ['gift', 'home'], words: 'portarretrato portaretrato marco foto retrato recuerdo frame photo picture portrait',
+    title: ['Portarretrato', 'Photo frame'], how: ['Para una foto de 15 × 10 cm, o de 13 × 9.', 'For a 15 × 10 cm photo, or a 13 × 9 one.'],
+    steps: [['Corta el fondo, las cuatro tiras y el pie.', 'Pega las tiras sobre el fondo y deja sin pegar la de arriba: por ahí entra la foto.', 'Pega el pie atrás, un poco inclinado.'], ['Cut the back, the four strips and the foot.', 'Glue the strips to the back except the top one: the photo goes in there.', 'Glue the foot behind, at a slight angle.']],
+    versions: () => [[one(190, 140), one(190, 25, 2), one(90, 25, 2), one(100, 60)], [one(170, 130), one(170, 25, 2), one(80, 25, 2), one(90, 50)]],
+  },
+  {
+    slug: 'display', purposes: ['sell'], words: 'exhib vidriera vitrina escalon mostrador planta maceta display showcase counter riser stand plant',
+    title: ['Escalones para exhibir', 'Display steps'], how: ['Tres alturas para que se vea todo lo que vendes.', 'Three heights, so that everything you sell is seen.'],
+    steps: [['Corta las tres tapas y los seis lados.', 'Pega dos lados iguales debajo de cada tapa.', 'Ponlos del más bajo al más alto. Son para cosas livianas.'], ['Cut the three tops and the six sides.', 'Glue two equal sides under each top.', 'Set them from the lowest to the highest. They are for light things.']],
+    versions: () => [[one(180, 80, 3), one(80, 120, 2), one(80, 80, 2), one(80, 40, 2)], [one(120, 60, 3), one(60, 90, 2), one(60, 60, 2), one(60, 30, 2)]],
+  },
+  {
+    slug: 'clock', only: THIN, purposes: ['home', 'gift', 'sell'], words: 'reloj clock escritorio desk oficina office',
+    title: ['Reloj de pared', 'Wall clock'], how: ['Un cuadrado, doce marcas y una máquina de reloj, que se compra aparte.', 'A square, twelve marks and a clock movement, which you buy separately.'],
+    steps: [['Corta el cuadrado y haz un agujero en el centro para el eje.', 'Pinta o pega las doce marcas.', 'Pon la máquina atrás y las agujas adelante.'], ['Cut the square and make a hole in the middle for the shaft.', 'Paint or glue the twelve marks.', 'Put the movement behind and the hands in front.']],
+    versions: () => [[one(250, 250)], [one(200, 200)], [one(150, 150)]],
+  },
+  {
+    slug: 'phone-stand', only: THIN, purposes: ['study', 'home', 'gift'], words: 'celular telefono movil soporte atril phone mobile stand escritorio desk oficina office',
+    title: ['Soporte para el celular', 'Phone stand'], how: ['Lo sostiene inclinado mientras estudias o cocinas.', 'It holds it at an angle while you study or cook.'],
+    steps: [['Corta las cuatro partes. La más angosta se parte en diagonal: son los dos apoyos.', 'Pega los apoyos a la base y el respaldo encima.', 'Pega el tope adelante, para que no se resbale.'], ['Cut the four parts. The narrowest one is split along its diagonal: those are the two supports.', 'Glue the supports to the base and the back on top.', 'Glue the ledge in front, so that it does not slip.']],
+    versions: () => [[one(80, 120), one(80, 90), one(80, 20), one(110, 40)]],
+  },
+  {
+    slug: 'tags', only: THIN, purposes: ['sell', 'gift'], words: 'etiqueta llavero aro pendiente dije medalla souvenir marcador adorno navidad tag keyring keychain earring charm medal ornament christmas bookmark',
+    title: ['Etiquetas o llaveros', 'Tags or keyrings'], how: ['Salen muchos de una pieza chica. Sirven para vender o para un regalo.', 'Many come out of a small piece. For selling or for a gift.'],
+    steps: [['Corta los rectángulos y redondea las esquinas.', 'Haz un agujero de 4 mm cerca de un borde.', 'Pinta el diseño y pasa el cordón o la argolla.'], ['Cut the rectangles and round the corners.', 'Make a 4 mm hole near one edge.', 'Paint the design and add the cord or the ring.']],
+    versions: () => [10, 6, 3].map((count) => [one(60, 40, count)]),
+  },
+  {
+    slug: 'tangram', purposes: ['play', 'gift', 'study'], words: 'tangram rompecabeza encastre didactic puzzle',
+    title: ['Tangram', 'Tangram'], how: ['Un cuadrado que se parte en 7 piezas para armar figuras.', 'One square that splits into 7 pieces to make figures.'],
+    steps: [['Corta el cuadrado y marca las 7 piezas.', 'Córtalas con cortes rectos y lija bien los bordes.', 'Pinta cada una de un color. Tiene partes chicas: no es para menores de 3 años.'], ['Cut the square and mark the 7 pieces.', 'Cut them with straight cuts and sand the edges well.', 'Paint each one in a colour. It has small parts: not for children under 3.']],
+    versions: () => [[one(160, 160)], [one(120, 120)], [one(90, 90)]],
+  },
+  {
+    slug: 'panels', purposes: ['home', 'gift'], words: 'cuadro panel pared deco pintura arte wall decor art paint picture',
     title: ['Dos paneles decorativos', 'Two decorative panels'], how: ['Cuélgalos juntos, con el mismo dibujo partido en dos.', 'Hang them together, with one drawing split in two.'],
-    versions: [[{ w: 300, h: 200, count: 2 }], [{ w: 180, h: 130, count: 2 }], [{ w: 120, h: 90, count: 2 }]],
+    steps: [['Corta los dos paneles.', 'Ponlos juntos y pinta un solo dibujo sobre los dos.', 'Cuélgalos con un dedo de separación.'], ['Cut the two panels.', 'Put them together and paint one drawing across both.', 'Hang them a finger apart.']],
+    versions: () => [[one(300, 200, 2)], [one(180, 130, 2)], [one(120, 90, 2)]],
   },
-  { versions: [], title: ['Cuadro en relieve', 'Relief art'], how: ['Superpone recortes de papel con adhesivo compatible.', 'Layer paper scraps with suitable glue.'] },
-  { versions: [], title: ['Cartel pintado', 'Painted sign'], how: ['Usa pinturas aptas para la superficie.', 'Use paint that suits the surface.'] },
-  { versions: [], title: ['Panel de fotos', 'Photo display'], how: ['Sujeta fotos con cinta removible.', 'Hold photos with removable tape.'] },
+  {
+    slug: 'bookends', only: ['eucalyptus'], purposes: ['study', 'home', 'gift'], words: 'libro sujetalibro biblioteca book bookend library escritorio desk',
+    title: ['Sujetalibros', 'Bookends'], how: ['Dos escuadras de madera para que los libros no se caigan.', 'Two wooden angles, so that the books do not fall.'],
+    steps: [['Corta las cuatro partes.', 'Une cada par en L con cola y dos tornillos.', 'Pega fieltro debajo para que no se corran.'], ['Cut the four parts.', 'Join each pair in an L with glue and two screws.', 'Stick felt underneath, so that they do not slide.']],
+    versions: () => [[one(150, 120, 2), one(100, 120, 2)], [one(120, 90, 2), one(80, 90, 2)]],
+  },
+  {
+    slug: 'relief', purposes: ['home', 'gift', 'study'], words: 'relieve cuadro papel capa arte deco relief layer paper art decor picture',
+    title: ['Cuadro en relieve', 'Relief art'], how: ['Capas de papel que aprovechan recortes.', 'Layers of paper that make use of scraps.'],
+    steps: [['Recorta las capas en papeles que tengas.', 'Pégalas de atrás hacia adelante, con cartón entre medio.', 'Cuélgalo o apóyalo.'], ['Cut the layers out of paper you have.', 'Glue them from back to front, with card in between.', 'Hang it or lean it.']],
+    versions: () => [],
+  },
+  {
+    slug: 'painted-sign', purposes: ['sell', 'home'], words: 'cartel letrero nombre marca logo bar cafe sign name brand',
+    title: ['Cartel pintado', 'Painted sign'], how: ['El nombre de tu negocio, o lo que quieras decir.', 'The name of your business, or whatever you want to say.'],
+    steps: [['Lija suave y pinta el fondo.', 'Marca las letras con lápiz y una regla.', 'Píntalas y protégelo con laca al agua.'], ['Sand it lightly and paint the background.', 'Mark the letters with a pencil and a ruler.', 'Paint them and protect it with water-based varnish.']],
+    versions: () => [],
+  },
+  {
+    slug: 'photos', purposes: ['home', 'gift', 'study'], words: 'foto mural recuerdo inspiracion moodboard panel photo memory',
+    title: ['Panel de fotos', 'Photo display'], how: ['Fotos o referencias de un proyecto, siempre a la vista.', 'Photos or references for a project, always in sight.'],
+    steps: [['Limpia la pieza y lija los bordes.', 'Prueba el orden sin pegar.', 'Sujeta las fotos con cinta removible.'], ['Clean the piece and sand the edges.', 'Try the order without sticking anything.', 'Hold the photos with removable tape.']],
+    versions: () => [],
+  },
 ]
+export const SLUGS = WRITTEN.map((idea) => idea.slug)
+
+/** What each material is worked with. */
+export const TOOLS: Record<string, Both> = {
+  mdf: ['Láser, caladora o sierra. Lija fina y cola vinílica. Usa mascarilla: el polvo de MDF no se respira.', 'Laser, jigsaw or saw. Fine sandpaper and white glue. Wear a mask: do not breathe MDF dust.'],
+  eucalyptus: ['Sierra o caladora. Lija y cola para madera. Con 15 mm, los tornillos ayudan.', 'Saw or jigsaw. Sandpaper and wood glue. At 15 mm, screws help.'],
+  greyboard: ['Trincheta y regla de metal, en varias pasadas. Cola vinílica.', 'Craft knife and metal ruler, in several passes. White glue.'],
+  acrylic: ['Láser, o cortador de acrílico y regla. Adhesivo para acrílico. Quítale el papel protector al final.', 'Laser, or an acrylic cutter and a ruler. Glue for acrylic. Take the protective film off last.'],
+}
+const thickness = (material: string) => MATERIALS.find((m) => m.id === material)?.mm ?? 3
+export const suits = (idea: Pick<Written, 'only'>, material: string) => !idea.only || idea.only.includes(material)
+/** Two parts of the same size are one line in the list. */
+const joined = (pieces: Piece[]) => pieces.reduce<Piece[]>((list, piece) => {
+  const same = list.find((other) => other.w === piece.w && other.h === piece.h)
+  return same ? list.map((other) => (other === same ? { ...same, count: same.count + piece.count } : other)) : [...list, piece]
+}, [])
+/** One of ours, for this material. */
+export const forMaterial = ({ slug, title, how, steps, versions }: Written, material: string): Idea => ({ slug, title, how, steps, versions: versions(thickness(material)).map(joined) })
 
 /** What the AI answers, or what our server passes on. Anything with another shape is left out. */
 export function readIdeas(answer: unknown): Idea[] {
@@ -42,28 +159,39 @@ export function readIdeas(answer: unknown): Idea[] {
   const short = (value: unknown, most: number): value is string => typeof value === 'string' && value.trim() !== '' && value.length <= most
   return list.flatMap((one): Idea[] => {
     if (one?.ai) return [one as Idea] // already read by our server
-    const { titleEs, titleEn, howEs, howEn, pieces } = one ?? {}
+    const { titleEs, titleEn, howEs, howEn, pieces, like } = one ?? {}
     if (!short(titleEs, 60) || !short(titleEn, 60) || !short(howEs, 200) || !short(howEn, 200)) return []
     if (!Array.isArray(pieces) || pieces.length > 6) return []
     const parts = pieces.map((p) => ({ w: p?.w, h: p?.h, count: p?.count }))
-    return [{ ai: true, title: [titleEs, titleEn], how: [howEs, howEn], versions: parts.length ? [parts] : [] }]
+    return [{ ai: true, title: [titleEs, titleEn], how: [howEs, howEn], versions: parts.length ? [parts] : [], ...(SLUGS.includes(like) && { slug: like }) }]
   })
+}
+
+/** The finished thing, if there is a picture of it in this material. */
+export function pictureFile({ slug }: Idea, material: string): string | undefined {
+  const written = WRITTEN.find((idea) => idea.slug === slug)
+  return written && suits(written, material) ? `/ideas/${slug}-${material}.webp` : undefined
 }
 
 export interface Proposal { idea: Idea; pieces: Piece[]; placed: Placed[] }
 
-/** Three ideas for this material, starting with `first`. One that needs cuts only appears if its parts really fit (rule I1). */
-export function propose(sheet: Size, noCuts: boolean, first: Idea[] = []): Proposal[] {
-  const found: Proposal[] = []
-  for (const idea of [...first, ...IDEAS]) {
-    if (!idea.versions.length) {
-      found.push({ idea, pieces: [], placed: [] })
-    } else if (!noCuts) {
-      for (const pieces of idea.versions) {
-        const placed = pack(pieces, true, sheet)
-        if (placed) { found.push({ idea, pieces, placed }); break }
-      }
-    }
+/** The biggest version whose parts really fit in this sheet (rule I1). */
+export function fitIn(idea: Idea, sheet: Size, noCuts: boolean): Proposal | undefined {
+  if (!idea.versions.length) return { idea, pieces: [], placed: [] }
+  if (noCuts) return
+  for (const pieces of idea.versions) {
+    const placed = pack(pieces, true, sheet)
+    if (placed) return { idea, pieces, placed }
   }
-  return found.slice(0, 3)
+}
+
+/** The smallest sheet its smallest version needs, in steps of 10 mm. */
+export function needs(idea: Idea): Size | undefined {
+  const pieces = idea.versions.at(-1)
+  if (!pieces) return
+  let best: Size | undefined
+  for (let w = 100; w <= 700; w += 10)
+    for (let h = Math.ceil(w / 20) * 10; h <= w; h += 10) // no longer than twice its width, like the sheets people have
+      if ((!best || w * h < best.w * best.h) && pack(pieces, true, { w, h })) best = { w, h }
+  return best
 }

@@ -1,6 +1,6 @@
 import { Keypair } from '@stellar/stellar-sdk'
 import type { CaseTold, FailedCase } from '../purchase/cases'
-import { ANA_DEPOSIT, BETO_DEPOSIT, CARO_DEPOSIT } from '../purchase/demo'
+import { SARAH_DEPOSIT, MIKE_DEPOSIT, EMILY_DEPOSIT } from '../purchase/demo'
 import type { Money } from '../purchase/money'
 import { address, i128, net, read, send, u32, type Call } from './client'
 import { newKey, setUp } from './visit'
@@ -8,7 +8,7 @@ import { newKey, setUp } from './visit'
 /** The purchases that go wrong, for real: the contract gives the money back (rule W5). */
 
 /** Order of the automatic people in the demo contract. */
-const [ANA, BETO, SIGN_SHOP, MAKER] = [1, 2, 3, 4]
+const [SARAH, MIKE, SIGN_SHOP, MAKER] = [1, 2, 3, 4]
 const wait = (seconds: number) => new Promise((done) => setTimeout(done, seconds * 1000))
 
 export async function runCase(which: FailedCase, tell: (told: CaseTold) => void): Promise<void> {
@@ -16,7 +16,7 @@ export async function runCase(which: FailedCase, tell: (told: CaseTold) => void)
   const secret = newKey()
   const key = Keypair.fromSecret(secret)
   const me = key.publicKey()
-  const started = await setUp({ nestra: net.nestra, secret, links: {} }, which)
+  const started = await setUp({ nestra: net.nestra, demo: net.demo, secret, links: {} }, which)
   tell({ hash: started.hash })
   const id = u32(started.value as number)
   const { cast } = await read<{ cast: string[] }>(me, { contract: net.demo, method: 'get_stage', args: [] })
@@ -41,18 +41,18 @@ export async function runCase(which: FailedCase, tell: (told: CaseTold) => void)
   }
 
   if (which === 'NoDelivery') {
-    const back = await moneyBack(me, CARO_DEPOSIT)
+    const back = await moneyBack(me, EMILY_DEPOSIT)
     tell({})
     tell(back)
   } else {
     tell({ hash: (await whenAllowed({ contract: net.nestra, method: 'settle', args: [id] })).hash })
-    tell(await moneyBack(cast[ANA]!, ANA_DEPOSIT))
-    tell(await moneyBack(cast[BETO]!, BETO_DEPOSIT))
+    tell(await moneyBack(cast[SARAH]!, SARAH_DEPOSIT))
+    tell(await moneyBack(cast[MIKE]!, MIKE_DEPOSIT))
   }
 
   // The rest get theirs too, and the demo's USDC goes back for the next visits.
   void (async () => {
-    for (const who of which === 'NoDelivery' ? [ANA, BETO, SIGN_SHOP, MAKER] : [SIGN_SHOP, MAKER]) await moneyBack(cast[who]!)
+    for (const who of which === 'NoDelivery' ? [SARAH, MIKE, SIGN_SHOP, MAKER] : [SIGN_SHOP, MAKER]) await moneyBack(cast[who]!)
     const left = await read<bigint>(me, { contract: net.usdc, method: 'balance', args: [address(me)] })
     await send(key, { contract: net.usdc, method: 'transfer', args: [address(me), address(net.demo), i128(left)] })
     await send(key, { contract: net.demo, method: 'tidy', args: [] })

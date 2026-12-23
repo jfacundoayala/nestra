@@ -5,7 +5,7 @@ import { SheetPlan } from '../components/SheetPlan'
 import { useLanguage } from '../i18n'
 import { problemOf, type Problem } from '../layout/pack'
 import { CASES, simulateCase, type CaseTold, type FailedCase } from '../purchase/cases'
-import { CARO, CARO_DEPOSIT, PIECES } from '../purchase/demo'
+import { EMILY, EMILY_DEPOSIT, PIECES } from '../purchase/demo'
 import { network } from '../stellar/network'
 
 /** What happens to the money when a purchase goes wrong. Anyone can make it go wrong here. */
@@ -24,7 +24,7 @@ export function WhatIf({ go }: { go: Go }) {
   )
 }
 
-const OWNERS = ['Ana', 'Beto', 'Caro']
+const OWNERS = ['Sarah', 'Mike', 'Emily']
 
 /** Two pieces in the same place: the plan is checked by the contract, not by this page (A18). */
 function OnTop() {
@@ -50,7 +50,7 @@ function OnTop() {
       <p>{t('onTopLead')}</p>
       <SheetPlan placed={placed} label={({ piece }) => OWNERS[piece]} onMove={move} />
       <div className="actions">
-        <button className="small" onClick={() => move(CARO, PIECES[1]!.x, PIECES[1]!.y + 200)}>{t('onTopDo')}</button>
+        <button className="small" onClick={() => move(EMILY, PIECES[1]!.x, PIECES[1]!.y + 200)}>{t('onTopDo')}</button>
         <button className="small" onClick={() => { setPlaced(PIECES); setAnswer(undefined) }}>{t('onTopUndo')}</button>
       </div>
       <p aria-live="polite" className="say" hidden={!answer || answer === 'asking'}>{answer && answer !== 'asking' && t(({ overlap: 'onTopOverlap', outside: 'onTopOutside', fits: 'onTopFits', failed: 'notAnswered' } as const)[answer])}</p>
@@ -87,7 +87,7 @@ function Case({ which, busy, setBusy }: { which: FailedCase; busy: boolean; setB
         <ol className="story" aria-live="polite">
           {told.map(({ hash, amount: back }, i) => (
             <li key={i} className={back === undefined ? '' : 'back'}>
-              {t(story[i]!, { deposit: amount(CARO_DEPOSIT), amount: back === undefined ? '' : amount(back) })}
+              {t(story[i]!, { deposit: amount(EMILY_DEPOSIT), amount: back === undefined ? '' : amount(back) })}
               {hash && network?.explorer && <> <a href={`${network.explorer}/tx/${hash}`} target="_blank" rel="noreferrer">{t('seeProof')} ↗</a></>}
             </li>
           ))}

@@ -14,16 +14,16 @@ export const ORDERS: Order[] = [
 ]
 /** Work = preparation (18, split like the sheet) plus each one's own cutting (9, 7 and 5). */
 export const SEATS: Seat[] = [
-  { who: 'ana', weight: 60n, work: money('19.80') },
-  { who: 'beto', weight: 24n, work: money('11.32') },
-  { who: 'caro', weight: 16n, work: money('7.88') },
+  { who: 'sarah', weight: 60n, work: money('19.80') },
+  { who: 'mike', weight: 24n, work: money('11.32') },
+  { who: 'emily', weight: 16n, work: money('7.88') },
 ]
-export const CARO = 2
-export const CARO_DEPOSIT = money('20')
-export const CARO_ALONE = money('22')
+export const EMILY = 2
+export const EMILY_DEPOSIT = money('20')
+export const EMILY_ALONE = money('22')
 /** What the automatic people put in (contracts/demo). */
-export const ANA_DEPOSIT = money('58')
-export const BETO_DEPOSIT = money('32')
+export const SARAH_DEPOSIT = money('58')
+export const MIKE_DEPOSIT = money('32')
 
 export const PIECES: Placed[] = [
   { x: 10, y: 10, w: 690, h: 760, piece: 0 },
@@ -33,9 +33,9 @@ export const PIECES: Placed[] = [
 
 const WHOLE_UNITS = ORDERS.reduce((sum, order) => sum + order.units, 0)
 
-/** Everyone's numbers, with and without Caro. The shared sheet only counts when it is full. */
-export function snapshot(caroIsIn: boolean) {
-  const units = WHOLE_UNITS + (caroIsIn ? 1 : 0)
+/** Everyone's numbers, with and without Emily. The shared sheet only counts when it is full. */
+export function snapshot(emilyIsIn: boolean) {
+  const units = WHOLE_UNITS + (emilyIsIn ? 1 : 0)
   const price = unitPrice(TIERS, units)!
   return {
     units,
@@ -45,5 +45,5 @@ export function snapshot(caroIsIn: boolean) {
   }
 }
 
-export const CARO_DEAL = seatDeal(SEATS, CARO, TIERS.at(-1)!.price)
-export const CARO_REFUND = CARO_DEPOSIT - CARO_DEAL.cost
+export const EMILY_DEAL = seatDeal(SEATS, EMILY, TIERS.at(-1)!.price)
+export const EMILY_REFUND = EMILY_DEPOSIT - EMILY_DEAL.cost

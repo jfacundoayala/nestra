@@ -18,7 +18,7 @@ export function Home({ go }: { go: Go }) {
           <h1>{t('title')} <em>{t('titleEnd')}</em></h1>
           <p>{t('lead')}</p>
           <div className="actions">
-            <button className="cta" onClick={() => go('last-spot')}>{t('enterAsCaro')}</button>
+            <button className="cta" onClick={() => go('last-spot')}>{t('enterAsEmily')}</button>
             <button className="outline" onClick={() => go('explore')}>{t('seeOpen')}</button>
           </div>
           <small className="notice">{t('automatic')}</small>

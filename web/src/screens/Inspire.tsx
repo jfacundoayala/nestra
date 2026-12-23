@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Go } from '../App'
-import { MaterialField, NumberField, Page, sizeText, useMaterialName } from '../components/Basics'
+import { Choice, MaterialField, NumberField, Page, sizeText, useMaterialName } from '../components/Basics'
 import { Ideas } from '../components/Ideas'
 import { allOffers } from '../data/offers'
 import { useLanguage } from '../i18n'
@@ -26,11 +26,7 @@ export function Inspire({ go }: { go: Go }) {
   return (
     <Page title={t('inspirePage')} back={() => go('home')}>
       <p>{t('inspireLead')}</p>
-      <div className="actions filters">
-        {ENTRIES.map(([id, label]) => (
-          <button key={id} className={entry === id ? 'small chosen' : 'small'} aria-pressed={entry === id} onClick={() => setEntry(id)}>{t(label)}</button>
-        ))}
-      </div>
+      <Choice label={t('inspireFrom')} value={entry} onChange={setEntry} options={ENTRIES.map(([id, label]) => [id, t(label)])} />
       {entry === 'published' ? (
         <>
           <label>{t('material')}
@@ -38,7 +34,7 @@ export function Inspire({ go }: { go: Go }) {
               {published.map((o) => <option key={o.id} value={o.id}>{t(o.tag)} · {name(o.material)} · {sizeText(o.size!)}</option>)}
             </select>
           </label>
-          <Ideas key={offer.id} material={offer.material} size={offer.size!}
+          <Ideas key={offer.id} go={go} material={offer.material} size={offer.size!}
             next={{ text: offer.kind === 'spot' ? 'takeSpot' : 'seeMaterial', go: () => go(offer.kind === 'spot' ? 'last-spot' : `offer/${offer.id}`) }} />
         </>
       ) : (
@@ -49,8 +45,8 @@ export function Inspire({ go }: { go: Go }) {
             <NumberField label={`${t('height')} (mm)`} value={size.h} onChange={(h) => setSize({ ...size, h })} />
           </div>
           {ready && (entry === 'need'
-            ? <Ideas key="need" {...typed} title="inspireNeed" next={{ text: 'findMaterial', go: () => go('explore') }} />
-            : <Ideas key="offcut" {...typed} title="inspireOffcut" next={{ text: 'postOffcut', go: () => { update({ draft: { material, ...size } }); go('post') } }} />)}
+            ? <Ideas key="need" go={go} {...typed} title="inspireNeed" next={{ text: 'findMaterial', go: () => go('explore') }} />
+            : <Ideas key="offcut" go={go} {...typed} title="inspireOffcut" next={{ text: 'postOffcut', go: () => { update({ draft: { material, ...size } }); go('post') } }} />)}
         </>
       )}
     </Page>

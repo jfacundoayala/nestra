@@ -4,7 +4,7 @@ import { decodePaymentSignatureHeader, encodePaymentRequiredHeader, encodePaymen
 import type { PaymentPayload, PaymentRequirements } from '@x402/core/types'
 import { createEd25519Signer } from '@x402/stellar'
 import { ExactStellarScheme } from '@x402/stellar/exact/facilitator'
-import { CARO, CARO_DEAL, CARO_DEPOSIT, PIECES } from '../src/purchase/demo'
+import { EMILY, EMILY_DEAL, EMILY_DEPOSIT, PIECES } from '../src/purchase/demo'
 import { show } from '../src/purchase/money'
 import { address, fund, net, NoAnswer, read, send, u32, type Call } from '../src/stellar/client'
 import { orderArg, type Campaign, type Order } from '../src/stellar/contract'
@@ -42,7 +42,6 @@ const refused = <T>(instead: T) => (error: unknown): T => {
 const balance = (who: string) => ask<bigint>(net.usdc, 'balance', address(who))
 /** An address that never held USDC cannot get any: its change would be stuck in the mailbox. */
 const canReceive = (who: string) => ask<boolean>(net.usdc, 'authorized', address(who)).catch(refused(false))
-const isIn = (mailbox: string) => ask<boolean>(mailbox, 'is_in').catch(refused(false)) // it may not exist yet
 const campaignOf = (purchase: number) => ask<Campaign>(net.nestra, 'get', u32(purchase)).catch(refused(undefined))
 /** Nobody should pay for a spot without time left to get in. */
 const MARGIN_SECS = 120
@@ -52,7 +51,7 @@ async function isFree(purchase: number) {
   if (!c || c.supplier !== net.demo || c.status[0] !== 'Open' || Number(c.deadline) < Date.now() / 1000 + MARGIN_SECS) return false
   const whole = c.shared.filter(({ seats }) => seats.length && seats.every((seat) => seat.buyer)).length
   const units = c.orders.reduce((sum, { qty }) => sum + qty, whole)
-  return units < c.stock && c.shared[0]?.seats.length === 3 && !c.shared[0].seats[CARO]!.buyer
+  return units < c.stock && c.shared[0]?.seats.length === 3 && !c.shared[0].seats[EMILY]!.buyer
 }
 
 // One step at a time: everything is signed by the same account.
@@ -72,7 +71,7 @@ async function openPurchase() {
   return inLine(async () => {
     open = (await getCache().get(SHARED).catch(() => undefined)) as number | undefined ?? open
     if (open === undefined || !(await isFree(open))) {
-      open = await prepare({ nestra: net.nestra, secret, links: {} })
+      open = await prepare({ nestra: net.nestra, demo: net.demo, secret, links: {} })
       await getCache().set(SHARED, open, { ttl: 20 * 86_400 }).catch(console.error)
     }
     return open
@@ -86,7 +85,7 @@ const proof = (kind: 'tx' | 'contract', id: string) => (net.explorer ? `${net.ex
 
 async function listSpots(origin: string) {
   const purchase = await openPurchase()
-  const { w, h } = PIECES[CARO]!
+  const { w, h } = PIECES[EMILY]!
   return json(200, {
     about: 'NESTRA: buy just what you need, at a better price, without wasting material. Several people share one sheet.',
     notice: 'Stellar test network. Test USDC, not real money. People, shops and prices are made up.',
@@ -94,14 +93,29 @@ async function listSpots(origin: string) {
       purchase,
       material: 'MDF 3 mm',
       piece: { widthMm: w, heightMm: h },
-      youDeposit: usdc(CARO_DEPOSIT),
-      expectedCost: usdc(CARO_DEAL.cost),
+      youDeposit: usdc(EMILY_DEPOSIT),
+      expectedCost: usdc(EMILY_DEAL.cost),
       included: 'cutting and service fee',
       whatIsNotSpent: 'goes back to your refund address',
       pickup: 'Taller Norte, Resistencia, Argentina. Only the owner can confirm the pickup. The shop is paid then, or when the time to complain ends and the owner has said nothing.',
       order: `${origin}/api/agents/order?purchase=${purchase}&refund={your Stellar address}&owner={address of the person who picks it up, optional}`,
+      withALimitFromYourPerson: {
+        contract: net.permit,
+        call: 'buy',
+        args: { owner: '{address of your person}', purchase, shared: 0, seat: EMILY, limit: String(EMILY_DEPOSIT) },
+        types: { owner: 'address', purchase: 'u32', shared: 'u32', seat: 'u32', limit: 'i128' },
+        then: `${origin}/api/agents/order?purchase=${purchase}&owner={address of your person}&refund={address of your person}&receipt=1`,
+      },
     }],
-    howToPay: 'GET the order link with any x402 client (scheme "exact", network stellar:testnet, USDC). You pay no network fee. x402 clients usually stop at 1 dollar per payment: ask your person to allow this deposit.',
+    howToPay: 'With x402: GET the order link with any client (scheme "exact", network stellar:testnet, USDC). You pay no network fee. Clients usually stop at 1 dollar per payment: ask your person to allow this deposit.',
+    howToUseALimit: [
+      `If your person gave you a limit at ${origin}/#/agent, you need no USDC, only a little test XLM for the network fee (${net.friendbot}?addr=your G… address).`,
+      'Sign the contract call in withALimitFromYourPerson with the key they allowed and the arguments exactly as given.',
+      'Then GET "then": it closes the purchase, sends the change to your person and gives you the receipt. It never asks for money.',
+      `Each order uses its whole deposit, ${usdc(EMILY_DEPOSIT)}, of the limit. Error 302 means that is more than what is left, and nothing moved.`,
+      'If you do not know whether the call went through, GET "then" before buying again.',
+      'Every error, and how to see what is left: https://github.com/jfacundoayala/nestra/blob/main/docs/agents.md#with-a-limit',
+    ],
   })
 }
 
@@ -113,7 +127,7 @@ function readOrder(query: URLSearchParams): Order | string {
   if (!Number.isInteger(purchase) || purchase < 0 || purchase > 0xffffffff) return 'purchase: a number from /api/agents'
   if (!valid(refund)) return 'refund: the Stellar address where unspent money goes back (G… or C…)'
   if (!valid(owner)) return 'owner: the Stellar address of the person who picks it up (G… or C…)'
-  return { purchase, shared: 0, seat: CARO, limit: CARO_DEPOSIT, owner, refund }
+  return { purchase, shared: 0, seat: EMILY, limit: EMILY_DEPOSIT, owner, refund }
 }
 
 /** A server that has just started has no XLM yet. */
@@ -133,7 +147,7 @@ const getReady = (purchase: number) => waitUntil(inLine(async () => {
     try {
       await fund(payer.publicKey())
       if ((await campaignOf(purchase))?.review_until === 0n) await send(payer, { contract: net.demo, method: 'ready', args: [u32(purchase)] })
-      return await finish({ id: purchase, nestra: net.nestra, secret, links: {} })
+      return await finish({ id: purchase, nestra: net.nestra, demo: net.demo, secret, links: {} })
     } catch (error) {
       if (tries === 3) throw error
       await new Promise((done) => setTimeout(done, 1000 * tries))
@@ -146,7 +160,7 @@ async function sendChange({ purchase }: Order, mailbox: string): Promise<Record<
   try {
     if ((await campaignOf(purchase))?.status[0] === 'Open') await act({ contract: net.nestra, method: 'settle', args: [u32(purchase)] })
     const now = (await campaignOf(purchase))!
-    const sent = now.shared[0]!.seats[CARO]!.returned === 0n && (await act({ contract: mailbox, method: 'collect', args: [] }))
+    const sent = now.shared[0]!.seats[EMILY]!.returned === 0n && (await act({ contract: mailbox, method: 'collect', args: [] }))
     if (now.review_until === 0n) getReady(purchase)
     return sent ? { change: usdc(sent.value as bigint), changeSent: proof('tx', sent.hash) } : { change: 'already sent to your refund address' }
   } catch (error) {
@@ -157,7 +171,7 @@ async function sendChange({ purchase }: Order, mailbox: string): Promise<Record<
 const receipt = (order: Order, mailbox: string, origin: string, links: Record<string, string>) => ({
   ordered: true,
   purchase: order.purchase,
-  mostYouCanPay: usdc(CARO_DEPOSIT),
+  mostYouCanPay: usdc(order.limit),
   owner: order.owner,
   refund: order.refund,
   yourOrderOnStellar: proof('contract', mailbox),
@@ -166,16 +180,31 @@ const receipt = (order: Order, mailbox: string, origin: string, links: Record<st
   next: 'Give seeYourOrder to the owner. After picking up the piece they confirm there and the shop is paid, or report a problem. An owner with another wallet signs confirm() or dispute() on the order contract. If the owner says nothing before the time to complain ends, the shop is paid.',
 })
 
+/**
+ * The order of this person that has the spot. We ask who is in and not for the
+ * address we would give: with a limit, an agent may have paid another amount.
+ */
+async function orderIn({ purchase, owner, refund }: Order): Promise<{ order: Order; mailbox: string } | undefined> {
+  const mailbox = (await campaignOf(purchase))?.shared[0]?.seats[EMILY]?.buyer
+  if (!mailbox || !StrKey.isValidContract(mailbox)) return
+  const order = await ask<Order>(mailbox, 'get_order').catch(refused(undefined))
+  if (order?.owner !== owner || order.refund !== refund) return
+  // Anyone can copy a mailbox. Only the ones our gate made have this address.
+  if ((await ask<string>(net.gate, 'address_of', orderArg(order))) !== mailbox) return
+  return { order, mailbox }
+}
+
 async function takeSpot(request: Request, url: URL) {
   const order = readOrder(url.searchParams)
   if (typeof order === 'string') return json(400, { error: order })
-  const mailbox = await ask<string>(net.gate, 'address_of', orderArg(order))
   // Asking again is safe: an order that is in gets its receipt, and money that
   // arrived while we were not looking is used now. Nobody pays twice.
-  if (await isIn(mailbox)) {
-    if ((await balance(mailbox)) > 0n) await enter(order) // paid twice: the second one goes back
-    return json(200, receipt(order, mailbox, url.origin, await sendChange(order, mailbox)))
+  const there = await orderIn(order)
+  if (there) {
+    if ((await balance(there.mailbox)) > 0n) await enter(there.order) // paid twice: the second one goes back
+    return json(200, receipt(there.order, there.mailbox, url.origin, await sendChange(order, there.mailbox)))
   }
+  const mailbox = await ask<string>(net.gate, 'address_of', orderArg(order))
   const arrived = await balance(mailbox)
   if (arrived > 0n) {
     const late = await enter(order)
@@ -183,11 +212,13 @@ async function takeSpot(request: Request, url: URL) {
     const why = arrived < order.limit ? `Only ${usdc(arrived)} had arrived, and this order needs ${usdc(order.limit)}.` : 'The spot was gone.'
     return json(409, { error: `${why} Your money went back.`, refundTransaction: proof('tx', late.hash) })
   }
+  // Whoever only wants the receipt is never asked for money.
+  if (url.searchParams.has('receipt')) return json(404, { error: 'This order is not in the purchase, or not yet. There is nothing to pay here.', seeOpenSpots: `${url.origin}/api/agents` })
   if (!(await isFree(order.purchase))) return json(410, { error: 'That spot is gone. Nothing was charged.', seeOpenSpots: `${url.origin}/api/agents` })
 
   if (!(await canReceive(order.refund))) return json(400, { error: 'refund: that address cannot receive USDC yet. Open its USDC trustline first. Nothing was charged.' })
   const requirements: PaymentRequirements = {
-    scheme: 'exact', network: NETWORK, asset: net.usdc, amount: String(CARO_DEPOSIT), payTo: mailbox, maxTimeoutSeconds: 60, extra: { areFeesSponsored: true },
+    scheme: 'exact', network: NETWORK, asset: net.usdc, amount: String(EMILY_DEPOSIT), payTo: mailbox, maxTimeoutSeconds: 60, extra: { areFeesSponsored: true },
   }
   const mustPay = (error: string, headers: Record<string, string> = {}) => {
     const required = { x402Version: 2, error, resource: { url: url.href, description: 'A spot on a shared MDF sheet', mimeType: 'application/json' }, accepts: [requirements] }

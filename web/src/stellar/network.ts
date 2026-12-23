@@ -9,6 +9,8 @@ export interface Network {
   demo: string
   /** Where orders paid with x402 come in. */
   gate: string
+  /** Where a person sets a limit for their agent. */
+  permit: string
   /** The USDC contract, and the account that issues that USDC. */
   usdc: string
   usdcIssuer: string

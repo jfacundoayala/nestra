@@ -1,9 +1,9 @@
 import type { Go } from '../App'
-import { Line, Page } from '../components/Basics'
+import { Line, Page, Steps } from '../components/Basics'
 import { WhoHolds } from '../components/WhoHolds'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
-import { CARO_DEAL, CARO_REFUND } from '../purchase/demo'
+import { EMILY_DEAL, EMILY_REFUND } from '../purchase/demo'
 import { network } from '../stellar/network'
 import { useStore, type Step } from '../store'
 import { useVisit } from '../visit'
@@ -71,16 +71,10 @@ export function MyPurchase({ go }: { go: Go }) {
     )
   }
   const { done, text, button, next } = MOMENTS[step]
-  const values = { cost: amount(CARO_DEAL.cost), refund: amount(CARO_REFUND) }
+  const values = { cost: amount(EMILY_DEAL.cost), refund: amount(EMILY_REFUND) }
   return (
     <Page title={t('myPurchase')} back={() => go('last-spot')}>
-      <ol className="steps">
-        {STEPS.map((label, i) => (
-          <li key={label} className={i < done ? 'done' : ''} aria-current={i === done - 1 ? 'step' : undefined}>
-            <span aria-hidden="true">{i < done ? '✓' : i + 1}</span>{t(label)}
-          </li>
-        ))}
-      </ol>
+      <Steps steps={STEPS} done={done} />
       <div className="panel" aria-live="polite">
         <p className="say">{t(text, values)}</p>
         {(step === 'ready' || step === 'reported') && <small>{t('confirmWarning')}</small>}
@@ -90,9 +84,9 @@ export function MyPurchase({ go }: { go: Go }) {
         {step === 'picked' && (
           <div className="box">
             <b>{t('whoGotPaid', values)}</b>
-            <Line label={t('shop')}>{amount(CARO_DEAL.shop)}</Line>
-            <Line label={t('workshop')}>{amount(CARO_DEAL.workshop)}</Line>
-            <Line label="NESTRA">{amount(CARO_DEAL.nestra)}</Line>
+            <Line label={t('shop')}>{amount(EMILY_DEAL.shop)}</Line>
+            <Line label={t('workshop')}>{amount(EMILY_DEAL.workshop)}</Line>
+            <Line label="NESTRA">{amount(EMILY_DEAL.nestra)}</Line>
           </div>
         )}
       </div>

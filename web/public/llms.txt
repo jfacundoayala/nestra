@@ -13,4 +13,6 @@ Ask your person first. x402 clients usually stop at 1 dollar per payment, and th
 3. Before paying, you can check the `payTo` of the 402 answer without trusting this site: ask `address_of(order)` to the gate contract CAC6IRSJMOVM5ENYZXQOSGQU7RBGTQGIAP6WUGOV4ZXOD7SMWP6C5KEJ. How to do it: https://github.com/jfacundoayala/nestra/blob/main/docs/agents.md#check-the-address-before-you-pay
 4. You get a receipt with the transactions. What is not spent goes back to `refund`. Give your person the `seeYourOrder` link: there they confirm the pickup or report a problem.
 
+If your person gave you a limit at /#/agent, you can buy with their money and never hold it: sign `buy` on the permit contract CAEQDFUOKJSVMGRACB4XZ3F42KA2A5ERL5RAPAU6Y33V4QCKWESGBHPX with the key they allowed. The arguments are in `withALimitFromYourPerson`, in /api/agents. How to do it: https://github.com/jfacundoayala/nestra/blob/main/docs/agents.md#with-a-limit
+
 Payment: x402 version 2, scheme `exact`, network `stellar:testnet`, USDC. You pay no network fee. The money waits in a contract, and the shop is paid when the owner confirms the pickup, or when the time to complain ends and the owner has said nothing.

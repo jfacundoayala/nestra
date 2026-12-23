@@ -1,24 +1,28 @@
 import type { Size } from '../layout/pack'
-import { propose, readIdeas, type Idea, type Proposal } from './ideas'
+import { readIdeas, type Idea } from './ideas'
+import { answer, clean, notSafe, type Answer, type Wish } from './wish'
 
-/** Where the picture of an idea is. Only the ideas of the AI have one. */
+/** Where the AI's picture of an idea is. Only its own ideas have one, and only when it is turned on. */
 export const pictureOf = (material: string, { title, how, seal }: Idea) =>
   seal && `/api/picture?${new URLSearchParams({ material, title: title[1], how: how[1], seal })}`
 
 /** Asks the AI and checks what it says. Without an answer, the written ideas (rules I1 and I3). */
-export async function askIdeas(material: string, size: Size, noCuts: boolean): Promise<Proposal[]> {
+export async function askIdeas(material: string, size: Size, noCuts: boolean, wish: Wish): Promise<Answer> {
+  const ours = answer(material, size, noCuts, wish)
+  if (notSafe(ours.note)) return ours
   try {
-    const answer = await fetch('/api/inspire', {
+    const question = clean(wish.question ?? '')
+    const reply = await fetch('/api/inspire', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      // Material and size, and nothing about the person (rule I4).
-      body: JSON.stringify({ material, w: size.w, h: size.h, noCuts }),
+      // The material, the size and what they want to make. Nothing about the person (rule I4).
+      body: JSON.stringify({ material, w: size.w, h: size.h, noCuts, ...(wish.purpose && { purpose: wish.purpose }), ...(question && { question }) }),
       signal: AbortSignal.timeout(30_000),
     })
-    if (!answer.ok) throw new Error(`inspire: ${answer.status}`)
-    return propose(size, noCuts, readIdeas(await answer.json()))
+    if (!reply.ok) throw new Error(`inspire: ${reply.status}`)
+    return answer(material, size, noCuts, wish, readIdeas(await reply.json()))
   } catch (error) {
     console.warn(error)
-    return propose(size, noCuts)
+    return ours
   }
 }

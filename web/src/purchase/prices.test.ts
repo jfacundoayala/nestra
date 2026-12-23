@@ -1,16 +1,16 @@
 import { expect, test } from 'vitest'
-import { CARO, CARO_DEAL, CARO_REFUND, snapshot } from './demo'
+import { EMILY, EMILY_DEAL, EMILY_REFUND, snapshot } from './demo'
 import { money, show, withFee } from './money'
 import { unitPrice } from './prices'
 
 /** Same numbers as the_last_place_completes_the_sheet_and_lowers_everyones_price in the contract. */
-test('A1: Caro takes the last spot and the price drops for everyone', () => {
+test('A1: Emily takes the last spot and the price drops for everyone', () => {
   const [before, after] = [snapshot(false), snapshot(true)]
   expect([before.units, after.units]).toEqual([4, 5])
   expect(before.orders.map((o) => o.deal.cost)).toEqual([money('87.36'), money('87.36')])
   expect(after.orders.map((o) => o.deal.cost)).toEqual([money('81.12'), money('81.12')])
   expect(after.seats.map((s) => s.deal.cost)).toEqual([money('44.928'), money('21.5072'), money('14.6848')])
-  expect(CARO_REFUND).toBe(money('5.3152'))
+  expect(EMILY_REFUND).toBe(money('5.3152'))
 })
 test('A2: what each one receives adds up to what the buyers pay', () => {
   const { orders, seats } = snapshot(true)
@@ -18,7 +18,7 @@ test('A2: what each one receives adds up to what the buyers pay', () => {
   const sum = (key: 'cost' | 'shop' | 'workshop' | 'nestra') => deals.reduce((s, d) => s + d[key], 0n)
   expect([sum('shop'), sum('workshop'), sum('nestra')]).toEqual([money('187.2'), money('37.44'), money('18.72')])
   expect(sum('shop') + sum('workshop') + sum('nestra')).toBe(sum('cost'))
-  expect(after(CARO)).toEqual(CARO_DEAL)
+  expect(after(EMILY)).toEqual(EMILY_DEAL)
   function after(i: number) { return seats[i]!.deal }
 })
 test('no price below the first tier', () => {

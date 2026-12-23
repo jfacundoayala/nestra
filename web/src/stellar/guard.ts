@@ -1,8 +1,8 @@
-import { Address, nativeToScVal, xdr } from '@stellar/stellar-sdk'
+import { Address, xdr } from '@stellar/stellar-sdk'
 import type { Call } from './client'
 
-/** What the person tapped: who approves, the call, and the USDC that leaves their account with it. */
-export interface Tapped { who: string; call: Call; usdc: string; pays: bigint }
+/** What the person tapped: who approves, the call, and the one thing it does with their USDC, if any: pay it or allow a limit. */
+export interface Tapped { who: string; call: Call; money?: Call }
 
 /** Something asked the person to approve another thing. The screen tells this apart from a failed connection. */
 export class NotWhatWasTapped extends Error {
@@ -28,9 +28,8 @@ function approver(credentials: xdr.SorobanCredentials): string | undefined {
  * contract, same purchase, same amount, same destination and nothing else.
  * If anything differs we refuse; there is no "continue anyway" (rule W3).
  */
-export function assertIsWhatWasTapped(asked: readonly xdr.SorobanAuthorizationEntry[], { who, call, usdc, pays }: Tapped): void {
-  const transfer = { contract: usdc, method: 'transfer', args: [who, call.contract].map((a) => nativeToScVal(a, { type: 'address' })).concat(nativeToScVal(pays, { type: 'i128' })) }
-  const expected = invocation(call, pays > 0n ? [invocation(transfer)] : []).toXdr('base64')
+export function assertIsWhatWasTapped(asked: readonly xdr.SorobanAuthorizationEntry[], { who, call, money }: Tapped): void {
+  const expected = invocation(call, money && [invocation(money)]).toXdr('base64')
   const [only, ...more] = asked
   if (!only || more.length) throw new NotWhatWasTapped(`${asked.length} approvals instead of one`)
   if (approver(only.credentials) !== who) throw new NotWhatWasTapped('the approval is for another account')

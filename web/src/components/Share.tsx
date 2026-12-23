@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { renderSVG } from 'uqr'
 import { useLanguage } from '../i18n'
-import { CARO_ALONE, CARO_DEAL, snapshot } from '../purchase/demo'
+import { EMILY_ALONE, EMILY_DEAL, snapshot } from '../purchase/demo'
 import { withFee } from '../purchase/money'
 
 /** Whoever has a spot left brings the next person: a link, WhatsApp or a QR (rule W4). */
@@ -10,7 +10,7 @@ export function Share() {
   const [copied, setCopied] = useState(false)
   const link = `${location.origin}/#/last-spot`
   const text = t('shareText', {
-    cost: amount(CARO_DEAL.cost), alone: amount(CARO_ALONE),
+    cost: amount(EMILY_DEAL.cost), alone: amount(EMILY_ALONE),
     now: amount(withFee(snapshot(false).price)), next: amount(withFee(snapshot(true).price)),
   })
   return (

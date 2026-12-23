@@ -7,13 +7,14 @@ import { beforeEach, expect, test, vi } from 'vitest'
  * library are played by `chain`; the real ones are in e2e/agent.spec.ts.
  */
 const MAILBOX = StrKey.encodeContract(new Uint8Array(32).fill(7) as Buffer)
+const OTHER = StrKey.encodeContract(new Uint8Array(32).fill(9) as Buffer)
 const REFUND = Keypair.random().publicKey()
 const LINK = `https://nestra.test/api/agents/order?purchase=5&refund=${REFUND}`
 
 const chain = vi.hoisted(() => ({
-  /** Calls that fail, once each: 'is_in', 'enter'… */
+  /** Calls that fail, once each: 'get_order', 'enter'… */
   down: [] as string[], sent: [] as string[], prepared: 0, saved: undefined as unknown,
-  isIn: false, taken: false, mailbox: 0n, status: 'Open', returned: 0n, ready: 0n,
+  isIn: false, taken: false, paid: 200_000_000n, owner: '', mailbox: 0n, status: 'Open', returned: 0n, ready: 0n,
   /** Someone else takes the spot while this agent pays. */
   late: false,
   shop: 'demo',
@@ -59,11 +60,8 @@ vi.mock('../src/stellar/client', () => {
       if (method === 'address_of') return MAILBOX
       if (method === 'authorized') return true
       if (method === 'balance') return chain.mailbox
-      if (method === 'is_in') {
-        if (!chain.isIn) throw new NoAnswer('is_in: no answer')
-        return true
-      }
-      const seat = { buyer: chain.taken ? 'x' : null, returned: chain.returned, state: 0 }
+      if (method === 'get_order') return { purchase: 5, shared: 0, seat: 2, limit: chain.paid, owner: chain.owner || REFUND, refund: chain.owner || REFUND }
+      const seat = { buyer: chain.isIn ? MAILBOX : chain.taken ? OTHER : null, returned: chain.returned, state: 0 }
       return { supplier: chain.shop, status: [chain.status], stock: 5, deadline: 9_999_999_999n, review_until: chain.ready, orders: [], shared: [{ seats: [seat, seat, seat] }] }
     },
     send: async (_: unknown, { method }: { method: string }) => {
@@ -94,7 +92,7 @@ const later = () => Promise.all(chain.after)
 beforeEach(() => {
   vi.restoreAllMocks()
   vi.spyOn(console, 'error').mockImplementation(() => {})
-  Object.assign(chain, { down: [], sent: [], isIn: false, taken: false, late: false, shop: 'demo', mailbox: 0n, status: 'Open', returned: 0n, ready: 0n, valid: true, settle: { success: true, transaction: 'paid-tx' }, after: [] })
+  Object.assign(chain, { down: [], sent: [], isIn: false, taken: false, paid: 200_000_000n, owner: '', late: false, shop: 'demo', mailbox: 0n, status: 'Open', returned: 0n, ready: 0n, valid: true, settle: { success: true, transaction: 'paid-tx' }, after: [] })
 })
 
 test('an agent pays, is in, gets the change, and the shop has it ready', async () => {
@@ -107,7 +105,7 @@ test('an agent pays, is in, gets the change, and the shop has it ready', async (
 
 test('a network that fails is never read as "nothing was charged"', async () => {
   await get(true)
-  for (const method of ['is_in', 'get']) {
+  for (const method of ['get_order', 'get']) {
     chain.down = [method]
     const { status, body } = await get()
     expect(JSON.stringify(body), method).not.toMatch(/Nothing was charged|already sent/)
@@ -127,6 +125,21 @@ test('a payment that was sent and is not confirmed yet is told, with its transac
   const { status, body, headers } = await get(true)
   expect([status, body.payment]).toEqual([202, 'slow-tx'])
   expect(headers.get('PAYMENT-RESPONSE')).toBeTruthy()
+})
+
+test('G12: the receipt of an order made with a limit never asks for money, whatever the agent paid in', async () => {
+  // Not in yet: no price and no x402 door.
+  const early = await get(true, `${LINK}&receipt=1`)
+  expect([early.status, early.headers.get('PAYMENT-REQUIRED'), chain.sent]).toEqual([404, null, []])
+  Object.assign(chain, { isIn: true, taken: true, paid: 300_000_000n })
+  const { status, body } = await get(false, `${LINK}&receipt=1`)
+  expect([status, body.mostYouCanPay, body.change]).toEqual([200, '30.00 USDC', '5.32 USDC'])
+})
+
+test('the order of another person is not shown as yours', async () => {
+  Object.assign(chain, { isIn: true, taken: true, owner: OTHER })
+  expect((await get(false, `${LINK}&receipt=1`)).status).toBe(404)
+  expect((await get(true)).status).toBe(410)
 })
 
 test('only the purchases of our own shop are sold here', async () => {

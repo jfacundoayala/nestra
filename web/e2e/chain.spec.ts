@@ -27,15 +27,15 @@ const savedVisit = (page: Page) => page.evaluate(() => JSON.parse(localStorage.g
 test('A1 on Stellar: what the screen says is what the contract says', async ({ page }) => {
   const { demo, nestra, usdc } = net()
   await page.goto('/')
-  await page.getByRole('button', { name: 'Entrar como Caro' }).click()
+  await page.getByRole('button', { name: 'Entrar como Emily' }).click()
   await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
   await expect(page.getByTestId('units')).toHaveText('5')
   await page.getByRole('button', { name: 'Ver mi compra' }).click()
   const visit = await savedVisit(page)
   const id = nativeToScVal(visit.id, { type: 'u32' })
-  const caro = nativeToScVal(Keypair.fromSecret(visit.secret).publicKey(), { type: 'address' })
-  const balance = () => ask(usdc, 'balance', caro)
+  const emily = nativeToScVal(Keypair.fromSecret(visit.secret).publicKey(), { type: 'address' })
+  const balance = () => ask(usdc, 'balance', emily)
   expect(await ask(nestra, 'quote', id)).toBe(405_600_000n)
   expect(await balance()).toBe(0n)
 
@@ -90,9 +90,9 @@ test('A16: with a fingerprint she makes her account, pays in and picks up', asyn
   await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()
   await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeEnabled()
   const visit = await savedVisit(page)
-  const caro = nativeToScVal(visit.account.address, { type: 'address' })
+  const emily = nativeToScVal(visit.account.address, { type: 'address' })
   const id = nativeToScVal(visit.id, { type: 'u32' })
-  const balance = () => ask(usdc, 'balance', caro)
+  const balance = () => ask(usdc, 'balance', emily)
   expect(visit.account.address).toMatch(/^C/)
   expect(await balance()).toBe(200_000_000n)
 
@@ -177,8 +177,8 @@ test('W5 on Stellar: the shop does not deliver, or the group does not fill up, a
   await page.getByRole('button', { name: 'Que el comercio no entregue' }).click()
   await expect(page.getByText('Volvieron a ti 20,00 USDC. El comercio no cobró.')).toBeVisible({ timeout: 60_000 })
   await page.getByRole('button', { name: 'Que no se complete el grupo' }).click()
-  await expect(page.getByText('Volvieron a Ana 58,00 USDC.')).toBeVisible({ timeout: 60_000 })
-  await expect(page.getByText('Volvieron a Beto 32,00 USDC.')).toBeVisible()
+  await expect(page.getByText('Volvieron a Sarah 58,00 USDC.')).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByText('Volvieron a Mike 32,00 USDC.')).toBeVisible()
   // Everything the demo lent goes back to it.
   const { cast } = await ask(demo, 'get_stage')
   for (const person of cast) await expect.poll(() => ask(usdc, 'balance', nativeToScVal(person, { type: 'address' })), { timeout: 60_000 }).toBe(0n)
@@ -187,7 +187,7 @@ test('W5 on Stellar: the shop does not deliver, or the group does not fill up, a
 test('A18 on Stellar: the contract refuses a plan with a part on top of another', async ({ page }) => {
   await page.goto('/#/what-if')
   const panel = page.getByTestId('OnTop')
-  for (const [button, says] of [[undefined, 'Aprobado'], ['Encimar a Caro con Beto', 'Rechazado: dos piezas se pisan'], ['Volver al plano original', 'Aprobado']] as const) {
+  for (const [button, says] of [[undefined, 'Aprobado'], ['Encimar a Emily con Mike', 'Rechazado: dos piezas se pisan'], ['Volver al plano original', 'Aprobado']] as const) {
     if (button) await panel.getByRole('button', { name: button }).click()
     await panel.getByRole('button', { name: 'Revisar el plano' }).click()
     await expect(panel).toContainText(says)

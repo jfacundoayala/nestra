@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 
 /** The demo, step by step, on the smallest phone (docs/DEMO.md). */
-test('A1: Caro takes the last spot, the price drops for everyone and she picks up her piece', async ({ page }) => {
+test('A1: Emily takes the last spot, the price drops for everyone and she picks up her piece', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Entrar como Caro' }).click()
+  await page.getByRole('button', { name: 'Entrar como Emily' }).click()
   await expect(page.getByTestId('units')).toHaveText('4')
   await expect(page.getByTestId('signShop')).toContainText('87,36')
   await expect(page.getByText('Depositas 20,00 USDC. Si la placa se completa, pagas 14,68 USDC y recuperas 5,32 USDC.')).toBeVisible()
@@ -11,7 +11,7 @@ test('A1: Caro takes the last spot, the price drops for everyone and she picks u
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
   await expect(page.getByTestId('units')).toHaveText('5')
   // The drop has to be seen without scrolling.
-  for (const who of ['units', 'signShop', 'maker', 'caro']) await expect(page.getByTestId(who)).toBeInViewport({ ratio: 1 })
+  for (const who of ['units', 'signShop', 'maker', 'emily']) await expect(page.getByTestId(who)).toBeInViewport({ ratio: 1 })
   await expect(page.getByTestId('signShop').locator('s')).toHaveText('87,36 USDC')
   await expect(page.getByTestId('signShop').locator('b')).toHaveText('81,12 USDC')
 
@@ -50,8 +50,8 @@ test('A17 without an AI key: Inspire starts from a posted material, a needed one
   await page.goto('/#/inspire')
   await page.getByRole('button', { name: 'El que necesito' }).click()
   await page.getByRole('button', { name: 'Ver ideas' }).click()
-  await page.getByText('Ver el corte').first().click()
-  await expect(page.locator('.plan .piece').first()).toBeVisible()
+  await expect(page.getByTestId('idea').locator('.plan .piece').first()).toBeVisible()
+  await expect(page.getByText(/Usa el \d+\s% del material/).first()).toBeVisible()
   await page.getByRole('button', { name: 'Buscar este material' }).click()
   await expect(page.getByRole('heading', { name: 'Explora materiales' })).toBeVisible()
 
@@ -61,6 +61,38 @@ test('A17 without an AI key: Inspire starts from a posted material, a needed one
   await page.getByRole('button', { name: 'Ver ideas' }).click()
   await page.getByRole('button', { name: 'O publica tu sobrante' }).click()
   await expect(page.getByLabel('Ancho (mm)')).toHaveValue('350')
+})
+
+test('A20: Inspire shows the thing finished, answers what the person asks and says what cannot be made', async ({ page }) => {
+  await page.goto('/#/inspire')
+  await page.getByRole('button', { name: 'Un sobrante mío' }).click()
+  const wish = page.getByLabel('¿Qué tienes en mente?')
+  await wish.fill('una caja para regalar')
+  await wish.press('Enter')
+  const box = page.getByTestId('idea').filter({ hasText: 'Caja con tapa' })
+  const picture = box.getByRole('img', { name: 'Caja con tapa · MDF · 3 mm' })
+  await picture.scrollIntoViewIfNeeded()
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(840)
+  await expect(page.getByTestId('idea')).toHaveCount(1) // only what they asked for
+  await box.getByText('Cómo se hace').click()
+  await expect(box).toContainText('Pega las paredes largas')
+  await expect(box).toContainText('Usa mascarilla')
+  await page.getByRole('button', { name: 'Ver más ideas' }).click()
+  expect(await page.getByTestId('idea').count()).toBeGreaterThan(8)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+
+  for (const [question, says] of [['una silla', 'no es seguro'], ['un robot', 'Todavía no tenemos una idea'], ['sujetalibros', 'va mejor en Eucalipto']] as const) {
+    await wish.fill(question)
+    await wish.press('Enter')
+    await expect(page.getByTestId('note')).toContainText(says)
+    await expect(page.getByTestId('idea')).toHaveCount(3) // and what can be made instead
+  }
+  await page.getByLabel('Ancho (mm)').fill('150')
+  await wish.fill('una caja')
+  await wish.press('Enter')
+  await expect(page.getByTestId('note')).toContainText(/necesitas una pieza de al menos \d+ × \d+ mm/)
+  await page.getByRole('button', { name: 'Buscar otro material' }).click()
+  await expect(page.getByRole('heading', { name: 'Explora materiales' })).toBeVisible()
 })
 
 const ideas = (...pieces: { w: number; h: number; count: number }[][]) =>
@@ -175,8 +207,8 @@ test('W5: the visitor makes it fail and the money comes back', async ({ page }) 
   await page.getByRole('button', { name: 'Que el comercio no entregue' }).click()
   await expect(page.getByText('Volvieron a ti 20,00 USDC. El comercio no cobró.')).toBeVisible()
   await page.getByRole('button', { name: 'Que no se complete el grupo' }).click()
-  await expect(page.getByText('Volvieron a Ana 58,00 USDC.')).toBeVisible()
-  await expect(page.getByText('Volvieron a Beto 32,00 USDC.')).toBeVisible()
+  await expect(page.getByText('Volvieron a Sarah 58,00 USDC.')).toBeVisible()
+  await expect(page.getByText('Volvieron a Mike 32,00 USDC.')).toBeVisible()
 })
 
 test('A18: a part dragged onto another, or out of the sheet, is refused', async ({ page }) => {
@@ -185,10 +217,10 @@ test('A18: a part dragged onto another, or out of the sheet, is refused', async 
   const check = panel.getByRole('button', { name: 'Revisar el plano' })
   await check.click()
   await expect(panel).toContainText('Aprobado')
-  const caro = panel.getByText('Caro', { exact: true })
+  const emily = panel.getByText('Emily', { exact: true })
   const drag = async (dx: number, dy: number) => {
-    await caro.scrollIntoViewIfNeeded()
-    const box = (await caro.boundingBox())!
+    await emily.scrollIntoViewIfNeeded()
+    const box = (await emily.boundingBox())!
     await page.mouse.move(box.x + 20, box.y + 20)
     await page.mouse.down()
     await page.mouse.move(box.x + 20 + dx, box.y + 20 + dy, { steps: 4 })

@@ -6,6 +6,8 @@ type Values = Record<string, string | number>
 interface Language {
   english: boolean
   t: (key: TextKey, values?: Values) => string
+  /** From what comes with both languages, the one in use. */
+  pick: <T>(both: readonly [T, T]) => T
   amount: (value: Money) => string
   percent: (value: number) => string
   switchLanguage: () => void
@@ -26,6 +28,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       english,
       t: (key, values = {}) =>
         TEXTS[key][english ? 1 : 0].replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? '')),
+      pick: (both) => both[english ? 1 : 0],
       amount: (value) => `${show(value, mark)}\u00a0USDC`,
       percent: (value) => `${value.toFixed(1).replace('.', mark)}${english ? '%' : ' %'}`,
       switchLanguage: () => setEnglish(!english),

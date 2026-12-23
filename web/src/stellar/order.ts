@@ -1,13 +1,14 @@
 import { Keypair, StrKey } from '@stellar/stellar-sdk'
+import { EMILY } from '../purchase/demo'
 import type { Visit } from '../store'
 import { sendAs } from './account'
 import { fund, net, NoAnswer, read, u32 } from './client'
 import { HELD, orderArg, type Campaign, type Order } from './contract'
 
-/** An order an AI agent paid with x402, for the person who owns it. */
+/** An order an AI agent made, for the person who owns it. */
 
 export type Moment = 'waiting' | 'ready' | 'disputed' | 'paid' | 'refunded'
-export interface AgentOrder { owner: string; limit: bigint; returned: bigint; moment: Moment }
+export interface AgentOrder { purchase: number; owner: string; refund: string; limit: bigint; returned: bigint; moment: Moment; /** The purchase this page knows how to draw. */ fromDemo: boolean }
 
 /** The link does not lead to one of our orders. Any other error is the network. */
 export class NotAnOrder extends Error { override name = 'NotAnOrder' }
@@ -24,11 +25,21 @@ export async function readAgentOrder(mailbox: string): Promise<AgentOrder> {
   const seat = campaign.shared[order.shared]?.seats[order.seat]
   if (seat?.buyer !== mailbox) throw new NotAnOrder('the order did not get in')
   const moment = seat.state === HELD && campaign.review_until > 0n ? 'ready' : (['waiting', 'disputed', 'paid', 'refunded'] as const)[seat.state]!
-  return { owner: order.owner, limit: order.limit, returned: seat.returned, moment }
+  const fromDemo = campaign.supplier === net.demo && order.shared === 0 && order.seat === EMILY
+  return { purchase: order.purchase, owner: order.owner, refund: order.refund, limit: order.limit, returned: seat.returned, moment, fromDemo }
+}
+
+/**
+ * Closes the purchase, sends the change back and tells the made-up shop. The
+ * agent should ask for it, and this is for when it did not. Asking again is safe,
+ * and with `receipt` nobody is ever asked to pay.
+ */
+export async function closeOrder({ purchase, owner, refund }: Pick<AgentOrder, 'purchase' | 'owner' | 'refund'>): Promise<void> {
+  await fetch(`/api/agents/order?purchase=${purchase}&owner=${owner}&refund=${refund}&receipt=1`, { signal: AbortSignal.timeout(120_000) }).catch(console.error)
 }
 
 /** "I picked it up" or "something is wrong". The contract only takes it from the owner. */
 export async function answerOrder(visit: Visit, mailbox: string, method: 'confirm' | 'dispute'): Promise<string> {
   await fund(Keypair.fromSecret(visit.secret).publicKey())
-  return sendAs(visit.account!, visit.secret, { contract: mailbox, method, args: [] }, 0n)
+  return sendAs(visit.account!, visit.secret, { contract: mailbox, method, args: [] })
 }

@@ -6,16 +6,16 @@ import { SheetPlan } from '../components/SheetPlan'
 import { WhoHolds } from '../components/WhoHolds'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
-import { CARO, CARO_ALONE, CARO_DEAL, CARO_DEPOSIT, CARO_REFUND, PIECES, snapshot } from '../purchase/demo'
+import { EMILY, EMILY_ALONE, EMILY_DEAL, EMILY_DEPOSIT, EMILY_REFUND, PIECES, snapshot } from '../purchase/demo'
 import { withFee } from '../purchase/money'
 import { useStore } from '../store'
 import { useVisit } from '../visit'
 
-const NAMES = ['Ana', 'Beto', 'Caro']
+const NAMES = ['Sarah', 'Mike', 'Emily']
 const BEFORE = snapshot(false)
 const AFTER = snapshot(true)
 
-/** The scene of the demo: Caro's piece fills the sheet and everyone's price drops. */
+/** The scene of the demo: Emily's piece fills the sheet and everyone's price drops. */
 export function LastSpot({ go }: { go: Go }) {
   const { t, amount } = useLanguage()
   const { step } = useStore()
@@ -32,8 +32,8 @@ export function LastSpot({ go }: { go: Go }) {
       </div>
       <SheetPlan
         placed={PIECES}
-        label={({ piece }) => (piece !== CARO || joined ? NAMES[piece] : t('freeSpot'))}
-        className={({ piece }) => (piece !== CARO ? '' : joined ? 'arrives' : 'open')}
+        label={({ piece }) => (piece !== EMILY || joined ? NAMES[piece] : t('freeSpot'))}
+        className={({ piece }) => (piece !== EMILY ? '' : joined ? 'arrives' : 'open')}
       />
       <div className="counter">
         <b data-testid="units">{now.units}</b>
@@ -49,9 +49,9 @@ export function LastSpot({ go }: { go: Go }) {
               <td>{joined && <s>{amount(BEFORE.orders[i]!.deal.cost)}</s>} <b>{amount(order.deal.cost)}</b></td>
             </tr>
           ))}
-          <tr data-testid="caro">
-            <th scope="row">{t('you')} · {sizeText(PIECES[CARO]!)}</th>
-            <td><small>{t('aloneYou', { price: amount(CARO_ALONE) })}</small> <b>{amount(CARO_DEAL.cost)}</b></td>
+          <tr data-testid="emily">
+            <th scope="row">{t('you')} · {sizeText(PIECES[EMILY]!)}</th>
+            <td><small>{t('aloneYou', { price: amount(EMILY_ALONE) })}</small> <b>{amount(EMILY_DEAL.cost)}</b></td>
           </tr>
         </tbody>
       </table>
@@ -59,11 +59,11 @@ export function LastSpot({ go }: { go: Go }) {
         <button className="cta wide" onClick={() => go('purchase')}>{t('seeMyPurchase')}</button>
       ) : (
         <>
-          <p className="terms">{t('beforeDeposit', { deposit: amount(CARO_DEPOSIT), cost: amount(CARO_DEAL.cost), refund: amount(CARO_REFUND) })}</p>
+          <p className="terms">{t('beforeDeposit', { deposit: amount(EMILY_DEPOSIT), cost: amount(EMILY_DEAL.cost), refund: amount(EMILY_REFUND) })}</p>
           {problem && <p role="alert">{t(problem === 'refused' ? 'refused' : prepared ? 'notSent' : 'notPrepared')}</p>}
           {prepared || busy ? (
             <button className="cta wide" disabled={busy} onClick={() => advance('deposited')}>
-              {busy ? t(prepared ? 'sending' : 'preparing') : t('deposit', { deposit: amount(CARO_DEPOSIT) })}
+              {busy ? t(prepared ? 'sending' : 'preparing') : t('deposit', { deposit: amount(EMILY_DEPOSIT) })}
             </button>
           ) : (
             <>

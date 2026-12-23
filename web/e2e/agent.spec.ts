@@ -49,21 +49,35 @@ const payingFetch = (key: Keypair) =>
     spendControls: { allowedAssets: [{ network: 'stellar:testnet', asset: net.usdc, maxAmountPerPayment: '200000000' }] },
   })
 
+type Spot = { purchase: number; order: string }
+const spotOf = async (site: string) => (await (await fetch(`${site}/api/agents`)).json()).spots[0]
+const linkFor = (spot: Spot, refund: string, owner?: string) => spot.order.replace(/&refund=.*/, `&refund=${refund}${owner ? `&owner=${owner}` : ''}`)
+/**
+ * Takes the open spot with x402. If someone else got there first (409, with the
+ * money already back, or 410, before paying), it takes the next one in the list.
+ */
+async function takeSpot(site: string, agent: Keypair, owner?: string) {
+  for (let tries = 4; ; tries--) {
+    const spot: Spot = await spotOf(site)
+    const answer = await payingFetch(agent)(linkFor(spot, agent.publicKey(), owner))
+    if (tries === 1 || ![409, 410].includes(answer.status)) return { spot, answer }
+  }
+}
+
 test('A14: an agent finds the open spot, pays with x402 and is in the purchase', async ({ baseURL }) => {
   const [agent, slow] = await Promise.all([wallet(), wallet()])
-  const { spots: [spot] } = await (await fetch(`${baseURL}/api/agents`)).json()
-  expect(spot).toMatchObject({ piece: { widthMm: 460, heightMm: 304 }, youDeposit: '20.00 USDC', expectedCost: '14.68 USDC' })
+  const seen = await spotOf(baseURL!)
+  expect(seen).toMatchObject({ piece: { widthMm: 460, heightMm: 304 }, youDeposit: '20.00 USDC', expectedCost: '14.68 USDC' })
 
   // Without paying there is a price and nothing else.
-  const link = (who: Keypair) => spot.order.replace(/&refund=.*/, `&refund=${who.publicKey()}`)
-  const price = await fetch(link(agent))
+  const price = await fetch(linkFor(seen, agent.publicKey()))
   expect(price.status).toBe(402)
   // It does not have to believe our server: the contract says where to pay.
-  const order = { limit: 200_000_000n, owner: agent.publicKey(), purchase: spot.purchase, refund: agent.publicKey(), seat: 2, shared: 0 }
+  const order = { limit: 200_000_000n, owner: agent.publicKey(), purchase: seen.purchase, refund: agent.publicKey(), seat: 2, shared: 0 }
   const asked = nativeToScVal(order, { type: { limit: ['symbol', 'i128'], owner: ['symbol', 'address'], purchase: ['symbol', 'u32'], refund: ['symbol', 'address'], seat: ['symbol', 'u32'], shared: ['symbol', 'u32'] } })
   expect((await price.json()).accepts[0].payTo).toBe(await ask(net.gate, 'address_of', asked))
 
-  const answer = await payingFetch(agent)(link(agent))
+  const { spot, answer } = await takeSpot(baseURL!, agent)
   const receipt = await answer.json()
   expect(answer.status, JSON.stringify(receipt)).toBe(200)
   expect(receipt.ordered).toBe(true)
@@ -82,7 +96,7 @@ test('A14: an agent finds the open spot, pays with x402 and is in the purchase',
   await expect.poll(async () => (await ask(net.nestra, 'get', nativeToScVal(spot.purchase, { type: 'u32' }))).shared[0].seats.map((s: { state: number }) => s.state), { timeout: 60_000 }).toEqual([2, 2, 0])
 
   // Asking again does not charge again.
-  expect((await payingFetch(agent)(link(agent))).status).toBe(200)
+  expect((await payingFetch(agent)(linkFor(spot, agent.publicKey()))).status).toBe(200)
   expect(await balance(agent.publicKey())).toBe(35_3152000n)
 
   // Someone whose refund address cannot hold USDC is told before paying, not after.
@@ -92,7 +106,7 @@ test('A14: an agent finds the open spot, pays with x402 and is in the purchase',
   expect(await balance(slow.publicKey())).toBe(50_0000000n)
 
   // The one who comes late is not charged, and there is a new spot to see.
-  expect((await payingFetch(slow)(link(slow))).status).toBe(410)
+  expect((await payingFetch(slow)(linkFor(spot, slow.publicKey()))).status).toBe(410)
   expect(await balance(slow.publicKey())).toBe(50_0000000n)
   expect((await (await fetch(`${baseURL}/api/agents`)).json()).spots[0].purchase).not.toBe(spot.purchase)
 })
@@ -128,8 +142,7 @@ test('G10: the agent pays, and only its person confirms the pickup or complains,
 
   const agent = await wallet()
   async function buy() {
-    const { spots: [spot] } = await (await fetch(`${baseURL}/api/agents`)).json()
-    const answer = await payingFetch(agent)(spot.order.replace(/&refund=.*/, `&refund=${agent.publicKey()}&owner=${owner}`))
+    const { spot, answer } = await takeSpot(baseURL!, agent, owner)
     const receipt = await answer.json()
     expect(answer.status, JSON.stringify(receipt)).toBe(200)
     return { ...receipt, state: async () => (await ask(net.nestra, 'get', nativeToScVal(spot.purchase, { type: 'u32' }))).shared[0].seats[2].state } as { seeYourOrder: string; state: () => Promise<number> }
@@ -170,4 +183,83 @@ test('G10: the agent pays, and only its person confirms the pickup or complains,
   await page.getByRole('button', { name: 'Hay un problema' }).click()
   await expect(page.getByText('Avisaste un problema')).toBeVisible()
   expect(await second.state()).toBe(1)
+})
+
+const u32 = (value: number) => nativeToScVal(value, { type: 'u32' })
+/** Opens the agent page with a new account that already has its test money. */
+async function withAccount(page: Page) {
+  const { touches } = await phone(page)
+  await page.goto('/#/agent')
+  await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()
+  const panel = page.getByTestId('limit')
+  await expect(panel).toContainText('Tienes100,00')
+  const owner = /owner (C[A-Z2-7]{55})/.exec((await page.getByText('Usa como owner').textContent())!)![1]!
+  return { panel, owner, touches, left: () => ask(net.permit, 'left', addr(owner)) as Promise<bigint> }
+}
+
+test('A19: one approval, the agent buys alone, and Stellar stops it at the limit', async ({ page }) => {
+  const { panel, owner, touches, left } = await withAccount(page)
+  const before = touches.count
+  await panel.getByRole('button', { name: 'Dar el permiso' }).click()
+  await expect(panel).toContainText('Tu agente ya puede comprar')
+  expect([touches.count - before, await left(), await balance(owner)]).toEqual([1, 30_0000000n, 100_0000000n])
+
+  // It takes the spot with its own key. Nobody asks the person for anything.
+  await panel.getByRole('button', { name: 'Que compre el último lugar' }).click()
+  await expect(panel).toContainText('tomó el lugar a tu nombre')
+  const { agent } = await ask(net.permit, 'get_permit', addr(owner))
+  expect([touches.count - before, await left()]).toEqual([1, 10_0000000n])
+  // The purchase was full, so it closes by itself and the change comes back to the person.
+  await expect.poll(() => balance(owner), { timeout: 120_000 }).toBe(85_3152000n)
+  expect(await balance(agent).catch(() => 0n), 'the agent never had any money').toBe(0n)
+
+  // G19: Stellar keeps the order, so the person finds it again. Only they confirm the pickup.
+  await page.reload()
+  await panel.getByRole('button', { name: 'Ver el pedido 1' }).click()
+  await page.getByRole('button', { name: 'Ya lo retiré' }).click()
+  await expect(page.getByText('Cobraron el comercio y el taller')).toBeVisible()
+
+  // The next one costs more than what is left, and the contract refuses.
+  await page.goto('/#/agent')
+  await panel.getByRole('button', { name: 'Que intente comprar otro' }).click()
+  await expect(panel).toContainText('Stellar le dijo que no')
+  expect([await left(), await balance(owner)]).toEqual([10_0000000n, 85_3152000n])
+
+  await panel.getByRole('button', { name: 'Quitar el permiso' }).click()
+  await expect(panel).toContainText('Le quitaste el permiso')
+  expect(await left()).toBe(0n)
+})
+
+test('G11: an agent we did not write uses the limit with what our public page says', async ({ page, baseURL }) => {
+  const agent = Keypair.random()
+  await server().fundAddress(agent.publicKey(), net.friendbot) // for the network fee: it has no USDC
+  const { panel, owner, left } = await withAccount(page)
+  await panel.getByRole('button', { name: 'El mío' }).click()
+  await panel.getByLabel('Dirección de Stellar de tu agente').fill(agent.publicKey())
+  await panel.getByRole('button', { name: 'Dar el permiso' }).click()
+  await expect(panel).toContainText('con el permiso que te di')
+
+  async function buy(tries = 3): Promise<unknown> {
+    const { spots: [spot] } = await (await fetch(`${baseURL}/api/agents`)).json()
+    const { contract, call, args, then } = spot.withALimitFromYourPerson
+    const asked = new Contract(contract).call(call, addr(owner), u32(args.purchase), u32(args.shared), u32(args.seat), nativeToScVal(BigInt(args.limit), { type: 'i128' }))
+    const ready = await server().prepareTransaction(tx(await server().getAccount(agent.publicKey()), asked))
+    ready.sign(agent)
+    const { hash } = await server().sendTransaction(ready)
+    const { status } = await server().pollTransaction(hash, { attempts: 60 })
+    if (status === 'FAILED' && tries) return buy(tries - 1) // someone else took that spot a second before
+    expect(status).toBe('SUCCESS')
+    // The network may show the order a moment later. Asking for the receipt never charges.
+    let answer: Response
+    await expect.poll(async () => (answer = await fetch(then.replaceAll('{address of your person}', owner))).status, { timeout: 60_000 }).toBe(200)
+    return answer!.json()
+  }
+  const receipt = await buy()
+  expect(receipt).toMatchObject({ ordered: true, owner, refund: owner, change: '5.32 USDC' })
+  expect([await left(), await balance(owner)]).toEqual([10_0000000n, 85_3152000n])
+  await expect(panel.getByTestId('left')).toHaveText('10,00 USDC')
+  await expect(panel.getByRole('button', { name: 'Ver el pedido 1' })).toBeVisible() // nobody told the page (G19)
+
+  await expect(buy()).rejects.toThrow('Error(Contract, #302)')
+  expect(await balance(owner)).toBe(85_3152000n)
 })

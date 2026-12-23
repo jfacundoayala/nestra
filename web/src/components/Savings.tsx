@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Go } from '../App'
 import { SAVINGS } from '../data/savings'
 import { useLanguage } from '../i18n'
-import { CARO_ALONE, CARO_DEAL } from '../purchase/demo'
+import { EMILY_ALONE, EMILY_DEAL } from '../purchase/demo'
 
 /** The same piece, bought loose or with others, with real shop prices (rule W1). */
 export function Savings({ go }: { go: Go }) {
@@ -25,7 +25,7 @@ export function Savings({ go }: { go: Go }) {
       </div>
       <small>{t('savingsSource')}</small>
       <div className="box line">
-        <span>{t('oneSpotLeft', { alone: amount(CARO_ALONE), cost: amount(CARO_DEAL.cost) })}</span>
+        <span>{t('oneSpotLeft', { alone: amount(EMILY_ALONE), cost: amount(EMILY_DEAL.cost) })}</span>
         <button className="cta" onClick={() => go('last-spot')}>{t('takeSpot')}</button>
       </div>
     </div>

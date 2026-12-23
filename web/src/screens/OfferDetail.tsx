@@ -35,7 +35,7 @@ export function OfferDetail({ id, go }: { id: string; go: Go }) {
           <small className="notice">{t('simulated')}</small>
         </div>
       </div>
-      <Ideas material={offer.material} size={offer.size} />
+      <Ideas go={go} material={offer.material} size={offer.size} />
     </Page>
   )
 }

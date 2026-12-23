@@ -1,21 +1,28 @@
 import { useEffect, useState } from 'react'
 import type { Go } from '../App'
-import { Line, Page } from '../components/Basics'
+import { Bot, CopyRequest, Line, Page, sizeText, Steps } from '../components/Basics'
+import { LimitBoard } from '../components/LimitBoard'
+import { SheetPlan } from '../components/SheetPlan'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
+import { EMILY, EMILY_DEPOSIT, PIECES } from '../purchase/demo'
+import { money } from '../purchase/money'
 import { network } from '../stellar/network'
 import type { AgentOrder, Moment } from '../stellar/order'
 import { useStore } from '../store'
 import { useVisit } from '../visit'
+import { Limit } from './Limit'
 
 const NOW: Record<Moment, TextKey> = { waiting: 'agentWaiting', ready: 'agentReady', disputed: 'agentDisputed', paid: 'agentPaid', refunded: 'agentRefunded' }
+const STEPS: TextKey[] = ['stepDeposited', 'stepReady', 'stepPicked']
+const DONE: Record<Moment, number> = { waiting: 1, ready: 2, disputed: 2, paid: 3, refunded: 0 }
 
 /** What a person needs so their own AI agent buys for them, and the order it made (docs/agents.md). */
 export function Agent({ order, go }: { order?: string; go: Go }) {
   const { t } = useLanguage()
   return (
     <Page title={t(order ? 'agentOrderTitle' : 'agentTitle')} back={() => go('project')}>
-      {!network ? <p>{t('agentNeedsNetwork')}</p> : order ? <Order mailbox={order} /> : <Invite />}
+      {!network ? <p>{t('agentNeedsNetwork')}</p> : order ? <Order mailbox={order} /> : <Invite go={go} />}
       <small className="notice">{t(network ? 'onStellar' : 'notOnStellar')}.</small>
     </Page>
   )
@@ -33,19 +40,29 @@ function Account() {
   )
 }
 
-function Invite() {
+function Invite({ go }: { go: Go }) {
   const { t } = useLanguage()
   const { account } = useVisit()
-  const [copied, setCopied] = useState(false)
-  if (!account) return <div className="panel"><p>{t('agentLead')}</p><Account /></div>
-  const text = t('agentAsk', { site: `${location.origin}/api/agents`, account })
   return (
-    <div className="panel">
-      <p>{t('agentLead')}</p>
-      <p className="box">{text}</p>
-      <button className="cta wide" onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true), () => prompt(t('agentCopy'), text))}>{t(copied ? 'agentCopied' : 'agentCopy')}</button>
-      <small>{t('agentYours')}</small>
-    </div>
+    <>
+      <p>{t('agentExtra')}</p>
+      {account ? <Limit go={go} /> : (
+        <div className="panel agent">
+          <div className="who"><Bot /><h2>{t('limitTitle')}</h2><small className="state">{t('example')}</small></div>
+          <LimitBoard orders={[{ limit: EMILY_DEPOSIT }]} limit={money('50')} left={money('30')} />
+          <p>{t('agentLead')}</p>
+          <Account />
+        </div>
+      )}
+      {account && (
+        <details className="panel other">
+          <summary>{t('agentOwnWallet')}</summary>
+          <p>{t('agentOwnWalletLead')}</p>
+          <CopyRequest text={t('agentAsk', { site: `${location.origin}/api/agents`, account })} />
+          <small>{t('agentYours')}</small>
+        </details>
+      )}
+    </>
   )
 }
 
@@ -68,6 +85,15 @@ function Order({ mailbox }: { mailbox: string }) {
     const timer = setInterval(again, 5000)
     return () => clearInterval(timer)
   }, [mailbox, settled])
+  // Closing the purchase is the agent's last step. If it forgot, or the network failed, the order would wait for ever.
+  const waiting = order !== 'failed' && order?.moment === 'waiting' ? order : undefined
+  useEffect(() => {
+    if (!waiting) return
+    const close = async () => (await import('../stellar/order')).closeOrder(waiting)
+    void close()
+    const timer = setInterval(() => void close(), 30_000)
+    return () => clearInterval(timer)
+  }, [mailbox, !waiting])
 
   async function answer(method: 'confirm' | 'dispute') {
     setBusy(true)
@@ -87,6 +113,10 @@ function Order({ mailbox }: { mailbox: string }) {
   const mine = order.owner === account
   return (
     <div className="panel" aria-live="polite">
+      {order.fromDemo && (
+        <SheetPlan placed={PIECES} label={({ piece }) => (piece === EMILY ? t('yourPiece', { size: sizeText(PIECES[EMILY]!) }) : '')} className={({ piece }) => (piece === EMILY ? '' : 'others')} />
+      )}
+      {DONE[order.moment] > 0 && <Steps steps={STEPS} done={DONE[order.moment]} />}
       <p className="say">{t(NOW[order.moment])}</p>
       <Line label={t('agentPut')}>{amount(order.limit)}</Line>
       <Line label={t('agentBack')}>{amount(order.returned)}</Line>

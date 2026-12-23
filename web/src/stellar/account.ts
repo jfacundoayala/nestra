@@ -33,8 +33,8 @@ export async function createAccount(payer: string): Promise<Account> {
   return { address: made.contractId, credential: made.credentialId }
 }
 
-/** The person approves with their fingerprint; the payer key covers the network. `pays` is the USDC the screen said would leave. */
-export async function sendAs(account: Account, payer: string, asked: Call, pays: bigint): Promise<string> {
+/** The person approves with their fingerprint; the payer key covers the network. `money` is what the screen said this does with their USDC. */
+export async function sendAs(account: Account, payer: string, asked: Call, money?: Call): Promise<string> {
   const { contract: contractId, method, args } = asked
   const kit = kitFor(payer)
   if (kit.contractId !== account.address) await kit.connectWallet({ credentialId: account.credential, contractId: account.address })
@@ -45,7 +45,7 @@ export async function sendAs(account: Account, payer: string, asked: Call, pays:
     publicKey: Keypair.fromSecret(payer).publicKey(),
     parseResultXdr: (value) => value,
   })
-  assertIsWhatWasTapped(call.simulationData.result.auth, { who: account.address, call: asked, usdc: net.usdc, pays })
+  assertIsWhatWasTapped(call.simulationData.result.auth, { who: account.address, call: asked, money })
   const result = await kit.signAndSubmit(call)
   if (!result.success) throw result.error ?? new Error(`${method} was not sent`)
   return result.hash

@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { network } from './stellar/network'
-import { useStore, type Step } from './store'
+import { useStore, type Step, type Visit } from './store'
 
-/** Caro's steps for the screens: on Stellar when there is a deployment, simulated when there is not. */
+/** Emily's steps for the screens: on Stellar when there is a deployment, simulated when there is not. */
 interface VisitState {
   real: boolean
   /** Her purchase exists and she can act. */
@@ -25,6 +25,7 @@ interface VisitState {
 const VisitContext = createContext<VisitState | null>(null)
 /** The Stellar library is large, so it only loads when it is needed. */
 const stellar = () => import('./stellar/visit')
+const fresh = (secret: string): Visit => ({ nestra: network!.nestra, demo: network!.demo, secret, links: {} })
 
 export function VisitProvider({ children }: { children: ReactNode }) {
   const { visit: saved, update } = useStore()
@@ -58,10 +59,11 @@ export function VisitProvider({ children }: { children: ReactNode }) {
     if (!network || visit?.id !== undefined) return
     void run(async () => {
       const { makeAccount, newKey, prepare } = await stellar()
-      let mine = visit ?? { nestra: network!.nestra, secret: newKey(), links: {} }
+      let mine = visit ?? fresh(newKey())
       if (how === 'fingerprint' && !mine.account) mine = { ...mine, account: await makeAccount(mine) }
       update({ step: 'none', visit: mine })
-      update({ visit: { ...mine, id: await prepare(mine) } })
+      const id = await prepare(mine)
+      update(({ visit: now }) => ({ visit: { ...now, ...mine, id } })) // keeps what another screen added, and the account this purchase is for
     })
   }
 
@@ -76,8 +78,9 @@ export function VisitProvider({ children }: { children: ReactNode }) {
       if (!network || visit?.id !== undefined) return
       if (visit?.account) return enter('fingerprint')
       void stellar().then(({ newKey, warmUp }) => {
-        const mine = visit ?? { nestra: network!.nestra, secret: newKey(), links: {} }
-        if (!visit) update({ step: 'none', visit: mine })
+        const mine = visit ?? fresh(newKey())
+        // She may have tapped before this was ready, and then she already has her account.
+        if (!visit) update(({ visit: now }) => (now ? {} : { step: 'none', visit: mine }))
         return warmUp(mine)
       }).catch(console.error) // entering asks again, and there the person sees it
     },
@@ -86,7 +89,7 @@ export function VisitProvider({ children }: { children: ReactNode }) {
       if (!network || visit?.account) return
       void run(async () => {
         const { makeAccount, newKey } = await stellar()
-        const mine = visit ?? { nestra: network!.nestra, secret: newKey(), links: {} }
+        const mine = visit ?? fresh(newKey())
         const account = await makeAccount(mine)
         // A purchase already started without the account cannot change hands.
         update({ step: 'none', visit: { ...mine, account, id: undefined, links: {} } })
@@ -99,7 +102,7 @@ export function VisitProvider({ children }: { children: ReactNode }) {
         const { advance, finish, readStep } = await stellar()
         try {
           const hash = await advance(visit, next)
-          update({ visit: { ...visit, links: { ...visit.links, [next]: hash } } })
+          update(({ visit: now = visit }) => ({ visit: { ...now, links: { ...now.links, [next]: hash } } }))
           if (next === 'picked') void finish(visit).catch(console.error) // she does not have to wait for it
         } finally {
           // Also after an error: the network may have done it all the same.

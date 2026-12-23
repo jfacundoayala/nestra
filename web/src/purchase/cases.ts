@@ -1,5 +1,5 @@
 import type { TextKey } from '../i18n/texts'
-import { ANA_DEPOSIT, BETO_DEPOSIT, CARO_DEPOSIT } from './demo'
+import { SARAH_DEPOSIT, MIKE_DEPOSIT, EMILY_DEPOSIT } from './demo'
 import type { Money } from './money'
 
 /** The two purchases of the demo that go wrong. Names as in the demo contract. */
@@ -9,12 +9,12 @@ export interface CaseTold { hash?: string; amount?: Money }
 
 export const CASES: Record<FailedCase, { title: TextKey; button: TextKey; story: TextKey[] }> = {
   NoDelivery: { title: 'noDelivery', button: 'tryNoDelivery', story: ['noDeliveryPaid', 'noDeliveryLate', 'noDeliveryBack'] },
-  NobodyCame: { title: 'nobodyCame', button: 'tryNobodyCame', story: ['nobodyPaid', 'nobodyClosed', 'nobodyAna', 'nobodyBeto'] },
+  NobodyCame: { title: 'nobodyCame', button: 'tryNobodyCame', story: ['nobodyPaid', 'nobodyClosed', 'nobodySarah', 'nobodyMike'] },
 }
 
 const EXPECTED: Record<FailedCase, CaseTold[]> = {
-  NoDelivery: [{}, {}, { amount: CARO_DEPOSIT }],
-  NobodyCame: [{}, {}, { amount: ANA_DEPOSIT }, { amount: BETO_DEPOSIT }],
+  NoDelivery: [{}, {}, { amount: EMILY_DEPOSIT }],
+  NobodyCame: [{}, {}, { amount: SARAH_DEPOSIT }, { amount: MIKE_DEPOSIT }],
 }
 
 /** The same story without a network. */

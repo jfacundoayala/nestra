@@ -3,10 +3,10 @@ import type { TextKey } from '../i18n/texts'
 import { afterFee, money, withFee, type Money } from '../purchase/money'
 
 export const MATERIALS = [
-  { id: 'mdf', name: ['MDF · 3 mm', 'MDF · 3 mm'] },
-  { id: 'eucalyptus', name: ['Eucalipto · 15 mm', 'Eucalyptus · 15 mm'] },
-  { id: 'greyboard', name: ['Cartón gris · 2 mm', 'Greyboard · 2 mm'] },
-  { id: 'acrylic', name: ['Acrílico · 3 mm', 'Acrylic · 3 mm'] },
+  { id: 'mdf', mm: 3, name: ['MDF · 3 mm', 'MDF · 3 mm'] },
+  { id: 'eucalyptus', mm: 15, name: ['Eucalipto · 15 mm', 'Eucalyptus · 15 mm'] },
+  { id: 'greyboard', mm: 2, name: ['Cartón gris · 2 mm', 'Greyboard · 2 mm'] },
+  { id: 'acrylic', mm: 3, name: ['Acrílico · 3 mm', 'Acrylic · 3 mm'] },
 ] as const
 
 export type Look = 'sheet' | 'wood' | 'paper' | 'dark' | 'acrylic'
