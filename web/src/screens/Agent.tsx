@@ -58,7 +58,16 @@ function Order({ mailbox }: { mailbox: string }) {
   const [problem, setProblem] = useState<TextKey>()
   const [proof, setProof] = useState<string>()
   const look = async () => setOrder(await (await import('../stellar/order')).readAgentOrder(mailbox))
-  useEffect(() => { look().catch((error) => { console.error(error); setOrder('failed') }) }, [mailbox])
+  // Until the shop has it ready the page looks again by itself. A network that
+  // does not answer is not a wrong link: that is tried again too.
+  const settled = order === 'failed' || (order && order.moment !== 'waiting')
+  useEffect(() => {
+    if (settled) return
+    const again = () => look().catch((error) => { console.error(error); if ((error as Error).name === 'NotAnOrder') setOrder('failed') })
+    void again()
+    const timer = setInterval(again, 5000)
+    return () => clearInterval(timer)
+  }, [mailbox, settled])
 
   async function answer(method: 'confirm' | 'dispute') {
     setBusy(true)
