@@ -75,7 +75,7 @@ Every visitor gets their own purchase.
 
 **Then make it fail.** Open [What if something goes wrong?](https://nestramarket.vercel.app/#/what-if) and make the shop not deliver, or the group not fill up. The deadlines last seconds, and you watch the money come back. You can also drag one part onto another and ask the contract to check the cutting plan.
 
-**And open [Inspire](https://nestramarket.vercel.app/#/inspire),** so that an offcut becomes the next project. Start from a posted material, from one you need or from a piece you have left over, and say what it is for or ask in your own words. You see the finished thing, the cutting plan and the steps to make it, and only ideas whose parts really fit. If the material is not right for what you ask, it says so and why.
+**And open [Inspire](https://nestramarket.vercel.app/#/inspire),** to know what to do with any material. In small, everything in the market already says what it is for and shows three things to make with it. Here you have the whole tool: start from a posted material, from one you need or from a piece you have left over, and say what it is for or ask in your own words. You see the finished thing, the cutting plan and the steps to make it, and only ideas whose parts really fit. If the material is not right for what you ask, it says so and why.
 
 ![Inspire: what you could make with a piece of MDF, with the finished object, the cutting plan and the steps](docs/images/inspire.png)
 
@@ -227,9 +227,9 @@ sh contracts/build.sh                             # Rust, wasm32v1-none and Stel
 (cd contracts/demo && cargo test --locked)        # 8 pass
 (cd contracts/gate && cargo test --locked)        # 9 pass
 (cd contracts/permit && cargo test --locked)      # 16 pass
-(cd web && npm test)                              # 142 pass
+(cd web && npm test)                              # 145 pass
 (cd web && npx playwright install chromium)       # the first time
-(cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 13 pass, the simulated demo in a browser
+(cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 14 pass, the simulated demo in a browser
 ```
 
 And against the published site, making real purchases on testnet: **13 of 13 pass** (23 December 2026).
@@ -264,6 +264,7 @@ cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx pla
 | A short, late or repeated x402 payment goes back | [`contracts/gate/src/test.rs`](contracts/gate/src/test.rs) |
 | A link to a contract that is not ours is not shown as an order | [`web/src/stellar/order.test.ts`](web/src/stellar/order.test.ts) |
 | Every idea in Inspire fits its material | [`web/src/data/ideas.test.ts`](web/src/data/ideas.test.ts), [`web/server/inspire.test.ts`](web/server/inspire.test.ts) |
+| Every material in the market shows what can be made with it | Tests `I8` in [`web/src/data/ideas.test.ts`](web/src/data/ideas.test.ts) and `A21` in [`web/e2e/emily.spec.ts`](web/e2e/emily.spec.ts) |
 | Inspire says no to what is not safe or cannot be made with that material | [`web/src/data/wish.test.ts`](web/src/data/wish.test.ts), and test `A20` in [`web/e2e/emily.spec.ts`](web/e2e/emily.spec.ts) |
 
 We also broke 151 rules of the contracts on purpose, one at a time. The tests noticed 149, and the other two repeat another check. [Each change and the test that caught it](docs/audits/broken-rules.md).
@@ -288,7 +289,7 @@ What we found wrong, how we fixed it and what we decided to leave is in [our rev
 - If a shop says the goods are ready and they are not, a buyer who does not report it in time loses.
 - A complaint waits for the arbiter, who has no screen yet. In the demo nobody answers, and the deadline is about a month away, so the way out is to tap **It is solved**. We made [both decisions in two other purchases](docs/transactions.md#a-buyer-complains-and-the-arbiter-decides), from the command line.
 - NESTRA does not exchange pesos for USDC.
-- Inspire's AI has only been tested with made-up answers, not with a real one yet. The published site shows the 16 ideas we wrote, and understands a question by its words: if it has no idea for something, it says so.
+- Inspire's AI has only been tested with made-up answers, not with a real one yet. The published site shows the 21 ideas we wrote, and understands a question by its words: if it has no idea for something, it says so.
 - The limit for an agent controls how much it spends and in which shop, not which spot it takes. [What it does not do](docs/agents.md#with-a-limit).
 - The owner of an order bought by an agent can confirm or complain on our page only with a NESTRA account. With another wallet, they sign on the order contract.
 - The published demo depends on the public test network. If it is busy or gets reset, use the simulation.

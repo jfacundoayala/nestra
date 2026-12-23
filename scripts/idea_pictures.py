@@ -16,7 +16,7 @@ import numpy as np
 from mathutils import Vector
 
 LILAC, YELLOW, GREEN, BRICK, INK, CREAM = '#c5acd7', '#f6c451', '#a4c2aa', '#b33922', '#35211e', '#faf4e6'
-THICK = {'mdf': .03, 'eucalyptus': .15, 'greyboard': .02, 'acrylic': .03}
+THICK = {'mdf': .03, 'eucalyptus': .15, 'greyboard': .02, 'acrylic': .03, 'reams': .004}
 
 
 def rgb(code):
@@ -76,6 +76,8 @@ def plain(color, rough=.6, grain=0., **more):
 
 
 def sheet_material(kind):
+    if kind == 'reams':
+        return plain('#fbf8f1', .92, .08)
     n = Nodes(kind)
     where = n.add('ShaderNodeTexCoord')
     if kind == 'acrylic':
@@ -735,12 +737,166 @@ def bookends(board, high):
     light((56, 0, -44))
 
 
+def notebook(paper, high):
+    room()
+    # Ten sheets folded in half: open, each side is a pile that bends towards the middle.
+    opened = group((-.5, .28, 0), 13)
+    for side in (-1, 1):
+        top = [(1.48 - 1.48 * k / 40, .055 + .035 * math.sin(math.pi * min(1, k / 40)) ** 2 * (1 if k < 40 else 0)) for k in range(41)]
+        page = solid([(0, 0), (1.48, 0), *top], 2.1, paper, (0, 1.05, 0), (90, 0, 0), soft=.002)
+        page.parent = opened
+        page.scale.x = side
+        for i in range(9):  # what somebody wrote
+            long = (1.0, .9, 1.04, .7, 1.0, .96, .5, .98, .8)[i]
+            if side < 0 or i > 4:
+                lying(long, .012, .002, plain('#8d86a8', .9), (side * .76 - (1.04 - long) / 2, .72 - i * .17, .093), opened)
+    drawing = lying(.92, .66, .002, plain('#fbf3e4', .9), (.76, .56, .091), opened)
+    flat_art(.9, .64, painted(landscape(900, 640, '#f6ecd9', (1.0, .34, .15, BRICK), [(.6, .1, 4, .3, LILAC), (.76, .07, 5.4, 2.2, YELLOW), (.9, .05, 7, 4.1, '#7d9f8a')])), drawing, .003)
+    cover = lambda color: plain(color, .85, .12)
+    for i, (color, turn) in enumerate(((GREEN, -20), (LILAC, -13))):
+        book = lying(1.05, 1.48, .06, paper, (1.5, -.42, i * .08), None, turn)
+        for z in (-.006, .06):
+            lying(1.08, 1.51, .007, cover(color), (0, 0, z), book)
+        box(.02, 1.51, .072, cover(color), (-.54, 0, -.005)).parent = book
+        for y in (-.5, -.1, .3):  # sewn with thread
+            box(.012, .2, .012, plain(BRICK, .7), (-.556, y + .1, .03)).parent = book
+        label = lying(.62, .3, .004, plain(CREAM, .9), (.02, .34, .067), book)
+        lying(.4, .014, .002, plain(INK, .8), (0, .03, .004), label)
+        lying(.26, .014, .002, plain(INK, .8), (-.07, -.05, .004), label)
+    rod(.036, 1.3, plain(YELLOW, .35), (-1.55, -1.12, .04), None, (90, 0, 74), (plain('#e2c39a', .8), plain(INK, .5)))
+    look((.9, -5.4, 4.3), (.16, .06, .02), 60)
+    light()
+
+
+def envelopes(paper, high):
+    room()
+    colors = [plain(c, .9, .1) for c in (YELLOW, '#fbf8f1', LILAC)]
+    seal = plain(BRICK, .4)
+
+    def envelope(at, turn, shell, closed=True):
+        one = lying(1.9, 1.25, .014, shell, at, None, turn)
+        for side in (-1, 1):  # the two side flaps meet in the middle
+            solid([(side * .95, -.625), (side * .95, .625), (side * .06, -.02)], .004, shell, (0, 0, .015), soft=.001).parent = one
+        solid([(-.95, -.625), (.95, -.625), (0, .1)], .004, shell, (0, 0, .028), soft=.001).parent = one
+        if closed:
+            solid([(-.95, .625), (.95, .625), (0, -.16)], .005, shell, (0, 0, .033), soft=.001).parent = one
+            solid(circle(.13), .014, seal, (0, -.1, .038)).parent = one
+            solid(heart(.06), .003, plain('#d2705b', .4), (0, -.1, .053)).parent = one
+        return one
+    envelope((.95, .62, 0), -16, colors[0])
+    envelope((.72, -.42, .05), 9, colors[1])
+    third = envelope((-1.12, -.2, 0), 14, colors[2], closed=False)
+    letter = lying(1.7, 1.1, .006, paper, (0, .5, .02), third)
+    for i, long in enumerate((1.1, 1.3, .9)):
+        lying(long, .014, .002, plain('#8d86a8', .9), (-(1.3 - long) / 2, .38 - i * .15, .007), letter)
+    flap = solid([(-.95, 0), (.95, 0), (0, .78)], .005, colors[2], (0, .625, .004), (24, 0, 0), soft=.001)
+    flap.parent = third
+    pen = rod(.036, 1.2, plain(INK, .3), (-.42, -1.32, .04), None, (90, 0, -64), (plain('#c9a13c', .3), plain(INK, .5)))
+    look((.6, -5.2, 4.5), (-.02, .06, 0), 60)
+    light()
+
+
+def templates(paper, high):
+    room()
+    wood = sheet_material('mdf')
+    sheet = lying(3.9, 2.6, .03, wood, (.1, .1, 0), None, 8)
+    page = lying(2.97, 2.1, .004, paper, (-.3, .12, .031), sheet)
+    art, x, y = canvas(1414, 1000, '#fdfbf6')
+    # The parts of a small box, one against the other, so that little is left over.
+    parts = [(.1, .1, .5, .34), (.62, .1, .5, .34), (.1, .46, .5, .2), (.62, .46, .5, .2), (.1, .68, .33, .2), (.45, .68, .33, .2), (.8, .68, .32, .2), (1.14, .1, .18, .78)]
+    for i, (px, py, w, h) in enumerate(parts):
+        inside = np.maximum(np.abs(x - px - w / 2) - w / 2, np.abs(y - py - h / 2) - h / 2)
+        paint(art, inside, ('#ece2f3', '#fbeac0', '#dce8de')[i % 3])
+        paint(art, np.abs(inside + .004) - .003, INK)
+        paint(art, np.hypot(x - px - w / 2, y - py - h / 2) - .012, BRICK)
+    flat_art(2.97, 2.1, painted(art, .9), page, .0055)
+    for x_, y_, turn in ((-1.42, 1.0, 42), (1.42, 1.0, -42), (-1.42, -1.0, -42), (1.42, -1.0, 42)):
+        lying(.42, .15, .002, plain(YELLOW, .6), (x_, y_, .007), page, turn)
+    for at, w, d, turn in (((1.32, -1.86, 0), 1.05, .7, -8), ((1.42, -1.8, .031), 1.0, .42, 14)):  # two parts already cut
+        lying(w, d, .03, wood, at, None, turn)
+    steel = plain('#b9bcc0', .28, Metallic=.9)
+    ruler = lying(3.0, .26, .018, steel, (-.72, -1.66, .0), None, 5)
+    for i in range(29):
+        lying(.008, .11 if i % 5 == 0 else .06, .001, plain(INK, .7), (-1.4 + i * .1, .13 - (.055 if i % 5 == 0 else .03), .018), ruler)
+    rod(.036, 1.2, plain(BRICK, .35), (.55, .72, .085), None, (90, 0, 52), (plain('#e2c39a', .8), plain(INK, .5)))
+    look((.8, -5.6, 5.0), (.06, -.3, 0), 60)
+    light()
+
+
+def folded_box(paper, high):
+    room()
+    colors = [plain(c, .9, .1) for c in (LILAC, YELLOW, BRICK, GREEN)]
+
+    def masu(size, shell, at, turn, parent=None):
+        """A square folded into a box: its sides have the paper twice, and inside the four corners meet."""
+        one, tall, wall = group(at, turn), size / 2, .022
+        lying(size, size, .012, shell, (0, 0, 0), one)
+        for k in range(4):
+            side = group((0, 0, 0), k * 90)
+            side.parent = one
+            standing(size, tall, wall, shell, (0, -size / 2 + wall, .0), side)
+            solid([(-size / 2 + .03, 0), (size / 2 - .03, 0), (0, size / 2 - .03)], .004, shell, (0, -size / 2 + .02, .013), soft=.001).parent = side
+            solid([(-size * .5, 0), (-size * .5, tall), (-size * .5 + tall, 0)], .004, shell, (0, -size / 2 - .001, 0), (90, 0, 0), soft=.001).parent = side
+        return one
+    masu(1.35, colors[0], (-.62, .1, 0), 24)
+    masu(.95, colors[1], (.98, .42, 0), -14)
+    lid = masu(1.0, colors[3], (.92, -.92, .0), 32)
+    lid.rotation_euler = (math.radians(180), 0, math.radians(32))
+    lid.location = (.96, -.86, .5)
+    random.seed(6)
+    clip = [plain(c, .35) for c in (BRICK, YELLOW, GREEN, CREAM)]
+    for i in range(26):  # buttons, for something to keep
+        a, r = i * 2.4, .1 + .4 * math.sqrt(i / 26)
+        button = turned([(0, 0), (.1, 0), (.115, .015), (.115, .035), (.1, .045), (.07, .03), (0, .03)], clip[i % 4], (-.62 + r * math.cos(a), .1 + r * math.sin(a), .05 + (i % 4) * .05 + .06), 32)
+        button.rotation_euler = (random.uniform(-.4, .4), random.uniform(-.4, .4), 0)
+    for i in range(3):
+        a = i * 2.1
+        turned([(0, 0), (.1, 0), (.115, .015), (.115, .035), (.1, .045), (.07, .03), (0, .03)], clip[i], (-.5 + i * .27, -1.18 - .1 * (i % 2), 0), 32)
+    for i in range(9):  # paper clips in the small one
+        rod(.02, .5, clip[(i + 1) % 4], (.98 + random.uniform(-.2, .2), .42 + random.uniform(-.25, .1), .1 + i * .02), None, (90, 0, random.uniform(0, 180)))
+    look((.9, -5.4, 3.9), (.1, -.12, .22), 72)
+    light()
+
+
+def pennants(paper, high):
+    room(1.2)
+    shelf(1.2)
+    colors = [BRICK, None, YELLOW, None, LILAC, None, GREEN]
+    dip = lambda x: 2.18 + .11 * (x + .35) ** 2
+    cord = plain('#e9dcc0', .95, .3)
+    curve = bpy.data.curves.new('cord', 'CURVE')
+    curve.dimensions, curve.bevel_depth = '3D', .012
+    line = curve.splines.new('POLY')
+    line.points.add(60)
+    for i, point in enumerate(line.points):
+        x = -3.6 + i * .11
+        point.co = (x, 1.14, dip(x), 1)
+    string = bpy.data.objects.new('cord', curve)
+    bpy.context.collection.objects.link(string)
+    curve.materials.append(cord)
+    for i, color in enumerate(colors):
+        x = -2.45 + i * .72
+        shade = plain(color, .9, .1) if color else paper
+        flag = solid([(-.32, 0), (.32, 0), (0, -.95)], .008, shade, (x, 1.13, dip(x) + .01), (90, 0, 0), soft=.001)
+        flag.rotation_euler = (math.radians(90), 0, 0)
+        flag.rotation_euler.rotate_axis('Z', math.atan(.22 * (x + .35)))
+        lying(.64, .07, .004, shade, (0, -.035, .009), flag)
+        mark = plain(CREAM if color else (BRICK, LILAC, GREEN)[i // 2 % 3], .8)
+        shape = (star(.13), circle(.1), heart(.12))[i % 3]
+        solid([(a, b - .32) for a, b in shape], .004, mark, (0, 0, .009), soft=.001).parent = flag
+    pile = [solid([(-.32, .45), (.32, .45), (0, -.5)], .008, plain(c, .9, .1) if c else paper, (-.9 + k * .05, .72, .002 + k * .009), (0, 0, k * 17 - 30), soft=.001) for k, c in enumerate((LILAC, None, YELLOW))]
+    look((.75, -7.0, 2.1), (-.2, 1.1, 1.5), 58)
+    light((56, 0, -44))
+
+
 THIN = ('mdf', 'greyboard', 'acrylic')
+SHEETS = ('mdf', 'eucalyptus', 'greyboard', 'acrylic')
 SCENES = {
-    'model-base': (model_base, THICK), 'coasters': (coasters, THICK), 'signs': (signs, THICK), 'panels': (panels, THICK),
-    'relief': (relief, THICK), 'painted-sign': (painted_sign, THICK), 'photos': (photos, THICK), 'tangram': (tangram, THICK), 'display': (display, THICK),
+    'model-base': (model_base, SHEETS), 'coasters': (coasters, SHEETS), 'signs': (signs, SHEETS), 'panels': (panels, SHEETS),
+    'relief': (relief, SHEETS), 'painted-sign': (painted_sign, SHEETS), 'photos': (photos, SHEETS), 'tangram': (tangram, SHEETS), 'display': (display, SHEETS),
     'organizer': (organizer, THIN), 'box': (box_with_lid, THIN), 'frame': (frame, THIN), 'clock': (clock, THIN), 'tags': (tags, THIN),
     'phone-stand': (phone_stand, THIN), 'bookends': (bookends, ('eucalyptus',)),
+    **{name: (build, ('reams',)) for name, build in (('notebook', notebook), ('envelopes', envelopes), ('templates', templates), ('folded-box', folded_box), ('pennants', pennants))},
 }
 
 

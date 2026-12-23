@@ -3,7 +3,9 @@ import type { Go } from '../App'
 import { sizeText } from '../components/Basics'
 import { Share } from '../components/Share'
 import { SheetPlan } from '../components/SheetPlan'
+import { Uses } from '../components/Uses'
 import { WhoHolds } from '../components/WhoHolds'
+import { allOffers } from '../data/offers'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { EMILY, EMILY_ALONE, EMILY_DEAL, EMILY_DEPOSIT, EMILY_REFUND, PIECES, snapshot } from '../purchase/demo'
@@ -14,6 +16,7 @@ import { useVisit } from '../visit'
 const NAMES = ['Sarah', 'Mike', 'Emily']
 const BEFORE = snapshot(false)
 const AFTER = snapshot(true)
+const OFFER = allOffers([]).find((offer) => offer.kind === 'spot')!
 
 /** The scene of the demo: Emily's piece fills the sheet and everyone's price drops. */
 export function LastSpot({ go }: { go: Go }) {
@@ -78,6 +81,7 @@ export function LastSpot({ go }: { go: Go }) {
       <WhoHolds />
       <button className="small" onClick={() => go('what-if')}>{t('whatIfTitle')}</button>
       <Share />
+      <Uses offer={OFFER} go={go} />
       <small className="notice">{t('automatic')}. {t(real ? 'onStellar' : 'notOnStellar')}.</small>
     </article>
   )

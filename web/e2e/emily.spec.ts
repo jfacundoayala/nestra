@@ -95,6 +95,31 @@ test('A20: Inspire shows the thing finished, answers what the person asks and sa
   await expect(page.getByRole('heading', { name: 'Explora materiales' })).toBeVisible()
 })
 
+test('A21: every material in the market shows, in small, what it is for and what to make with it', async ({ page }) => {
+  await page.goto('/#/explore')
+  const cards = page.locator('.card')
+  for (const card of await cards.all()) {
+    await expect(card.locator('.makes')).toContainText('Para ')
+    await expect(card.locator('.makes img')).toHaveCount(3)
+  }
+  for (const [name, material] of [['Resmas A4', 'reams'], ['Acrílico · 3 mm', 'acrylic'], ['MDF · 3 mm', 'mdf']] as const) {
+    await page.goto('/#/explore')
+    await cards.filter({ hasText: name }).getByRole('button').first().click()
+    const uses = page.getByTestId('uses')
+    const first = uses.locator('.minis button').first()
+    await first.scrollIntoViewIfNeeded()
+    await expect.poll(() => first.locator('img').evaluate((img: HTMLImageElement) => `${img.naturalWidth} ${img.currentSrc}`)).toMatch(new RegExp(`^840 .*-${material}\\.webp$`))
+    await expect(page.getByTestId('idea')).toHaveCount(0) // small until somebody asks
+    await first.click()
+    await uses.getByText('Cómo se hace').click()
+    await expect(uses.locator('ol li')).toHaveCount(3)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+    await uses.getByRole('button', { name: 'Más ideas con Inspire' }).click()
+    await expect(page.getByTestId('idea')).toHaveCount(3) // for that same material, without asking again
+    await expect(page.locator('.inspire')).toContainText(name)
+  }
+})
+
 const ideas = (...pieces: { w: number; h: number; count: number }[][]) =>
   JSON.stringify({ ideas: pieces.map((p, i) => ({ titleEs: `Idea ${i}`, titleEn: `Idea ${i} en`, howEs: 'Lija.', howEn: 'Sand.', pieces: p })) })
 

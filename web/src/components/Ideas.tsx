@@ -2,7 +2,8 @@ import { useState } from 'react'
 import type { Go } from '../App'
 import { pictureFile, PURPOSES, TOOLS, type Proposal, type Purpose } from '../data/ideas'
 import { askIdeas, pictureOf } from '../data/inspire'
-import { LONGEST, type Answer, type Note } from '../data/wish'
+import { PAPER } from '../data/offers'
+import { answer as written, LONGEST, type Answer, type Note } from '../data/wish'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import type { Size } from '../layout/pack'
@@ -16,8 +17,9 @@ const WHY: Record<Note['why'], TextKey> = {
 }
 
 /** NESTRA Inspire: what to make with one material, how it looks finished, and the step that follows. */
-export function Ideas({ material: id, size, title = 'inspireTitle', next, go }: {
-  material: string; size: Size; title?: TextKey; next?: { text: TextKey; go: () => void }; go: Go
+export function Ideas({ material: id, size, title = 'inspireTitle', open, next, go }: {
+  /** `open` shows the ideas we wrote without asking for them. */
+  material: string; size: Size; title?: TextKey; open?: boolean; next?: { text: TextKey; go: () => void }; go: Go
 }) {
   const { t, pick } = useLanguage()
   const name = useMaterialName()
@@ -26,7 +28,7 @@ export function Ideas({ material: id, size, title = 'inspireTitle', next, go }: 
   const [question, setQuestion] = useState('')
   const [all, setAll] = useState(false)
   // With the size they are for: after changing it, the old ones may not fit.
-  const [given, setGiven] = useState<{ size: Size; id: string; answer: Answer }>()
+  const [given, setGiven] = useState<{ size: Size; id: string; answer: Answer } | undefined>(open ? { size, id, answer: written(id, size, false) } : undefined)
   const answer = given && given.id === id && given.size.w === size.w && given.size.h === size.h ? given.answer : undefined
   async function ask(noCuts: boolean) {
     setBusy(true)
@@ -70,7 +72,7 @@ export function Ideas({ material: id, size, title = 'inspireTitle', next, go }: 
       </div>
       {!busy && shown.length > 0 && (
         <>
-          <div className="ideas">{shown.map((proposal, i) => <Card key={proposal.idea.title[0]} {...proposal} material={id} size={size} delay={(i % 3) * 90} />)}</div>
+          <div className="ideas">{shown.map((proposal, i) => <IdeaCard key={proposal.idea.title[0]} {...proposal} material={id} size={size} delay={(i % 3) * 90} />)}</div>
           <div className="actions">
             {next && <button className="cta" onClick={next.go}>{t(next.text)}</button>}
             {answer!.proposals.length > shown.length && <button className="outline" onClick={() => setAll(true)}>{t('inspireMore')}</button>}
@@ -84,7 +86,7 @@ export function Ideas({ material: id, size, title = 'inspireTitle', next, go }: 
 const area = (piece: Size) => piece.w * piece.h
 
 /** One idea: finished, then the cut it needs and how to make it. */
-function Card({ idea, pieces, placed, material, size, delay }: Proposal & { material: string; size: Size; delay: number }) {
+export function IdeaCard({ idea, pieces, placed, material, size, delay = 0 }: Proposal & { material: string; size: Size; delay?: number }) {
   const { t, pick } = useLanguage()
   const { list, update } = useStore()
   const name = useMaterialName()(material)
@@ -104,7 +106,7 @@ function Card({ idea, pieces, placed, material, size, delay }: Proposal & { mate
       <span>{pick(idea.how)}</span>
       <div className="cuts">
         <SheetPlan placed={placed} sheet={size} material={material} tall={84} label={() => ''} />
-        <small>{pieces.length ? <>{pieces.map((p) => `${p.count} × ${sizeText(p)}`).join(', ')}. {t('inspireUses', { n: `${used}` })}</> : t('inspireWhole')}</small>
+        <small>{pieces.length ? <>{pieces.map((p) => `${p.count} × ${sizeText(p)}`).join(', ')}. {t('inspireUses', { n: `${used}` })}</> : t(material === PAPER ? 'noCuts' : 'inspireWhole')}</small>
       </div>
       {idea.steps && (
         <details>

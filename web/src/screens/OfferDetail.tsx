@@ -1,6 +1,6 @@
 import type { Go } from '../App'
 import { Heart, Line, offerPlace, Page, Picture, sizeText, useMaterialName } from '../components/Basics'
-import { Ideas } from '../components/Ideas'
+import { Uses } from '../components/Uses'
 import { allOffers } from '../data/offers'
 import { useLanguage } from '../i18n'
 import { toggle, useStore } from '../store'
@@ -35,7 +35,7 @@ export function OfferDetail({ id, go }: { id: string; go: Go }) {
           <small className="notice">{t('simulated')}</small>
         </div>
       </div>
-      <Ideas go={go} material={offer.material} size={offer.size} />
+      <Uses offer={offer} go={go} />
     </Page>
   )
 }

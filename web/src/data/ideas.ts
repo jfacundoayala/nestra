@@ -1,5 +1,5 @@
 import { pack, type Piece, type Placed, type Size } from '../layout/pack'
-import { MATERIALS } from './offers'
+import { MATERIALS, PAPER } from './offers'
 
 type Both = [string, string]
 export const PURPOSES = ['study', 'gift', 'home', 'sell', 'play'] as const
@@ -26,13 +26,14 @@ interface Written extends Omit<Idea, 'versions'> {
   purposes: Purpose[]
   /** What people call it, in both languages and without accents. A part of a word is enough. */
   words: string
-  /** Without it, every material will do. */
+  /** Without it, every material will do except paper, which has its own ideas. */
   only?: string[]
   /** `mm` is the thickness: the parts that go between others are that much shorter. */
   versions: (mm: number) => Piece[][]
 }
 
 const THIN = ['mdf', 'greyboard', 'acrylic']
+const SHEETS = [PAPER]
 const one = (w: number, h: number, count = 1): Piece => ({ w, h, count })
 
 export const WRITTEN: Written[] = [
@@ -49,7 +50,7 @@ export const WRITTEN: Written[] = [
     versions: () => [6, 4, 2].map((count) => [one(90, 90, count)]),
   },
   {
-    slug: 'organizer', only: THIN, purposes: ['study', 'home', 'gift'], words: 'organiza escritorio oficina office lapic portalapic birome utiles orden cuaderno desk pencil pen stationery tidy',
+    slug: 'organizer', only: THIN, purposes: ['study', 'home', 'gift'], words: 'organiza escritorio oficina office lapic portalapic birome utiles orden desk pencil pen stationery tidy',
     title: ['Organizador de escritorio', 'Desk organiser'], how: ['Lápices de un lado y cuadernos del otro.', 'Pencils on one side and notebooks on the other.'],
     steps: [['Corta la base, el fondo, el frente y los tres lados cortos.', 'Prueba todo sin pegar.', 'Pega primero el fondo, después los lados y al final el frente.'], ['Cut the base, the back, the front and the three short sides.', 'Try it all without glue.', 'Glue the back first, then the sides and the front last.']],
     versions: (mm) => [[200, 100, 100, 50], [140, 80, 80, 40]].map(([w, d, back, low]) => [one(w!, d!), one(w!, back!), one(w!, low!), one(d! - 2 * mm, low!, 3)]),
@@ -132,6 +133,36 @@ export const WRITTEN: Written[] = [
     steps: [['Limpia la pieza y lija los bordes.', 'Prueba el orden sin pegar.', 'Sujeta las fotos con cinta removible.'], ['Clean the piece and sand the edges.', 'Try the order without sticking anything.', 'Hold the photos with removable tape.']],
     versions: () => [],
   },
+  {
+    slug: 'notebook', only: SHEETS, purposes: ['study', 'gift', 'sell'], words: 'cuaderno libreta anotador agenda apunte notebook notepad journal planner',
+    title: ['Cuaderno cosido', 'Sewn notebook'], how: ['Diez hojas dobladas al medio y una tapa de color.', 'Ten sheets folded in half and a coloured cover.'],
+    steps: [['Dobla las hojas al medio, todas juntas.', 'Haz cinco agujeros en el doblez y cóselos con hilo.', 'Recorta el borde para que quede parejo.'], ['Fold the sheets in half, all together.', 'Make five holes along the fold and sew them with thread.', 'Trim the edge so that it is even.']],
+    versions: () => [],
+  },
+  {
+    slug: 'templates', only: SHEETS, purposes: ['study', 'sell'], words: 'plantilla molde patron template pattern stencil',
+    title: ['Plantillas para cortar', 'Cutting templates'], how: ['Dibuja las partes en papel antes de tocar la placa: entran más y sobra menos.', 'Draw the parts on paper before you touch the sheet: more fit and less is left over.'],
+    steps: [['Dibuja o imprime cada parte a tamaño real.', 'Ponlas sobre la placa lo más juntas que puedas.', 'Sujétalas con cinta y corta por la línea.'], ['Draw or print each part at its real size.', 'Lay them on the sheet as close together as you can.', 'Hold them with tape and cut along the line.']],
+    versions: () => [],
+  },
+  {
+    slug: 'envelopes', only: SHEETS, purposes: ['gift', 'sell'], words: 'sobres carta invitacion envelope letter invitation',
+    title: ['Sobres', 'Envelopes'], how: ['Una hoja por sobre, solo con dobleces y pegamento.', 'One sheet for each, with nothing but folds and glue.'],
+    steps: [['Dobla los dos costados hacia el centro.', 'Dobla la parte de abajo y pégala sobre los costados.', 'Dobla la de arriba: es la tapa.'], ['Fold both sides towards the middle.', 'Fold the bottom up and glue it over the sides.', 'Fold the top down: that is the flap.']],
+    versions: () => [],
+  },
+  {
+    slug: 'folded-box', only: SHEETS, purposes: ['gift', 'home', 'play'], words: 'caja cajita origami papiroflexia box folded',
+    title: ['Cajita doblada', 'Folded box'], how: ['Un cuadrado de papel que se dobla, sin pegamento.', 'A square of paper that you fold, without glue.'],
+    steps: [['Corta el cuadrado y marca las dos diagonales.', 'Lleva las cuatro puntas al centro y dobla cada lado otra vez hasta el centro.', 'Abre dos puntas, levanta los costados y vuelve a meter las puntas.'], ['Cut the square and crease both diagonals.', 'Bring the four corners to the middle and fold each side to the middle again.', 'Open two corners, lift the sides and tuck the corners back in.']],
+    versions: () => [[one(190, 190)], [one(150, 150)]],
+  },
+  {
+    slug: 'pennants', only: SHEETS, purposes: ['gift', 'home', 'sell'], words: 'guirnalda banderin garland pennant bunting',
+    title: ['Guirnalda de banderines', 'Pennant garland'], how: ['Cuatro banderines por hoja y un hilo.', 'Four pennants from each sheet and a string.'],
+    steps: [['Corta los rectángulos y después cada uno en punta.', 'Decóralos.', 'Dobla el borde de arriba sobre el hilo y pégalo.'], ['Cut the rectangles and then each one to a point.', 'Decorate them.', 'Fold the top edge over the string and glue it.']],
+    versions: () => [[one(90, 130, 4)], [one(90, 130, 2)]],
+  },
 ]
 export const SLUGS = WRITTEN.map((idea) => idea.slug)
 
@@ -141,9 +172,33 @@ export const TOOLS: Record<string, Both> = {
   eucalyptus: ['Sierra o caladora. Lija y cola para madera. Con 15 mm, los tornillos ayudan.', 'Saw or jigsaw. Sandpaper and wood glue. At 15 mm, screws help.'],
   greyboard: ['Trincheta y regla de metal, en varias pasadas. Cola vinílica.', 'Craft knife and metal ruler, in several passes. White glue.'],
   acrylic: ['Láser, o cortador de acrílico y regla. Adhesivo para acrílico. Quítale el papel protector al final.', 'Laser, or an acrylic cutter and a ruler. Glue for acrylic. Take the protective film off last.'],
+  [PAPER]: ['Tijera o trincheta, regla y pegamento. Para el cuaderno, aguja e hilo.', 'Scissors or a craft knife, a ruler and glue. For the notebook, a needle and thread.'],
+}
+/** What each material is for and how it behaves, and what we show first of all that can be made with it. */
+export const USES: Record<string, { good: Both; care: Both; first: string[] }> = {
+  mdf: {
+    good: ['Para organizadores, cajas y relojes.', 'For organisers, boxes and clocks.'], first: ['organizer', 'box', 'clock', 'model-base'],
+    care: ['Se corta con láser y se pinta bien. El agua lo hincha.', 'It cuts with a laser and takes paint well. Water makes it swell.'],
+  },
+  eucalyptus: {
+    good: ['Para sujetalibros, posavasos y carteles.', 'For bookends, coasters and signs.'], first: ['bookends', 'coasters', 'painted-sign', 'display'],
+    care: ['Es firme y se puede atornillar. Con barniz dura más.', 'It is firm and takes screws. Varnish makes it last longer.'],
+  },
+  greyboard: {
+    good: ['Para maquetas, cajas y portarretratos.', 'For models, boxes and photo frames.'], first: ['model-base', 'box', 'frame', 'organizer'],
+    care: ['Se corta con trincheta. La humedad lo arruina.', 'A craft knife cuts it. Damp ruins it.'],
+  },
+  acrylic: {
+    good: ['Para carteles, llaveros y soportes.', 'For signs, keyrings and stands.'], first: ['signs', 'tags', 'phone-stand', 'clock'],
+    care: ['Deja pasar la luz y se limpia con un paño húmedo. Se raya con facilidad.', 'It lets light through and a damp cloth cleans it. It scratches easily.'],
+  },
+  [PAPER]: {
+    good: ['Para imprimir, y para cuadernos, sobres y plantillas.', 'For printing, and for notebooks, envelopes and templates.'], first: ['notebook', 'envelopes', 'templates', 'pennants'],
+    care: ['Guárdalas en un lugar seco. La humedad ondula las hojas.', 'Keep them somewhere dry. Damp makes the sheets curl.'],
+  },
 }
 const thickness = (material: string) => MATERIALS.find((m) => m.id === material)?.mm ?? 3
-export const suits = (idea: Pick<Written, 'only'>, material: string) => !idea.only || idea.only.includes(material)
+export const suits = (idea: Pick<Written, 'only'>, material: string) => (idea.only ? idea.only.includes(material) : material !== PAPER)
 /** Two parts of the same size are one line in the list. */
 const joined = (pieces: Piece[]) => pieces.reduce<Piece[]>((list, piece) => {
   const same = list.find((other) => other.w === piece.w && other.h === piece.h)
@@ -183,6 +238,18 @@ export function fitIn(idea: Idea, sheet: Size, noCuts: boolean): Proposal | unde
     const placed = pack(pieces, true, sheet)
     if (placed) return { idea, pieces, placed }
   }
+}
+
+/** A few finished things that fit in this piece, for next to the material itself (rule I8). */
+export function examples(material: string, sheet: Size, most: number): Proposal[] {
+  const { first } = USES[material]!
+  const place = ({ slug }: Written) => (first.includes(slug) ? first.indexOf(slug) : first.length)
+  const found: Proposal[] = []
+  for (const idea of WRITTEN.filter((one) => suits(one, material)).sort((a, b) => place(a) - place(b))) {
+    const fits = found.length < most && fitIn(forMaterial(idea, material), sheet, false)
+    if (fits) found.push(fits)
+  }
+  return found
 }
 
 /** The smallest sheet its smallest version needs, in steps of 10 mm. */

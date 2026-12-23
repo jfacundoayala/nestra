@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Go } from '../App'
 import { Choice, MaterialField, NumberField, Page, sizeText, useMaterialName } from '../components/Basics'
 import { Ideas } from '../components/Ideas'
-import { allOffers } from '../data/offers'
+import { allOffers, pageOf, pieceOf } from '../data/offers'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { useStore } from '../store'
@@ -10,32 +10,32 @@ import { useStore } from '../store'
 type Entry = 'published' | 'need' | 'offcut'
 const ENTRIES: [Entry, TextKey][] = [['published', 'fromPublished'], ['need', 'fromNeed'], ['offcut', 'fromOffcut']]
 
-/** The three ways in: a published material, one the person needs, or an offcut they have. */
-export function Inspire({ go }: { go: Go }) {
+/** The three ways in: a published material, one the person needs, or an offcut they have. `from` is the post they come from. */
+export function Inspire({ from, go }: { from?: string; go: Go }) {
   const { t } = useLanguage()
   const { posts, update } = useStore()
   const name = useMaterialName()
   const [entry, setEntry] = useState<Entry>('published')
-  const published = allOffers(posts).filter((offer) => offer.size)
-  const [chosen, setChosen] = useState(published[0]!.id)
+  const published = allOffers(posts)
+  const [chosen, setChosen] = useState(from)
   const [material, setMaterial] = useState('mdf')
   const [size, setSize] = useState({ w: 300, h: 200 })
   const offer = published.find((o) => o.id === chosen) ?? published[0]!
   const typed = { material, size }
   const ready = size.w > 0 && size.h > 0
   return (
-    <Page title={t('inspirePage')} back={() => go('home')}>
+    <Page title={t('inspirePage')} back={() => go(from ? pageOf(offer) : 'home')}>
       <p>{t('inspireLead')}</p>
       <Choice label={t('inspireFrom')} value={entry} onChange={setEntry} options={ENTRIES.map(([id, label]) => [id, t(label)])} />
       {entry === 'published' ? (
         <>
           <label>{t('material')}
             <select value={offer.id} onChange={(e) => setChosen(e.target.value)}>
-              {published.map((o) => <option key={o.id} value={o.id}>{t(o.tag)} · {name(o.material)} · {sizeText(o.size!)}</option>)}
+              {published.map((o) => <option key={o.id} value={o.id}>{t(o.tag)} · {name(o.material)} · {sizeText(pieceOf(o))}</option>)}
             </select>
           </label>
-          <Ideas key={offer.id} go={go} material={offer.material} size={offer.size!}
-            next={{ text: offer.kind === 'spot' ? 'takeSpot' : 'seeMaterial', go: () => go(offer.kind === 'spot' ? 'last-spot' : `offer/${offer.id}`) }} />
+          <Ideas key={offer.id} go={go} material={offer.material} size={pieceOf(offer)} open={!!from}
+            next={{ text: offer.kind === 'spot' ? 'takeSpot' : 'seeMaterial', go: () => go(pageOf(offer)) }} />
         </>
       ) : (
         <>

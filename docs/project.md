@@ -88,7 +88,7 @@ You can cause several of these yourself in the demo, and report a problem from *
 | **My purchase**, after you take the spot | Follow each step, take money back, confirm the pickup, see who holds the money | Real operations on testnet |
 | **[What if something goes wrong?](https://nestramarket.vercel.app/#/what-if)** | Make the purchase fail and watch the money return | Real operations on testnet |
 | **[Cut](https://nestramarket.vercel.app/#/cut)** | See how your parts fit on a sheet | Calculated by the page |
-| **[Inspire](https://nestramarket.vercel.app/#/inspire)** | What you could make with a material, a size or an offcut: the finished thing, the cuts and the steps. You can say what it is for, or ask | The page checks that every idea fits. The pictures are 3D examples we made. AI answers need a key in the server |
+| **[Inspire](https://nestramarket.vercel.app/#/inspire)** | What you could make with any material of the market, a size or an offcut: the finished thing, the cuts and the steps. You can say what it is for, or ask | The page checks that every idea fits. The pictures are 3D examples we made. AI answers need a key in the server |
 | **[Explore](https://nestramarket.vercel.app/#/explore), [Bulk](https://nestramarket.vercel.app/#/bulk) and posting offcuts** | What a marketplace of materials would look like | Simulated, and it says so on the screen |
 | An extra: **[buy with your AI agent](https://nestramarket.vercel.app/#/agent)** | Give your agent a limit and let it watch for the last spot. You find what it bought, and you confirm | Real operations on testnet. The practice agent is played by the page |
 

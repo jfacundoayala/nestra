@@ -36,7 +36,9 @@ The deadlines last seconds here, so you do not have to wait for days.
 
 ## 4. Get ideas
 
-Open **Inspire** and choose a material, or type one you need or have left over.
+Open any material in **Explore**. Below the price, in small, it says what it is for and shows three finished things. Tap one for its cuts and steps, or **More ideas with Inspire** for the whole tool.
+
+You can also open **Inspire** and choose a material, or type one you need or have left over.
 
 | Do | What you should see |
 |---|---|

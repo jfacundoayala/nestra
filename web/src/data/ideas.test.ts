@@ -1,10 +1,10 @@
 import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { fitIn, forMaterial, needs, pictureFile, suits, TOOLS, WRITTEN } from './ideas'
-import { MATERIALS } from './offers'
+import { examples, fitIn, forMaterial, needs, pictureFile, suits, TOOLS, USES, WRITTEN } from './ideas'
+import { allOffers, MATERIALS, PAPER, pieceOf } from './offers'
 import { answer } from './wish'
 
-const materials = MATERIALS.map((m) => m.id)
+const materials = [...MATERIALS.map((m) => m.id), PAPER]
 const ideas = (material: string) => WRITTEN.filter((idea) => suits(idea, material)).map((idea) => forMaterial(idea, material))
 
 test('I1: every idea fits in the material, whatever its size', () => {
@@ -54,4 +54,24 @@ test('the size we say an idea needs is enough, and there is no picture for a mat
     for (const idea of ideas(material)) if (idea.versions.length) expect(fitIn(idea, needs(idea)!, false), `${idea.slug} ${material}`).toBeTruthy()
   expect(pictureFile({ slug: 'bookends' } as never, 'mdf')).toBeUndefined()
   expect(pictureFile({ slug: '../secret' } as never, 'mdf')).toBeUndefined()
+})
+
+test('I8: everything in the market says what it is for and shows three finished things that fit', () => {
+  const small = MATERIALS.map((m) => ({ id: m.id, material: m.id, w: 60, h: 40, sale: false, price: '1', place: 'x' }))
+  for (const offer of allOffers(small)) {
+    const { good, care, first } = USES[offer.material]!
+    expect([...good, ...care].every(Boolean)).toBe(true)
+    const shown = examples(offer.material, pieceOf(offer), 3)
+    expect(shown).toHaveLength(3)
+    for (const { idea } of shown) expect(existsSync(`public${pictureFile(idea, offer.material)}`)).toBe(true)
+    // On what is published today, what the text names is what they see.
+    if (!small.some((one) => one.id === offer.id)) expect(shown.map(({ idea }) => idea.slug)).toEqual(first.slice(0, 3))
+    for (const slug of first) expect(suits(WRITTEN.find((idea) => idea.slug === slug)!, offer.material), `${slug} ${offer.material}`).toBe(true)
+  }
+})
+
+test('paper has its own ideas, and the ones for boards are not for paper', () => {
+  expect(ideas(PAPER).map((idea) => idea.slug)).toEqual(['notebook', 'templates', 'envelopes', 'folded-box', 'pennants'])
+  expect(answer('mdf', { w: 300, h: 200 }, false, { question: 'un cuaderno cosido' }).note).toMatchObject({ why: 'material', materials: [PAPER] })
+  expect(answer(PAPER, { w: 210, h: 297 }, false, { question: 'una cajita' }).proposals[0]!.idea.slug).toBe('folded-box')
 })

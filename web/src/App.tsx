@@ -15,7 +15,7 @@ import { WhatIf } from './screens/WhatIf'
 import { useStore } from './store'
 import { useVisit } from './visit'
 
-export type Screen = 'home' | 'cut' | 'bulk' | 'explore' | 'inspire' | 'last-spot' | 'purchase' | 'project' | 'post' | 'what-if' | 'agent' | `offer/${string}` | `order/${string}`
+export type Screen = 'home' | 'cut' | 'bulk' | 'explore' | 'inspire' | 'last-spot' | 'purchase' | 'project' | 'post' | 'what-if' | 'agent' | `inspire/${string}` | `offer/${string}` | `order/${string}`
 export type Go = (screen: Screen) => void
 
 const read = () => (location.hash.slice(2) || 'home') as Screen
@@ -33,6 +33,7 @@ function useScreen(): [Screen, Go] {
 
 function Current({ screen, go }: { screen: Screen; go: Go }) {
   if (screen.startsWith('offer/')) return <OfferDetail id={screen.slice(6)} go={go} />
+  if (screen.startsWith('inspire/')) return <Inspire from={screen.slice(8)} go={go} />
   if (screen.startsWith('order/')) return <Agent order={screen.slice(6)} go={go} />
   switch (screen) {
     case 'cut': return <Cut go={go} />
@@ -61,7 +62,7 @@ export function App() {
         <button className="brand" onClick={() => go('home')}><span className="mark" />NESTRA</button>
         <nav>
           {menu.map(([to, label]) => (
-            <button key={to} className={screen === to ? 'active' : ''} aria-current={screen === to ? 'page' : undefined} onClick={() => go(to)}>{label}</button>
+            <button key={to} className={screen.split('/')[0] === to ? 'active' : ''} aria-current={screen.split('/')[0] === to ? 'page' : undefined} onClick={() => go(to)}>{label}</button>
           ))}
         </nav>
         <div className="actions">

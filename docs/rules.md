@@ -74,6 +74,7 @@ Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`contr
 | I5 | A picture made by AI is made only when asked, and says it is a concept |
 | I6 | Each idea we wrote shows what it could look like once finished, and says it is a 3D example |
 | I7 | If something cannot be made well or safely with that material, the page says so and why |
+| I8 | Every material in the market says, in small, what it is for and how it behaves, and shows three finished things that fit in it |
 
 ## Acceptance tests
 
@@ -90,5 +91,6 @@ They are done from the page, not from a console.
 | A18 | A visitor makes three things fail: overlapping parts, a shop that does not deliver and a spot nobody takes | `emily.spec.ts`, `chain.spec.ts` |
 | A19 | A person gives a limit with one touch, the agent takes the spot alone without holding the money, and the next one is refused | `agent.spec.ts` |
 | A20 | Someone asks in their own words what to make, sees the finished thing, the cuts and the steps, and is told when the material is not right | `emily.spec.ts`, `wish.test.ts` |
+| A21 | Someone looking at any material in the market sees what it is for, opens one of the examples and gets to more ideas for that same material | `emily.spec.ts`, `ideas.test.ts` |
 
 `emily.spec.ts` runs as a simulation. `chain.spec.ts` and `agent.spec.ts` make real operations.

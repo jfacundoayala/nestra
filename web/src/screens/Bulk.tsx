@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { Go } from '../App'
 import { Line, Page, Picture } from '../components/Basics'
-import { REAMS } from '../data/offers'
+import { Uses } from '../components/Uses'
+import { allOffers, REAMS } from '../data/offers'
 import { useLanguage } from '../i18n'
 import { money, withFee } from '../purchase/money'
 import { orderDeal, unitPrice } from '../purchase/prices'
@@ -9,6 +10,7 @@ import { useStore } from '../store'
 
 const TARGET = REAMS.tiers.at(-1)!
 const MAX_MINE = 10
+const OFFER = allOffers([]).find((offer) => offer.kind === 'group')!
 
 export function Bulk({ go }: { go: Go }) {
   const { t, amount } = useLanguage()
@@ -56,6 +58,7 @@ export function Bulk({ go }: { go: Go }) {
           <small role="status">{note}</small>
         </div>
       </div>
+      <Uses offer={OFFER} go={go} />
     </Page>
   )
 }

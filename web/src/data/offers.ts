@@ -9,6 +9,10 @@ export const MATERIALS = [
   { id: 'acrylic', mm: 3, name: ['Acrílico · 3 mm', 'Acrylic · 3 mm'] },
 ] as const
 
+/** The paper of the group of reams. It is sold by the ream and nobody cuts it with others, so it is not one of the materials to post. */
+export const PAPER = 'reams'
+const A4 = { w: 210, h: 297 }
+
 export type Look = 'sheet' | 'wood' | 'paper' | 'dark' | 'acrylic'
 export type Kind = 'spot' | 'group' | 'offcut'
 export interface Split { pays: Money; owner: Money }
@@ -33,7 +37,7 @@ export const sale = (base: Money): Split => ({ pays: withFee(base), owner: after
 const EXAMPLES: Offer[] = [
   { id: 'last-spot', kind: 'spot', look: 'sheet', material: 'mdf', size: { w: 460, h: 304 }, tag: 'lastSpot', place: 'northWorkshop' },
   { id: 'eucalyptus', kind: 'offcut', look: 'wood', material: 'eucalyptus', size: { w: 300, h: 200 }, tag: 'contribution', place: 'unused', split: HAND_OVER },
-  { id: 'reams', kind: 'group', look: 'paper', material: 'reams', tag: 'openGroup', place: 'reamsDetail' },
+  { id: 'reams', kind: 'group', look: 'paper', material: PAPER, tag: 'openGroup', place: 'reamsDetail' },
   { id: 'eucalyptus-sale', kind: 'offcut', look: 'dark', material: 'eucalyptus', size: { w: 400, h: 250 }, tag: 'forSale', place: 'lightMarks', split: sale(money('10')) },
   { id: 'acrylic', kind: 'offcut', look: 'acrylic', material: 'acrylic', size: { w: 320, h: 210 }, tag: 'surplus', place: 'clear', split: sale(money('6')) },
 ]
@@ -45,6 +49,11 @@ const fromPost = (post: Post): Offer => ({
 })
 
 export const allOffers = (posts: Post[]): Offer[] => [...EXAMPLES, ...posts.map(fromPost)]
+
+/** The piece somebody would work with. */
+export const pieceOf = (offer: Offer) => offer.size ?? A4
+/** Where each one is seen and bought. */
+export const pageOf = ({ kind, id }: Offer) => (kind === 'spot' ? 'last-spot' : kind === 'group' ? 'bulk' : `offer/${id}`) as 'last-spot' | 'bulk' | `offer/${string}`
 
 /** Reams: 12 on its own, 10 from 10 and 8 from 20. */
 export const REAMS = {
