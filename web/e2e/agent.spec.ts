@@ -30,9 +30,19 @@ async function ask(contract: string, method: string, ...args: xdr.ScVal[]) {
 const balance = (who: string) => ask(net.usdc, 'balance', addr(who))
 
 /** A wallet with USDC, like the one an agent already has. */
+/** The giver of test money is not ours, and sometimes it answers late. */
+async function fund(address: string, tries = 4): Promise<unknown> {
+  try {
+    return await server().fundAddress(address, net.friendbot)
+  } catch (error) {
+    if (tries === 1) throw error
+    await new Promise((later) => setTimeout(later, 2_000))
+    return fund(address, tries - 1)
+  }
+}
 async function wallet() {
   const key = Keypair.random()
-  await server().fundAddress(key.publicKey(), net.friendbot)
+  await fund(key.publicKey())
   const usdc = new Asset('USDC', net.usdcIssuer)
   const buy = tx(await server().getAccount(key.publicKey()), Operation.changeTrust({ asset: usdc }),
     Operation.pathPaymentStrictReceive({ sendAsset: Asset.native(), sendMax: '1000', destination: key.publicKey(), destAsset: usdc, destAmount: '50' }))
@@ -152,7 +162,7 @@ test('G10: the agent pays, and only its person confirms the pickup or complains,
     await expect(async () => {
       await on.goto('/')
       await on.goto(link)
-      await expect(on.getByText('Listo para retirar')).toBeVisible({ timeout: 5_000 })
+      await expect(on.locator('[aria-current="step"]')).toContainText('Listo para retirar', { timeout: 5_000 })
     }).toPass({ timeout: 60_000 })
   }
   const first = await buy()
@@ -232,7 +242,7 @@ test('A19: one approval, the agent buys alone, and Stellar stops it at the limit
 
 test('G11: an agent we did not write uses the limit with what our public page says', async ({ page, baseURL }) => {
   const agent = Keypair.random()
-  await server().fundAddress(agent.publicKey(), net.friendbot) // for the network fee: it has no USDC
+  await fund(agent.publicKey()) // for the network fee: it has no USDC
   const { panel, owner, left } = await withAccount(page)
   await panel.getByRole('button', { name: 'El mío' }).click()
   await panel.getByLabel('Dirección de Stellar de tu agente').fill(agent.publicKey())
