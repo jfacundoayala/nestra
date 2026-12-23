@@ -17,8 +17,10 @@ sh contracts/build.sh                                  # needs Rust, wasm32v1-no
 (cd contracts/nestra && cargo test --locked)
 (cd contracts/demo && cargo test --locked)
 (cd contracts/gate && cargo test --locked)
-(cd web && npm test && VITE_NETWORK=none npm run e2e)  # npx playwright install chromium, the first time
+(cd web && npm test && npx playwright install chromium && CI=1 VITE_NETWORK=none npm run e2e)
 ```
+
+`CI=1` uses Playwright's own Chromium. Without it, the tests use the Edge installed on the computer.
 
 On Windows, use Git Bash and a short `CARGO_TARGET_DIR`, such as `C:/t/nestra`.
 

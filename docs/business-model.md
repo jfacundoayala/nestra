@@ -17,11 +17,13 @@ In each row the loose piece and the full sheet come from the same shop. The pric
 | Material | Shared by | Loose piece | With NESTRA | Saves |
 |---|---|---:|---:|---:|
 | Acrylic 3 mm, 59 × 59 cm | 8 pieces from a 122 × 244 sheet | ARS 49,500 | **ARS 32,143** | **35%** |
-| MDF 5.5 mm, 100 × 90 cm | 6 pieces from a 183 × 260 sheet | ARS 17,450 | **ARS 11,827** | **32%** |
+| MDF 5.5 mm, 100 × 90 cm | 6 pieces of different sizes from a 183 × 260 sheet | ARS 17,450 | **ARS 11,827** | **32%** |
 | MDF 18 mm, 180 × 90 cm | 3 pieces from a 183 × 275 sheet | ARS 44,062 | **ARS 35,164** | **20%** |
 | Melamine board 18 mm, whole sheets | 10 sheets among several workshops | ARS 96,839 | **ARS 90,641** | **6%** |
 
 Prices were published online by [Mayorista de Acrílicos](https://www.mayoristadeacrilicos.com/productos/acrilico-cristal-3mm) and Sodimac, and read on 23 December 2026.
+
+`python scripts/prices.py` repeats the sums and checks that the pieces fit on the sheet.
 
 **What these numbers assume**
 
@@ -55,6 +57,8 @@ It also gives us the order in which to grow: expensive materials first, then med
 The estimate takes 21% VAT and 5.61% turnover tax out of the fee. An accountant still has to confirm it. Income tax, currency exchange, advertising and complaints are not included.
 
 **The shared sheet attracts people. Bulk orders keep the business alive.** One order of 10 melamine sheets leaves about as much as 15 shared sheets of MDF.
+
+**One exception.** Handing over an offcut, which is a simulation today, has a fixed contribution of 2.00 USDC: 1.50 for the owner and 0.50 for NESTRA. That is 25% of the contribution, far above our 4% + 4%. We have not tested whether people accept it, and it may change.
 
 ## Our fee, compared
 

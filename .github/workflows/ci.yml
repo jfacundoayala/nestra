@@ -1,6 +1,8 @@
-name: tests
+name: CI
+
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -8,22 +10,24 @@ permissions:
 
 jobs:
   contract:
+    name: Contract (Rust tests)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: contracts/nestra
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: cargo test --locked
 
   web:
+    name: Web (types, tests, build and simulated demo)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
       - run: npm ci
@@ -36,14 +40,17 @@ jobs:
 
   # The whole demo with real transactions, on a Stellar network of its own.
   chain:
+    name: Whole demo on a Stellar network of its own
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
       - run: rustup target add wasm32v1-none
-      - uses: stellar/stellar-cli@v30.0.1
+      - uses: stellar/stellar-cli@f2a7b74175c34585f3b30a1abf42a2d41cbcc390 # v30.0.1
+        with:
+          version: 30.0.1
       # It calls itself testnet, so the official x402 client works with it.
       - run: |
           docker run -d --name nestra-local -p 8000:8000 -e NETWORK_PASSPHRASE='Test SDF Network ; September 2015' stellar/quickstart:testing --local --enable core,rpc,lab,horizon,friendbot

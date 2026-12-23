@@ -10,6 +10,7 @@ Everything in this repository is ours except what is listed here. Exact versions
 | [smart-account-kit](https://www.npmjs.com/package/smart-account-kit) | 0.11.1 | Apache-2.0 | The account opened with a fingerprint or face |
 | [@x402/core, @x402/stellar](https://github.com/x402-foundation/x402) | 2.35.0 | Apache-2.0 | Payments from AI agents |
 | [@vercel/functions](https://github.com/vercel/vercel) | 4.0.7 | Apache-2.0 | Lets the server finish a purchase after it answers |
+| [uqr](https://github.com/unjs/uqr) | 0.1.3 | MIT | The QR code to share a sheet |
 | [React](https://react.dev) | 19.3.1 | MIT | The screens |
 
 **Two contracts we did not write.** The fingerprint account and the contract that checks its signatures are OpenZeppelin's smart account code, as already published on Stellar testnet. We use them untouched, by hash. `scripts/deploy.sh` downloads them for the local network and stops if the hash is not the expected one.

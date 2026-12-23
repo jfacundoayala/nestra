@@ -76,7 +76,7 @@ NESTRA's part is a subtraction, so the parts always add up to exactly what the b
 | Time open, and time to deliver | 30 days each | |
 | Fee per side | 20% at most, 4% here | Fixed when the contract is published |
 
-The largest purchase it accepts takes 9.1 KB of the 64 KB the network allows. Its heaviest step uses 12 of 400 million instructions.
+The largest purchase it accepts takes 9.1 KB of the 64 KB the network allows. Its heaviest step uses 12 of 400 million instructions. These are our own measurements.
 
 ## Deadlines
 
@@ -89,6 +89,8 @@ Every deposit has a way out, even if everybody disappears.
 | confirms or complains | Anyone can trigger the payment to the shop |
 | answers a complaint | The buyer takes everything back |
 | asks for the payment for 30 more days | The next `claim` tries to pay the shop. If it cannot receive, the buyer takes everything back |
+
+The time to complain starts when the shop says the goods are ready, but never before the delivery date it published. In the demo that date is 29 days away.
 
 On testnet the time to complain and the time of the arbiter are 5 minutes each. Real purchases would use days.
 

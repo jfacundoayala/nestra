@@ -60,7 +60,7 @@ A sheet costs 42 USDC from 3 units and 39 from 5.
 4. The sheet is complete, so it counts. **Now there are 5, and the price drops for all five buyers**, from 43.68 to 40.56 per sheet with our fee.
 5. The purchase closes. Caro's piece costs 14.68 and she takes back 5.32. Cut on its own it would have cost 22.00.
 6. The shop says the goods are ready.
-7. Caro picks up her piece and confirms. Only then do the shop and the workshop get paid for her part.
+7. Caro picks up her piece and confirms, and the shop and the workshop get paid for her part. If she forgets, they can be paid when the time to complain ends.
 
 **Where Caro's 14.68 goes:** 5.99 to the shop, 7.56 to the workshop and 1.13 to NESTRA.
 
@@ -78,7 +78,7 @@ A sheet costs 42 USDC from 3 units and 39 from 5.
 | A buyer neither confirms nor complains | When the time to complain ends, anyone can trigger the payment to the shop |
 | The workshop's account cannot receive | The shop is paid anyway, and the workshop's money waits for it |
 
-You can cause several of these yourself in the demo. See the [test guide](test-guide.md).
+You can cause several of these yourself in the demo, and report a problem from **My purchase**. The arbiter has no screen yet. See the [test guide](test-guide.md).
 
 ## 6. The parts of the site
 

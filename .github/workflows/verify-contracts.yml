@@ -1,0 +1,34 @@
+name: Verify contracts
+
+# Builds the contracts from this source and compares them, byte for byte,
+# with the ones people use on Stellar testnet.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rustup toolchain install 1.99.1 --profile minimal --target wasm32v1-none && rustup default 1.99.1
+      - uses: stellar/stellar-cli@f2a7b74175c34585f3b30a1abf42a2d41cbcc390 # v30.0.1
+        with:
+          version: 30.0.1
+      - run: sh contracts/build.sh
+      - name: Compare with testnet
+        run: |
+          failed=0
+          for name in nestra gate demo; do
+            file=contracts/wasm/nestra_$name.wasm
+            [ "$name" = nestra ] && file=contracts/wasm/nestra.wasm
+            id=$(jq -r ".$name" deployments/testnet.json)
+            stellar contract fetch --network testnet --id "$id" --out-file published.wasm
+            here=$(sha256sum "$file" | cut -d' ' -f1)
+            there=$(sha256sum published.wasm | cut -d' ' -f1)
+            [ "$here" = "$there" ] && result=Verified || { result=DIFFERENT; failed=1; }
+            echo "- **$name** \`$id\`: $result. Source \`$here\`, testnet \`$there\`" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          exit $failed

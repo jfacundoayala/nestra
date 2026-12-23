@@ -51,9 +51,9 @@ These were our own reviews, done with AI agents that did not see each other's co
 All the defects were fixed. The two serious ones:
 
 - **A workshop could lock a purchase forever** by opening and withdrawing sheets without end, until the stored purchase was too large to close. Now a purchase accepts 12 shared sheets in total.
-- **The compiled file of the mailbox was an old, deliberately broken version**, left over from a test. The source was right and the file was not. Now the contracts are always compiled again, and nothing is published unless those exact files pass the tests.
+- **The compiled file of the mailbox was an old, deliberately broken version**, left over from a test. The source was right and the file was not. Now the contracts are always compiled again, and `deploy.sh` publishes only after the tests of the demo and the gate pass, which run those compiled files together. The 61 tests of the purchase run on its source.
 
-We also broke the rules of the contracts on purpose, one at a time. The tests noticed **86 of 88** changes. The other two are spare checks: one that no case can reach, and one that the USDC contract makes as well.
+We also broke the rules of the contracts on purpose, one at a time. The tests noticed **86 of 88** changes. This is our own report: the list is not in the repository. The other two are spare checks: one that no case can reach, and one that the USDC contract makes as well.
 
 ## Known risks
 

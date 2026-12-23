@@ -42,7 +42,7 @@ There is no database. Open purchases, free spots and balances are read from the 
 | Who may confirm, complain or be paid | | **Decides** |
 | Deadlines | Shows them | **Enforces them** |
 
-Fitting parts is hard work and checking them is cheap. That is why they are apart. Before showing a price, the page also compares its own sums with the contract's, and stops if they differ.
+Fitting parts is hard work and checking them is cheap. That is why they are apart. After each step, and when it is opened again, the page also compares its own sums with the contract's. If they differ it shows an error and does not move on.
 
 ## The contracts
 

@@ -20,6 +20,8 @@ No wallet, no registration and no real money. Every visitor gets their own purch
 
 **What to look at:** where the 14.68 went, and the links under **Check it on Stellar**. At any step, open **Who has my money?**.
 
+**Want to complain?** Before tapping **I picked it up**, tap **Something is wrong**. Your money stays set aside and the shop is not paid. Nobody plays the arbiter in the demo, so tap **It is solved: I picked it up** to finish.
+
 ## 3. Make it fail
 
 Open **What if something goes wrong?**
