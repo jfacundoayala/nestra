@@ -23,7 +23,7 @@ flowchart LR
     O --> N
     X -- "2. the address to pay can be asked to the contract" --> A
     A -- "3. the contract checks what arrived" --> G
-    W -- "4. material and size, nothing about the person" --> I
+    W -- "4. material, size and a short wish, without contact data" --> I
 ```
 
 The money is only in the contract. Our server and our page can fail or lie, and the contract still pays only the buyer, the shop, the workshop or the fee.
@@ -52,6 +52,12 @@ The money is only in the contract. Our server and our page can fail or lie, and 
 | Changing an order that is already paid | T | The address of the mailbox comes from the order: another order has another address | `a_payment_for_a_spot_that_is_gone_goes_back` | The agent chooses who picks it up: the person has to look |
 | Sending back an agent's good payment before it is used | D | The mailbox moves nothing until the order is in. If NESTRA cannot answer, it keeps the payment for another try | `a_stranger_cannot_bounce_a_good_payment`, `a_stranger_cannot_get_in_the_way` | If the refund address cannot hold USDC, the change waits |
 | Showing a link to a contract that looks like ours | S | The page asks the gate and the purchase, not the link | `G10: a look-alike contract that our door did not make is not shown` | |
+| Using someone's limit without being their agent | S | The agent signs each order, and the contract knows who it is | `nobody_else_can_use_the_permission` | Whoever steals the agent's key can use what is left of the limit |
+| An agent keeps the money of its person | E | The allowance is for the permit contract. The owner and the refund address of every order are the person | `the_agent_buys_and_never_has_the_money` | |
+| An agent opens its own shop and buys from itself | E | The person signs the shop too, and the contract compares it with the one of the purchase | `the_agent_cannot_buy_from_itself` | A workshop chosen by that shop sets the price of its shared sheets. If it is in league with the agent, it could be paid too much, up to the limit |
+| An agent buys and says nothing | R | The contract keeps the person's orders, and their page shows them | `the_person_finds_what_was_bought`, `A19` | It keeps the last 20. Many small orders could push one out of the list, but not out of the network: the event stays and the order can still be disputed |
+| An answer that gets lost makes someone buy twice | T | The page and the agents' door ask about the same operation before sending another | `client.test.ts`, `the_same_order_is_not_paid_twice` | An agent written by someone else has to do it too. [How](../agents.md#with-a-limit) |
+| An agent spends more, or later, than allowed | E | USDC counts it and dates it, and so do we | `the_agent_cannot_go_over_the_limit`, `the_permission_ends_on_its_date`, `no_mix_of_purchases_goes_over_the_limit` | It can spend the limit badly: it controls how much and in which shop, not what |
 | Saturating the door | D | Worthless payments are refused before the line | `a payment that is worth nothing is refused before it stands in line` | **Not stopped:** the door has no limit of its own. It holds only test money |
 
 ## Against the page and the server
@@ -61,5 +67,5 @@ The money is only in the contract. Our server and our page can fail or lie, and 
 | Another finger uses the account | S | OpenZeppelin's smart account and its fingerprint verifier | `A16`, in `chain.spec.ts` | Tested with a simulated fingerprint. Clearing the browser loses the account |
 | A Stellar node that lies asks for another signature | T | The page compares it before the fingerprint and stops | `W3`, in `guard.test.ts` and `chain.spec.ts` | If the page itself is changed, nothing else compares |
 | Our page inside someone else's, to steal a tap | T E | The server forbids it (`frame-ancestors 'none'`) | None: seen in the published site | There is no `script-src` policy yet |
-| Reading personal data | I | The contract stores accounts and amounts. The AI gets the material and the size | `I4`, in `inspire.test.ts` | Accounts, amounts and dates are public for ever |
+| Reading personal data | I | The contract stores accounts and amounts. The AI gets the material, the size and a short wish, without e-mails, links or long numbers | `I4`, in `inspire.test.ts` and `wish.test.ts` | Accounts, amounts and dates are public for ever. A name written in the wish is not recognised, so the page asks not to write personal data |
 | Emptying the demo or moving its people | D E | They obey only the demo contract. Without money it prepares nothing | `only_the_demo_can_move_its_people`, `an_empty_pot_prepares_nothing` | **Not stopped:** anyone can call the demo contract and use up its test USDC. The page buys more |

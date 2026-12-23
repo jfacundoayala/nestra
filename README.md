@@ -14,9 +14,9 @@
   <a href="AGENTS.md">For coding agents</a>
 </p>
 
-[![The demo: Caro pays in, the shared sheet is completed and the price drops for everyone](docs/video/nestra-demo.gif)](docs/video/nestra-demo-en.mp4)
+[![The demo: Emily pays in, the shared sheet is completed and the price drops for everyone](docs/video/nestra-demo.gif)](docs/video/nestra-demo-en.mp4)
 
-> Caro needs a piece of board, 460 × 304 mm. Cut on its own it costs 22.00 USDC. On NESTRA there is one open spot left on a sheet that Ana and Beto share. She takes it, the sheet is complete, and **the price drops for all five buyers**. She pays 14.68 and the rest of her deposit goes back to her. The shop and the workshop get paid when she picks up her piece. She signs in with her fingerprint, and never has to learn what a blockchain is.
+> Emily needs a piece of board, 460 × 304 mm. Cut on its own it costs 22.00 USDC. On NESTRA there is one open spot left on a sheet that Sarah and Mike share. She takes it, the sheet is complete, and **the price drops for all five buyers**. She pays 14.68 and the rest of her deposit goes back to her. The shop and the workshop get paid when she picks up her piece. She signs in with her fingerprint, and never has to learn what a blockchain is.
 
 *Example figures. The demo uses Circle's USDC on the Stellar test network, which is not real money.*
 
@@ -32,19 +32,18 @@
 | | |
 |---|---|
 | **Try it**, no wallet needed | **[nestramarket.vercel.app](https://nestramarket.vercel.app)** |
-| **Go straight to** | [The last spot](https://nestramarket.vercel.app/#/last-spot) · [Make it fail](https://nestramarket.vercel.app/#/what-if) · [Buy with your agent](https://nestramarket.vercel.app/#/agent) · [Inspire](https://nestramarket.vercel.app/#/inspire) |
+| **Go straight to** | [The last spot](https://nestramarket.vercel.app/#/last-spot) · [Make it fail](https://nestramarket.vercel.app/#/what-if) · [Inspire](https://nestramarket.vercel.app/#/inspire) · [An extra: buy with your agent](https://nestramarket.vercel.app/#/agent) |
 | **Video**, 2 minutes | [English](docs/video/nestra-demo-en.mp4) · [Spanish](docs/video/nestra-demo-es.mp4). GitHub plays it on the file's page |
 | **The contract** that holds the money | [`CDPDANCH…TM5RMQ`](https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ) on Stellar testnet |
-| **The door for AI agents** (x402) | [`CAC6IRSJ…6C5KEJ`](https://stellar.expert/explorer/testnet/contract/CAC6IRSJMOVM5ENYZXQOSGQU7RBGTQGIAP6WUGOV4ZXOD7SMWP6C5KEJ) and [`/api/agents`](https://nestramarket.vercel.app/api/agents) |
-| **Is it the same code?** | GitHub builds the contracts from this source and [compares them with the ones on Stellar](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml). [The five hashes](docs/transactions.md#the-code-here-is-the-code-on-stellar) |
-| **Full purchases**, step by step | [A purchase, three refunds, a complaint decided by the arbiter and an agent's order](docs/transactions.md), with a link for each operation |
+| **Is it the same code?** | GitHub builds the contracts from this source and [compares them with the ones on Stellar](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml). [The six hashes](docs/transactions.md#the-code-here-is-the-code-on-stellar) |
+| **Full purchases**, step by step | [A purchase, three refunds, a complaint decided by the arbiter and two orders made by agents](docs/transactions.md), with a link for each operation |
 | **Everything explained** | [The project, from start to finish](docs/project.md) |
 
 ![Three steps of the demo: one open spot on a shared sheet, the sheet complete with the price lower for everyone, and where the money went](docs/images/last-spot.png)
 
 **Built in Resistencia, Chaco, Argentina,** for Stellar Hacks: Full Orbit. Test network only, test money, not audited.
 
-**Contents** · [The problem](#the-problem) · [Try it](#try-it-in-one-minute) · [How it works](#how-it-works) · [What is new](#what-is-new) · [Bring your own agent](#bring-your-own-agent) · [Why Stellar](#why-stellar) · [Who it is for](#who-it-is-for) · [Business model](#business-model) · [How to run it](#how-to-run-it) · [Tests](#tests) · [Check our claims](#check-our-claims) · [Real and simulated](#what-is-real-and-what-is-not) · [Known limits](#known-limits)
+**Contents** · [The problem](#the-problem) · [Try it](#try-it-in-one-minute) · [How it works](#how-it-works) · [What is new](#what-is-new) · [Why Stellar](#why-stellar) · [Who it is for](#who-it-is-for) · [Business model](#business-model) · [An extra: your agent](#an-extra-buy-with-your-own-ai-agent) · [Architecture](#architecture) · [How to run it](#how-to-run-it) · [Tests](#tests) · [Check our claims](#check-our-claims) · [Real and simulated](#what-is-real-and-what-is-not) · [Known limits](#known-limits)
 
 ## The problem
 
@@ -66,7 +65,7 @@ It does not always pay off. For small pieces of cheap board, cutting costs more 
 
 ## Try it in one minute
 
-1. Open [nestramarket.vercel.app](https://nestramarket.vercel.app) and tap **Enter as Caro**. The page opens in the language of your browser; the **ES / EN** button switches it.
+1. Open [nestramarket.vercel.app](https://nestramarket.vercel.app) and tap **Enter as Emily**. The page opens in the language of your browser; the **ES / EN** button switches it.
 2. Tap **Enter with your fingerprint or face**, or **Try it without an account**.
 3. Tap **Pay in 20.00**. Watch the sheet fill up and the price drop from 43.68 to 40.56 per sheet, for everyone.
 4. Tap **See my purchase**, **Close the purchase** and **Take back 5.32**.
@@ -76,7 +75,9 @@ Every visitor gets their own purchase.
 
 **Then make it fail.** Open [What if something goes wrong?](https://nestramarket.vercel.app/#/what-if) and make the shop not deliver, or the group not fill up. The deadlines last seconds, and you watch the money come back. You can also drag one part onto another and ask the contract to check the cutting plan.
 
-**And open [Inspire](https://nestramarket.vercel.app/#/inspire).** Start from a posted material, from one you need or from an offcut you already have. It shows only ideas whose parts really fit, with the cutting plan.
+**And open [Inspire](https://nestramarket.vercel.app/#/inspire),** so that an offcut becomes the next project. Start from a posted material, from one you need or from a piece you have left over, and say what it is for or ask in your own words. You see the finished thing, the cutting plan and the steps to make it, and only ideas whose parts really fit. If the material is not right for what you ask, it says so and why.
+
+![Inspire: what you could make with a piece of MDF, with the finished object, the cutting plan and the steps](docs/images/inspire.png)
 
 ## How it works
 
@@ -107,20 +108,6 @@ flowchart LR
 | A buyer reports a problem | Only that order is frozen. A neutral person, known beforehand, decides between paying and refunding. If they do not answer, the buyer gets the money back |
 | A buyer disappears after the goods are ready | Once the time to complain is over, anyone can trigger the payment to the shop |
 
-## Bring your own agent
-
-NESTRA has no agent of its own. It opens the door to the one you already use, if it can pay with [x402](https://x402.org). **[Copy the request for your agent](https://nestramarket.vercel.app/#/agent)**, or let it start at [`/api/agents`](https://nestramarket.vercel.app/api/agents).
-
-1. The agent asks for `/api/agents` and sees the open spots: material, size, deposit and expected cost.
-2. It opens the order link and gets the price. The address to pay is a **mailbox** that belongs to that order only.
-3. It pays in USDC, with no network fee. The contract checks what arrived and takes the spot.
-4. The purchase closes and the change goes back to the agent.
-5. A person picks the piece up. The order names who confirms: with a NESTRA account, they open the link in the receipt and use their fingerprint or face. If it names nobody, that is the agent's own account.
-
-x402 is made for paying a seller at once. Here the money reaches the mailbox and stays protected until the pickup. If the spot was taken, or the payment was short, late or repeated, the money goes back to the address the order fixed, which has to be able to receive USDC. Before paying, anyone can ask the contract for the address of their order and compare it with the one we give: see [Check the address](docs/agents.md#check-the-address-before-you-pay).
-
-The official x402 client stops at 1 dollar per payment, so a person has to allow the deposit first.
-
 ## What is new
 
 Group buying on Stellar exists: [SorobanPool](https://github.com/SorobanPool) pools orders for whole units, and [SplitOrbit](https://github.com/3371403449/splitorbit) unlocks group discounts with each buyer paying the organiser directly. In NESTRA the contract holds the money, and **one unit can belong to several people**. Each spot has its own owner, its own weight in the price and its own cutting cost. The sheet joins the group order only when every spot is paid, so the last person to arrive lowers the price for people they never met.
@@ -144,7 +131,7 @@ We have not found another Stellar project that does this. If you know one, pleas
 | Soroban contract | Group, price steps, shared sheet, refunds and payments |
 | Smart account with fingerprint or face | It is the person's NESTRA account. In our test, a whole purchase takes two touches, and another finger moves nothing |
 | USDC | What people pay with. We have no token of our own |
-| x402 | AI agents pay for a spot, and the money stays protected until the pickup |
+| x402 and allowances | An AI agent takes a spot, with its own money or within a limit its person signed. The money stays protected until the pickup |
 | The network's own market | It turns test XLM into USDC, so the demo can refill itself |
 | Events | Every step can be followed from outside |
 
@@ -156,6 +143,20 @@ Anyone who needs less material than what is sold: Architecture, Industrial and G
 
 4% from the buyer and 4% from the seller, only when a purchase goes through. Buyers always see one final price. With the published prices above, NESTRA would earn ARS 4,738 on a sheet of MDF 5.5 mm and ARS 19,780 on a sheet of acrylic, before taxes. Why a shop would say yes, who brings the buyers, what it costs to run and where it does **not** work are in the [business model](docs/business-model.md).
 
+## An extra: buy with your own AI agent
+
+What NESTRA does is save material, money and time. An agent is one more way of saving time: it watches for the last spot so that you do not have to. We have no agent of our own. We open the door to the one you already use, in [two ways](docs/agents.md):
+
+| | You give it a limit | It has its own money |
+|---|---|---|
+| Who pays | You. **The agent never holds your money** | The agent, with [x402](https://x402.org) |
+| What you do | One touch: this agent, this shop, up to this much, until this date | Give it a request that already names you as the owner |
+| Who keeps the limit | Stellar. Neither the agent nor NESTRA can go over it | The agent's own wallet |
+
+In both, the money waits in a contract until the pickup, and only you can confirm it. x402 was made for paying a seller at once; here the shop is paid when you have your piece. If the spot was taken, the money goes back.
+
+**[Try it with the practice agent](https://nestramarket.vercel.app/#/agent)**, without having one. Yours can start at [`/api/agents`](https://nestramarket.vercel.app/api/agents), and can [check with the contract](docs/agents.md#check-the-address-before-you-pay) the address we tell it to pay.
+
 ## Architecture
 
 ```mermaid
@@ -163,7 +164,9 @@ flowchart LR
     P[Person, with a fingerprint] --> W[Web page]
     W -->|signs and sends| N[(NESTRA contract)]
     A[AI agent] -->|x402 payment| S[Server functions]
+    A -->|within a person's limit| L[Permit]
     S --> G[Gate and one mailbox per order]
+    L --> G
     G --> N
     N -->|pickup confirmed, or time to complain over| T[Shop, workshop, fee]
     N -->|if something fails| B[Back to the buyer]
@@ -174,8 +177,10 @@ flowchart LR
 | [`contracts/nestra`](contracts/nestra) | The purchase. It holds the deposits until the pickup |
 | [`contracts/demo`](contracts/demo) and [`contracts/person`](contracts/person) | Prepare a purchase for each visitor and play the other people |
 | [`contracts/gate`](contracts/gate) and [`contracts/mailbox`](contracts/mailbox) | The door for orders paid with x402. Each order has its own mailbox, which holds a payment only until it is used or sent back |
+| [`contracts/permit`](contracts/permit) | A person's limit for their agent: which one, in which shop, how much and until when. It holds no money |
 | [`web/server`](web/server) | What AI agents talk to: open spots, price and receipt |
-| [`web`](web) | The screens. `layout` plans the cuts, `purchase` does the price maths, `stellar` talks to the network |
+| [`web`](web) | The screens. `layout` plans the cuts, `purchase` does the price maths, `data` has the ideas of Inspire, `stellar` talks to the network |
+| [`scripts/idea_pictures.py`](scripts/idea_pictures.py) | Draws the finished objects of Inspire, with Blender |
 | [`scripts/deploy.sh`](scripts/deploy.sh) | Publishes everything with one command |
 
 The page talks straight to Stellar. The server code is only the door for agents, which never decides about the money, and Inspire. The decisions behind this are in [Architecture](docs/architecture.md) and [The contract](docs/contract.md).
@@ -221,12 +226,13 @@ sh contracts/build.sh                             # Rust, wasm32v1-none and Stel
 (cd contracts/nestra && cargo test --locked)      # 68 pass
 (cd contracts/demo && cargo test --locked)        # 8 pass
 (cd contracts/gate && cargo test --locked)        # 9 pass
-(cd web && npm test)                              # 57 pass
+(cd contracts/permit && cargo test --locked)      # 16 pass
+(cd web && npm test)                              # 142 pass
 (cd web && npx playwright install chromium)       # the first time
-(cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 12 pass, the simulated demo in a browser
+(cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 13 pass, the simulated demo in a browser
 ```
 
-And against the published site, making real purchases on testnet: **11 of 11 pass** (23 December 2026).
+And against the published site, making real purchases on testnet: **13 of 13 pass** (23 December 2026).
 
 ```sh
 cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx playwright test chain agent
@@ -250,13 +256,17 @@ cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx pla
 | When an agent buys, only its person confirms or complains | Test `G10` in [`web/e2e/agent.spec.ts`](web/e2e/agent.spec.ts) |
 | Another finger cannot move your money | Test `A16` in [`web/e2e/chain.spec.ts`](web/e2e/chain.spec.ts) |
 | An agent can buy with the official x402 client | Test `A14` in [`web/e2e/agent.spec.ts`](web/e2e/agent.spec.ts) |
+| An agent with a limit buys alone, never holds the money, and Stellar refuses what goes over the limit | Tests `A19` and `G11` in [`web/e2e/agent.spec.ts`](web/e2e/agent.spec.ts), and [`contracts/permit/src/test.rs`](contracts/permit/src/test.rs) |
+| That agent cannot buy from itself, and its person finds what it bought | `the_agent_cannot_buy_from_itself`, `the_person_finds_what_was_bought` |
+| A lost answer from the network does not make you buy twice | [`web/src/stellar/client.test.ts`](web/src/stellar/client.test.ts) |
 | The address an agent pays is the one the contract gives | Test `A14` in [`web/e2e/agent.spec.ts`](web/e2e/agent.spec.ts) |
 | If the network fails, an agent that paid is never told "nothing was charged" | [`web/server/agents.test.ts`](web/server/agents.test.ts) |
 | A short, late or repeated x402 payment goes back | [`contracts/gate/src/test.rs`](contracts/gate/src/test.rs) |
 | A link to a contract that is not ours is not shown as an order | [`web/src/stellar/order.test.ts`](web/src/stellar/order.test.ts) |
 | Every idea in Inspire fits its material | [`web/src/data/ideas.test.ts`](web/src/data/ideas.test.ts), [`web/server/inspire.test.ts`](web/server/inspire.test.ts) |
+| Inspire says no to what is not safe or cannot be made with that material | [`web/src/data/wish.test.ts`](web/src/data/wish.test.ts), and test `A20` in [`web/e2e/emily.spec.ts`](web/e2e/emily.spec.ts) |
 
-We also broke 128 rules of the contracts on purpose, one at a time. The tests noticed 126, and the other two repeat another check. [Each change and the test that caught it](docs/audits/broken-rules.md).
+We also broke 151 rules of the contracts on purpose, one at a time. The tests noticed 149, and the other two repeat another check. [Each change and the test that caught it](docs/audits/broken-rules.md).
 
 What we found wrong, how we fixed it and what we decided to leave is in [our reviews](docs/audits/README.md).
 
@@ -267,6 +277,8 @@ What we found wrong, how we fixed it and what we decided to leave is in [our rev
 | The contract, every deposit, refund and payment, on Stellar's public test network | People, shops, workshops and the prices in the demo |
 | The account opened with a fingerprint or face | The shop's notice that the goods are ready: you tap it |
 | The check that parts fit, done by the web page | Offers in Explore and Bulk, and selling or giving away offcuts |
+| The limit you give an agent, kept by Stellar | The practice agent: this page plays it, with a key of its own |
+| The sizes, parts and steps of each idea in Inspire | The pictures of the finished objects: 3D examples we made, not photos |
 
 ## Known limits
 
@@ -276,7 +288,8 @@ What we found wrong, how we fixed it and what we decided to leave is in [our rev
 - If a shop says the goods are ready and they are not, a buyer who does not report it in time loses.
 - A complaint waits for the arbiter, who has no screen yet. In the demo nobody answers, and the deadline is about a month away, so the way out is to tap **It is solved**. We made [both decisions in two other purchases](docs/transactions.md#a-buyer-complains-and-the-arbiter-decides), from the command line.
 - NESTRA does not exchange pesos for USDC.
-- Inspire's AI has only been tested with made-up answers, not with a real one yet. The published site shows the ideas we wrote.
+- Inspire's AI has only been tested with made-up answers, not with a real one yet. The published site shows the 16 ideas we wrote, and understands a question by its words: if it has no idea for something, it says so.
+- The limit for an agent controls how much it spends and in which shop, not which spot it takes. [What it does not do](docs/agents.md#with-a-limit).
 - The owner of an order bought by an agent can confirm or complain on our page only with a NESTRA account. With another wallet, they sign on the order contract.
 - The published demo depends on the public test network. If it is busy or gets reset, use the simulation.
 - We have no users, interviews or real purchases yet. What we know and what we only assume is [written down](docs/project.md#11-what-we-know-and-what-we-assume).

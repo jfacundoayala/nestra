@@ -46,8 +46,17 @@ These rules are tested in [`contracts/nestra/src/test.rs`](../contracts/nestra/s
 | G5 | If an agent pays twice, the second payment goes back |
 | G8 | Paying does not pay the shop. The pickup does |
 | G10 | Only the owner confirms or complains, and a made-up link is not shown |
+| G11 | A person gives a limit to an agent with one signature, and only that agent can use it |
+| G12 | With a limit, the agent never holds the money. The change goes to the person, and only they confirm |
+| G13 | All its orders together cannot go over the limit |
+| G14 | After its date, the permission is worth nothing |
+| G15 | The person takes it back whenever they want. What was bought stays bought |
+| G16 | If the spot is gone nothing moves, and the same order is not paid twice |
+| G17 | An order bought with a limit has the same ways out as any other |
+| G18 | With a limit, the agent buys only from the shop the person chose |
+| G19 | The person finds what their agents bought, even if the agent says nothing |
 
-Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`web/e2e/agent.spec.ts`](../web/e2e/agent.spec.ts) and [`web/src/stellar/order.test.ts`](../web/src/stellar/order.test.ts).
+Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`contracts/permit/src/test.rs`](../contracts/permit/src/test.rs), [`web/e2e/agent.spec.ts`](../web/e2e/agent.spec.ts), [`web/src/stellar/order.test.ts`](../web/src/stellar/order.test.ts) and [`web/src/purchase/limit.test.ts`](../web/src/purchase/limit.test.ts).
 
 ## Page
 
@@ -61,8 +70,10 @@ Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`web/e
 | W6 | It opens in the language of the browser |
 | I1 | An idea is shown only if its parts really fit in the material |
 | I3 | If the AI does not answer, the ideas we wrote are shown |
-| I4 | The AI gets the material and the size, and nothing about the person |
-| I5 | The picture of an idea is made only when asked, and says it is a concept |
+| I4 | The AI gets the material, the size, what it is for and, if someone writes one, a question of up to 120 letters. E-mails, links and long numbers are taken out first. Nothing else about the person |
+| I5 | A picture made by AI is made only when asked, and says it is a concept |
+| I6 | Each idea we wrote shows what it could look like once finished, and says it is a 3D example |
+| I7 | If something cannot be made well or safely with that material, the page says so and why |
 
 ## Acceptance tests
 
@@ -70,12 +81,14 @@ They are done from the page, not from a console.
 
 | Test | What has to happen | Where |
 |---|---|---|
-| A1 | Caro completes the sheet, and the sign shop's price goes from 87.36 to 81.12 | `caro.spec.ts`, `chain.spec.ts` |
+| A1 | Emily completes the sheet, and the sign shop's price goes from 87.36 to 81.12 | `emily.spec.ts`, `chain.spec.ts` |
 | A2 | What each one receives adds up to what the buyers pay | `prices.test.ts` |
-| A12 | Everything can be read on a phone 360 pixels wide | `caro.spec.ts` |
+| A12 | Everything can be read on a phone 360 pixels wide | `emily.spec.ts` |
 | A14 | An agent finds the spot, pays with x402 and is in | `agent.spec.ts` |
 | A16 | Someone without a wallet enters with a fingerprint, buys and picks up | `chain.spec.ts` |
-| A17 | Inspire gives ideas for a posted material, a needed one and an offcut, and they all fit | `caro.spec.ts`, `inspire.test.ts` |
-| A18 | A visitor makes three things fail: overlapping parts, a shop that does not deliver and a spot nobody takes | `caro.spec.ts`, `chain.spec.ts` |
+| A17 | Inspire gives ideas for a posted material, a needed one and an offcut, and they all fit | `emily.spec.ts`, `inspire.test.ts` |
+| A18 | A visitor makes three things fail: overlapping parts, a shop that does not deliver and a spot nobody takes | `emily.spec.ts`, `chain.spec.ts` |
+| A19 | A person gives a limit with one touch, the agent takes the spot alone without holding the money, and the next one is refused | `agent.spec.ts` |
+| A20 | Someone asks in their own words what to make, sees the finished thing, the cuts and the steps, and is told when the material is not right | `emily.spec.ts`, `wish.test.ts` |
 
-`caro.spec.ts` runs as a simulation. `chain.spec.ts` and `agent.spec.ts` make real operations.
+`emily.spec.ts` runs as a simulation. `chain.spec.ts` and `agent.spec.ts` make real operations.

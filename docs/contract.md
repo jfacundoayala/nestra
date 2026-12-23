@@ -61,7 +61,7 @@ NESTRA_i    = pays_i − shop_i − workshop_i
 
 NESTRA's part is a subtraction, so the parts always add up to exactly what the buyer paid.
 
-**For Caro:** the sheet costs 39.00 and her weight is 16 of 100, so 6.24. Her work is 7.88. Together, 14.12; with 4%, 14.6848. She deposited 20 and gets 5.3152 back.
+**For Emily:** the sheet costs 39.00 and her weight is 16 of 100, so 6.24. Her work is 7.88. Together, 14.12; with 4%, 14.6848. She deposited 20 and gets 5.3152 back.
 
 **Which price applies.** The cheapest step whose minimum is reached *counting only the buyers whose limit covers it*. A complete shared unit counts as one.
 

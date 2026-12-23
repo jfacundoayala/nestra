@@ -9,39 +9,42 @@ Stellar's test network is reset from time to time. If a link stops working, that
 | Contract | Address |
 |---|---|
 | NESTRA, which holds the money | [`CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ`](https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ) |
-| Demo, which plays the other people | [`CAEWCW2FORYCNOZDPLHDELKRZ6LR6BSFDGKJX7ZPMLUJTSK6P73JFR7R`](https://stellar.expert/explorer/testnet/contract/CAEWCW2FORYCNOZDPLHDELKRZ6LR6BSFDGKJX7ZPMLUJTSK6P73JFR7R) |
+| Demo, which plays the other people | [`CAHYEA6Q7KF47NT3LCG3PXALW46FROLMZTAB6OOX4TWEIY6FHP3YDCKJ`](https://stellar.expert/explorer/testnet/contract/CAHYEA6Q7KF47NT3LCG3PXALW46FROLMZTAB6OOX4TWEIY6FHP3YDCKJ) |
 | Gate, for orders paid with x402 | [`CAC6IRSJMOVM5ENYZXQOSGQU7RBGTQGIAP6WUGOV4ZXOD7SMWP6C5KEJ`](https://stellar.expert/explorer/testnet/contract/CAC6IRSJMOVM5ENYZXQOSGQU7RBGTQGIAP6WUGOV4ZXOD7SMWP6C5KEJ) |
+| Permit, a person's limit for their agent | [`CAEQDFUOKJSVMGRACB4XZ3F42KA2A5ERL5RAPAU6Y33V4QCKWESGBHPX`](https://stellar.expert/explorer/testnet/contract/CAEQDFUOKJSVMGRACB4XZ3F42KA2A5ERL5RAPAU6Y33V4QCKWESGBHPX) |
 | Circle's test USDC | [`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
+
+The names of the people in the demo changed later, and with them its contract. The purchases below were made with [the one before](https://stellar.expert/explorer/testnet/contract/CAEWCW2FORYCNOZDPLHDELKRZ6LR6BSFDGKJX7ZPMLUJTSK6P73JFR7R), except the last one, which is with the contracts of this table. The one that holds the money has always been the same.
 
 ## A whole purchase
 
 | Step | What happened | Operation |
 |---|---|---|
-| 1. Caro pays in | 20.00 USDC go from Caro's fingerprint account to the contract. The shared sheet is complete, and the group reaches 5 | [`04b64372…`](https://stellar.expert/explorer/testnet/tx/04b6437214e695c8bcbbfddeaa603e4da84d2a213446a61f56af2ceecc44e6c2) |
+| 1. Emily pays in | 20.00 USDC go from Emily's fingerprint account to the contract. The shared sheet is complete, and the group reaches 5 | [`04b64372…`](https://stellar.expert/explorer/testnet/tx/04b6437214e695c8bcbbfddeaa603e4da84d2a213446a61f56af2ceecc44e6c2) |
 | 2. The purchase closes | The final price is fixed at 40.56 per sheet | [`865cf3b4…`](https://stellar.expert/explorer/testnet/tx/865cf3b4df2c990163c15f1b5cde6661f3ab466826757eeaee619b3dc27010ae) |
-| 3. Caro takes money back | 5.32 USDC return | [`6fa3c99c…`](https://stellar.expert/explorer/testnet/tx/6fa3c99cf9e787488029dcfa5ff887037489b301a7794f48be303d5d29c9c411) |
+| 3. Emily takes money back | 5.32 USDC return | [`6fa3c99c…`](https://stellar.expert/explorer/testnet/tx/6fa3c99cf9e787488029dcfa5ff887037489b301a7794f48be303d5d29c9c411) |
 | 4. The shop says it is ready | The time to complain starts | [`de33cd66…`](https://stellar.expert/explorer/testnet/tx/de33cd660c88107e839f6c07476b3a851ced2e7b85aeb1ddb4c71e6ea311e5b3) |
-| 5. Caro picks up and confirms | 14.68 USDC are paid out: shop 5.99, workshop 7.56, NESTRA 1.13 | [`53795a73…`](https://stellar.expert/explorer/testnet/tx/53795a739ad0f6207fb73fcfff6f7e89ce26b4273273711b83f0dc25a3876656) |
+| 5. Emily picks up and confirms | 14.68 USDC are paid out: shop 5.99, workshop 7.56, NESTRA 1.13 | [`53795a73…`](https://stellar.expert/explorer/testnet/tx/53795a739ad0f6207fb73fcfff6f7e89ce26b4273273711b83f0dc25a3876656) |
 
-Caro's account was opened with a fingerprint, played by the browser: [`CA4MVCR6FYS6BVWPSOX3L3FUTN3Q4M42ZXI55VL7JYO4QNSYLP73W6YT`](https://stellar.expert/explorer/testnet/contract/CA4MVCR6FYS6BVWPSOX3L3FUTN3Q4M42ZXI55VL7JYO4QNSYLP73W6YT).
+Emily's account was opened with a fingerprint, played by the browser: [`CA4MVCR6FYS6BVWPSOX3L3FUTN3Q4M42ZXI55VL7JYO4QNSYLP73W6YT`](https://stellar.expert/explorer/testnet/contract/CA4MVCR6FYS6BVWPSOX3L3FUTN3Q4M42ZXI55VL7JYO4QNSYLP73W6YT).
 
 ## The shop does not deliver
 
 | Step | Operation |
 |---|---|
-| 1. Caro pays in 20.00 and the purchase closes | [`40571987…`](https://stellar.expert/explorer/testnet/tx/40571987cbcae6cc406f360279d5cfc3e906c4a944527b6a43fd67b30390531b) |
+| 1. Emily pays in 20.00 and the purchase closes | [`40571987…`](https://stellar.expert/explorer/testnet/tx/40571987cbcae6cc406f360279d5cfc3e906c4a944527b6a43fd67b30390531b) |
 | 2. The deadline passes and the 20.00 go back. The shop is not paid | [`f3499430…`](https://stellar.expert/explorer/testnet/tx/f3499430b504f10ce445362f17e9aff10dcb42bb2082f0e7db7fac84cb66dcfe) |
 
 ## The group does not fill up
 
-Ana and Beto paid for their part of a sheet, and nobody took the last spot. Only that sheet is cancelled: the people who ordered whole sheets in the same purchase go on.
+Sarah and Mike paid for their part of a sheet, and nobody took the last spot. Only that sheet is cancelled: the people who ordered whole sheets in the same purchase go on.
 
 | Step | Operation |
 |---|---|
-| 1. Ana pays in 58.00 and Beto 32.00 | [`c5a49e56…`](https://stellar.expert/explorer/testnet/tx/c5a49e562444388a64b6d09d51b8afc62d58dd6b76efd2951c9bde51b56576db) |
+| 1. Sarah pays in 58.00 and Mike 32.00 | [`c5a49e56…`](https://stellar.expert/explorer/testnet/tx/c5a49e562444388a64b6d09d51b8afc62d58dd6b76efd2951c9bde51b56576db) |
 | 2. Time runs out and the purchase closes | [`8d9983db…`](https://stellar.expert/explorer/testnet/tx/8d9983db827f9aefa39c96a80798d1832135997728524c2ae665961a5ea843ad) |
-| 3. 58.00 go back to Ana | [`4bebd393…`](https://stellar.expert/explorer/testnet/tx/4bebd393dbbbe8f82d92bd08fb6928beaf492e43d2a9a71681387604186dfb22) |
-| 4. 32.00 go back to Beto | [`947dda2e…`](https://stellar.expert/explorer/testnet/tx/947dda2e829e31304098c67d21594a71d3bbb319bd03c2ac8ac9673bc859e0bc) |
+| 3. 58.00 go back to Sarah | [`4bebd393…`](https://stellar.expert/explorer/testnet/tx/4bebd393dbbbe8f82d92bd08fb6928beaf492e43d2a9a71681387604186dfb22) |
+| 4. 32.00 go back to Mike | [`947dda2e…`](https://stellar.expert/explorer/testnet/tx/947dda2e829e31304098c67d21594a71d3bbb319bd03c2ac8ac9673bc859e0bc) |
 
 ## A buyer complains and the arbiter decides
 
@@ -84,14 +87,15 @@ The order's own contract: [`CAOOD74EDJPXOXENUULU4TZG3JSEJGNJJRIYTZCROK7FVTSEUW75
 
 ## The code here is the code on Stellar
 
-GitHub does this check: it builds the five contracts from this source and compares them with the ones people use. [See the runs](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml). GitHub asks you to sign in to read the details, so these are the hashes it compares, the same as in [`deployments/testnet.json`](../deployments/testnet.json):
+GitHub does this check: it builds the six contracts from this source and compares them with the ones people use. [See the runs](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml). GitHub asks you to sign in to read the details, so these are the hashes it compares, the same as in [`deployments/testnet.json`](../deployments/testnet.json):
 
 | Contract | What it is | SHA-256 |
 |---|---|---|
 | `nestra` | The purchase | `1bfc9d07a2fc23a1ab3201e25f2a5d2b49604b8f96d921e00a4a71eb6bc2bd01` |
 | `gate` | The door for agents | `3da6ae3a00948a77b20565c62f5f826ba7068516e49325b0d394d91a04a39a97` |
 | `mailbox` | One per agent's order | `e3a1fe4883f067176af60f0a04ab98e28a432a196ef8adb3cec400fec44f25a9` |
-| `demo` | Prepares each visit | `c8e269a73382a6a27756d8ce23d2efb3f62ec279e6bb88cb50bc0853f0a23572` |
+| `permit` | A person's limit for their agent | `8da6cbf5f1b78e3309dca694b1f0e0fcfad97cbbdb95996143661e9b83b1b7a0` |
+| `demo` | Prepares each visit | `4fc4f7549657dfea4f8f6c6921ed02e940bf4cb6653860922bda78ca0d54d109` |
 | `person` | The other people of the demo | `c7c1d5e36e806f19e0e3cff1a1d8b2b55f84fdbfe12c441233fdb9caae69165a` |
 
 To repeat it yourself:

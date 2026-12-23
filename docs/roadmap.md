@@ -8,7 +8,8 @@ Each stage starts only if the one before it worked. The limits we already know a
 |---|---|
 | Fingerprint account on real phones | Tested so far with a fingerprint simulated by the browser |
 | Inspire with real AI answers | A key in the server. Until then it shows the ideas we wrote |
-| Agents that sign on Stellar directly | Today they come in through x402 |
+| A limit that also says what to buy | Today it says how much and until when. The agent chooses the spot |
+| Agents that need no XLM when they buy with a limit | Today they pay the network fee. With x402 they do not |
 | The 4% minimum saving, enforced in the code | Today it is a rule of the business |
 | A second device for the same account | Today, losing the device means losing the account |
 | A page to recover your money if our site is down | Today it takes [one command with Stellar's own tool](transactions.md#taking-money-back-without-our-site) |

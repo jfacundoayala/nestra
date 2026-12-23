@@ -81,7 +81,7 @@ If we had to pay for it, there is not much room: one sheet of MDF 5.5 mm leaves 
 
 | What | Cost on the test network |
 |---|---:|
-| Caro's whole purchase, five operations | 0.046 XLM |
+| Emily's whole purchase, five operations | 0.046 XLM |
 | An agent's order, four operations | 0.170 XLM |
 
 They are the fees of the [operations we published](transactions.md), without opening accounts. The real network can charge something else. Hosting, support, the arbiter and an audit are not estimated yet.

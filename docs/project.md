@@ -55,14 +55,14 @@ This is the example in the demo. People, shops and prices are made up; the opera
 A sheet costs 42 USDC from 3 units and 39 from 5.
 
 1. A sign shop and a maker order 2 sheets each. That makes 4.
-2. Ana and Beto share another sheet. One spot is still open.
-3. Caro finds it. Her piece, 460 × 304 mm, fits exactly. She deposits her limit: 20.00.
+2. Sarah and Mike share another sheet. One spot is still open.
+3. Emily finds it. Her piece, 460 × 304 mm, fits exactly. She deposits her limit: 20.00.
 4. The sheet is complete, so it counts. **Now there are 5, and the price drops for all five buyers**, from 43.68 to 40.56 per sheet with our fee.
-5. The purchase closes. Caro's piece costs 14.68 and she takes back 5.32. Cut on its own it would have cost 22.00.
+5. The purchase closes. Emily's piece costs 14.68 and she takes back 5.32. Cut on its own it would have cost 22.00.
 6. The shop says the goods are ready.
-7. Caro picks up her piece and confirms, and the shop and the workshop get paid for her part. If she forgets, they can be paid when the time to complain ends.
+7. Emily picks up her piece and confirms, and the shop and the workshop get paid for her part. If she forgets, they can be paid when the time to complain ends.
 
-**Where Caro's 14.68 goes:** 5.99 to the shop, 7.56 to the workshop and 1.13 to NESTRA.
+**Where Emily's 14.68 goes:** 5.99 to the shop, 7.56 to the workshop and 1.13 to NESTRA.
 
 **Why the shared sheet waits for everyone.** Half a sheet cannot be bought. The contract counts it only when all of its spots are paid, so nobody can be left paying for an empty one.
 
@@ -87,10 +87,10 @@ You can cause several of these yourself in the demo, and report a problem from *
 | **[The last spot](https://nestramarket.vercel.app/#/last-spot)** | Take the open spot on a shared sheet | Real operations on testnet |
 | **My purchase**, after you take the spot | Follow each step, take money back, confirm the pickup, see who holds the money | Real operations on testnet |
 | **[What if something goes wrong?](https://nestramarket.vercel.app/#/what-if)** | Make the purchase fail and watch the money return | Real operations on testnet |
-| **[Buy with your AI agent](https://nestramarket.vercel.app/#/agent)** | Copy a request for your own agent and confirm what it bought | Real operations on testnet |
 | **[Cut](https://nestramarket.vercel.app/#/cut)** | See how your parts fit on a sheet | Calculated by the page |
-| **[Inspire](https://nestramarket.vercel.app/#/inspire)** | Ideas for a material, with parts that really fit | The page checks every idea. AI answers need a key in the server |
+| **[Inspire](https://nestramarket.vercel.app/#/inspire)** | What you could make with a material, a size or an offcut: the finished thing, the cuts and the steps. You can say what it is for, or ask | The page checks that every idea fits. The pictures are 3D examples we made. AI answers need a key in the server |
 | **[Explore](https://nestramarket.vercel.app/#/explore), [Bulk](https://nestramarket.vercel.app/#/bulk) and posting offcuts** | What a marketplace of materials would look like | Simulated, and it says so on the screen |
+| An extra: **[buy with your AI agent](https://nestramarket.vercel.app/#/agent)** | Give your agent a limit and let it watch for the last spot. You find what it bought, and you confirm | Real operations on testnet. The practice agent is played by the page |
 
 It works in Spanish and English and is designed for a phone 360 pixels wide.
 
@@ -109,7 +109,7 @@ The question is who holds the money of people who do not know each other, while 
 - **USDC**, so the price does not move while the group fills up.
 - **Low network fees**, so a 14 dollar part can be paid to three receivers.
 - **Accounts opened with a fingerprint or face**, so nobody installs a wallet or writes down secret words.
-- **x402**, so an AI agent can pay for a spot.
+- **Allowances and x402**, so an AI agent can take a spot, within a limit its person signed or with its own money.
 - **Public operations**, so every payment and refund can be checked.
 
 More in [Architecture](architecture.md).
@@ -120,7 +120,7 @@ Group buying on Stellar exists: [SorobanPool](https://github.com/SorobanPool) po
 
 In NESTRA **one unit can belong to several people**. Each spot has its own owner, its own weight in the price and its own cutting cost, and the unit joins the larger group only when all of them have paid. The last person to arrive lowers the price for people they never met.
 
-And when an AI agent pays with x402, which normally pays the seller at once, here the money stays protected until a person picks up the goods.
+As an extra, an AI agent can take the spot. Paying with x402 normally pays the seller at once: here the money stays protected until a person picks up the goods. And a person can give their agent a limit with one touch, for one shop and until a date, without ever handing over the money.
 
 We have not found another Stellar project that does this. If you know one, please open an issue.
 

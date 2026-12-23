@@ -2,7 +2,7 @@
 
 A test that passes proves little if it would also pass with the rule missing. So we take the contracts, break one rule, run the tests, put the rule back and go on to the next. If no test fails, a test is missing.
 
-**Of 128 changes, the tests noticed 126. The other two repeat a check that is already somewhere else.**
+**Of 151 changes, the tests noticed 149. The other two repeat a check that is already somewhere else.**
 
 The list of changes is in [`contracts/mutants.txt`](../../contracts/mutants.txt) and the program that makes them is [`scripts/mutants.py`](../../scripts/mutants.py). It works on copies: the contracts are never touched.
 
@@ -19,7 +19,7 @@ The first time we ran all of them together, on 23 December 2026, the tests notic
 | A negative refund is accepted | Nothing changes | It is a second lock |
 | A short payment is enough | Nothing changes | It is a second lock |
 
-The three rules without a test were right in the contract. The contract did not change. We ran those six again on our own computer, and the table below has the new result. The other 122 rows are from the run on GitHub.
+The three rules without a test were right in the contract. The contract did not change. We ran those six again on our own computer, and the table below has the new result. The other 122 rows of those three contracts are from the run on GitHub. The 23 of `permit` came later, and were run on our own computer.
 
 ## Two checks that repeat another one
 
@@ -174,6 +174,34 @@ The codes, such as P8 or E6, are the numbers of [the rules](../rules.md). Many r
 |---|---|
 | Every order has the same mailbox | `a_payment_for_a_spot_that_is_gone_goes_back` and 1 more |
 | The mailbox is created twice | `a_second_payment_goes_back` and 2 more |
+
+### `permit`: 23
+
+| What was broken | Contract | Noticed by |
+|---|---|---|
+| G11: anyone gives a permission in the name of another person | `permit` | `a_mailbox_that_was_already_open_works` and 15 more |
+| G11: whoever asks can use the permission | `permit` | `a_new_permission_replaces_the_old_one` and 1 more |
+| G12: the change goes to the agent | `permit` | `a_mailbox_that_was_already_open_works` and 2 more |
+| G12: the order belongs to the agent | `permit` | `a_mailbox_that_was_already_open_works` and 1 more |
+| G13: only the token says that it is over the limit | `permit` | `the_agent_cannot_go_over_the_limit` |
+| G13: the permission is for more than what was signed | `permit` | `a_mailbox_that_was_already_open_works` and 15 more |
+| G14: the date is not looked at, only the token's | `permit` | `the_permission_ends_on_its_date` |
+| G14: it ends one ledger early | `permit` | `the_permission_ends_on_its_date` |
+| G14: the network forgets the permission before its date | `permit` | `the_permission_ends_on_its_date` |
+| G15: stopping leaves the allowance | `permit` | `the_person_can_stop_the_agent` |
+| G15: stopping leaves the agent | `permit` | `the_person_can_stop_the_agent` |
+| G15: anyone can stop it | `permit` | `it_says_what_happened` and 2 more |
+| G16: a spot that is gone does not undo the purchase | `permit` | `a_spot_that_is_gone_costs_nothing` and 1 more |
+| G16: the same order is paid twice | `permit` | `the_same_order_is_not_paid_twice` |
+| A mailbox that exists counts as bought | `permit` | `a_mailbox_that_was_already_open_works` |
+| A permission with no limit or no date is accepted | `permit` | `a_permission_needs_a_limit_and_a_date` |
+| G18: the agent can buy from any shop | `permit` | `the_agent_cannot_buy_from_itself` |
+| G16: an order that is in is told as over the limit | `permit` | `the_same_order_is_not_paid_twice` |
+| The shared unit and the spot are swapped | `permit` | `it_takes_the_spot_the_agent_chose` |
+| The shared unit is always the first | `permit` | `it_takes_the_spot_the_agent_chose` |
+| G19: the order is not written down for the person | `permit` | `the_person_finds_what_was_bought` |
+| G19: the network forgets the list before the order ends | `permit` | `the_person_finds_what_was_bought` |
+| The list of orders grows without end | `permit` | `the_person_finds_what_was_bought` |
 
 ## How to repeat it
 

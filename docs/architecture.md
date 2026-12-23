@@ -20,11 +20,13 @@ flowchart LR
         U[USDC from Circle]
     end
     AI[Anyone's AI agent] -- x402 --> A
+    AI -- with a limit --> L[Permit]
     W --> F
     W -- reads and sends --> N
     W --> D
     W --> I
     A --> G
+    L --> G
     G --> M
     M --> N
     D --> N
@@ -49,10 +51,11 @@ Fitting parts is hard work and checking them is cheap. That is why they are apar
 | Contract | What it does | Holds money |
 |---|---|---|
 | [`nestra`](../contracts/nestra) | The purchase: price steps, shared units, refunds, complaints and payments. See [The contract](contract.md) | Yes, until the pickup |
-| [`gate`](../contracts/gate) | Tells the address of the mailbox of an x402 order, and creates it once the money is there | No |
+| [`gate`](../contracts/gate) | Tells the address of the mailbox of an agent's order, and creates it once the money is there | No |
 | [`mailbox`](../contracts/mailbox) | Takes one spot with the payment it received, or sends it back. Obeys only the order's owner | Only on the way |
+| [`permit`](../contracts/permit) | A person's limit for their agent, in one shop. Moves the person's USDC to the mailbox of an order that is theirs, and can do nothing else with it. See [Agents](agents.md#with-a-limit) | No |
 | [`demo`](../contracts/demo) | Prepares a purchase for each visitor in one operation. NESTRA gives it no privilege: there it is one more shop | Test USDC for visitors |
-| [`person`](../contracts/person) | One automatic person of the demo, such as Ana or Beto | Test USDC |
+| [`person`](../contracts/person) | One automatic person of the demo, such as Sarah or Mike | Test USDC |
 
 **Why the demo's people are contracts.** They sign without a secret key. Nothing has to be guarded in a server, and whoever clones the repository gets a working demo without configuring anything.
 
@@ -68,6 +71,7 @@ React and TypeScript, built with Vite.
 | `web/src/components` | Pieces used by several screens | No |
 | `web/src/layout` | Fitting parts on a sheet | No |
 | `web/src/purchase` | Prices, in whole numbers with 7 decimals | No |
+| `web/src/data` | Materials, the ideas we wrote for Inspire and how a wish is understood | No |
 | `web/src/i18n` | Every text, in Spanish and English | No |
 | `web/src/stellar` | Reads, signs and sends | **Only here** |
 | `web/server` | The three server functions | Yes |
@@ -93,7 +97,7 @@ Three functions, each with a single file and no state that matters.
 | Function | What it does | If it fails |
 |---|---|---|
 | `/api/agents` | Lists open spots and relays x402 payments. See [Agents](agents.md) | The money is in the order's mailbox, and anyone can finish the order |
-| `/api/inspire` | Asks Gemini for ideas and keeps only those whose parts fit | The page shows the ideas we wrote |
+| `/api/inspire` | Asks Gemini for ideas for that material and that wish, and keeps only those whose parts fit | The page shows the ideas we wrote, with a 3D picture of each one finished |
 | `/api/picture` | A concept picture of one idea. Off by default | The idea is shown without it |
 
 ## What we decided, and what we left out
@@ -103,8 +107,11 @@ Three functions, each with a single file and no state that matters.
 | Everyone takes their own refund | One broken account cannot block the rest | Paying everybody back at once |
 | No administrator | Nobody can change the rules with money inside | An upgradeable contract |
 | The contract does not know about millimetres | It handles weights and amounts, so the same contract works for sheets, boxes or rolls | Fitting parts on the network |
+| The pictures of Inspire are made beforehand, with [our own script](../scripts/idea_pictures.py) | They cost nothing to show, always match the idea and never depend on an AI | Asking an AI for a picture each time |
 | No database for money or rules | Less to break and less to explain | A server of our own |
-| One mailbox per x402 order | The order cannot be changed after it is paid | One shared address with notes in each payment |
+| One mailbox per agent's order | The order cannot be changed after it is paid | One shared address with notes in each payment |
+| The allowance is for a contract, not for the agent | The agent can only turn it into an order of its person. It cannot send the money anywhere | Allowing the agent directly, or giving it money and trusting it |
+| USDC keeps the count and the date of a limit | It already does it, and it is not our code | Counting it ourselves |
 
 ## Tools
 

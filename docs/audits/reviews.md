@@ -44,6 +44,23 @@ The reviews also found rules that were right but had no test. That is where the 
 | 23 | An agent inside a web page could see the price but not pay | Small | The browser's question before paying gets its answer | `an agent in a web page may send its payment, and only GET is answered` |
 | 24 | A stranger could stop the end of a demo visit | Small | It no longer matters | `a_strangers_claim_does_not_stop_the_end`, in `demo` |
 
+## The limit for an agent
+
+`contracts/permit` and its screen, 23 December 2026, in two reviews. All of it was found before the site used it.
+
+| # | What was wrong | Level | Now | Test |
+|---|---|---|---|---|
+| 25 | **An agent could open its own shop, buy from itself and keep the whole limit.** The person signed how much and until when, but not where | Serious | The person signs the shop too, and the contract refuses any other | `the_agent_cannot_buy_from_itself` |
+| 26 | The person learned about an order only if the agent told them. Without the link they could neither confirm nor complain | Medium | The contract keeps the person's orders, and their page shows them | `the_person_finds_what_was_bought`, `A19` |
+| 27 | If the network's answer got lost, the page offered to try again, and that could take a second spot | Medium | The page asks about the same operation until its time limit passes. If it still does not know, it says so and checks before buying again | `a lost answer is not a lost purchase…`, in `client.test.ts` |
+| 28 | If the step that closes the purchase failed once, the change did not come back and the order waited | Medium | Opening the order asks for that step again | `the shop is asked again until it has the goods ready` |
+| 29 | The door could say "nothing was charged" about an order that was in, if the agent had set another limit | Medium | It asks the contract who has the spot, not which address it expected | `G12: the receipt of an order made with a limit never asks for money…`, in `agents.test.ts` |
+| 30 | The link for the receipt was also a link for paying | Small | With `receipt=1` it never asks for money | The same one |
+| 31 | Asking twice for the same order was told as "over the limit" | Small | It says that the order is already in | `the_same_order_is_not_paid_twice` |
+| 32 | Leaving the screen while the agent was buying allowed a second purchase | Small | There is one at a time, and the screen shows it when the person comes back | None yet |
+| 33 | If the first reading failed, a permission that was active looked as if it did not exist | Small | The page asks again, and offers to try again | None yet |
+| 34 | The drawing of the limit showed equal pieces, whatever each order had set aside | Small | Each piece has its real size | `G19`, in `limit.test.ts` |
+
 ## What we decided to leave
 
 None of these lets anyone take somebody else's money.
@@ -54,4 +71,6 @@ None of these lets anyone take somebody else's money.
 | Three open sheets of 6 spots lower the orders of whole units a purchase accepts from 20 to 14 | It comes from the limit that keeps every step small |
 | A payment fails if the workshop stops being able to receive USDC at that very moment | It is sent again, and the workshop's part waits apart |
 | Money owed to a workshop whose account never works again has no other way out | It belongs to the workshop, and nobody else should be able to move it |
+| With a limit, a workshop in league with the agent can set a high price for its shared sheet | The person chose the shop, and the shop chose the workshop. It cannot go over the limit, and the person can complain |
+| The list of what an agent bought keeps the last 20 orders | It keeps the step small. An older order still works, and its event stays on the network. The next version will store each order apart |
 | Some refunds publish the event `Returned` but not `Undone`: a late delivery, an arbiter who does not answer and a shop that can never be paid | It would need a new contract, for a detail that moves no money |

@@ -8,7 +8,7 @@ You need Rust with the `wasm32v1-none` target and the Stellar CLI 30.0.1.
 sh scripts/deploy.sh testnet
 ```
 
-It compiles the contracts, tests the compiled files of the demo and the gate, publishes them, buys test USDC for the demo and writes the addresses in [`deployments/testnet.json`](../deployments), where the page reads them. The keys stay in the Stellar CLI's own folder.
+It compiles the contracts, tests the compiled files of the demo, the gate and the permit, publishes them, buys test USDC for the demo and writes the addresses in [`deployments/testnet.json`](../deployments), where the page reads them. The keys stay in the Stellar CLI's own folder.
 
 ## The site
 
