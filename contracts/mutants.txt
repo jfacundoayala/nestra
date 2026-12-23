@@ -202,7 +202,7 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 -if x.buyer.is_some() || x.plan.reserved.as_ref().is_some_and(|r| *r != buyer) {
 +if x.plan.reserved.as_ref().is_some_and(|r| *r != buyer) {
 
-# A negative refund is accepted
+# A negative refund is accepted [second lock]
 -if back <= 0 {
 +if back == 0 {
 
@@ -518,7 +518,7 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 
 === mailbox/src/lib.rs
 
-# A short payment is enough
+# A short payment is enough [second lock]
 -balance(&here) >= s.order.limit
 +balance(&here) >= 0
 

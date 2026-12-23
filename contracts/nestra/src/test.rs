@@ -482,6 +482,23 @@ fn layout_accepts_good_and_rejects_bad_plans() {
     assert_eq!(go(&q, &a), Err(Ok(Error::Overlap)));
 }
 
+#[test]
+fn the_edge_turned_parts_and_empty_parts_count() {
+    let t = setup();
+    let go = |w, h, x, y, rotated| t.c.try_check_layout(&500, &300, &10, &Vec::from_array(&t.env, [Piece{w,h}]), &Vec::from_array(&t.env, [Placement{x,y,rotated}]));
+    // The saw also passes between a part and each of the four edges.
+    assert_eq!(go(480, 280, 10, 10, false), Ok(Ok(())));
+    for (x, y) in [(9, 10), (10, 9), (11, 10), (10, 11)] {
+        assert_eq!(go(480, 280, x, y, false), Err(Ok(Error::OutOfSheet)));
+    }
+    // Turned, the same part swaps its sides.
+    assert_eq!(go(280, 480, 10, 10, true), Ok(Ok(())));
+    assert_eq!(go(480, 280, 10, 10, true), Err(Ok(Error::OutOfSheet)));
+    for (w, h) in [(0, 280), (480, 0)] {
+        assert_eq!(go(w, h, 10, 10, false), Err(Ok(Error::LayoutMismatch)));
+    }
+}
+
 fn report(e: &Env, what: &str) {
     let r = e.cost_estimate().resources();
     println!("{what}: {:.2}M instr, {} KB mem, {} write entries, {} write bytes", r.instructions as f64/1e6, r.mem_bytes/1024, r.write_entries, r.write_bytes);

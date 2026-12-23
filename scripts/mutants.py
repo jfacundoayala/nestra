@@ -8,6 +8,9 @@ tests notice. It works on copies, so the contracts are never touched.
 
 It needs what the tests need: Rust with wasm32v1-none and the Stellar CLI. The
 random tests make fewer rounds here, to finish sooner.
+
+A name that ends in [second lock] is a check that repeats another one: without
+it nothing changes, so no test can notice. docs/audits/broken-rules.md says why.
 """
 import argparse, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -52,7 +55,7 @@ def check(file, work, target):
 
 def failures(said):
     """The tests that failed. Those that follow one rule go first: they say more than the random ones."""
-    failed = set(re.findall(r'^test test::(?:\w+::)?(\w+) \.\.\. FAILED', said, re.M))
+    failed = set(re.findall(r'^test test::(?:\w+::)?(\w+)(?: - should panic)? \.\.\. FAILED', said, re.M))
     return sorted(failed, key=lambda t: (t.startswith(('any_', 'random_')), t))
 
 
@@ -85,7 +88,7 @@ def worker(number, base, jobs, results):
             elif code:
                 verdict, detail = 'DOES NOT COMPILE', next(iter(re.findall(r'^error.*', said, re.M)), '')
             else:
-                verdict, detail = 'NOT NOTICED', ''
+                verdict, detail = 'second lock' if name.endswith('[second lock]') else 'NOT NOTICED', ''
         results.append((index, file, name, verdict, detail))
         print(f'{verdict:16} {name}  {detail}', flush=True)
 
@@ -115,12 +118,12 @@ def main():
     if broken:
         sys.exit('\n'.join(map(str, broken)))
     results.sort()
-    caught = sum(r[3] == 'caught' for r in results)
-    print(f'\n{caught} of {len(results)} noticed')
+    caught, second = (sum(r[3] == verdict for r in results) for verdict in ('caught', 'second lock'))
+    print(f'\n{caught} of {len(results)} noticed, {second} repeat another check')
     if asked.table:
         rows = [f'| {name} | `{file.split("/")[0]}` | {detail or verdict.lower()} |' for _, file, name, verdict, detail in results]
         Path(asked.table).write_text('| What was broken | Contract | Noticed by |\n|---|---|---|\n' + '\n'.join(rows) + '\n', encoding='utf-8', newline='\n')
-    sys.exit(caught != len(results))
+    sys.exit(caught + second != len(results))
 
 
 if __name__ == '__main__':
