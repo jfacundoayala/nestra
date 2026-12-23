@@ -110,12 +110,12 @@ Our server tells you where to pay, and x402 clients do not check it. **The contr
 stellar contract invoke --network testnet --send=no \
   --id CAC6IRSJMOVM5ENYZXQOSGQU7RBGTQGIAP6WUGOV4ZXOD7SMWP6C5KEJ \
   --source-account GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5 \
-  -- address_of --order '{"purchase":45,"shared":0,"seat":2,"limit":"200000000",
-    "owner":"CANAUSWGB2DPXAWGBEWMXMH7CMKBVVRPMFM2LIBVAPYXR4MGGZPDDHB6",
-    "refund":"GCO52C4MOQHX227GCUQBZYHUUNOAEML3CR2YAVATUUL54OKF73DO25CT"}'
+  -- address_of --order '{"purchase":209,"shared":0,"seat":2,"limit":"200000000",
+    "owner":"CARH75VUTETIVVU36O7JBLQK2DKL7VCYXBU7ZDFTGVKDKKZYYZ6CQYJI",
+    "refund":"GASKFMD5SDPQCNDGKXX7WVRHL4GHUW6FB73GT2EEJILKFV47M7G373UM"}'
 ```
 
-Put your own `purchase`, `owner` and `refund`. What it answers must be the `payTo` of the `402`. This example is the [order we published](transactions.md#an-ai-agent-buys-with-x402), and it answers `CAOOD74EDJPXOXENUULU4TZG3JSEJGNJJRIYTZCROK7FVTSEUW75BRGV`. Any existing account works as `--source-account`: it signs nothing. If you gave no `owner`, use your refund address in both.
+Put your own `purchase`, `owner` and `refund`. What it answers must be the `payTo` of the `402`. This example is the [order we published](transactions.md#an-ai-agent-buys-with-x402), and it answers `CDG3WUW4ICFA5AIQNS3WNB3SE5IMGXF3ZY6D43ASZMEEH3EOUUYL2NWX`. Any existing account works as `--source-account`: it signs nothing. If you gave no `owner`, use your refund address in both.
 
 The address proves the order, not whose purchase it is, because anyone can publish in NESTRA. The purchase says who sells:
 
@@ -123,10 +123,10 @@ The address proves the order, not whose purchase it is, because anyone can publi
 stellar contract invoke --network testnet --send=no \
   --id CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ \
   --source-account GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5 \
-  -- get --id 45
+  -- get --id 209
 ```
 
-In the purchases that `/api/agents` lists today, `supplier` is `CAHYEA6Q7KF47NT3LCG3PXALW46FROLMZTAB6OOX4TWEIY6FHP3YDCKJ`, the contract of the demo. Purchase 45 was made with an earlier version of the demo, so it shows `CAEWCW2FORYCNOZDPLHDELKRZ6LR6BSFDGKJX7ZPMLUJTSK6P73JFR7R`.
+In the purchases that `/api/agents` lists today, `supplier` is `CAHYEA6Q7KF47NT3LCG3PXALW46FROLMZTAB6OOX4TWEIY6FHP3YDCKJ`, the contract of the demo.
 
 ## How the money is protected
 

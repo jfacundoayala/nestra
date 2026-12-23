@@ -74,7 +74,7 @@ Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`contr
 | I5 | A picture made by AI is made only when asked, and says it is a concept |
 | I6 | Each idea we wrote shows what it could look like once finished, and says it is a 3D example |
 | I7 | If something cannot be made well or safely with that material, the page says so and why |
-| I8 | Every material in the market says, in small, what it is for and how it behaves, and shows three finished things that fit in it |
+| I8 | Every material in the market says, in small, what it is for and how it behaves, and shows up to three finished things that fit in it. In a small piece, the text names only those |
 
 ## Acceptance tests
 

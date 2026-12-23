@@ -33,7 +33,7 @@
 |---|---|
 | **Try it**, no wallet needed | **[nestramarket.vercel.app](https://nestramarket.vercel.app)** |
 | **Go straight to** | [The last spot](https://nestramarket.vercel.app/#/last-spot) · [Make it fail](https://nestramarket.vercel.app/#/what-if) · [Inspire](https://nestramarket.vercel.app/#/inspire) · [An extra: buy with your agent](https://nestramarket.vercel.app/#/agent) |
-| **Video**, 2 minutes | [English](docs/video/nestra-demo-en.mp4) · [Spanish](docs/video/nestra-demo-es.mp4). GitHub plays it on the file's page |
+| **Video**, under 3 minutes | [English](docs/video/nestra-demo-en.mp4) · [Spanish](docs/video/nestra-demo-es.mp4). GitHub plays it on the file's page |
 | **The contract** that holds the money | [`CDPDANCH…TM5RMQ`](https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ) on Stellar testnet |
 | **Is it the same code?** | GitHub builds the contracts from this source and [compares them with the ones on Stellar](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml). [The six hashes](docs/transactions.md#the-code-here-is-the-code-on-stellar) |
 | **Full purchases**, step by step | [A purchase, three refunds, a complaint decided by the arbiter and two orders made by agents](docs/transactions.md), with a link for each operation |
