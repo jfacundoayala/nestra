@@ -1,0 +1,51 @@
+name: Deep checks
+
+# The slow ones, by hand: the rules of the contracts broken one at a time, a long
+# run of random steps, and Scout. What they said is in docs/audits.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  broken-rules:
+    name: Broken rules, part ${{ matrix.part }} of 8
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rustup toolchain install 1.99.1 --profile minimal --target wasm32v1-none && rustup default 1.99.1
+      - uses: stellar/stellar-cli@f2a7b74175c34585f3b30a1abf42a2d41cbcc390 # v30.0.1
+        with:
+          version: 30.0.1
+      - run: python3 scripts/mutants.py --part ${{ matrix.part }}/8 --table part.md
+      - if: always()
+        run: cat part.md | tee -a "$GITHUB_STEP_SUMMARY"
+
+  any-order:
+    name: Random steps, a long run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rustup toolchain install 1.99.1 --profile minimal && rustup default 1.99.1
+      - run: cargo test --locked any_step -- --nocapture
+        working-directory: contracts/nestra
+        env:
+          NESTRA_ROUNDS: 1000
+
+  scout:
+    name: Scout, ${{ matrix.contract }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        contract: [nestra, gate, mailbox, demo, person]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: docker run --rm -e INPUT_TARGET=/scoutme -e INPUT_SCOUT_ARGS="--output-format md" -v "$PWD/contracts/${{ matrix.contract }}:/scoutme" coinfabrik/scout@sha256:93be7dedd4ec1f1eb5b054ca2a55cb91c132369e11aaf6c853ace47ec68a7ed7
+      - if: always()
+        run: find "contracts/${{ matrix.contract }}" -maxdepth 2 -name '*.md' -exec cat {} + | tee -a "$GITHUB_STEP_SUMMARY"

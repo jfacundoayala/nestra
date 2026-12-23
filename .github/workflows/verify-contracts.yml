@@ -31,4 +31,16 @@ jobs:
             [ "$here" = "$there" ] && result=Verified || { result=DIFFERENT; failed=1; }
             echo "- **$name** \`$id\`: $result. Source \`$here\`, testnet \`$there\`" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+          # The other two are inside: the gate and the demo say which ones they use.
+          anyone=$(jq -r .usdcIssuer deployments/testnet.json) # signs nothing, these only ask
+          ask() { stellar contract invoke --network testnet --send=no --source-account "$anyone" --id "$(jq -r ".$1" deployments/testnet.json)" -- "$2"; }
+          stellar contract fetch --network testnet --id "$(ask demo get_stage | jq -r '.cast[0]')" --out-file person.wasm
+          mailbox=$(ask gate get_setup | jq -r .mailbox)
+          person=$(sha256sum person.wasm | cut -d' ' -f1)
+          for name in mailbox person; do
+            here=$(sha256sum "contracts/wasm/nestra_$name.wasm" | cut -d' ' -f1)
+            there=${!name}
+            [ "$here" = "$there" ] && result=Verified || { result=DIFFERENT; failed=1; }
+            echo "- **$name**: $result. Source \`$here\`, testnet \`$there\`" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
           exit $failed

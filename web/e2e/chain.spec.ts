@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { phone } from './phone'
 import { Account, Address, Contract, Keypair, nativeToScVal, rpc, scValToNative, TransactionBuilder, xdr } from '@stellar/stellar-sdk'
 
-/** The same demo with real transactions: VITE_NETWORK=local npm run e2e */
+/** The same demo with real transactions: VITE_NETWORK=local npm run e2e -- chain agent */
 const file = `../deployments/${process.env.VITE_NETWORK}.json`
 test.skip(!existsSync(file), 'needs a deployment')
 

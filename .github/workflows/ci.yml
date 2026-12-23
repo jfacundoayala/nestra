@@ -10,14 +10,21 @@ permissions:
 
 jobs:
   contract:
-    name: Contract (Rust tests)
+    name: Contracts (Rust tests and Clippy)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: contracts/nestra
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rustup toolchain install 1.99.1 --profile minimal --component clippy && rustup default 1.99.1
       - run: cargo test --locked
+        working-directory: contracts/nestra
+      # The tests of the gate and the demo read compiled files, which are not in
+      # git. The job of the whole demo builds them and runs those tests.
+      - name: Clippy, with no warnings allowed
+        run: |
+          for c in nestra mailbox person; do (cd "contracts/$c" && cargo clippy --locked --all-targets -- -D warnings) || exit 1; done
+          for c in gate demo; do (cd "contracts/$c" && cargo clippy --locked -- -D warnings) || exit 1; done
 
   web:
     name: Web (types, tests, build and simulated demo)
@@ -42,6 +49,9 @@ jobs:
   chain:
     name: Whole demo on a Stellar network of its own
     runs-on: ubuntu-latest
+    env:
+      # The contracts share their dependencies, so they compile once.
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -58,7 +68,11 @@ jobs:
       - run: sh scripts/deploy.sh local # builds, tests and publishes the contracts
       - run: npm ci && npx playwright install --with-deps chromium
         working-directory: web
-      - run: npm run e2e
+      # caro.spec.ts is the simulation, and the job above runs it.
+      - run: npm run e2e -- chain agent
         working-directory: web
         env:
           VITE_NETWORK: local
+      - name: What the page showed when something failed
+        if: failure()
+        run: for f in web/test-results/*/error-context.md; do echo "== $f"; cat "$f"; done
