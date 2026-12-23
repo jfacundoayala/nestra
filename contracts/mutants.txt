@@ -1,0 +1,571 @@
+Rules of the contracts, broken on purpose one at a time.
+
+Each change starts with "#" and what it breaks. The lines with "-" are what the
+contract says and the lines with "+" what it says once broken. `python
+scripts/mutants.py` makes each change on a copy, runs the tests and says
+whether they noticed. The results are in docs/audits/broken-rules.md.
+
+=== nestra/src/lib.rs
+
+# P8: a complete shared unit does not count as a unit
+-.sum::<u32>() + complete_count(c)
+-}
++.sum::<u32>()
++}
+
+# P8, P10: an unfinished shared unit buys all the same
+-complete(&sh).then(|| seat_deal(cfg, &sh, j, p))
++true.then(|| seat_deal(cfg, &sh, j, p))
+
+# A spot kept for one person can be taken by another
+-x.buyer.is_some() || x.plan.reserved.as_ref().is_some_and(|r| *r != buyer)
++x.buyer.is_some()
+
+# P9: a complete shared unit does not use stock
+-.sum::<u32>() + complete_count(&c);
+-        if c.orders.len() >= MAX_BUYERS
++.sum::<u32>();
++        if c.orders.len() >= MAX_BUYERS
+
+# P7: the last spot does not take what is left of the price
+-if j + 1 < sh.seats.len() {
++if true {
+
+# E9: what the workshop could not receive is not written down
+-env.storage().persistent().set(&key, &(owed + workshop));
+
+# More than 3 unfinished shared units at once
+-open >= MAX_OPEN_SHARED || 
+
+# A shared unit with any number of spots
+-seats.len() < MIN_SEATS || seats.len() > MAX_SEATS
++seats.len() == 0
+
+# No event when the goods are ready
+-        Ready { id, review_until: c.review_until }.publish(&env);
+
+# No event when a spot is taken
+-        SeatTaken { id, shared, seat, buyer, deposit: limit, complete: done }.publish(&env);
++        let _ = done;
+
+# The fee of the workshop is not charged
+-let (supplier, workshop) = (after_fee(cfg, part), after_fee(cfg, work));
++let (supplier, workshop) = (after_fee(cfg, part), work);
+
+# The workshop can take a spot
+-buyer == c.supplier || buyer == cfg.arbiter || Some(&buyer) == c.workshop.as_ref() {
+-            return Err(Error::BadOrder);
+-        }
+-        if find
++buyer == c.supplier || buyer == cfg.arbiter {
++            return Err(Error::BadOrder);
++        }
++        if find
+
+# The workshop can change after a shared unit is open
+-!c.shared.is_empty() || workshop == cfg.arbiter
++workshop == cfg.arbiter
+
+# What was returned is not written down, so it can be taken twice
+-update(&mut c, at, sl.returned + back, sl.state);
++update(&mut c, at, sl.returned, sl.state);
+
+# P12: a deposit only has to cover the first price step
+-let need = c.tiers.iter().map(|t| seat_deal(&cfg, &sh, seat, t.unit_price).cost).max().unwrap_or(0);
++let need = seat_deal(&cfg, &sh, seat, c.tiers.first_unchecked().unit_price).cost;
+
+# The automatic payment looks at the money of the shop and forgets the workshop
+-if paid == 0 {
++if amount == 0 {
+
+# No event for an automatic payment
+-                Paid { id, buyer: owner(&c, at), supplier: d.supplier, workshop: d.workshop, fee: d.fee }.publish(&env);
+
+# No event when the workshop could not receive
+-            Owed { id, workshop: w, amount: workshop }.publish(env);
+
+# A spot can be kept for someone who is already in
+-                || find(&c, a).is_ok() || kept_for(&c, a);
++                || kept_for(&c, a);
+
+# Two spots can be kept for the same person in two units
+-                || find(&c, a).is_ok() || kept_for(&c, a);
++                || find(&c, a).is_ok();
+
+# The workshop can withdraw a unit with deposits
+-if sh.seats.is_empty() || sh.seats.iter().any(|x| x.buyer.is_some()) {
++if sh.seats.is_empty() {
+
+# A withdrawn unit counts as complete
+-    !sh.seats.is_empty() && sh.seats.iter().all(|x| x.buyer.is_some())
++    sh.seats.iter().all(|x| x.buyer.is_some())
+
+# A withdrawn unit still counts as unfinished
+-filter(|sh| !sh.seats.is_empty() && !complete(sh))
++filter(|sh| !complete(sh))
+
+# A unit can be withdrawn without the signature of the workshop
+-c.workshop.clone().ok_or(Error::NoWorkshop)?.require_auth();
++c.workshop.clone().ok_or(Error::NoWorkshop)?;
+
+# A unit can be opened without the signature of the workshop
+-        workshop.require_auth();
+
+# The workshop can be chosen without the signature of the shop
+-        c.supplier.require_auth();
+-        if c.status != Status::Open || now(&env) >= c.deadline {
+-            return Err(Error::Closed);
+-        }
+-        if !c.shared.is_empty()
++        if c.status != Status::Open || now(&env) >= c.deadline {
++            return Err(Error::Closed);
++        }
++        if !c.shared.is_empty()
+
+# C10: no limit of payments when a unit is opened
+- || c.orders.len() + 2 * (seat_count(&c) + seats.len()) > MAX_PAYMENTS
+
+# C10: no limit of payments when someone joins
+- || c.orders.len() + 1 + 2 * seat_count(&c) > MAX_PAYMENTS
+
+# C12: a sold out purchase cannot close before its date
+-if now(&env) < c.deadline && !sold_out(&c) {
++if now(&env) < c.deadline {
+
+# C12: a purchase that is not sold out can close before its date
+-if now(&env) < c.deadline && !sold_out(&c) {
++if false {
+
+# More than 5 price steps
+-tiers.is_empty() || tiers.len() > MAX_TIERS
++tiers.is_empty()
+
+# Two price steps with the same quantity
+-t.min_qty > p.min_qty && t.unit_price < p.unit_price
++t.unit_price < p.unit_price
+
+# Two price steps with the same price
+-t.min_qty > p.min_qty && t.unit_price < p.unit_price
++t.min_qty > p.min_qty && t.unit_price <= p.unit_price
+
+# C4: a limit that does not cover the fee is accepted
+-if max_price < buyer_price(&cfg, c.tiers.last_unchecked().unit_price) {
++if max_price < c.tiers.last_unchecked().unit_price {
+
+# An error number that the USDC contract also uses (110)
+-LimitTooLow = 110,
++LimitTooLow = 10,
+
+# No event when a purchase is created
+-        Created { id, supplier }.publish(&env);
+
+# No event when the workshop is chosen
+-        WorkshopSet { id, workshop }.publish(&env);
+
+# No event when someone joins
+-        Joined { id, buyer, qty, deposit }.publish(&env);
+
+# No event when a shared unit is opened
+-        SharedOpened { id, shared, seats: seats.len() }.publish(&env);
+
+# No event when a shared unit is withdrawn
+-        SharedDropped { id, shared }.publish(&env);
+
+# No event when the purchase closes
+-        Closed { id, price: if let Status::Settled(p) = c.status { p } else { 0 } }.publish(&env);
+
+# A failed purchase says a price in its event
+-Closed { id, price: if let Status::Settled(p) = c.status { p } else { 0 } }
++Closed { id, price: if let Status::Settled(p) = c.status { p } else { 1 } }
+
+# No event when money goes back
+-        Returned { id, buyer, amount: back }.publish(&env);
+
+# No event for a complaint
+-        Disputed { id, buyer }.publish(&env);
+
+# No event when an order is undone
+-            Undone { id, buyer: buyer.clone() }.publish(env);
++            let _ = buyer;
+
+# The event of a payment hides the fee
+-Paid { id, buyer: buyer.clone(), supplier: d.supplier, workshop: d.workshop, fee: d.fee }.publish(env);
++Paid { id, buyer: buyer.clone(), supplier: d.supplier, workshop: d.workshop, fee: 0 }.publish(env);
+
+# No event when the fees are collected
+-        Collected { to: cfg.treasury, amount: fees }.publish(&env);
+
+# No event when the workshop collects what was waiting
+-        Collected { to: workshop, amount: owed }.publish(&env);
+
+# A taken spot can be taken again
+-if x.buyer.is_some() || x.plan.reserved.as_ref().is_some_and(|r| *r != buyer) {
++if x.plan.reserved.as_ref().is_some_and(|r| *r != buyer) {
+
+# A negative refund is accepted
+-if back <= 0 {
++if back == 0 {
+
+# Closing early shortens the time to deliver
+-c.deliver_by = c.deadline + c.delivery_secs;
++c.deliver_by = c.deadline.min(now(&env)) + c.delivery_secs;
+
+# P13: taking another spot does not free the one that was kept
+-        free_kept(&mut c, &buyer);
+-        let mut sh = c.shared.get(shared)
++        let mut sh = c.shared.get(shared)
+
+# P13: buying whole units does not free the spot that was kept
+-        free_kept(&mut c, &buyer);
+-        let taken: u32
++        let taken: u32
+
+# P13: freeing a kept spot also frees the ones of other people
+-if x.buyer.is_none() && x.plan.reserved.as_ref() == Some(who) {
+-                x.plan.reserved = None;
++if x.buyer.is_none() {
++                x.plan.reserved = None;
+
+# E9: a second payment the workshop could not receive replaces the first
+-env.storage().persistent().set(&key, &(owed + workshop));
++env.storage().persistent().set(&key, &workshop);
+
+# A unit can be opened in a closed purchase
+-        workshop.require_auth();
+-        if c.status != Status::Open || now(&env) >= c.deadline {
++        workshop.require_auth();
++        if now(&env) >= c.deadline {
+
+# The workshop can be chosen in a closed purchase
+-        c.supplier.require_auth();
+-        if c.status != Status::Open || now(&env) >= c.deadline {
+-            return Err(Error::Closed);
+-        }
+-        if !c.shared.is_empty()
++        c.supplier.require_auth();
++        if now(&env) >= c.deadline {
++            return Err(Error::Closed);
++        }
++        if !c.shared.is_empty()
+
+# The event of an automatic payment names another buyer
+-At::Seat(s, j) => c.shared.get_unchecked(s).seats.get_unchecked(j).buyer.unwrap(),
++At::Seat(s, _) => c.shared.get_unchecked(s).seats.get_unchecked(0).buyer.unwrap(),
+
+# The event of an automatic payment hides the workshop
+-Paid { id, buyer: owner(&c, at), supplier: d.supplier, workshop: d.workshop, fee: d.fee }
++Paid { id, buyer: owner(&c, at), supplier: d.supplier, workshop: 0, fee: d.fee }
+
+# Two spots of one unit can be kept for the same person
+-                || seats.iter().take(j).any(|q| q.reserved.as_ref() == Some(a))
+
+# A spot can be kept for the shop, the workshop or the arbiter
+-let taken = |a: &Address| *a == c.supplier || *a == workshop || *a == cfg.arbiter
+-                || seats
++let taken = |a: &Address| seats
+
+# A buyer can become the workshop
+- || c.orders.iter().any(|o| o.buyer == workshop)
+
+# No maximum for the work of a spot
+- || p.work > MAX_UNIT_PRICE
+
+# No maximum for the deposit of a spot
+-if limit > MAX_UNIT_PRICE || limit < need {
++if limit < need {
+
+# A complete unit still counts as unfinished
+-filter(|sh| !sh.seats.is_empty() && !complete(sh))
++filter(|sh| !sh.seats.is_empty())
+
+# An error number that the USDC contract also uses (101)
+-NotFound = 101,
++NotFound = 1,
+
+# The events of a payment come in another order
+-            Paid { id, buyer: buyer.clone(), supplier: d.supplier, workshop: d.workshop, fee: d.fee }.publish(env);
+-            pay(env, &cfg, id, &c, d.supplier, d.workshop, d.fee);
++            pay(env, &cfg, id, &c, d.supplier, d.workshop, d.fee);
++            Paid { id, buyer: buyer.clone(), supplier: d.supplier, workshop: d.workshop, fee: d.fee }.publish(env);
+
+# E16: the time to complain can end before the published date
+-c.review_until = now(&env).max(c.deadline) + config(&env).review_secs;
++c.review_until = now(&env) + config(&env).review_secs;
+
+# A spot that nobody could pay for is accepted
+-if c.tiers.iter().any(|t| seat_deal(&cfg, &unit, j, t.unit_price).cost > MAX_UNIT_PRICE) {
++if false {
+
+# P9: a unit can be opened when there is no stock
+-if sold_out(&c) || c.shared.len() >= MAX_SHARED
++if c.shared.len() >= MAX_SHARED
+
+# P9: a deposit goes into a unit that can no longer count
+-        if sold_out(&c) {
+-            return Err(Error::Full);
+-        }
+-        free_kept
++        free_kept
+
+# P12: any deposit is enough to take a spot
+-if limit > MAX_UNIT_PRICE || limit < need {
++if limit > MAX_UNIT_PRICE {
+
+# C13: the same person can take two spots
+-        if find(&c, &buyer).is_ok() {
+-            return Err(Error::AlreadyJoined);
+-        }
+-        // An unfinished shared unit holds no stock.
++        // An unfinished shared unit holds no stock.
+
+# P15: no limit of units per purchase
+-if sold_out(&c) || c.shared.len() >= MAX_SHARED || open >= MAX_OPEN_SHARED
++if sold_out(&c) || open >= MAX_OPEN_SHARED
+
+# A spot can be taken in a closed purchase
+-        let mut c = load(&env, id)?;
+-        if c.status != Status::Open || now(&env) >= c.deadline {
+-            return Err(Error::Closed);
+-        }
+-        if buyer == c.supplier || buyer == cfg.arbiter || Some(&buyer) == c.workshop.as_ref() {
+-            return Err(Error::BadOrder);
+-        }
+-        if find(&c, &buyer).is_ok() {
+-            return Err(Error::AlreadyJoined);
+-        }
+-        // An unfinished
++        let mut c = load(&env, id)?;
++        if now(&env) >= c.deadline {
++            return Err(Error::Closed);
++        }
++        if buyer == c.supplier || buyer == cfg.arbiter || Some(&buyer) == c.workshop.as_ref() {
++            return Err(Error::BadOrder);
++        }
++        if find(&c, &buyer).is_ok() {
++            return Err(Error::AlreadyJoined);
++        }
++        // An unfinished
+
+# The late payment is not tried before giving the money back
+-late = Self::pay_late(&env, &cfg, id, &mut c, at, &d);
++late = false;
+
+# E8: a late payment the shop cannot receive counts as paid
+-            update(c, at, sl.returned, sl.state);
+-            save(env, id, c);
+-            return false;
++            return true;
+
+# A late payment forgets the workshop and the fee
+-        pay(env, cfg, id, c, 0, d.workshop, d.fee);
+
+# A purchase can be created without the signature of the shop
+-        supplier.require_auth();
+
+# The shop does not have to sign that the goods are ready
+-        c.supplier.require_auth();
+-        if !matches!
++        if !matches!
+
+# Anyone can confirm for a buyer
+-        buyer.require_auth();
+-        Self::close_order
++        Self::close_order
+
+# Anyone can complain for a buyer
+-        buyer.require_auth();
+-        let cfg = config(&env);
+-        let mut c = load(&env, id)?;
+-        let at
++        let cfg = config(&env);
++        let mut c = load(&env, id)?;
++        let at
+
+# Anyone can decide a complaint
+-        cfg.arbiter.require_auth();
+
+# E6: the arbiter can answer after the time is over
+-now(&env) >= c.review_until + cfg.arbiter_secs {
+-            return Err
++false {
++            return Err
+
+# The arbiter can decide an order nobody complained about
+-&buyer, pay_supplier, &[OrderState::Disputed])
++&buyer, pay_supplier, &[OrderState::Disputed, OrderState::Held])
+
+# E1: an order can be paid before the goods are ready
+-if c.review_until == 0 || !from.contains(&sl.state) {
++if !from.contains(&sl.state) {
+
+# An order can be paid twice
+-c.review_until == 0 || !from.contains(&sl.state)
++c.review_until == 0
+
+# E5: a complaint is accepted after the time is over
+-if now(&env) >= c.review_until {
++if false {
+
+# E3: the goods can be marked as ready after the delivery time
+-if now(&env) >= c.deliver_by {
++if false {
+
+# The goods can be marked as ready twice
+-|| c.review_until != 0 {
++{
+
+# E3: a purchase that was not delivered keeps the money
+-=> now(env) >= c.deliver_by,
++=> false,
+
+# E6: if the arbiter does not answer, the money stays locked
+-OrderState::Disputed => now(env) >= c.review_until + cfg.arbiter_secs,
++OrderState::Disputed => false,
+
+# E7: the automatic payment does not wait for the time to complain
+-if now(&env) < c.review_until {
++if false {
+
+# The price of a buyer is rounded down
+-as i128) + BPS - 1) / BPS
+-}
++as i128)) / BPS
++}
+
+# The price of a spot is rounded down
+-((part + work) * (BPS + cfg.buyer_fee_bps as i128) + BPS - 1) / BPS
++((part + work) * (BPS + cfg.buyer_fee_bps as i128)) / BPS
+
+# C5: the price counts buyers who do not accept it
+-.filter(|o| o.max_price >= price)
+
+# C5: the first price step is used instead of the best one
+-c.tiers.iter().rev().find
++c.tiers.iter().find
+
+# C7: a buyer whose limit is too low buys all the same
+-(o.max_price >= buyer_price(cfg, p)).then
++(true).then
+
+# C9: one buyer can take so much that the rest cannot reach the minimum
+-if stock - max_per_buyer < tiers.first_unchecked().min_qty {
++if false {
+
+# A buyer can order more than the maximum per person
+-qty > c.max_per_buyer || 
+
+# The purchase can sell more than its stock
+-qty > c.stock - taken || 
+
+# More than 20 orders in a purchase
+-c.orders.len() >= MAX_BUYERS || 
+
+# The arbiter can be the one who receives the fee
+-|| c.arbiter == c.treasury
+
+# The fee has no maximum
+-c.buyer_fee_bps > MAX_FEE_BPS || c.seller_fee_bps > MAX_FEE_BPS
++false
+
+# A shop that cannot receive USDC can publish
+-if !can_receive(&env, &cfg, &supplier) {
++if false {
+
+# A workshop that cannot receive USDC can be chosen
+-if !can_receive(&env, &cfg, &workshop) {
++if false {
+
+# The fees can be collected twice
+-        env.storage().instance().set(&Key::Fees, &0i128);
+
+# What was waiting for the workshop can be collected twice
+-        env.storage().persistent().remove(&key);
+
+# Money can be taken out of an open purchase
+-if c.status == Status::Open {
+-            return Err(Error::NotSettled);
++if false {
++            return Err(Error::NotSettled);
+
+=== nestra/src/sheet.rs
+
+# Parts can overlap
+-if !apart {
++if false {
+
+# The space for the saw is not left between parts
+-a.2 + gap <= b.0 || b.2 + gap <= a.0 || a.3 + gap <= b.1 || b.3 + gap <= a.1
++a.2 <= b.0 || b.2 <= a.0 || a.3 <= b.1 || b.3 <= a.1
+
+# A part can stick out of the sheet
+-a.2 + gap > width as u64 || a.3 + gap > height as u64
++false
+
+# The space for the saw is not left at the edge
+-if x < gap || y < gap || 
++if 
+
+# A turned part is measured as if it was not
+-if at.rotated { (p.h, p.w) }
++if at.rotated { (p.w, p.h) }
+
+# A part of size zero is accepted
+-if p.w == 0 || p.h == 0 {
++if false {
+
+# A plan with parts missing is accepted
+- || plan.len() as usize != n
+
+=== mailbox/src/lib.rs
+
+# A short payment is enough
+-balance(&here) >= s.order.limit
++balance(&here) >= 0
+
+# Anyone can confirm an agent's order
+-s.order.owner.require_auth();
+-        NestraClient::new(&env, &s.nestra).confirm
++NestraClient::new(&env, &s.nestra).confirm
+
+# Anyone can complain about an agent's order
+-s.order.owner.require_auth();
+-        NestraClient::new(&env, &s.nestra).dispute
++NestraClient::new(&env, &s.nestra).dispute
+
+# A payment can be sent back before it is used
+-        if !Self::is_in(env.clone()) {
+-            return 0;
+-        }
+
+# G5: the order forgets that it is already in
+-env.storage().instance().set(&IN, &true);
+
+# G5: a second payment buys again
+-if !entered && Token
++if Token
+
+# G4: a payment that does not buy stays in the mailbox
+-        give_back(&env, &s);
+-        entered
++        entered
+
+# The change is not taken out of the purchase
+-let _ = NestraClient::new(&env, &s.nestra).try_claim(&s.order.purchase, &env.current_contract_address());
+
+# If NESTRA does not answer, a good payment is sent back
+-_ => panic_with_error!(&env, Error::NoAnswer),
++_ => false,
+
+# A refund that fails undoes the whole order
+-!matches!(token.try_transfer(&here, &s.order.refund, &amount), Ok(Ok(_)))
++{ token.transfer(&here, &s.order.refund, &amount); false }
+
+=== gate/src/lib.rs
+
+# Every order has the same mailbox
+-env.crypto().sha256(&order.clone().to_xdr(env)).to_bytes()
++{ let _ = order; BytesN::from_array(env, &[0; 32]) }
+
+# The mailbox is created twice
+-if mailbox.executable().is_none() {
++if true {

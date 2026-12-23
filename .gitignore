@@ -1,4 +1,5 @@
 target/
+__pycache__/
 test_snapshots/
 node_modules/
 dist/
