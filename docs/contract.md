@@ -90,7 +90,7 @@ Every deposit has a way out, even if everybody disappears.
 | answers a complaint | The buyer takes everything back |
 | asks for the payment for 30 more days | The next `claim` tries to pay the shop. If it cannot receive, the buyer takes everything back |
 
-The time to complain starts when the shop says the goods are ready, but never before the delivery date it published. In the demo that date is 29 days away.
+A buyer can complain from the moment the shop says the goods are ready. The time is counted from that moment or from the closing date the purchase was published with, whichever is later, even if it sold out and closed earlier. In the demo that date is 29 days away.
 
 On testnet the time to complain and the time of the arbiter are 5 minutes each. Real purchases would use days.
 

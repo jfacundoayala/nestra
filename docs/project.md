@@ -84,13 +84,13 @@ You can cause several of these yourself in the demo, and report a problem from *
 
 | Part | What it is for | Real or simulated |
 |---|---|---|
-| **The last spot** | Take the open spot on a shared sheet | Real operations on testnet |
-| **My purchase** | Follow each step, take money back, confirm the pickup, see who holds the money | Real operations on testnet |
-| **What if something goes wrong?** | Make the purchase fail and watch the money return | Real operations on testnet |
-| **Buy with your AI agent** | Copy a request for your own agent and confirm what it bought | Real operations on testnet |
-| **Cut** | See how your parts fit on a sheet | Calculated by the page |
-| **Inspire** | Ideas for a material, with parts that really fit | The page checks every idea. AI answers need a key in the server |
-| **Explore, Bulk and posting offcuts** | What a marketplace of materials would look like | Simulated, and it says so on the screen |
+| **[The last spot](https://nestramarket.vercel.app/#/last-spot)** | Take the open spot on a shared sheet | Real operations on testnet |
+| **My purchase**, after you take the spot | Follow each step, take money back, confirm the pickup, see who holds the money | Real operations on testnet |
+| **[What if something goes wrong?](https://nestramarket.vercel.app/#/what-if)** | Make the purchase fail and watch the money return | Real operations on testnet |
+| **[Buy with your AI agent](https://nestramarket.vercel.app/#/agent)** | Copy a request for your own agent and confirm what it bought | Real operations on testnet |
+| **[Cut](https://nestramarket.vercel.app/#/cut)** | See how your parts fit on a sheet | Calculated by the page |
+| **[Inspire](https://nestramarket.vercel.app/#/inspire)** | Ideas for a material, with parts that really fit | The page checks every idea. AI answers need a key in the server |
+| **[Explore](https://nestramarket.vercel.app/#/explore), [Bulk](https://nestramarket.vercel.app/#/bulk) and posting offcuts** | What a marketplace of materials would look like | Simulated, and it says so on the screen |
 
 It works in Spanish and English and is designed for a phone 360 pixels wide.
 
@@ -126,20 +126,20 @@ We have not found another Stellar project that does this. If you know one, pleas
 
 ## 10. How it earns money
 
-4% from the buyer and 4% from the seller, only when a purchase goes through. The buyer always sees one final price. The full numbers, including where sharing does **not** save money, are in the [business model](business-model.md).
+4% from the buyer and 4% from the seller, only when a purchase goes through. The buyer always sees one final price. Why a shop would say yes, who brings the buyers, what it costs to run and where sharing does **not** save money are in the [business model](business-model.md).
 
 ## 11. What we know and what we assume
 
 | We know | How |
 |---|---|
-| Sharing a sheet can save 20% to 35% in the cases we calculated | Prices published by Argentine shops, read on 23 December 2026 |
+| Sharing a sheet saved 6% to 35% in the cases we calculated | Prices published by Argentine shops, read on 23 December 2026 |
 | It does not pay off for small pieces of cheap board | The same calculation |
 | The whole purchase works on Stellar testnet | [Transactions](transactions.md) and the tests |
 
 | We assume, and have not tested yet | How we will find out |
 |---|---|
 | Other people have the same problem as Lucía | Interviews about their last purchase, not about our idea |
-| A shop accepts 4% and being paid at the pickup | Asking three shops in Resistencia |
+| A shop that sells only whole sheets accepts 4% and being paid at the pickup | Asking three shops in Resistencia |
 | A workshop will cut parts for several people from one sheet | Showing a real cutting plan to three workshops |
 | Strangers will deposit money together | The first real purchase |
 
