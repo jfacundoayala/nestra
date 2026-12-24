@@ -9,7 +9,7 @@ flowchart LR
         F[Fingerprint or face]
     end
     subgraph Server["Server functions"]
-        A[Door for agents]
+        A[Agent API]
         I[Inspire]
     end
     subgraph Stellar["Stellar testnet"]
@@ -33,7 +33,7 @@ flowchart LR
     N --> U
 ```
 
-There is no database. Open purchases, free spots and balances are read from the contract. The browser remembers which purchase belongs to this visit, and [a new phone can find it](#accounts).
+There is no database. Open purchases, open spots and balances are read from the contract. The browser remembers which purchase belongs to this visit, and [a new phone can find it](#accounts).
 
 ## Who decides what
 
@@ -41,25 +41,25 @@ There is no database. Open purchases, free spots and balances are read from the 
 |---|---|---|
 | Where each part goes on the sheet | **Decides** | Can check a finished plan |
 | Final price and who receives what | Shows it | **Decides** |
-| Who may confirm, complain or be paid | | **Decides** |
+| Who may confirm the pickup, report a problem or be paid | | **Decides** |
 | Deadlines | Shows them | **Enforces them** |
 
-Fitting parts is hard work and checking them is cheap. That is why they are apart. After each step, and when it is opened again, the page also compares its own sums with the contract's. If they differ it shows an error and does not move on.
+Fitting parts is hard work and checking them is cheap. That is why they are done in different places. After each step, and when it is opened again, the page also compares its own calculations with the contract's. If they differ it shows an error and does not move on.
 
 ## The contracts
 
 | Contract | What it does | Holds money |
 |---|---|---|
 | [`nestra`](../contracts/nestra) | The purchase: price steps, shared units, refunds, complaints and payments. See [The contract](contract.md) | Yes, until the pickup |
-| [`gate`](../contracts/gate) | Tells the address of the mailbox of an agent's order, and creates it once the money is there | No |
+| [`gate`](../contracts/gate) | Gives the address of the mailbox of an agent's order, and creates it once the money is there | No |
 | [`mailbox`](../contracts/mailbox) | Takes one spot with the payment it received, or sends it back. Obeys only the order's owner | Only on the way |
-| [`permit`](../contracts/permit) | A person's limit for their agent, in one shop. Moves the person's USDC to the mailbox of an order that is theirs, and can do nothing else with it. See [Agents](agents.md#with-a-limit) | No |
-| [`demo`](../contracts/demo) | Prepares a purchase for each visitor in one operation. NESTRA gives it no privilege: there it is one more shop | Test USDC for visitors |
+| [`permit`](../contracts/permit) | A person's limit for their agent, in one shop. It moves the person's USDC to the mailbox of that person's own order, and can do nothing else with it. See [Agents](agents.md#with-a-limit) | No |
+| [`demo`](../contracts/demo) | Prepares a purchase for each visitor in one transaction. NESTRA gives it no special rights: to the contract, it is just another shop | Test USDC for visitors |
 | [`person`](../contracts/person) | One automatic person of the demo, such as Sarah or Mike | Test USDC |
 
-**Why the demo's people are contracts.** They sign without a secret key. Nothing has to be guarded in a server, and whoever clones the repository gets a working demo without configuring anything.
+**Why the demo's people are contracts.** They sign without a secret key. So no server has to protect keys for them, and whoever clones the repository gets a working demo without configuring anything.
 
-None of them can be replaced or upgraded after publishing. If one has a mistake, a new one is published and open purchases finish in the old one.
+None of them can be replaced or upgraded after they are deployed. If one has a mistake, a new one is deployed and open purchases finish in the old one.
 
 ## The page
 
@@ -70,20 +70,20 @@ React and TypeScript, built with Vite.
 | `web/src/screens` | One file per screen | No |
 | `web/src/components` | Pieces used by several screens | No |
 | `web/src/layout` | Fitting parts on a sheet | No |
-| `web/src/purchase` | Prices, in whole numbers with 7 decimals | No |
-| `web/src/data` | Materials, the ideas we wrote for Inspire and how a wish is understood | No |
+| `web/src/purchase` | Prices, as integers in the smallest unit of USDC (7 decimal places) | No |
+| `web/src/data` | Materials, the ideas we wrote for Inspire and how a request is understood | No |
 | `web/src/i18n` | Every text, in Spanish and English | No |
 | `web/src/stellar` | Reads, signs and sends | **Only here** |
 | `web/server` | The three server functions | Yes |
 | `web/e2e` | The demo, tested in a real browser | |
 
-Money is never a decimal number in the code. It is a `bigint` counted in the smallest unit of USDC.
+Money is never a floating-point number in the code. It is a `bigint` counted in the smallest unit of USDC.
 
 ## Accounts
 
 | Way in | What it is |
 |---|---|
-| **Fingerprint or face** | A smart account by OpenZeppelin, opened with [Smart Account Kit](https://github.com/stellar/smart-account-kit). In the demo, one touch pays in and another confirms the pickup |
+| **Fingerprint or face** | A smart account by OpenZeppelin, opened with [Smart Account Kit](https://github.com/stellar/smart-account-kit). In the demo, one touch makes the deposit and another confirms the pickup |
 | **Try it without an account** | A test key made in the browser, for trying the demo |
 
 **Finding the account from another phone** (`web/src/stellar/find.ts`). Google and Apple copy a passkey to the person's other devices, but a passkey does not say which account it opens. The usual answer is to ask an indexer, one more service to trust. The address of the account comes from two things: the passkey and the key that created it. So we write the public half of that key in the passkey's own record. On a new phone, one touch brings both. The page works out the address, checks in Stellar's public history how the account was created, and asks the contract for the purchase it is in. Test `W7` does it between two phones.
@@ -98,8 +98,8 @@ Three functions, each with a single file and no state that matters.
 
 | Function | What it does | If it fails |
 |---|---|---|
-| `/api/agents` | Lists open spots and relays x402 payments. See [Agents](agents.md) | The money is in the order's mailbox, and anyone can finish the order |
-| `/api/inspire` | Asks Gemini for ideas for that material and that wish, and keeps only those whose parts fit | The page shows the ideas we wrote, with a 3D picture of each one finished |
+| `/api/agents` | Lists open spots and acts as its own x402 facilitator: it verifies and settles the payments. See [Agents](agents.md) | The money is in the order's mailbox, and anyone can finish the order |
+| `/api/inspire` | Asks Gemini for ideas for that material and that request, and keeps only those whose parts fit | The page shows the ideas we wrote, with a 3D picture of each one finished |
 | `/api/picture` | A concept picture of one idea. Off by default | The idea is shown without it |
 
 ## What we decided, and what we left out
@@ -108,13 +108,13 @@ Three functions, each with a single file and no state that matters.
 |---|---|---|
 | Everyone takes their own refund | One broken account cannot block the rest | Paying everybody back at once |
 | No administrator | Nobody can change the rules with money inside | An upgradeable contract |
-| The contract does not know about millimetres | It handles weights and amounts, so the same contract works for sheets, boxes or rolls | Fitting parts on the network |
+| The contract does not know about millimeters | It handles weights and amounts, so the same contract works for sheets, boxes or rolls | Fitting parts on the network |
 | The pictures of Inspire are made beforehand, with [our own script](../scripts/idea_pictures.py) | They cost nothing to show, always match the idea and never depend on an AI | Asking an AI for a picture each time |
 | No database for money or rules | Less to break and less to explain | A server of our own |
-| One mailbox per agent's order | The order cannot be changed after it is paid | One shared address with notes in each payment |
-| The allowance is for a contract, not for the agent | The agent can only turn it into an order of its person. It cannot send the money anywhere | Allowing the agent directly, or giving it money and trusting it |
-| USDC keeps the count and the date of a limit | It already does it, and it is not our code | Counting it ourselves |
+| One mailbox per agent's order | The order cannot be changed after it is paid | One shared address with a memo in each payment |
+| The allowance is for a contract, not for the agent | The agent can only turn it into an order for its user. It cannot send the money anywhere | Allowing the agent directly, or giving it money and trusting it |
+| The USDC contract enforces the amount and the date of a limit | It already does this, and it is not our code | Counting it ourselves |
 
 ## Tools
 
-Soroban SDK 30.1.0, protocol 30, Stellar CLI 30.0.1, React 19, Vite 8, TypeScript 7, Vitest and Playwright. Everything we did not write is listed in [THIRD_PARTY.md](../THIRD_PARTY.md).
+Soroban SDK 30.1.0, Protocol 30, Stellar CLI 30.0.1, React 19, Vite 8, TypeScript 7, Vitest and Playwright. Everything we did not write is listed in [THIRD_PARTY.md](../THIRD_PARTY.md).

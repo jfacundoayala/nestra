@@ -8,7 +8,7 @@ You need Rust 1.99.1 with the `wasm32v1-none` target and the Stellar CLI 30.0.1.
 sh scripts/deploy.sh testnet
 ```
 
-It compiles the contracts, tests the compiled files of the demo, the gate and the permit, publishes them, buys test USDC for the demo and writes the addresses in [`deployments/testnet.json`](../deployments), where the page reads them. The keys stay in the Stellar CLI's own folder.
+It builds the contracts, tests the Wasm files of the demo, the gate and the permit, deploys them, buys test USDC for the demo and writes the addresses in [`deployments/testnet.json`](../deployments), where the page reads them. The keys stay in the Stellar CLI's own folder.
 
 ## The site
 
@@ -18,10 +18,10 @@ It compiles the contracts, tests the compiled files of the demo, the gate and th
 |---|---|---|
 | `GEMINI_API_KEY` | No | Ideas made by AI in Inspire. Without it, the page shows the ideas we wrote |
 | `INSPIRE_PICTURES` | No | `on` allows AI pictures, which Google charges for |
-| `VITE_NETWORK` | No | `testnet` by default. `none` is a simulation without network |
+| `VITE_NETWORK` | No | `testnet` by default. `none` is a simulation that needs no network |
 | `SITE_URL` | No | The address used in link previews. On Vercel it is found automatically |
 
-**Choose the address before people create accounts.** A fingerprint account belongs to the address where it was made, and does not work on another one.
+**Choose the web address before people create accounts.** A fingerprint account belongs to the web address where it was created, and does not work on another one.
 
 ## Checking a published site
 

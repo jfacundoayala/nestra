@@ -8,7 +8,7 @@ Instructions for coding agents, and for judges who want the short version.
 cd web && npm ci && npm run dev
 ```
 
-Open the address it prints. It uses the contracts already published on Stellar testnet, and needs Node 24 and an internet connection. No environment variables and no keys. Add `?simulation` to the address, or start it with `VITE_NETWORK=none`, for a simulation that needs no network.
+Open the address it prints. It uses the contracts already deployed on Stellar testnet, and needs Node 24 and an internet connection. No environment variables and no keys. Add `?simulation` to the address, or start it with `VITE_NETWORK=none`, for a simulation that needs no network.
 
 ## Test it
 
@@ -32,10 +32,10 @@ On Windows, use Git Bash and a short `CARGO_TARGET_DIR`, such as `C:/t/nestra`.
 
 ## When changing it
 
-- Money is an integer with 7 decimals: `i128` in the contract, `bigint` in the page. What a buyer pays rounds up. The fee is a subtraction, so the parts always add up.
+- Money is an integer in the smallest unit of USDC (7 decimal places): `i128` in the contract, `bigint` in the page. What a buyer pays rounds up. The fee is a subtraction, so the parts always add up.
 - Save the state before transferring.
 - Every deposit needs a deadline and a way out. New code that holds money comes with a test of its way out.
 - To trust a test, break the rule on purpose and see it fail.
 - Build contracts with `stellar contract build`. A plain `cargo build` for Wasm fails.
 - Every visible text exists in Spanish and English, in `web/src/i18n/texts.ts`, without blockchain words.
-- Test network only. No keys in the repository, not even test ones.
+- Testnet only. No keys in the repository, not even test ones.

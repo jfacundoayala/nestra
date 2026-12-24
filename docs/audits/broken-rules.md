@@ -39,11 +39,11 @@ The codes, such as P8 or E6, are the numbers of [the rules](../rules.md). Many r
 | What we broke | The test that noticed |
 |---|---|
 | P8: a complete shared unit does not count as a unit | `a_place_can_complain_like_any_order` and 9 more |
-| P8, P10: an unfinished shared unit buys all the same | `an_unfinished_sheet_does_not_count_and_gives_everything_back` and 2 more |
-| A spot kept for one person can be taken by another | `a_kept_place_cannot_leave_a_unit_dead` and 1 more |
+| P8, P10: an unfinished shared unit buys anyway | `an_unfinished_sheet_does_not_count_and_gives_everything_back` and 2 more |
+| A spot reserved for one person can be taken by another | `a_kept_place_cannot_leave_a_unit_dead` and 1 more |
 | P9: a complete shared unit does not use stock | `the_last_place_is_refused_when_no_stock_is_left` |
 | P7: the last spot does not take what is left of the price | `a_place_covers_its_cost_at_every_tier` and 2 more |
-| E9: what the workshop could not receive is not written down | `a_workshop_that_cannot_receive_does_not_stop_the_supplier` and 1 more |
+| E9: what the workshop could not receive is not recorded | `a_workshop_that_cannot_receive_does_not_stop_the_supplier` and 1 more |
 | More than 3 unfinished shared units at once | `a_finished_unit_makes_room_for_another` and 2 more |
 | A shared unit with any number of spots | `places_follow_their_rules` |
 | No event when the goods are ready | `every_step_leaves_an_event` |
@@ -51,21 +51,21 @@ The codes, such as P8 or E6, are the numbers of [the rules](../rules.md). Many r
 | The fee of the workshop is not charged | `a_place_can_complain_like_any_order` and 6 more |
 | The workshop can take a spot | `places_follow_their_rules` |
 | The workshop can change after a shared unit is open | `places_follow_their_rules` |
-| What was returned is not written down, so it can be taken twice | `a_disputed_order_stays_frozen_until_the_arbiter_runs_out_of_time` and 15 more |
+| What was returned is not recorded, so it can be taken twice | `a_disputed_order_stays_frozen_until_the_arbiter_runs_out_of_time` and 15 more |
 | P12: a deposit only has to cover the first price step | `a_place_covers_its_cost_at_every_tier` |
 | The automatic payment looks at the money of the shop and forgets the workshop | `a_silent_place_that_only_owes_the_workshop_is_still_paid` |
 | No event for an automatic payment | `every_step_leaves_an_event` |
 | No event when the workshop could not receive | `every_step_leaves_an_event` |
-| A spot can be kept for someone who is already in | `a_kept_place_cannot_leave_a_unit_dead` |
-| Two spots can be kept for the same person in two units | `a_kept_place_cannot_leave_a_unit_dead` |
+| A spot can be reserved for someone who has already joined | `a_kept_place_cannot_leave_a_unit_dead` |
+| Two spots can be reserved for the same person in two units | `a_kept_place_cannot_leave_a_unit_dead` |
 | The workshop can withdraw a unit with deposits | `the_workshop_can_withdraw_a_unit_nobody_deposited_in` and 4 more |
 | A withdrawn unit counts as complete | `opening_and_withdrawing_units_has_an_end` and 1 more |
 | A withdrawn unit still counts as unfinished | `opening_and_withdrawing_units_has_an_end` and 1 more |
 | A unit can be withdrawn without the signature of the workshop | `shared_steps_need_the_right_signature` |
 | A unit can be opened without the signature of the workshop | `shared_steps_need_the_right_signature` |
 | The workshop can be chosen without the signature of the shop | `shared_steps_need_the_right_signature` |
-| C10: no limit of payments when a unit is opened | `orders_and_places_fit_in_fifty_payments` |
-| C10: no limit of payments when someone joins | `orders_and_places_fit_in_fifty_payments` |
+| C10: no limit on payments when a unit is opened | `orders_and_places_fit_in_fifty_payments` |
+| C10: no limit on payments when someone joins | `orders_and_places_fit_in_fifty_payments` |
 | C12: a sold out purchase cannot close before its date | `a_sold_out_purchase_can_close_before_the_date` and 7 more |
 | C12: a purchase that is not sold out can close before its date | `a_sold_out_purchase_can_close_before_the_date` and 2 more |
 | More than 5 price steps | `tiers_must_be_few_and_get_cheaper` |
@@ -89,16 +89,16 @@ The codes, such as P8 or E6, are the numbers of [the rules](../rules.md). Many r
 | A taken spot can be taken again | `places_follow_their_rules` and 4 more |
 | A negative refund is accepted | None: it is a [second lock](#two-checks-that-repeat-another-one) |
 | Closing early shortens the time to deliver | `a_sold_out_purchase_can_close_before_the_date` |
-| P13: taking another spot does not free the one that was kept | `a_kept_place_cannot_leave_a_unit_dead` |
-| P13: buying whole units does not free the spot that was kept | `a_kept_place_cannot_leave_a_unit_dead` |
-| P13: freeing a kept spot also frees the ones of other people | `a_kept_place_cannot_leave_a_unit_dead` and 1 more |
+| P13: taking another spot does not release the one that was reserved | `a_kept_place_cannot_leave_a_unit_dead` |
+| P13: buying whole units does not release the spot that was reserved | `a_kept_place_cannot_leave_a_unit_dead` |
+| P13: releasing a reserved spot also releases other people's | `a_kept_place_cannot_leave_a_unit_dead` and 1 more |
 | E9: a second payment the workshop could not receive replaces the first | `a_workshop_that_cannot_receive_does_not_stop_the_supplier` and 1 more |
 | A unit can be opened in a closed purchase | `a_sold_out_purchase_can_close_before_the_date` |
 | The workshop can be chosen in a closed purchase | `a_sold_out_purchase_can_close_before_the_date` |
 | The event of an automatic payment names another buyer | `every_step_leaves_an_event` |
 | The event of an automatic payment hides the workshop | `every_step_leaves_an_event` |
-| Two spots of one unit can be kept for the same person | `a_kept_place_cannot_leave_a_unit_dead` |
-| A spot can be kept for the shop, the workshop or the arbiter | `a_kept_place_cannot_leave_a_unit_dead` |
+| Two spots in one unit can be reserved for the same person | `a_kept_place_cannot_leave_a_unit_dead` |
+| A spot can be reserved for the shop, the workshop or the arbiter | `a_kept_place_cannot_leave_a_unit_dead` |
 | A buyer can become the workshop | `a_shared_unit_needs_a_workshop` |
 | No maximum for the work of a spot | `places_follow_their_rules` |
 | No maximum for the deposit of a spot | `places_follow_their_rules` |
@@ -111,7 +111,7 @@ The codes, such as P8 or E6, are the numbers of [the rules](../rules.md). Many r
 | P9: a deposit goes into a unit that can no longer count | `the_last_place_is_refused_when_no_stock_is_left` |
 | P12: any deposit is enough to take a spot | `a_place_covers_its_cost_at_every_tier` and 1 more |
 | C13: the same person can take two spots | `places_follow_their_rules` and 4 more |
-| P15: no limit of units per purchase | `opening_and_withdrawing_units_has_an_end` |
+| P15: no limit on units per purchase | `opening_and_withdrawing_units_has_an_end` |
 | A spot can be taken in a closed purchase | `a_sold_out_purchase_can_close_before_the_date` |
 | The late payment is not tried before giving the money back | `forgetting_the_payment_does_not_give_the_goods_away` |
 | E8: a late payment the shop cannot receive counts as paid | `money_the_supplier_cannot_receive_goes_back_in_the_end` |
@@ -135,7 +135,7 @@ The codes, such as P8 or E6, are the numbers of [the rules](../rules.md). Many r
 | The price of a spot is rounded down | `random_shared_purchases` |
 | C5: the price counts buyers who do not accept it | `buyer_below_price_is_left_out_and_fully_refunded` and 5 more |
 | C5: the first price step is used instead of the best one | `a_complaint_freezes_only_that_order` and 38 more |
-| C7: a buyer whose limit is too low buys all the same | `a_limit_below_the_price_plus_fee_does_not_buy` and 6 more |
+| C7: a buyer whose limit is too low buys anyway | `a_limit_below_the_price_plus_fee_does_not_buy` and 6 more |
 | C9: one buyer can take so much that the rest cannot reach the minimum | `one_buyer_cannot_sink_an_offer` |
 | A buyer can order more than the maximum per person | `stock_cannot_be_blocked_for_almost_nothing` |
 | The purchase can sell more than its stock | `rejects_abuse` and 1 more |
@@ -187,23 +187,23 @@ The codes, such as P8 or E6, are the numbers of [the rules](../rules.md). Many r
 | G12: the order belongs to the agent | `a_mailbox_that_was_already_open_works` and 2 more |
 | G13: only the token says that it is over the limit | `the_agent_cannot_go_over_the_limit` |
 | G13: the permission is for more than what was signed | `a_mailbox_that_was_already_open_works` and 15 more |
-| G14: the date is not looked at, only the token's | `the_agent_cannot_go_over_the_limit` and 2 more |
+| G14: the date is not checked, only the token's | `the_agent_cannot_go_over_the_limit` and 2 more |
 | G14: it ends one ledger early | `a_mailbox_that_was_already_open_works` and 1 more |
 | G14: the network forgets the permission before its date | `if_the_shop_fails_the_person_gets_everything_back` and 3 more |
-| G15: stopping leaves the allowance | `the_person_can_stop_the_agent` |
-| G15: stopping leaves the agent | `the_person_can_stop_the_agent` |
+| G15: stopping the agent does not remove the allowance | `the_person_can_stop_the_agent` |
+| G15: stopping the agent does not remove it from the permission | `the_person_can_stop_the_agent` |
 | G15: anyone can stop it | `if_the_shop_fails_the_person_gets_everything_back` and 4 more |
 | G16: a spot that is gone does not undo the purchase | `a_spot_that_is_gone_costs_nothing` and 1 more |
 | G16: the same order is paid twice | `the_same_order_is_not_paid_twice` |
 | A mailbox that exists counts as bought | `a_mailbox_that_was_already_open_works` and 2 more |
 | A permission with no limit or no date is accepted | `a_mailbox_that_was_already_open_works` and 1 more |
 | G18: the agent can buy from any shop | `the_agent_cannot_buy_from_itself` |
-| G16: an order that is in is told as over the limit | `the_same_order_is_not_paid_twice` |
+| G16: an order that already went through is reported as over the limit | `the_same_order_is_not_paid_twice` |
 | The shared unit and the spot are swapped | `it_takes_the_spot_the_agent_chose` |
 | The shared unit is always the first | `if_the_shop_fails_the_person_gets_everything_back` and 2 more |
-| G19: the order is not written down for the person | `the_person_finds_what_was_bought` |
+| G19: the order is not recorded for the person | `the_person_finds_what_was_bought` |
 | G19: the network forgets the list before the order ends | `the_agent_buys_and_never_has_the_money` and 1 more |
-| The list of orders grows without end | `the_person_finds_what_was_bought` |
+| The list of orders grows without limit | `the_person_finds_what_was_bought` |
 
 ## How to repeat it
 
@@ -212,4 +212,4 @@ python scripts/mutants.py                # all of them: several hours on one com
 python scripts/mutants.py saw signature  # only those that say "saw" or "signature"
 ```
 
-On GitHub, [Deep checks](https://github.com/jfacundoayala/nestra/actions/workflows/deep-checks.yml) shares them among eight machines.
+On GitHub, [Deep checks](https://github.com/jfacundoayala/nestra/actions/workflows/deep-checks.yml) splits them across eight machines.

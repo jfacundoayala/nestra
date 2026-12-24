@@ -18,23 +18,23 @@ Everything about NESTRA in one place. Shorter documents go deeper into each part
 
 ## 1. In one sentence
 
-**Buy just what you need, at a better price, without wasting material.** NESTRA lets several people share one sheet of material, and a contract on Stellar keeps their money until each one picks up their part.
+**Buy just what you need, at a better price, without wasting material.** NESTRA lets several people share one sheet of material, and a contract on Stellar holds their money until each one picks up their piece.
 
 The name comes from *nesting*, the craft of fitting parts on a sheet so that little is wasted. A *nest* is also where different things come together, and in Spanish NESTRA sounds like *nuestra*, "ours".
 
 ## 2. The problem
 
-You need a piece and the shop sells the sheet. There are three ways out, and all of them cost you something.
+You need one piece, but the shop sells the whole sheet. You have three options, and each one costs you something.
 
 | What people do | What they lose |
 |---|---|
-| Buy a loose piece | They pay more for each centimetre |
-| Buy the whole sheet | The rest ends up behind a door |
-| Organise a group chat | One person fronts the money and chases the others |
+| Buy a single cut piece | They pay more per centimeter |
+| Buy the whole sheet | The rest ends up stored behind a door |
+| Organize a group chat | One person pays first and then chases the others for the money |
 
-It happened to Lucía. She planned the cuts of her first Industrial Design project by hand, and two large offcuts are still at her house.
+It happened to Lucía. She planned the cuts of her first Industrial Design project by hand, and two large leftover pieces are still at her house.
 
-The hard part is not the discount. It is finding people who need the same material, fitting their parts together, collecting the money and deciding who holds it. That is the work NESTRA does.
+The hard part is not the discount. It is finding people who need the same material, fitting their pieces on one sheet, collecting the money and deciding who holds it. That is the work NESTRA does.
 
 ## 3. The solution
 
@@ -44,23 +44,23 @@ The hard part is not the discount. It is finding people who need the same materi
 
 | Who | Today | With NESTRA |
 |---|---|---|
-| Buyer | Overpays or is left with waste | Pays for their part, and knows the most it can cost from the start |
+| Buyer | Overpays or is left with waste | Pays only for their piece, and knows from the start the most it can cost |
 | Shop | Several promises by message | One sale, with the money already deposited |
 | Workshop | Three separate small jobs | One full sheet with one cutting plan |
 
 ## 4. One purchase, step by step
 
-This is the example in the demo. People, shops and prices are made up; the operations are real, on the Stellar test network.
+This is the example in the demo. People, shops and prices are made up; the transactions are real, on the Stellar test network.
 
-A sheet costs 42 USDC from 3 units and 39 from 5.
+Each sheet costs 42 USDC if the group buys 3 or more, and 39 if it buys 5 or more.
 
-1. A sign shop and a maker order 2 sheets each. That makes 4.
+1. A sign shop and a small business order 2 sheets each. That makes 4.
 2. Sarah and Mike share another sheet. One spot is still open.
 3. Emily finds it. Her piece, 460 × 304 mm, fits exactly. She deposits her limit: 20.00.
-4. The sheet is complete, so it counts. **Now there are 5 sheets, and the price drops for the five people in the purchase**, from 43.68 to 40.56 per sheet with our fee.
-5. The purchase closes. Emily's piece costs 14.68 and she takes back 5.32. Cut on its own it would have cost 22.00.
+4. The sheet is full, so it counts. **Now there are 5 sheets, and the price drops for the five people in the group order**, from 43.68 to 40.56 per sheet with our fee.
+5. The group order closes. Emily's piece costs 14.68 and she gets 5.32 back. Cut on its own it would have cost 22.00.
 6. The shop says the goods are ready.
-7. Emily picks up her piece and confirms, and the shop and the workshop get paid for her part. If she forgets, they can be paid when the time to complain ends.
+7. Emily picks up her piece and confirms, and the shop and the workshop get paid for it. If she forgets, they can be paid when the time to report a problem ends.
 
 **Where Emily's 14.68 goes:** 5.99 to the shop, 7.56 to the workshop and 1.13 to NESTRA.
 
@@ -70,78 +70,83 @@ A sheet costs 42 USDC from 3 units and 39 from 5.
 
 | What happens | What the contract does |
 |---|---|
-| The group does not reach the minimum | Everyone gets everything back |
-| The shared sheet is not completed | Its members get everything back |
-| The shop does not have the goods ready in time | Everyone gets everything back |
-| The cut is wrong, or something else is | The buyer reports it before confirming. Only that buyer's money is frozen. An arbiter, known beforehand, chooses between paying and refunding |
+| The group does not reach the minimum | Everyone gets all their money back |
+| The shared sheet does not fill up | The people sharing it get all their money back |
+| The shop does not have the goods ready in time | Everyone gets all their money back |
+| The cut is wrong, or there is another problem | The buyer reports it before confirming. Only that buyer's money is frozen. An arbiter, named before anyone pays, decides whether to refund the buyer or pay the shop |
 | The arbiter does not answer | The buyer gets the money back. [We tried it](transactions.md#nobody-answers-a-complaint) |
-| A buyer neither confirms nor complains | When the time to complain ends, anyone can trigger the payment to the shop |
-| The workshop's account cannot receive | The shop is paid anyway, and the workshop's money waits for it |
+| A buyer does not confirm or report a problem | When the time to report a problem ends, anyone can trigger the payment to the shop |
+| The workshop's account cannot receive money | The shop is still paid, and the workshop's money is held for it |
 
-You can cause several of these yourself in the demo, and report a problem from **My purchase**. The arbiter has no screen yet. See the [test guide](test-guide.md).
+You can cause several of these yourself in the demo, and report a problem from **My order**. The arbiter has no screen yet. See the [test guide](test-guide.md).
 
 ## 6. The parts of the site
 
 | Part | What it is for | Real or simulated |
 |---|---|---|
-| **[The last spot](https://nestramarket.vercel.app/#/last-spot)** | Take the open spot on a shared sheet | Real operations on testnet |
-| **My purchase**, after you take the spot | Follow each step, take money back, confirm the pickup, see who holds the money | Real operations on testnet |
-| **[What if something goes wrong?](https://nestramarket.vercel.app/#/what-if)** | Make the purchase fail and watch the money return | Real operations on testnet |
-| **[Cut](https://nestramarket.vercel.app/#/cut)** | See how your parts fit on a sheet, and share the plan with a link | Calculated by the page |
-| **[Inspire](https://nestramarket.vercel.app/#/inspire)** | What you could make with any material of the market, a size or an offcut: the finished thing, the cuts and the steps. You can say what it is for, or ask | The page checks that every idea fits. The pictures are 3D examples we made. AI answers need a key in the server |
-| **[Explore](https://nestramarket.vercel.app/#/explore), [Bulk](https://nestramarket.vercel.app/#/bulk) and posting offcuts** | What a marketplace of materials would look like | Simulated, and it says so on the screen |
-| An extra: **[buy with your AI agent](https://nestramarket.vercel.app/#/agent)** | Give your agent a limit and let it watch for the last spot. You find what it bought, and you confirm | Real operations on testnet. The practice agent is played by the page |
+| **[The last spot](https://nestramarket.vercel.app/#/last-spot)** | Take the open spot on a shared sheet | Real transactions on testnet |
+| **My order**, after you take the spot | Follow each step, get money back, confirm the pickup, see who holds the money | Real transactions on testnet |
+| **[What if something goes wrong?](https://nestramarket.vercel.app/#/what-if)** | Make the order fail and watch the money come back | Real transactions on testnet |
+| **[Cut](https://nestramarket.vercel.app/#/cut)** | See how your pieces fit on a sheet, and share the plan with a link | Calculated by the page |
+| **[Inspire](https://nestramarket.vercel.app/#/inspire)** | What you could make with any posted material, a size you need or a leftover piece: the finished object, the cuts and the steps. You can say what it is for, or ask in your own words | The page checks that every idea fits. The pictures are 3D examples we made. AI answers need an API key on the server |
+| **[Explore](https://nestramarket.vercel.app/#/explore), [Bulk](https://nestramarket.vercel.app/#/bulk) and posting leftover pieces** | What a materials marketplace would look like | Simulated, and it says so on the screen |
+| An extra: **[buy with your AI agent](https://nestramarket.vercel.app/#/agent)** | Give your agent a limit and let it watch for the last spot. You find what it bought, and you confirm the pickup | Real transactions on testnet. The page runs the practice agent |
 
-It works in Spanish and English and is designed for a phone 360 pixels wide. If the test network is down, the page says so and offers [the same visit as a simulation](https://nestramarket.vercel.app/?simulation#/last-spot).
+It works in Spanish and English and is designed for a phone 360 pixels wide. If the test network is down, the page says so and offers [the same demo as a simulation](https://nestramarket.vercel.app/?simulation#/last-spot).
 
 ## 7. Who it is for
 
-**First:** Architecture, Industrial Design and Graphic Design students, and technical schools. They need one part of a sheet, by a certain date.
+Anyone who needs part of a sheet and not the whole sheet. We would reach them in three steps:
 
-**Then:** small workshops, sign shops, makers and small shops, who buy all year round and in larger amounts. As our [business model](business-model.md) shows, students alone are not enough.
+1. **Try it** with Industrial Design students at UNNE, in Resistencia. They need one piece, by the same date, and one link reaches all of them.
+2. **Fill the sheets** with the rest of their school, technical schools, artists and makers.
+3. **Keep it going** with furniture workshops, sign shops and small businesses, which buy whole sheets.
 
-**It is not for** someone who needs the material today, who already buys in bulk, or who wants home delivery.
+Students alone would not pay for the work, and workshops alone would not fill the shared sheets. [What each group brings](business-model.md#who-it-is-for-and-what-each-group-brings).
+
+**It is not for** someone who needs the material today, who already buys in bulk, who can share with friends a sheet that is cut for free, or who wants home delivery.
 
 ## 8. Why Stellar
 
 The question is who holds the money of people who do not know each other, while the price is still changing. With a normal transfer somebody has to, and everybody else has to trust them. Here a contract does, with rules that nobody can change, us included.
 
-- **USDC**, so the price does not move while the group fills up.
-- **Low network fees**, so a 14 dollar part can be paid to three receivers.
+- **USDC**, so every amount stays in dollars while the group fills up.
+- **Low network fees**, so the payment for a 14-dollar piece can be split among three recipients.
 - **Accounts opened with a fingerprint or face**, so nobody installs a wallet or writes down secret words.
-- **Allowances and x402**, so an AI agent can take a spot, within a limit its person signed or with its own money.
-- **Public operations**, so every payment and refund can be checked.
+- **Allowances and x402**, so an AI agent can take a spot, within a limit its user signed or with its own money.
+- **Public transactions**, so every payment and refund can be checked.
 
 More in [Architecture](architecture.md).
 
 ## 9. What is new
 
-Group buying on Stellar exists. [SorobanPool](https://github.com/SorobanPool/sorobanpool-contracts) pools orders for whole units, and the price falls with the quantity. In [Kajora Pools](https://github.com/gsmart2k/kajora-pools) several people buy equal shares of one item, at a fixed price. [SplitOrbit](https://github.com/3371403449/splitorbit) unlocks group discounts, with each buyer paying the organiser directly. The [README](../README.md#what-is-new) compares them in a table, and names four more.
+Group buying on Stellar exists. [SorobanPool](https://github.com/SorobanPool/sorobanpool-contracts) pools orders for whole units, and the price falls as the quantity grows. In [Kajora Pools](https://github.com/gsmart2k/kajora-pools) several people buy equal shares of one item, at a fixed price. [SplitOrbit](https://github.com/3371403449/splitorbit) unlocks group discounts, with each buyer paying the organizer directly. The [README](../README.md#what-is-new) compares them in a table, and names four more.
 
-In NESTRA **one unit can belong to several people**. Each spot has its own owner, its own weight in the price and its own cutting cost, and the unit joins the larger group only when all of them have paid. The last person to arrive lowers the price for people they never met.
+In NESTRA **one unit can belong to several people**. Each spot has its own owner, its own share of the price and its own cutting cost, and the unit joins the larger group only when all of them have paid. The last person to arrive lowers the price for people they never met.
 
-As an extra, an AI agent can take the spot. Paying with x402 normally pays the seller at once: here the money stays protected until a person picks up the goods. And a person can give their agent a limit with one touch, for one shop and until a date, without ever handing over the money.
+As an extra, an AI agent can take the spot. An x402 payment normally reaches the seller right away. Here the money stays protected until a person picks up the goods. And a person can give their agent a limit with one touch, for one shop and until a set date, without ever handing over the money.
 
-We have not found another Stellar project that joins the two things: a shared item, with parts of different sizes, that counts as one unit of a larger order whose price is still falling. If you know one, please open an issue.
+We have not found another Stellar project that combines these two things: a shared item, with parts of different sizes, that counts as one unit of a larger order whose price is still falling. If you know one, please open an issue.
 
 ## 10. How it earns money
 
-4% from the buyer and 4% from the seller, only when a purchase goes through. The buyer always sees one final price. Why a shop would say yes, who brings the buyers, what it costs to run and where sharing does **not** save money are in the [business model](business-model.md).
+4% from the buyer and 4% from the seller, only when an order is paid. The buyer always sees one final price. Why a shop would say yes, who brings the buyers, what it costs to run and where sharing does **not** save money are in the [business model](business-model.md).
 
 ## 11. What we know and what we assume
 
 | We know | How |
 |---|---|
-| Sharing a sheet saved 5% to 35% in the cases we calculated, with the sheet at least 90% full. For acrylic, the price of the cutting is still to be confirmed | Prices published by Argentine shops, read on 23 December 2026 |
+| Sharing a sheet saved 5% to 35% in the cases we calculated, with the sheet at least 90% full. For acrylic, the cutting price is still to be confirmed | Prices published by Argentine shops, read on 23 December 2026 |
 | It does not pay off for small pieces of cheap board, nor for large ones if the sheet is a quarter empty | The same calculation |
-| Some people already do this by hand: in Austin two members agreed to split sheets of acrylic, and in Vancouver a group shared the delivery of whole sheets | [Two public threads](business-model.md#who-does-this-by-hand-today) |
+| Some people already do this by hand: in Austin and Vancouver, members of shared workshops agreed to split sheets of acrylic. Other attempts found nobody | [Public threads](business-model.md#who-does-this-by-hand-today) |
+| In our own school, Industrial Design students already [pooled their money to buy leftover fabric](https://medios.unne.edu.ar/2025/09/19/con-insumos-locales-estudiantes-de-diseno-industrial-confeccionaron-sus-delantales-de-trabajo-y-suenan-con-una-cooperativa). It was denim, not board, and they knew each other | The university's news site, September 2025 |
 | The whole purchase works on Stellar testnet | [Transactions](transactions.md) and the tests |
 
 | We assume, and have not tested yet | How we will find out |
 |---|---|
 | Other people have the same problem as Lucía | Interviews about their last purchase, not about our idea |
-| A shop that sells only whole sheets accepts 4% and being paid at the pickup | Asking three shops in Resistencia |
-| A workshop will cut parts for several people from one sheet | Showing a real cutting plan to three workshops |
+| A shop that sells only whole sheets will accept our 4% fee and being paid at pickup | Asking three shops in Resistencia |
+| A workshop will cut pieces for several people from one sheet | Showing a real cutting plan to three workshops |
 | Strangers will deposit money together | The first real purchase |
 
 **We have no users, interviews or real purchases to show yet**, and we would rather say so here than have you find out.

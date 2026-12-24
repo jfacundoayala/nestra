@@ -1,17 +1,17 @@
 # Security
 
-**NESTRA has not been audited and runs only on the Stellar test network.** Do not use it with real money.
+**NESTRA has not been audited and runs only on Stellar testnet.** Do not use it with real money.
 
 ## Who can do what with the money
 
 | Who | Can | Cannot |
 |---|---|---|
-| Buyer | Deposit, confirm, complain and take back what is theirs | Leave after depositing, before the purchase closes |
-| Shop | Publish, choose the workshop, say the goods are ready | Be paid before the pickup or the end of the time to complain |
+| Buyer | Deposit, confirm the pickup, report a problem and get back what is theirs | Leave after depositing, before the purchase closes |
+| Shop | Publish, choose the workshop, say the goods are ready | Be paid before the pickup or the end of the time to report a problem |
 | Workshop | Open shared sheets in purchases where the shop chose it | Change a sheet after opening it |
 | Arbiter | Decide one complaint: pay the shop or refund that buyer | Send the money anywhere else, or touch other orders |
 | NESTRA | Receive its fee | Move deposits, change the rules or replace the contract |
-| An agent with a limit | Take spots for the person who gave it, in the shop they chose, up to that limit and until that date | Hold the money, buy from another shop, keep the change, confirm the pickup or complain |
+| An agent with a limit | Take spots for the person who gave it, in the shop they chose, up to that limit and until that date | Hold the money, buy from another shop, keep the change, confirm the pickup or report a problem |
 | Anyone | Close a finished purchase, send a refund to its owner, trigger an overdue payment | Choose where the money goes |
 
 In this prototype the NESTRA team holds the arbiter key. **That is a conflict of interest:** NESTRA earns its fee only if the shop is paid. The contract refuses the same address for both roles, but it cannot know that two addresses belong to the same team. In a real service it should be someone independent.
@@ -27,25 +27,25 @@ In this prototype the NESTRA team holds the arbiter key. **That is a conflict of
 Two kinds of random tests look for a way to break this:
 
 - `any_step_in_any_order_1` to `4` let anyone do anything, in any order. After **each** step they add up what the contract owes and compare it with what it holds. Few of these purchases get as far as paying a shared sheet, and the next ones cover that.
-- `random_campaigns_1` to `4` and `random_shared_purchases` build 2,150 purchases and work out on their own how much everyone should end up with.
+- `random_campaigns_1` to `4` and `random_shared_purchases` build 2,150 purchases and calculate separately how much everyone should end up with.
 
-Accounts that cannot receive have their own tests: `a_workshop_that_cannot_receive_does_not_stop_the_supplier` and `money_the_supplier_cannot_receive_goes_back_in_the_end`.
+Accounts that cannot receive USDC have their own tests: `a_workshop_that_cannot_receive_does_not_stop_the_supplier` and `money_the_supplier_cannot_receive_goes_back_in_the_end`.
 
 ## In the page
 
-- **Before asking for a fingerprint**, the page compares what the network wants signed with what you tapped: contract, purchase, amount and destination. If anything differs it stops, and there is no "continue anyway". Test `W3` runs a lying network node against it.
+- **Before asking for a fingerprint**, the page compares what the network asks you to sign with what you tapped: contract, purchase, amount and destination. If anything differs it stops, and there is no "continue anyway". Test `W3` checks this with an RPC server that lies.
 - **When you give a limit to an agent, two things are compared**: the permission, and the USDC allowance inside it. Agent, shop, amount, date and contract have to be the ones on the screen.
-- **If the network does not answer after sending**, the page asks about that same operation until its time limit passes, instead of sending another one. If it still does not know, it says so.
+- **If the network does not answer after sending**, the page asks about that same transaction until it expires, instead of sending another one. If it still does not know, it says so.
 - **The page never holds keys that control real money.** The fingerprint key stays inside the device.
 - The published site cannot be shown inside another page, so nobody can trick you into tapping it. It runs only its own files, and talks only to itself and to Stellar.
 
 ## In the server
 
-- It decides nothing about the money. It relays x402 payments and asks the AI for ideas. It does say where to pay, and [the contract lets anyone check it](agents.md#check-the-address-before-you-pay).
+- It decides nothing about the money. It verifies and settles x402 payments (it is its own facilitator) and asks the AI for ideas. It does say where to pay, and [the contract lets anyone check it](agents.md#check-the-address-before-you-pay).
 - `GEMINI_API_KEY` lives only there. Everything else is generated when it starts, and holds only test money.
-- What someone writes in Inspire is the only free text that reaches the server. It is cut to 120 letters, e-mails, links and long numbers are taken out, and the AI is told to treat it as a wish and not as an order. Whatever it answers, only ideas whose parts fit are shown.
+- What someone writes in Inspire is the only free text that reaches the server. It is cut to 120 characters. Emails, links and long numbers are taken out, and the AI is told to treat it as a description and not as an instruction. Whatever it answers, only ideas whose parts fit are shown.
 - Limits on the use of the AI are kept in memory, per server. They slow abuse down but do not stop someone determined.
-- The door for agents accepts 120 requests a minute from each address. Each server counts its own, so someone determined could still keep it busy. Anyone can also use up the demo's test USDC by calling the demo contract directly. The page buys more when it runs low, and the purchase contract depends on neither.
+- The agent API accepts 120 requests a minute from each IP address. Each server counts its own, so someone determined could still keep it busy. Anyone can also use up the demo's test USDC by calling the demo contract directly. The page buys more when it runs low, and the purchase contract depends on neither.
 
 ## How it was reviewed
 
@@ -53,8 +53,8 @@ These were our own reviews, done with AI agents that did not see each other's co
 
 They found three serious problems, all fixed:
 
-- **A workshop could lock a purchase forever** by opening and withdrawing sheets without end, until the stored purchase was too large to close. Now a purchase accepts 12 shared sheets in total.
-- **The compiled file of the mailbox was an old, deliberately broken version**, left over from a test. The source was right and the file was not. Now the contracts are always compiled again, `deploy.sh` publishes only after the tests of the demo, the gate and the permit pass with those same files, and GitHub [compares them with the ones on Stellar](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml).
+- **A workshop could lock a purchase forever** by opening and withdrawing sheets again and again, until the stored purchase was too large to close. Now a purchase accepts 12 shared sheets in total.
+- **The mailbox's compiled Wasm file was an old, deliberately broken version**, left over from a test. The source was right and the file was not. Now the contracts are always compiled again, `deploy.sh` deploys only after the tests of the demo, the gate and the permit pass with those same files, and GitHub [compares them with the ones on Stellar](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml).
 - **An agent with a limit could open its own shop, buy from itself and keep the whole limit.** Now the person signs the shop too, and the contract refuses any other.
 
 | To see | Read |
@@ -66,13 +66,13 @@ They found three serious problems, all fixed:
 
 ## Known risks
 
-- If the shop says the goods are ready and they are not, a buyer who does not report it in time loses.
+- If the shop says the goods are ready and they are not, a buyer who does not report it in time loses the money.
 - If a buyer complains without a reason and the arbiter does not answer in time, that buyer gets the money back and may already have the goods. The others keep the lower price that order helped to reach. A real service needs an arbiter who answers.
-- An agent with a limit chooses what to buy. A bad one can spend the whole limit on spots its person did not want, but only in the shop they chose. Trusting a shop includes trusting its workshops, which set the price of their shared sheets. Those orders follow the same rules as any other: the person finds them in their list and can complain.
-- If the issuer of USDC freezes an account, that payment cannot leave. For a frozen shop, 30 days after the time to complain the buyer gets everything back.
-- Someone with several accounts and enough money can fill a purchase. They get their money back, but they bother everyone.
+- An agent with a limit chooses what to buy. A bad one can spend the whole limit on spots its user did not want, but only in the shop they chose. Trusting a shop includes trusting its workshops, which set the price of their shared sheets. Those orders follow the same rules as any other: the person finds them in their list and can report a problem.
+- If the issuer of USDC freezes an account, that account cannot be paid. For a frozen shop, 30 days after the time to report a problem ends, the buyer gets everything back.
+- Someone with several accounts and enough money can fill a purchase. They get their money back, but they get in everyone's way.
 - Sizes and account addresses are public on Stellar. Names, phone numbers and postal addresses are never stored there.
-- The testnet is reset from time to time. `scripts/deploy.sh testnet` publishes everything again.
+- Testnet is reset from time to time. `scripts/deploy.sh testnet` deploys everything again.
 
 ## Reporting a problem
 

@@ -2,10 +2,10 @@
 
 Everything in this repository is ours except what is listed here. Exact versions are in each `Cargo.lock` and in `web/package-lock.json`.
 
-| Piece | Version | Licence | Used for |
+| Piece | Version | License | Used for |
 |---|---|---|---|
 | [soroban-sdk](https://github.com/stellar/rs-soroban-sdk) | 30.1.0 | Apache-2.0 | The contracts |
-| [@stellar/stellar-sdk](https://github.com/stellar/js-stellar-sdk) | 17.5.0 | Apache-2.0 | Talking to Stellar from the web |
+| [@stellar/stellar-sdk](https://github.com/stellar/js-stellar-sdk) | 17.5.0 | Apache-2.0 | Talking to Stellar from the web page |
 | [@google/genai](https://www.npmjs.com/package/@google/genai) | 3.12.0 | Apache-2.0 | The ideas and pictures of Inspire, from the server |
 | [smart-account-kit](https://www.npmjs.com/package/smart-account-kit) | 0.11.1 | Apache-2.0 | The account opened with a fingerprint or face |
 | [@simplewebauthn/browser](https://github.com/MasterKale/SimpleWebAuthn) | 13.3.0 | MIT | Asking the device for the fingerprint or face |
@@ -14,7 +14,7 @@ Everything in this repository is ours except what is listed here. Exact versions
 | [uqr](https://github.com/unjs/uqr) | 0.1.3 | MIT | The QR code to share a sheet |
 | [React](https://react.dev) | 19.3.1 | MIT | The screens |
 
-**Two contracts we did not write.** The fingerprint account and the contract that checks its signatures are OpenZeppelin's smart account code, as already published on Stellar testnet. We use them untouched, by hash. `scripts/deploy.sh` downloads them for the local network and stops if the hash is not the expected one.
+**Two contracts we did not write.** The fingerprint account and the contract that checks its signatures are OpenZeppelin's smart account code, as already deployed on Stellar testnet. We use them untouched, by hash. `scripts/deploy.sh` downloads them for the local network and stops if the hash is not the expected one.
 
 | Contract | Wasm hash |
 |---|---|

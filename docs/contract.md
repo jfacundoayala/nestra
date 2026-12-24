@@ -1,6 +1,6 @@
 # The contract
 
-[`contracts/nestra`](../contracts/nestra) holds the deposits of a purchase and decides who receives them. It has no administrator and cannot be upgraded.
+[`contracts/nestra`](../contracts/nestra) holds the deposits of a group order and decides who receives them. It has no administrator and cannot be upgraded.
 
 ## The life of a purchase
 
@@ -12,7 +12,7 @@ stateDiagram-v2
     Open --> Bought: settle, minimum reached
     Bought --> Ready: deliver
     Bought --> Undone: delivery time runs out
-    Ready --> Paid: confirm, or release after the time to complain
+    Ready --> Paid: confirm, or release after the time to report a problem
     Ready --> Disputed: dispute
     Disputed --> Paid: resolve, or confirm
     Disputed --> Undone: resolve, or the arbiter does not answer
@@ -21,7 +21,7 @@ stateDiagram-v2
     Paid --> [*]: claim
 ```
 
-From *Ready* on, each buyer moves alone: a complaint freezes that order and no other.
+From *Ready* on, each order is separate: a complaint freezes that order and no other.
 
 ## Functions
 
@@ -39,15 +39,15 @@ From *Ready* on, each buyer moves alone: a complaint freezes that order and no o
 | `confirm` | Buyer | "I picked it up": pays the shop and the workshop for that part |
 | `dispute` | Buyer | Reports a problem and freezes that part |
 | `resolve` | Arbiter | Pays or refunds one complaint |
-| `release` | Anyone | After the time to complain, pays for whoever said nothing |
+| `release` | Anyone | After the time to report a problem, pays the shop and the workshop for the orders of buyers who said nothing |
 | `collect_fees`, `collect_owed` | Anyone | Sends NESTRA its fee, or a workshop the money it could not receive |
-| `quote`, `get`, `get_config`, `check_layout` | Nobody | Questions. They change nothing |
+| `quote`, `get`, `get_config`, `check_layout` | Nobody | Read-only calls. They change nothing |
 
-Functions that anyone can call are safe to leave open because they do not choose where the money goes.
+Functions that anyone can call are safe to leave open because the caller cannot choose where the money goes.
 
 ## How the price is worked out
 
-All in whole numbers with the 7 decimals of USDC.
+All amounts are integers in the smallest unit of USDC, which has 7 decimal places.
 
 ```text
 sheet_i     = price × weight_i / total weight      rounded down
@@ -63,7 +63,7 @@ NESTRA's part is a subtraction, so the parts always add up to exactly what the b
 
 **For Emily:** the sheet costs 39.00 and her weight is 16 of 100, so 6.24. Her work is 7.88. Together, 14.12; with 4%, 14.6848. She deposited 20 and gets 5.3152 back.
 
-**Which price applies.** The cheapest step whose minimum is reached *counting only the buyers whose limit covers it*. A complete shared unit counts as one.
+**Which price applies.** The cheapest step whose minimum is reached *counting only the buyers whose limit covers it*. A full shared unit counts as one.
 
 ## Limits
 
@@ -74,9 +74,9 @@ NESTRA's part is a subtraction, so the parts always add up to exactly what the b
 | Unfinished shared units at once | 3 | |
 | Shared units ever opened in a purchase | 12 | So a workshop cannot make the purchase too large to close |
 | Time open, and time to deliver | 30 days each | |
-| Fee per side | 20% at most, 4% here | Fixed when the contract is published |
+| Fee per side | 20% at most, 4% here | Fixed when the contract is deployed |
 
-The largest purchase it accepts takes 9.1 KB of the 64 KB the network allows. Its heaviest step uses 12 of 400 million instructions. These are our own measurements.
+The largest purchase it accepts takes 9.1 KB of the 64 KB the network allows. Its heaviest step uses 12 million of the 400 million CPU instructions allowed. These are our own measurements.
 
 ## Deadlines
 
@@ -88,11 +88,11 @@ Every deposit has a way out, even if everybody disappears.
 | delivers | Each buyer takes everything back |
 | confirms or complains | Anyone can trigger the payment to the shop |
 | answers a complaint | The buyer takes everything back |
-| asks for the payment for 30 more days | The next `claim` tries to pay the shop. If it cannot receive, the buyer takes everything back |
+| requests the payment within 30 more days | The next `claim` tries to pay the shop. If it cannot receive, the buyer takes everything back |
 
-A buyer can complain from the moment the shop says the goods are ready. The time is counted from that moment or from the closing date the purchase was published with, whichever is later, even if it sold out and closed earlier. In the demo that date is 29 days away.
+A buyer can report a problem from the moment the shop says the goods are ready. The time is counted from that moment or from the closing date the purchase was published with, whichever is later, even if it sold out and closed earlier. In the demo that date is 29 days away.
 
-On testnet the time to complain and the time of the arbiter are 5 minutes each. Real purchases would use days.
+On testnet the time to report a problem and the arbiter's time to answer are 5 minutes each. Real purchases would use days.
 
 ## Events and errors
 
@@ -102,6 +102,6 @@ Errors are numbered from 101 so they are never mistaken for those of the USDC co
 
 ## What it does not do
 
-- It does not know whether the goods really exist. It trusts the shop's notice, and gives buyers time to complain.
-- It does not demand a cutting plan. `check_layout` checks one when asked.
+- It does not know whether the goods really exist. It trusts the shop's "ready" message, and gives buyers time to report a problem.
+- It does not require a cutting plan. `check_layout` checks one when asked.
 - It does not check that a purchase saves the buyer money.

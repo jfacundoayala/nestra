@@ -1,43 +1,59 @@
 # Business model
 
-**NESTRA fills a sheet with orders from several people. It earns 4% from the buyer and 4% from the seller, only when the purchase goes through.**
+**NESTRA fills a sheet with orders from several people. It earns 4% from the buyer and 4% from the seller, only when an order is paid.**
 
 | Who | What they gain | What they pay |
 |---|---|---|
-| Buyer | Pays for a part and not for the whole sheet | 4%, already inside the price they see |
+| Buyer | Pays for a piece and not for the whole sheet | 4%, already inside the price they see |
 | Shop | Sells a full sheet, with the money already deposited | 4% of what it receives |
 | Workshop | All the cuts of a sheet in one job | 4% of what it receives |
 
 If the group does not fill up, the shop does not deliver or the money is returned, NESTRA earns nothing.
 
+## Who it is for, and what each group brings
+
+**Anyone who needs less material than shops sell at a time.** That is wide on purpose, because the same contract works for all of them. What changes is the job each group does in the business.
+
+| Step | Who | How many there are | What they need from us | What they bring |
+|---|---|---:|---|---|
+| **1. Try it** | Industrial Design students at UNNE, Resistencia, starting with one class | [364](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf) in 2025 | One piece before a deadline | Proof. They have the same assignment on the same date, and one link reaches all of them |
+| **2. Fill the sheets** | The rest of the school: Architecture (3,443) and Graphic Design (1,646). Then technical schools, artists and makers | [5,453](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf) with the first group | Pieces and spots | Full sheets. About ARS 616 for each person on a sheet of MDF 5.5 mm |
+| **3. Keep it going** | Furniture workshops, sign shops and small businesses | 93 registered furniture companies in Chaco, [2020 data](http://biblioteca.cfi.org.ar/wp-content/uploads/sites/2/2025/01/informe-final-obra-oferta-y-demanda-de-habilidades-digitales-ex-2022-00136476-cfi-gesdc-1.pdf) | Whole sheets, at the price for ten | Income. About ARS 54,391 for each order of 10 melamine sheets |
+
+**Why they need each other.** Without the first two groups there is nobody to fill a sheet. Without the third there is no business: to be left with ARS 406,400 a month, [the legal minimum wage](https://www.boletinoficial.gob.ar/detalleAviso/primera/346775/20260902) in December 2026, we would need 110 shared sheets of MDF, which is 660 spots, or 8 orders of 10 melamine sheets.
+
+**Who it is not for:** someone who needs the piece today, someone who already buys in quantity, and a group of friends who can get a sheet cut for free.
+
+The student and company counts are public. They say how many people exist, not how many would buy. How often each group buys is our assumption.
+
 ## What people really save
 
-In each row the loose piece and the full sheet come from the same shop. The price includes cutting and our 4%. Delivery is not included.
+In each row, the piece bought alone and the full sheet come from the same shop. The price includes cutting and our 4%. Delivery is not included.
 
-| Material | Shared by | Loose piece | With NESTRA | Saves |
+| Material | Shared by | Bought alone | With NESTRA | You save |
 |---|---|---:|---:|---:|
 | Melamine 18 mm, 180 × 90 cm | 3 pieces from a 183 × 275 sheet | ARS 48,015 | **ARS 37,926** | **21%** |
-| The same piece, when that sheet is one of 10 in a group | The same 3 people, with the shop's price from 10 sheets | ARS 48,015 | **ARS 34,569** | **28%** |
+| The same piece, when that sheet is one of 10 in a group | The same 3 people, with the shop's price for 10 or more sheets | ARS 48,015 | **ARS 34,569** | **28%** |
 | MDF 5.5 mm, 100 × 90 cm | 6 people, pieces of different sizes from a 183 × 260 sheet. They save 6% to 32%, and this is the largest | ARS 17,450 | **ARS 11,827** | **32%** |
 | MDF 18 mm, 180 × 90 cm | 3 pieces from a 183 × 275 sheet | ARS 44,062 | **ARS 35,164** | **20%** |
 | Melamine 18 mm, whole sheets | 10 sheets among several workshops | ARS 96,839 | **ARS 90,641** | **6%** |
 | Acrylic 3 mm, 59 × 59 cm | 4 of the 6 people on a 122 × 244 sheet | ARS 49,500 | **ARS 32,026** | **35%** |
 | Acrylic 3 mm, 119 × 59 cm | The other 2 people on that same sheet | ARS 63,450 | **ARS 60,165** | **5%** |
 
-The first two rows are what is new in NESTRA: a sheet shared by three people counts as one unit of a larger order, and the seven extra points come only from that.
+The first two rows are what is new in NESTRA: a sheet shared by three people counts as one unit of a larger order, and the seven extra percentage points come only from that.
 
-`python scripts/prices.py` repeats the sums, checks that the pieces fit on the sheet and stops if one of them saves less than our minimum. GitHub runs it on every change.
+`python scripts/prices.py` repeats the calculations, checks that the pieces fit on the sheet and stops if one of them saves less than our minimum. GitHub runs it on every change.
 
 **What these numbers assume**
 
-- They are not prices from our city. The timber shops we checked there do not publish theirs.
-- Each piece pays for two saw passes, at the most expensive of the three rates we found for ordinary board.
-- **For acrylic, the cutting is still to be confirmed.** San Francisco charges ARS 4,083.39 a pass for glossy, hard or delicate boards. At that rate the four small pieces would save 27%, not 35%, and the two large ones would cost 1% more than loose. By our own rule we would not list that sheet. Besides, two people who halve the same shop's 120 × 60 cm piece pay about the same as with us.
-- A sheet accepts up to 6 people.
+- They are not prices from our city. The lumberyards we checked there do not publish theirs.
+- Each piece pays for two cuts, at the most expensive of the three rates we found for ordinary board.
+- **For acrylic, the cutting price is still to be confirmed.** San Francisco charges ARS 4,083.39 per cut for glossy, hard or delicate boards. At that rate the four small pieces would save 27%, not 35%, and the two large ones would cost 1% more than bought alone. By our own rule we would not list that sheet. Also, two people who buy one 120 × 60 cm piece from the acrylic shop and cut it in half pay about the same as with us.
+- Up to 6 people can share a sheet.
 - Sheets are 90% to 97% full. That is what changes the result the most, as the next table shows.
 - The people, the cutting plans and the group of 10 sheets are made up. The prices are not.
 
-**If the sheet is not that full.** The first piece of each sheet would save:
+**If the sheet is not that full.** For each sheet, the first piece listed in the table above would save:
 
 | Material | As planned | 85% full | 75% full |
 |---|---:|---:|---:|
@@ -46,7 +62,7 @@ The first two rows are what is new in NESTRA: a sheet shared by three people cou
 | MDF 18 mm, 180 × 90 cm | 20% | 11% | 0% |
 | Melamine 18 mm, 180 × 90 cm | 21% | 12% | 1% |
 
-The dearer a material is by the piece, the more waste it can stand. Thick board in large pieces stands almost none. A purchase whose plan is not full enough is not listed.
+The more a material costs when bought by the piece, the more waste its sheet can have and still save money. Thick board in large pieces leaves room for almost none. We do not list a sheet whose plan is not full enough.
 
 ### Where each price comes from
 
@@ -60,60 +76,72 @@ Published online and read on 23 December 2026, in pesos.
 | MDF 18 mm: sheet of 183 × 275 | 88,869 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/1750704/mdf-18-mm-183-x-275-cm/1750704) |
 | MDF 18 mm: cut to size, per m² | 27,199 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/1126350/mdf-crudo-18-mm-x-m2/1126350/) |
 | Melamine 18 mm: cut to size, per m² | 29,639 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/112658X/melamina-blanca-18-mm-x-m2/112658X/) |
-| Melamine 18 mm: one sheet of 183 × 275, and each one from 10 | 96,839 and 87,155.10 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/1126563/melamina-blanca-18-mm-183-x-275-cm/1126563) |
-| One saw pass | 2,094.03 | [San Francisco](https://sanfrancisco-tienda.ar/catalogue/servicio-de-corte_6) |
-| One saw pass, glossy, hard or delicate boards | 4,083.39 | [San Francisco](https://sanfrancisco-tienda.ar/catalogue/servicio-de-cortes-especiales_7/) |
+| Melamine 18 mm: one sheet of 183 × 275, and each sheet when you buy 10 or more | 96,839 and 87,155.10 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/1126563/melamina-blanca-18-mm-183-x-275-cm/1126563) |
+| One cut | 2,094.03 | [San Francisco](https://sanfrancisco-tienda.ar/catalogue/servicio-de-corte_6) |
+| One cut, on glossy, hard or delicate boards | 4,083.39 | [San Francisco](https://sanfrancisco-tienda.ar/catalogue/servicio-de-cortes-especiales_7/) |
 
 ## Where it does not work
 
-Cutting a small piece costs almost as much as cutting a large one, so for small pieces of cheap board the cut eats the saving.
+Cutting a small piece costs almost as much as cutting a large one, so for small pieces of cheap board the cutting cost cancels out the savings.
 
 | Case | Result |
 |---|---|
 | MDF 5.5 mm, 58 × 70 cm, on the sheet above | Saves 1.9%, below our minimum |
-| Reams of paper | Below our minimum in our first sums. The Bulk screen uses them only as a made-up example |
+| Reams of paper | Below our minimum in our first calculations. The Bulk screen uses them only as a made-up example |
 
-That gives us our listing rule: **a purchase should be offered only if each buyer saves at least 4%, everything included.** GitHub checks it for everything the page lists, with the cutting rate for ordinary board. The contract cannot, because it does not know the price of the loose piece.
+| Friends who organize themselves, near a shop that cuts for free | They pay less without us. In Resistencia, Easy has a store, and its website lists [a sheet of MDF 5.5 mm at ARS 33,900](https://www.easy.com.ar/1-placa-fibrofacil-crudo-5-5mm--m-/p): ARS 5,650 for each of six people if the cutting is free, against 10,266 on average with us. We still have to ask whether that store cuts, and how much it charges |
+
+That last row is our strongest competitor: a group chat and a cheap sheet. NESTRA makes sense when the people do not know each other, when nobody wants to be the one who pays first, or when the material is expensive or hard to cut.
+
+That gives us our listing rule: **a group order should be offered only if each buyer saves at least 4%, everything included.** GitHub checks it for everything the page lists, with the cutting rate for ordinary board. The contract cannot check it, because it does not know the price of a single piece.
 
 It also gives us the order in which to grow: expensive materials first, then medium and large pieces of board.
 
 ## Why would a shop say yes?
 
-It is a fair question. A shop that already sells the same pieces loose earns more that way: the 6 pieces of acrylic bring ARS 324,900 one by one, and ARS 205,200 through NESTRA, or 229,323 if it also does the cutting.
+It is a fair question. A shop that already sells the same pieces one at a time earns more that way: the 6 pieces of acrylic bring in ARS 324,900 one by one, and ARS 205,200 through NESTRA, or 229,323 if it also does the cutting.
 
-So the first shop is **not** the one that sells pieces. It is the one that sells whole sheets and today turns away the person who needs a part. For that shop:
+So the first shop is **not** the one that sells pieces. It is the one that sells whole sheets and today turns away the person who needs one piece. For that shop:
 
 - It is a sale it was not making, of a full sheet, with the money already deposited.
-- No leftover board to store and no loose cut to price.
+- No leftover pieces to store and no single piece to price.
 - It does not chase anyone: if the group does not fill up, it has cut nothing.
 
 **No shop has confirmed this yet.** It is the first thing the pilot has to find out.
 
 ## Who does this by hand today
 
-People already share sheets, or group their orders, without us. These two public threads are from makers' spaces:
+People already share sheets, or group their orders, without us. These public threads are from people who make things:
 
-- In Austin, in 2023, a member needs [half a sheet of acrylic](https://yo.asmbly.org/t/local-acrylic-supplier/9038) and asks who else is in. Another one answers that they will take the other half.
-- In Vancouver, in 2024, a member [organises a group order of plywood](https://talk.vanhack.ca/t/baltic-birch-plywood-group-buy/15471), because the delivery is what makes a single sheet expensive. The 140 dollars of delivery are divided among all the sheets.
+| Where | What happened |
+|---|---|
+| Austin, [2025](https://yo.asmbly.org/t/14462) and [2023](https://yo.asmbly.org/t/local-acrylic-supplier/9038) | Twice, a member of a shared workshop needed only part of a sheet of acrylic and asked who wanted the rest. Both times somebody said yes |
+| Vancouver, [2021](https://talk.vanhack.ca/t/acrylic-sheet-group-buy/11538) | A project used 60% of a sheet. Another member took the other 40%, with the delivery split in proportion |
+| Vancouver, [2024](https://talk.vanhack.ca/t/baltic-birch-plywood-group-buy/15471) | One person organized a group order of plywood and divided the 140-dollar delivery cost among all the sheets |
+| Vancouver, [2025](https://talk.vanhack.ca/t/baltic-birch-plywood-group-buy-2025/16354) | The same person tried again. Two people were interested, the delivery was too expensive for so few sheets, and somebody offered to pick them up. The thread does not say whether they bought |
+| Glowforge forum, [2021](https://community.glowforge.com/t/split-cost-of-gold-mirror-cast-acrylic-1-8/90736) | Someone looked for a person to split a sheet of mirror acrylic. Nobody joined |
+| Resistencia, [2025](https://medios.unne.edu.ar/2025/09/19/con-insumos-locales-estudiantes-de-diseno-industrial-confeccionaron-sus-delantales-de-trabajo-y-suenan-con-una-cooperativa) | First-year Industrial Design students at UNNE pooled their money to buy leftover denim for their work aprons, and began to talk about a cooperative for materials |
 
-They show that the need exists, and that today somebody has to volunteer to collect the orders, do the sums and arrange the pickup. They do **not** show that people would pay 4% for it, that they would do it with strangers, or that the same happens in Resistencia. That is for the interviews and the pilot.
+And in Buenos Aires, [a lumberyard states it as a condition of sale](https://ventremaderas.com/producto/servicio-de-corte-hasta-20-piezas): it cuts what you ask for, but the sheet is sold whole, and you take the leftovers.
+
+They show that the need exists, that somebody has to volunteer to organize it, and that the hard part is finding enough people. They do **not** show that people would pay 4% for it, that they would do it with strangers, or that it would work with boards in Resistencia. That is for the interviews and the pilot.
 
 ## Who brings the buyers
 
 Each open sheet has a button to share it, with a link, a WhatsApp message and a QR code. The person who joined first has a reason to use it: the sheet is not bought until it is full, and the price drops for them too. In a school, one link in a class group may be enough. We have not measured it.
 
-**How do strangers end up on the same sheet?** By leaving them few places to be. We would start with one school, one material, one pickup point and one closing day a week, so that everybody who needs MDF that week is looking at the same sheet. If fewer than half of the sheets fill up, the idea does not work this way, and we would try fixed sizes or a longer wait.
+**How do strangers end up on the same sheet?** By giving them only a few sheets to choose from. We would start with one school, one material, one pickup point and one day a week when orders close, so that everybody who needs MDF that week is looking at the same sheet. If fewer than half of the sheets fill up, the idea does not work this way, and we would try fixed sizes or a longer wait.
 
-If we had to pay for it, there is not much room: one sheet of MDF 5.5 mm leaves ARS 3,696 among 6 people, about **ARS 616 for each buyer**. Advertising does not fit in that number. Sharing, schools and large orders do.
+If we had to pay to find buyers, we could not spend much: one sheet of MDF 5.5 mm leaves us ARS 3,696 from 6 buyers, about **ARS 616 for each buyer**. That is not enough for advertising. It is enough for sharing, schools and large orders.
 
 ## What it costs to run
 
 | What | Cost on the test network |
 |---|---:|
-| Emily's whole purchase, five operations | 0.035 XLM |
-| An agent's order with x402, four operations | 0.127 XLM |
+| Emily's whole purchase, five transactions | 0.035 XLM |
+| An agent's order with x402, four transactions | 0.127 XLM |
 
-They are the fees of the [operations we published](transactions.md), without opening accounts, and `node scripts/fees.mjs` asks Stellar for them again. With XLM at 0.115 dollars (CoinGecko, 23 December 2026), a whole purchase costs the network less than half a cent. The real network can charge something else. Hosting, support, the arbiter and an audit are not estimated yet.
+These are the fees of the [transactions we published](transactions.md), not counting the cost of opening accounts, and `node scripts/fees.mjs` asks Stellar for them again. With XLM at 0.115 dollars (CoinGecko, 23 December 2026), a whole purchase costs the network less than half a cent. The real network may charge a different amount. Hosting, support, the arbiter and an audit have not been estimated yet.
 
 ## What NESTRA keeps
 
@@ -127,7 +155,7 @@ The estimate takes 21% VAT and 5.61% turnover tax out of the fee. An accountant 
 
 **The shared sheet attracts people. Bulk orders keep the business alive.** One order of 10 melamine sheets leaves about as much as 15 shared sheets of MDF.
 
-**One exception.** Handing over an offcut, which is a simulation today, has a fixed contribution of 2.00 USDC: 1.50 for the owner and 0.50 for NESTRA. That is 25% of the contribution, far above our 4% + 4%. We have not tested whether people accept it, and it may change.
+**One exception.** Passing on a leftover piece, which is a simulation today, has a fixed contribution of 2.00 USDC: 1.50 for the person who offers it and 0.50 for NESTRA. That is 25% of the contribution, far above our 4% + 4%. We have not tested whether people accept it, and it may change.
 
 ## Our fee, compared
 
@@ -135,7 +163,7 @@ The estimate takes 21% VAT and 5.61% turnover tax out of the fee. An accountant 
 |---|---:|---|
 | [Holdfy](https://holdfyai.com.br/) | 4.5%, or R$ 197 a month + 2.5% | Protected payments in Brazil |
 | [SorobanPool](https://github.com/SorobanPool/sorobanpool-contracts) | 1.5% from the supplier | Group buying of whole units |
-| **NESTRA** | **4% + 4%** | Finding the people, planning the sheet, protecting the payment and ordering the pickup |
+| **NESTRA** | **4% + 4%** | Finding the people, planning the sheet, protecting the payment and organizing the pickup |
 
 ## The weak points
 
@@ -143,14 +171,22 @@ The estimate takes 21% VAT and 5.61% turnover tax out of the fee. An accountant 
 |---|---|---|
 | Shops do not accept 4% | Two out of three say no | Try 6% from the buyer and 2% from the seller |
 | Shops dislike waiting to be paid | They ask for part of it in advance | Shorter deadlines, or a deposit for the material |
-| Sheets do not fill up | Less than half are completed | One material and one closing day per week |
-| Loose pieces are already cheap | Similar price to ours | More expensive materials, or whole sheets in groups |
-| Shops prefer to sell loose pieces | They say no after seeing the sums above | Start with shops that sell only whole sheets |
-| The shop raises its price to cover its 4% | The same sheet is dearer on NESTRA. The saving on melamine would fall from 6.4% to 2.5% | Charge the shop less, and compare with its published price before listing |
-| Turning pesos into USDC is expensive | [Anclap](https://api.anclap.com/transfer24/info) charges 1% to come in and 2% to go out, and it delivers digital pesos, which still have to be exchanged | Look for a better rate before the pilot |
+| Sheets do not fill up | Less than half are completed | One material and one day a week when orders close. Start with 3 or 4 spots: if each has an 80% chance, a sheet with 6 fills up 26% of the time, and one with 4, 41% |
+| The wait is too long: up to 11 days, 4 until the order closes and 7 for the shop | More than 2 in 10 people need the piece sooner | Show the pickup day before the deposit, and agree on cutting within 48 hours |
+| Workshops and the shop go on without us | A workshop buys once and does not come back, but the shop keeps selling to it | Charge less from the second order on, or a monthly fee to the shop |
+| The shop copies the idea with a form and a group chat | It announces its own shared sheets | More than one shop, and buyers who come through their school and not through the shop |
+| A cut comes out wrong and nobody agrees who pays | More than 1 complaint for every 20 pieces | A one-page agreement: the shop replaces it, and takes a photo before saying the goods are ready |
+| Single pieces are already cheap | Their price is similar to ours | More expensive materials, or whole sheets in groups |
+| Shops prefer to sell single pieces | They say no after seeing the numbers above | Start with shops that sell only whole sheets |
+| The shop raises its price to cover its 4% | The same sheet costs more on NESTRA. The savings on melamine would fall from 6.4% to 2.5% | Charge the shop less, and compare with its published price before listing |
+| Turning pesos into USDC is expensive | [Anclap](https://api.anclap.com/transfer24/info) charges 1% to deposit and 2% to withdraw, and it delivers digital pesos, which still have to be exchanged | Look for a better rate before the pilot |
 
 The thresholds are starting points for deciding, not measurements.
 
 ## The law
 
-In Argentina, someone who buys at a distance has 10 days to change their mind ([Civil and Commercial Code](https://servicios.infoleg.gob.ar/infolegInternet/anexos/235000-239999/235975/texact.htm), article 1110). Goods made to measure are an exception (article 1116), which would cover a cut piece but not a whole sheet. This is our own reading: a lawyer has to review it before real money is involved.
+In Argentina, someone who buys online or by phone has 10 days to change their mind ([Civil and Commercial Code](https://servicios.infoleg.gob.ar/infolegInternet/anexos/235000-239999/235975/texact.htm), article 1110). Custom-made goods are an exception (article 1116), which would cover a cut piece but not a whole sheet.
+
+Two more rules matter before real money is involved. NESTRA may have to answer together with the shop for a defective product, because the law makes the whole sales chain responsible to the consumer ([Law 24,240](https://www.argentina.gob.ar/normativa/nacional/638/actualizacion), article 40). And a workshop may not be able to deduct a payment in USDC, because payments over ARS 1,000 have to go through a bank or another authorized method ([Law 25,345](https://www.argentina.gob.ar/normativa/nacional/norma-65015/actualizacion)).
+
+This is our own reading: a lawyer and an accountant have to review it first.
