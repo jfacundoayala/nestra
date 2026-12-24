@@ -352,10 +352,10 @@ cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx pla
 
 - All the code in this repository was written during the hackathon. We started on 21 December 2026 in a folder on our own computer and the public history starts on 23 December.
 - It follows a web prototype that Lucía made to explain the idea. Its look and its texts were our reference. Its code is not here.
-- The logo, the colors and the type are Lucía's design. She prepared that change with Codex, another AI coding tool, and we merged it on 24 December. The logo files are in [docs/brand](docs/brand).
+- The logo, the colors, the type and the look of every screen are Lucía's design. She prepared the latest version with Codex, another AI coding tool, and we adopted it on 24 December. The logo files are in [docs/brand](docs/brand).
 - We used Claude Code to write and review code and documents. The decisions are ours.
 - Third-party code is listed in [THIRD_PARTY.md](THIRD_PARTY.md). Our code is under the [MIT license](LICENSE).
 
 ## Team
 
-**Lucía Paz** does design and product. **Facundo Ayala** does engineering and business. Resistencia, Chaco, Argentina.
+**Lucía Paz** has built NESTRA with us since the first day. The idea comes from her own purchase and she leads design, product and the visual identity. **Juan Facundo Ayala** does engineering and business. Resistencia, Chaco, Argentina.

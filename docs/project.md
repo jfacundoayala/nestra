@@ -160,4 +160,4 @@ We have not found another Stellar project that combines these two things: a shar
 
 ## 13. Team
 
-**Lucía Paz**, design and product. **Facundo Ayala**, engineering and business. Resistencia, Chaco, Argentina.
+**Lucía Paz**, design, product and visual identity since the first day. **Juan Facundo Ayala**, engineering and business. Resistencia, Chaco, Argentina.

@@ -36,7 +36,7 @@ export const TEXTS = {
   seeOpportunities: ['Ver oportunidades', 'See opportunities'],
   lead: ['Compartí una placa y pagá solo por la pieza que necesitás.', 'Share a sheet and pay only for your piece.'],
   enterAsEmily: ['Probá la demo', 'Try the demo'],
-  safe: ['Si la compra grupal no se completa, recuperás tu plata.', 'If the group order falls through, you get your money back.'],
+  safe: ['Tu plata espera en un programa de Stellar. Vuelve a vos si la placa no se completa.', 'A program on Stellar holds your money. If the sheet does not fill up you get it all back.'],
   playEmily: ['Sos Emily y necesitás una pieza. Un minuto, sin dinero real.', 'Play as Emily and get one piece. One minute, no real money.'],
   automatic: ['En la demo las otras personas son automáticas', 'In this demo the other buyers are automated'],
   seeOpen: ['Ver compras abiertas', 'See open group orders'],
