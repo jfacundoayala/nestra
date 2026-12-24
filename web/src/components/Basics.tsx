@@ -87,12 +87,14 @@ export function Heart({ id, of }: { id: string; of: string }) {
   )
 }
 
-export function NumberField({ label, value, onChange, min = 1, max = 5000, cents }: {
+export function NumberField({ label, value, onChange, min = 1, max = 5000, cents, describedBy, invalid }: {
   label: string; value: number | ''; onChange: (value: number) => void; min?: number; max?: number; cents?: boolean
+  /** The ids of the texts that explain it, and whether one of them says it is wrong. */
+  describedBy?: string; invalid?: boolean
 }) {
   return (
     <label>{label}
-      <input type="number" inputMode={cents ? 'decimal' : 'numeric'} step={cents ? 0.01 : 1} required={min > 0} min={min} max={max} value={value || ''} onChange={(e) => onChange(Math.min(max, +e.target.value))} />
+      <input type="number" inputMode={cents ? 'decimal' : 'numeric'} step={cents ? 0.01 : 1} required={min > 0} min={min} max={max} value={value || ''} aria-describedby={describedBy} aria-invalid={invalid || undefined} onChange={(e) => onChange(Math.min(max, +e.target.value))} />
     </label>
   )
 }

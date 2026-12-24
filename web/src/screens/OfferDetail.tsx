@@ -1,7 +1,9 @@
 import type { Go } from '../App'
 import { Heart, Line, offerPlace, Page, Picture, sizeText, useMaterialName } from '../components/Basics'
 import { Uses } from '../components/Uses'
+import { Slab } from '../components/Slab'
 import { allOffers } from '../data/offers'
+import { slabOf } from '../data/slab'
 import { useLanguage } from '../i18n'
 import { toggle, useStore } from '../store'
 
@@ -12,6 +14,7 @@ export function OfferDetail({ id, go }: { id: string; go: Go }) {
   const offer = allOffers(posts).find((o) => o.id === id)
   if (!offer?.split || !offer.size) return <Page title={t('exploreTitle')} back={() => go('explore')}><p>{t('postGone')}</p></Page>
   const own = posts.some((p) => p.id === id)
+  const slab = slabOf(offer)
   const isHeld = held.includes(id)
   return (
     <Page title={name(offer.material)} back={() => go('explore')}>
@@ -35,6 +38,7 @@ export function OfferDetail({ id, go }: { id: string; go: Go }) {
           <small className="notice">{t('simulated')}</small>
         </div>
       </div>
+      {slab && <Slab slab={slab} />}
       <Uses offer={offer} go={go} />
     </Page>
   )

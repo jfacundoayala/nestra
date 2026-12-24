@@ -83,7 +83,7 @@ export function App() {
         </nav>
         <div className="actions">
           <button className="small" lang={english ? 'es' : 'en'} aria-label={t('otherLanguageLabel')} onClick={switchLanguage}>{t('otherLanguage')}</button>
-          <button className="small" onClick={() => go('project')}>{t('myProject')}</button>
+          <button className="small" aria-current={screen === 'project' ? 'page' : undefined} onClick={() => go('project')}>{t('myProject')}</button>
         </div>
       </header>
       <main key={screen}><Current screen={screen} go={go} /></main>

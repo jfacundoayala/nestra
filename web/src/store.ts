@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { savedSpots } from './data/shops'
+import { savedHistory, track, type Bought } from './purchase/history'
 import { network } from './stellar/network'
 
 /** Where Emily is in the purchase. With a deployment, the contract answers this. */
@@ -27,11 +28,11 @@ export interface Visit {
   links: Partial<Record<Step, string>>
 }
 type Change = Partial<Data>
-interface Data { step: Step; visit?: Visit; list: string[]; favourites: string[]; held: string[]; posts: Post[]; /** The spots taken in each simulated sheet. The person's own is the first. */ taken: Record<string, number[]>; draft?: { material: string; w: number; h: number } }
+interface Data { step: Step; visit?: Visit; list: string[]; favourites: string[]; held: string[]; posts: Post[]; /** The spots taken in each simulated sheet. The person's own is the first. */ taken: Record<string, number[]>; /** The purchases this browser saw happen, the newest first. */ history: Bought[]; draft?: { material: string; w: number; h: number } }
 
 /** An account without a purchase. */
 export const NOTHING = { id: undefined, paying: undefined, links: {} }
-const EMPTY: Data = { step: 'none', list: [], favourites: [], held: [], posts: [], taken: {} }
+const EMPTY: Data = { step: 'none', list: [], favourites: [], held: [], posts: [], taken: {}, history: [] }
 /** The simulation never touches the purchase on Stellar. */
 const KEY = network ? 'nestra-demo-1' : 'nestra-simulation'
 
@@ -39,7 +40,7 @@ const KEY = network ? 'nestra-demo-1' : 'nestra-simulation'
 function load(): Data | undefined {
   try {
     const was = JSON.parse(localStorage.getItem(KEY) ?? '{}')
-    const saved: Data = { ...EMPTY, ...was, taken: savedSpots(was?.taken) }
+    const saved: Data = { ...EMPTY, ...was, taken: savedSpots(was?.taken), history: savedHistory(was?.history) }
     // The demo was published again: its purchase is of no use, and the account still is.
     if (saved.visit && saved.visit.demo !== network?.demo) return { ...saved, step: 'none', visit: { ...saved.visit, demo: network?.demo ?? '', ...NOTHING } }
     return saved
@@ -69,7 +70,9 @@ export const latest = () => (kept && load()) || read()
 
 export function update(change: Change | ((now: Data) => Change)) {
   const now = latest()
-  write({ ...now, ...(typeof change === 'function' ? change(now) : change) })
+  const next = { ...now, ...(typeof change === 'function' ? change(now) : change) }
+  // Whatever screen moved a purchase, the history hears of it here.
+  write({ ...next, history: track(now, next) })
 }
 
 /** What happened in a purchase is only written in that one: another tab may have started over. */
@@ -79,6 +82,8 @@ export const inThat = (visit: Visit, change: (now: Visit) => Change) => ({ visit
 const noPurchase = ({ visit }: Data): Change => ({ step: 'none', visit: visit?.account && { ...visit, ...NOTHING } })
 export const buyAgain = () => update(noPurchase)
 /** Everything goes but the account. */
+/** Only the history goes. The purchase under way is not touched. */
+export const forget = () => update({ history: [] })
 export const restart = () => update((now) => ({ ...EMPTY, draft: undefined, ...noPurchase(now) }))
 
 if (typeof window !== 'undefined') {

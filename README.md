@@ -1,31 +1,42 @@
 <p align="center"><img src="docs/images/logo.png" width="104" alt="NESTRA"></p>
 <h1 align="center">NESTRA</h1>
-<p align="center"><b>Buy just what you need at a better price, without wasting material.</b></p>
+<p align="center"><b>Buy what you need. Better prices. Less waste.</b></p>
 <p align="center">
-  <a href="https://nestramarket.vercel.app"><img alt="Try the demo" src="https://img.shields.io/badge/Try_the_demo-B33A24?style=for-the-badge"></a>&nbsp;
-  <a href="https://nestramarket.vercel.app/video/nestra-demo-en.mp4"><img alt="Watch the video" src="https://img.shields.io/badge/Watch_the_video-3B211D?style=for-the-badge"></a>&nbsp;
-  <a href="docs/project.md"><img alt="Project overview" src="https://img.shields.io/badge/Project_overview-8A6A3F?style=for-the-badge"></a>
+  <a href="https://nestramarket.vercel.app"><img alt="Try the demo" src="https://img.shields.io/badge/Try_the_demo-193A86?style=for-the-badge"></a>&nbsp;
+  <a href="https://nestramarket.vercel.app/video/nestra-demo-en.mp4"><img alt="Watch the video" src="https://img.shields.io/badge/Watch_the_video-14473C?style=for-the-badge"></a>&nbsp;
+  <a href="docs/project.md"><img alt="Project overview" src="https://img.shields.io/badge/Project_overview-14473C?style=for-the-badge"></a>
 </p>
 <p align="center">
   <a href="https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml"><img alt="The contracts on Stellar are built from this code" src="https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-8A6A3F"></a>
-  <img alt="Stellar testnet" src="https://img.shields.io/badge/network-Stellar_testnet-3B211D">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-14473C"></a>
+  <a href="https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ"><img alt="The contract on Stellar testnet" src="https://img.shields.io/badge/contract-on_Stellar_testnet-193A86"></a>
 </p>
+
+**You need one piece. The shop sells the whole sheet.** NESTRA lets people who never met share that sheet. Each one pays only for their piece and **the person who takes the last spot can lower the price for everyone**.
+
+| | |
+|---|---|
+| **It is new** | Strangers share one sheet piece by piece and that sheet then counts as one unit of a bigger group order. So the last person to join can lower the price for people they never met. We read seven group-buying projects on Stellar and found none that does it. [What is new](#what-is-new) |
+| **It works today** | Make a real purchase on Stellar testnet in two minutes with no wallet and no install. A Soroban contract holds the test USDC and you can sign in with a passkey. [Try it](https://nestramarket.vercel.app) · [One we finished](docs/transactions.md#a-whole-purchase) |
+| **It is cheaper** | 18% to 41% less on three shared boards at prices that shops publish today. The buyers are examples and CI repeats the math. [The math](#does-sharing-a-sheet-really-save) |
+| **It earns on every order** | The contract takes 4% from the buyer and 4% from the seller. At published prices that is ARS 4,068 on one shared sheet of MDF and ARS 69,724 on one order of 10 sheets. No income yet because it runs on test money. [Business model](#business-model) |
+| **People already do it by hand** | Makers in Austin and Vancouver split sheets on forums. Students in our city pooled money to buy fabric. [The cases](docs/business-model.md#who-does-this-by-hand-today) |
+| **We cannot take your money** | A contract holds it until you confirm your pickup or the time to report a problem ends. It has no admin key and its code cannot be replaced. [Why Stellar](#why-stellar) |
 
 [![In the demo Emily deposits, the shared sheet fills up and the price drops for everyone](docs/video/nestra-demo.gif)](https://nestramarket.vercel.app/video/nestra-demo-en.mp4)
 
-> Emily needs a 460 × 304 mm piece of board. Cut on its own it costs 22.00 USDC. On NESTRA there is one open spot left on a sheet that Sarah and Mike share. She takes it, the sheet fills up and **the price drops for everyone in the group**. She pays 14.68 and the rest of her deposit goes back to her. The shop that sells the sheet and the workshop that cuts it get paid when she picks up her piece. She signs in with her fingerprint and never has to learn what a blockchain is.
+> Emily needs a 460 × 304 mm piece of board. Cut on its own it costs 22.00 USDC. On NESTRA there is one open spot left on a sheet that Sarah and Mike share. She takes it, the sheet fills up and **the price drops for everyone in the group**. She pays 14.68 and the rest of her deposit goes back to her. The shop that sells the sheet and the workshop that cuts it get paid when she picks up her piece. In the demo she signs in with her fingerprint and never needs a wallet.
 
-*These are example figures. The demo uses Circle's USDC on the Stellar test network. It is not real money. Real shop prices are [below](#does-sharing-a-sheet-really-save).*
+*Example figures with Circle's test USDC on Stellar's test network. Prices from real shops are [below](#does-sharing-a-sheet-really-save).*
 
 ## Test it in two minutes
 
-No wallet and no install. Every visitor gets their own group order with real transactions on the test network.
+No wallet and no install. Every visitor gets their own group order. Each step is a real transaction on Stellar testnet and the page shows its public link.
 
 | | Do this | You see |
 |---|---|---|
-| 1 | Open **[the last spot](https://nestramarket.vercel.app/#/last-spot)** and tap **Try it without an account** (a little further down on a phone) or **Use your fingerprint or face** | One open spot on a sheet three people share |
+| 1 | Open **[the last spot](https://nestramarket.vercel.app/#/last-spot)** and tap **Try it without an account**. On a phone it is a little further down. Or tap **Use your fingerprint or face** to sign in with a passkey | One open spot on a sheet three people share |
 | 2 | **Deposit 20.00** | The sheet fills up and the price per sheet drops from 43.68 to 40.56 for everyone |
 | 3 | **See my order**, **Close the group order**, **Get 5.32 USDC back** | You get back what you did not spend |
 | 4 | **Play the shop and say it’s ready** and then **I picked it up** | What the shop, the workshop and NESTRA received. Also a public link for each step and what the network charged |
@@ -35,11 +46,13 @@ No wallet and no install. Every visitor gets their own group order with real tra
 
 | | |
 |---|---|
-| **The contract** that holds the money | [`CDPDANCH…TM5RMQ`](https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ) on Stellar testnet |
-| **Is it this code?** | GitHub builds the contracts from this source and [compares them with the ones on Stellar](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml). [The hashes](docs/transactions.md#the-code-here-is-the-code-on-stellar) |
-| **Finished purchases** | [One that went well, refunds, complaints and two orders made by agents](docs/transactions.md) with a link for each transaction |
+| **One finished purchase** | [Deposit 20.00](https://stellar.expert/explorer/testnet/tx/b04f4d8a5e03266743b22586269ec4779c3607eb1aee66651fd279d32791f2ed) → [the group closes](https://stellar.expert/explorer/testnet/tx/ff8cf1d488b94062d847e31b523f622fbeed15de0fe009513201da5e899ae2c6) → [5.32 comes back](https://stellar.expert/explorer/testnet/tx/ba01e527bb55b03ec52b644023c1e15a7ca4b898d7c78a78f517a94ad08fe26c) → [the shop says ready](https://stellar.expert/explorer/testnet/tx/1210d8a9654f432db5bbc48e54ade7722c80db62541ad61094fd54efeb602820) → [one pickup pays the shop 5.99, the workshop 7.56 and NESTRA 1.13](https://stellar.expert/explorer/testnet/tx/2fc084665281401210f15703b0b29978649d3fc827a14edf90a038f061ceeffc). The five steps cost 0.035 XLM |
+| **Every other case** | [The shop does not deliver](docs/transactions.md#the-shop-does-not-deliver) · [the group does not fill up](docs/transactions.md#the-group-does-not-fill-up) · [a buyer complains](docs/transactions.md#a-buyer-complains-and-the-arbiter-decides) · [a refund without our site](docs/transactions.md#taking-money-back-without-our-site) · [two orders made by agents](docs/transactions.md#an-ai-agent-buys-with-x402) · [all of them](docs/transactions.md) |
+| **The contract** that holds the money | [`CDPDANCH…TM5RMQ`](https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ) on Stellar testnet. No admin key and no upgrade |
+| **Is it this code?** | GitHub builds the six contracts from this source and [compares them with the ones on Stellar](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml). [The hashes](docs/transactions.md#the-code-here-is-the-code-on-stellar) |
 | **What a word means** | [The glossary](docs/glossary.md) here and [on the page](https://nestramarket.vercel.app/#/glossary) |
-| **Every claim here** | [The test or the transaction that proves it](docs/claims.md) |
+| **Do the tests catch bugs?** | We broke 151 rules on purpose in the four contracts a purchase uses and the tests caught 149. Another check covers the other two. [Each one](docs/audits/broken-rules.md) |
+| **What the product does** | [The test or the transaction that proves each claim](docs/claims.md) |
 | **Video** under 3 minutes | [English](https://nestramarket.vercel.app/video/nestra-demo-en.mp4) · [Spanish](https://nestramarket.vercel.app/video/nestra-demo-es.mp4) |
 | **If the test network is down** | [The same demo as a simulation](https://nestramarket.vercel.app/?simulation#/last-spot). The page offers it automatically |
 
@@ -59,6 +72,8 @@ It happened to Lucía in her first year of Industrial Design. Her team built VÉ
 
 It happens elsewhere too. On a makers' forum in Austin someone is about to buy a sheet of acrylic, does not need all of it and [asks who wants the other half](https://yo.asmbly.org/t/14462). Another member says yes within the hour. In Vancouver a member used 60% of a sheet and [sold the other 40%](https://talk.vanhack.ca/t/acrylic-sheet-group-buy/11538) to a second one. It does not always work. [On another forum](https://community.glowforge.com/t/split-cost-of-gold-mirror-cast-acrylic-1-8/90736) nobody joined. [What these cases show and what they do not](docs/business-model.md#who-does-this-by-hand-today).
 
+It happens in Resistencia too. In 2025 first-year Industrial Design students at UNNE [pooled their money to buy denim](https://medios.unne.edu.ar/2025/09/19/con-insumos-locales-estudiantes-de-diseno-industrial-confeccionaron-sus-delantales-de-trabajo-y-suenan-con-una-cooperativa) for their work aprons and began to talk about a cooperative for materials. It was fabric and not board. In Buenos Aires [a lumberyard states it as a condition of sale](https://ventremaderas.com/producto/servicio-de-corte-hasta-20-piezas). It cuts what you ask for but the sheet is sold whole.
+
 | You save | How |
 |---|---|
 | **Money** | You pay only for your piece at the price of someone who buys a lot |
@@ -76,9 +91,8 @@ We compared prices published by Argentine shops on 23 December 2026. In each row
 | **The same piece when that sheet joins a group order of 10 sheets** | The same 4 people and 9 more sheets | ARS 36,278 | **ARS 27,016** | **26%** |
 | 128.5 × 90 cm of 5.5 mm MDF | 4 people with one piece each | ARS 22,423 | **ARS 13,221** | **41%** |
 | 136 × 90 cm of 18 mm MDF | 4 people with one piece each | ARS 33,292 | **ARS 27,462** | **18%** |
-| 59 × 59 cm of 3 mm acrylic | 6 people. Four take this size and save 35%. Two take 119 × 59 cm and save 5% | ARS 49,500 | **ARS 32,026** | **35%** to be confirmed |
 
-**For acrylic the cutting price is still to be confirmed.** Our cutting price comes from a shop called San Francisco. It charges more for delicate boards. At that rate the four small pieces save 27% and the two large ones cost 1% more, so we would not list that sheet. Two people who buy one 120 × 60 cm piece from the acrylic shop and cut it in half pay about the same as with us.
+**Acrylic is not in the table because its cutting price is still to be confirmed.** At the rate for ordinary board four people would save 35% on a 59 × 59 cm piece. At the rate the same shop charges for delicate boards they would save 27% and the two larger pieces would cost 1% more so we would not list that sheet. [The detail](docs/business-model.md#what-people-really-save).
 
 The prices are published. The people, the cutting plans and the group of 10 sheets are made up. These shops sell both pieces and whole sheets and that is why we can compare. A shop that already sells pieces would earn less with us, so we would start with [shops that sell only whole sheets](docs/business-model.md#why-would-a-shop-say-yes).
 
@@ -117,9 +131,11 @@ In this prototype the arbiter is our own team. Who pays for the material when a 
 
 ## What is new
 
-Putting orders from several customers on one panel is [well established for circuit boards](https://www.eurocircuits.com/blog/the-history-of-order-pooling/). In that case one company sets the price and handles the money. We bring the idea to sheets of wood and acrylic shared by people who do not know each other. A contract holds the money.
+**In NESTRA one unit of a group order can belong to several people.** Each one has a spot with its own size, its own share of the price and its own cutting cost.
 
-Group buying on Stellar already exists too. We read the public README of seven projects on 23 December 2026. Some group orders for whole units and some let several people buy equal shares of one item. We start from a different need because our buyer wants only a piece.
+The idea is proven in another industry. Circuit board makers [put orders from several customers on one panel](https://www.eurocircuits.com/blog/the-history-of-order-pooling/). There one company sets the price and handles the money. We bring it to sheets of wood and acrylic shared by people who do not know each other and a contract holds the money.
+
+Group buying on Stellar exists too. We read the public README of seven projects on 23 December 2026. Some group orders for whole units and some let several people buy equal shares of one item. None starts from a buyer who wants only a piece. That is all we read so we say we did not find it and not that it does not exist.
 
 | | What we found | What NESTRA does |
 |---|---|---|
@@ -128,7 +144,7 @@ Group buying on Stellar already exists too. We read the public README of seven p
 | **The money** | Usually a contract holds it. In one case buyers pay the organizer | A contract holds it until each person picks up their piece |
 | **The shared item** | It is an order of its own | **It counts as one unit of a bigger order** |
 
-The new part is the last row. Half a sheet cannot be bought, so the shared sheet joins the group order only when all of its spots are paid. **The person who takes the last spot lowers the price for people they never met** and one pickup pays the shop, the workshop and our fee. Sharing a sheet of melamine saves 19% [with published prices](#does-sharing-a-sheet-really-save). The saving rises to 26% when that sheet joins a group order of 10 sheets.
+The new part is the last row. Half a sheet cannot be bought, so the shared sheet joins the group order only when all of its spots are paid. **The person who takes the last spot lowers the price for people they never met** and one pickup pays the shop, the workshop and our fee. In our example with [published prices](#does-sharing-a-sheet-really-save) four people who share a full sheet of melamine pay 19% less. They pay 26% less when that sheet is one of 10 in a group order. Those 7 extra points exist only because the shared sheet counts as one unit.
 
 If you know another project that does this, please open an issue.
 
@@ -147,9 +163,9 @@ If you know another project that does this, please open an issue.
 
 | Stellar feature | What it does here |
 |---|---|
-| Soroban contract | Group, price steps, shared sheet, refunds and payments |
-| Smart account with fingerprint or face | It is the person's NESTRA account. In our test a whole purchase takes two touches, someone else's fingerprint cannot move the money and a new phone finds the account and its purchase |
-| USDC | What people pay with. We have no token of our own |
+| Soroban contracts in Rust | Group, price steps, shared sheet, refunds and payments. Six contracts and all of them are checked against this source |
+| Smart account with a passkey | An OpenZeppelin smart account opened with [Smart Account Kit](https://github.com/stellar/smart-account-kit) by fingerprint or face. It is the person's NESTRA account. In our test a whole purchase takes two touches, someone else's fingerprint cannot move the money and a new phone finds the account and its purchase |
+| Circle's USDC | What people pay with. We have no token of our own |
 | x402 and allowances | An AI agent takes a spot with its own money or within a limit its user signed. The money stays protected until the pickup |
 | Code that nobody can replace | No admin key and no upgrade. Not even NESTRA can change the rules while your money is inside |
 
@@ -161,15 +177,27 @@ If you know another project that does this, please open an issue.
 |---|---|---|---|
 | **1. Try it** | Industrial Design students at UNNE, the public university in Resistencia | **10 people** out of [364 students](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf). That fills two sheets of 4 and starts a third | The proof. We expect them to have the same problem Lucía had. Everyone in a class has the same deadline |
 | **2. Fill the sheets** | The whole Architecture, Industrial and Graphic Design school. Then technical schools, artists and makers | **One full sheet a week** in a school of [5,453 students](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf) | Many small orders that fill the sheets. Little money for each one |
-| **3. Keep it going** | Furniture workshops, sign shops and small businesses | **One order of 10 sheets.** There were 93 registered furniture companies in Chaco ([2020 data](http://biblioteca.cfi.org.ar/wp-content/uploads/sites/2/2025/01/informe-final-obra-oferta-y-demanda-de-habilidades-digitales-ex-2022-00136476-cfi-gesdc-1.pdf)) | They buy whole sheets and we expect them to buy all year. One order of 10 leaves as much as 17 shared sheets of MDF |
+| **3. Keep it going** | Furniture workshops, sign shops and small businesses | **One order of 10 sheets.** There were 93 registered furniture companies in Chaco ([2020 data](http://biblioteca.cfi.org.ar/wp-content/uploads/sites/2/2025/01/informe-final-obra-oferta-y-demanda-de-habilidades-digitales-ex-2022-00136476-cfi-gesdc-1.pdf)) | They buy whole sheets and we expect them to buy all year. One order of 10 sheets of melamine leaves about as much as 17 shared sheets of 5.5 mm MDF |
 
-We start small because we have no customers yet and most of the people who hear about it will not try it. The totals say how many people exist and not how many would buy. On the other side the shop sells a full sheet with the money already deposited and the workshop does all the cuts in one job.
+**Everyone in the deal gains something.** The buyer pays only for a piece. The shop sells a full sheet with the money already deposited. The workshop does all the cuts in one job.
+
+We have no customers yet so the first goal is small and easy to measure. Ten students fill two sheets and start a third. The totals above say how many people exist and not how many would buy.
 
 It is not for someone who needs the piece today or who can get a whole sheet cut for free and share it with friends. [What each group is worth and how we would find out if it works](docs/business-model.md#who-it-is-for-and-what-each-group-brings).
 
 ## Business model
 
-The fee is 4% from the buyer and 4% from the seller. It is charged only when an order is paid. Buyers always see one final price. NESTRA earns the same share on any material it helps people buy together. That is about ARS 8,000 of every ARS 100,000 of material at the shop's price, before taxes. At the published prices above it is ARS 4,068 on a sheet of 5.5 mm MDF, 19,110 on a sheet of acrylic and 69,724 on an order of 10 sheets of melamine. The [business model](docs/business-model.md) explains why a shop would say yes, who brings the buyers, what it costs to run and where it does **not** work.
+**NESTRA takes 4% from the buyer and 4% from the seller and only when an order is paid.** Buyers always see one final price. The share is the same for any material. That is about ARS 8,000 of every ARS 100,000 of material at the shop's price before taxes.
+
+| One purchase at published prices | NESTRA's fee |
+|---|---:|
+| One sheet of 5.5 mm MDF shared by 4 people | ARS 4,068 |
+| One sheet of melamine shared by 4 people | ARS 9,087 |
+| One order of 10 sheets of melamine | ARS 69,724 |
+
+These are sums and not sales. **The shared sheet brings the people and the big orders bring the income.**
+
+**Why a shop would say yes.** A shop that sells only whole sheets turns away the person who needs one piece. With NESTRA it sells a full sheet it was not selling and the money is already deposited. No shop has confirmed this yet and it is the first thing a pilot has to find out. The [business model](docs/business-model.md) explains who brings the buyers, what it costs to run and where it does **not** work.
 
 ## Shops with open sheets
 
@@ -189,7 +217,7 @@ The published site uses the 25 ideas we wrote. If the server has an API key, an 
 
 ## An extra: buy with your own AI agent
 
-What NESTRA does is save material, money and time. An agent is one more way of saving time because it watches for the last spot so that you do not have to. We have no agent of our own. NESTRA works with the one you already use. There are [two ways](docs/agents.md) to do it.
+**NESTRA works fully without any AI.** This is an extra for people who already use an agent. It watches for the last spot so that you do not have to. We have no agent of our own and NESTRA works with the one you already use. There are [two ways](docs/agents.md) to do it.
 
 | | You give it a limit | It has its own money |
 |---|---|---|
@@ -258,11 +286,11 @@ Wait about a minute after the first command until the network answers. On Window
 
 </details>
 
-**Inspire with AI is optional.** It uses Google's Gemini and needs an API key that is kept only on the server. Set it as `GEMINI_API_KEY` in the environment or in `web/.env.local`, which git ignores. Without it Inspire shows the ideas we wrote. A key without billing is enough. Concept pictures cost money, so they are off unless the server has `INSPIRE_PICTURES=on`.
-
-See [Publishing](docs/publishing.md) to publish your own copy.
+**Inspire needs no key.** It shows the 25 ideas we wrote. For ideas made by AI set `GEMINI_API_KEY` in the environment or in `web/.env.local`, which git ignores. [Publishing](docs/publishing.md) has the other settings and how to publish your own copy.
 
 ## Tests
+
+101 contract tests and 237 web tests pass. On every push [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) also starts a Stellar network of its own, deploys the contracts and runs the whole demo in a browser with real transactions. It repeats the simulated demo in Safari's engine. With only Node 24 you can run `cd web && npm ci && npm test`.
 
 ```sh
 sh contracts/build.sh                             # Rust 1.99.1, wasm32v1-none and Stellar CLI 30.0.1
@@ -270,9 +298,9 @@ sh contracts/build.sh                             # Rust 1.99.1, wasm32v1-none a
 (cd contracts/demo && cargo test --locked)        # 8 pass
 (cd contracts/gate && cargo test --locked)        # 9 pass
 (cd contracts/permit && cargo test --locked)      # 16 pass
-(cd web && npm test)                              # 204 pass
+(cd web && npm test)                              # 237 pass
 (cd web && npx playwright install chromium)       # the first time
-(cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 26 pass, the simulated demo in a browser
+(cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 51 pass, the simulated demo in a browser
 ```
 
 We also test the published site by making real purchases on testnet. **19 of 19 pass** (24 December 2026). GitHub runs these tests [every Monday and when we publish](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml).
@@ -290,7 +318,7 @@ cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx pla
 | Someone else's fingerprint cannot move your money and what you sign is what you tapped | Tests `A16` and `W3` in [`web/e2e/chain.spec.ts`](web/e2e/chain.spec.ts). They also try a Stellar RPC server that lies |
 | Two tabs, a lost answer or a network that is down does not confuse the page | Tests `W8` and `W9` in [`web/e2e/chain.spec.ts`](web/e2e/chain.spec.ts) |
 
-[All the claims and the proof of each one](docs/claims.md). We also broke 151 rules on purpose in the four contracts a purchase uses. We broke them one at a time. The tests caught 149. The other two rules are already covered by another check. [Each change and the test that caught it](docs/audits/broken-rules.md). [Our reviews](docs/audits/README.md) say what we found wrong, how we fixed it and what we decided to leave.
+[All the claims and the proof of each one](docs/claims.md). We also broke 151 rules on purpose and one at a time in the four contracts a purchase uses. The tests caught 149 and another check covers the other two. [Each change and the test that caught it](docs/audits/broken-rules.md). [Our reviews](docs/audits/README.md) say what we found wrong, how we fixed it and what we decided to leave.
 
 ## What is real and what is not
 
