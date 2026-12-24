@@ -51,14 +51,15 @@ Accounts that cannot receive have their own tests: `a_workshop_that_cannot_recei
 
 These were our own reviews, done with AI agents that did not see each other's conclusions. **They do not replace an audit.**
 
-They found two serious problems, both fixed:
+They found three serious problems, all fixed:
 
 - **A workshop could lock a purchase forever** by opening and withdrawing sheets without end, until the stored purchase was too large to close. Now a purchase accepts 12 shared sheets in total.
 - **The compiled file of the mailbox was an old, deliberately broken version**, left over from a test. The source was right and the file was not. Now the contracts are always compiled again, `deploy.sh` publishes only after the tests of the demo, the gate and the permit pass with those same files, and GitHub [compares them with the ones on Stellar](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml).
+- **An agent with a limit could open its own shop, buy from itself and keep the whole limit.** Now the person signs the shop too, and the contract refuses any other.
 
 | To see | Read |
 |---|---|
-| The 45 problems we found and how each was fixed, and the seven small ones we decided to leave | [What we found](audits/reviews.md) |
+| The 56 problems we found and how each was fixed, and the seven small ones we decided to leave | [What we found](audits/reviews.md) |
 | Each threat, what stops it and what is still open | [What someone could try](audits/threat-model.md) |
 | The rules of the contracts, broken on purpose one at a time | [Rules broken on purpose](audits/broken-rules.md) |
 | What Clippy and Scout say | [Static analysis](audits/static-analysis.md) |

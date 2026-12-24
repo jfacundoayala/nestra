@@ -29,7 +29,7 @@ Everything the README says, and where to see that it is true. Names in `code` ar
 | Every idea in Inspire fits its material | [`web/src/data/ideas.test.ts`](../web/src/data/ideas.test.ts), [`web/server/inspire.test.ts`](../web/server/inspire.test.ts) |
 | Every material in the market shows what can be made with it | Tests `I8` in [`web/src/data/ideas.test.ts`](../web/src/data/ideas.test.ts) and `A21` in [`web/e2e/emily.spec.ts`](../web/e2e/emily.spec.ts) |
 | Inspire says no to what is not safe or cannot be made with that material | [`web/src/data/wish.test.ts`](../web/src/data/wish.test.ts), and test `A20` in [`web/e2e/emily.spec.ts`](../web/e2e/emily.spec.ts) |
-| Two tabs of the same browser show the same purchase, and none erases what the other did | Test `W8` in [`web/e2e/emily.spec.ts`](../web/e2e/emily.spec.ts) |
+| Two tabs of the same browser show the same purchase, and none erases what the other did | Tests `W8` in [`web/e2e/emily.spec.ts`](../web/e2e/emily.spec.ts) and [`web/src/store.test.ts`](../web/src/store.test.ts) |
 | A browser that keeps nothing can still do the whole visit | Test `W8` in [`web/e2e/emily.spec.ts`](../web/e2e/emily.spec.ts) |
 | If the network does not answer, the page says so and offers a simulation that asks it nothing | Test `W9` in [`web/e2e/chain.spec.ts`](../web/e2e/chain.spec.ts) |
 | Everything the page lists saves the buyer at least 4%, fee included | [`web/src/data/savings.test.ts`](../web/src/data/savings.test.ts) and [`scripts/prices.py`](../scripts/prices.py) |

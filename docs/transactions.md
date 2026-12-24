@@ -1,6 +1,6 @@
 # Transactions
 
-Real operations on the Stellar **test network**, made on the published site on 23 December 2026. The money is Circle's test USDC. Four of them are the ones in the [video](https://nestramarket.vercel.app/video/nestra-demo-en.mp4): the whole purchase, the shop that does not deliver, and the two agents.
+Real operations on the Stellar **test network**, made on the published site on 23 December 2026, except where we say that they came from the command line. The money is Circle's test USDC. Four of them are the ones in the [video](https://nestramarket.vercel.app/video/nestra-demo-en.mp4): the whole purchase, the shop that does not deliver, and the two agents.
 
 Stellar's test network is reset from time to time. If a link stops working, that is why. Making a new purchase on [nestramarket.vercel.app](https://nestramarket.vercel.app) gives you your own five links, under **Check it on Stellar**.
 
@@ -61,11 +61,11 @@ Two purchases with the same complaint and opposite decisions. The buyer's steps 
 
 ## Nobody answers a complaint
 
-The arbiter could also say nothing. The contract gives them a time to answer, and after it the buyer takes the money back. In the demo that takes about a month, so we published another purchase with ten minutes, all from the command line. In it a buyer asks for one whole unit and deposits up to 4.00.
+The arbiter could also say nothing. The contract gives them a time to answer, and after it the buyer takes the money back. In the demo that takes about a month, so we published another purchase where the whole wait is ten minutes, all from the command line. In it a buyer asks for one whole unit and deposits up to 4.00.
 
 | Step | Operation |
 |---|---|
-| 1. A purchase is published with ten minutes to complain and ten to answer | [`4770e293…`](https://stellar.expert/explorer/testnet/tx/4770e293912431ee22f28627433ea66da01c53d5191232eb9eb02968c6af6488) |
+| 1. A purchase is published. The contract gives five minutes to complain and five to answer | [`4770e293…`](https://stellar.expert/explorer/testnet/tx/4770e293912431ee22f28627433ea66da01c53d5191232eb9eb02968c6af6488) |
 | 2. The buyer pays in 4.00 | [`07bdf541…`](https://stellar.expert/explorer/testnet/tx/07bdf5412f699ddf18a41c22da9e790cf293c6526e6bcd608546f4319953d4f7) |
 | 3. The purchase closes. The unit costs 3.12 | [`c46fa289…`](https://stellar.expert/explorer/testnet/tx/c46fa289b4653a056ebaca4bc510e9e13b08f7e6732aeb0656fed1135d21eac0) |
 | 4. The shop says the order is ready | [`37aa2904…`](https://stellar.expert/explorer/testnet/tx/37aa290430c381c2a9ece9ec1f14459a8e97637ca721f24a19450cd4c324b104) |
@@ -78,7 +78,7 @@ It protects the buyer when the arbiter fails, and it has a cost: someone who com
 
 ## Taking money back without our site
 
-If our site disappears, the money does not. The refund in step 6 above was requested with Stellar's own command line, from an account that is not the buyer's, and **the 14.68 went to the buyer all the same**. The contract does not let whoever asks choose where the money goes.
+If our site disappears, the money does not. The refund [`e88ea9b0…`](https://stellar.expert/explorer/testnet/tx/e88ea9b001db316e81c5ce841ea77acffb8df1c89d99c94cb9b2eac01b489b79), the last step of [A buyer complains and the arbiter decides](#a-buyer-complains-and-the-arbiter-decides), was requested with Stellar's own command line, from an account that is not the buyer's, and **the 14.68 went to the buyer all the same**. The contract does not let whoever asks choose where the money goes.
 
 ```sh
 stellar contract invoke --network testnet --source <any account with test XLM> \

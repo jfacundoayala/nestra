@@ -79,6 +79,24 @@ The reviews also found rules that were right but had no test. That is where the 
 | 44 | Closing the fingerprint window looked like a failure of the network | Small | It says that it was cancelled and that nothing moved | `A16`, in `chain.spec.ts` |
 | 45 | Nothing checked the savings that the page and these documents publish | Small | GitHub repeats the sums on every change | `B1`, in `savings.test.ts`, and `scripts/prices.py` |
 
+## Three more reviewers
+
+`web`, 23 December 2026. One read the code, another the documents and the third used the site for the first time, on a phone. A fourth checked what they said. They also found 10 mistakes in these documents, all corrected. One of them was serious: the page about [static analysis](static-analysis.md) left out the 10 alerts of `permit`.
+
+| # | What was wrong | Level | Now | Test |
+|---|---|---|---|---|
+| 46 | **Make it fail** said that the network was slow when it was working well | Medium | It waits for as long as a whole purchase takes | `W5`, in `chain.spec.ts` |
+| 47 | With two tabs open, one could replace the purchase where the other had just paid | Medium | The one that is already there stays | `W8`, in `store.test.ts` |
+| 48 | On a new phone, only the 200 newest purchases were searched, and the demo makes those in a few hours | Medium | It looks through all of them, 200 at a time | `W7`, in `find.test.ts` |
+| 49 | **Start another purchase** also erased the favourites, the saved cuts and the offcuts | Medium | It only starts another purchase | `A1`, in `emily.spec.ts` |
+| 50 | After changing the language, the Back button could leave the page where it was | Medium | It goes back | `W6`, in `emily.spec.ts` |
+| 51 | The pieces of a shared sheet add up to more than a whole sheet, and nothing said why | Medium | The page says that the pieces include the cutting | `A1`, in `emily.spec.ts` |
+| 52 | An agent that had already paid could read "nothing was charged" if it asked too many times | Small | It says that the link still works and is not paid twice | `somebody who asks without end is told to wait, and the others are not` |
+| 53 | Starting over in one tab in the middle of a payment left the other with a purchase that could not go on | Small | What happens in a purchase is written only in that one | `W8`, in `store.test.ts` |
+| 54 | Cancelling the fingerprint when setting a limit looked like a failure of the network, and a warning followed the person to other screens | Small | It says that it was cancelled, and only where it happened | `A16`, in `chain.spec.ts`, and `A19`, in `agent.spec.ts` |
+| 55 | **Link copied** stayed on the page after changing the plan | Small | It goes away when the plan changes | `W10`, in `emily.spec.ts` |
+| 56 | On a phone, a button and a line of help were too narrow, and a sentence said "1 reams" | Small | They fit, and the sentence works with any number | None: seen on the page |
+
 ## What we decided to leave
 
 None of these lets anyone take somebody else's money.

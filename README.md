@@ -71,6 +71,8 @@ We compared prices published by Argentine shops on 23 December 2026. In each row
 | MDF 5.5 mm, 100 × 90 cm | 6 people, pieces of different sizes. They save 6% to 32%, and this is the largest | ARS 17,450 | **ARS 11,827** | **32%** |
 | MDF 18 mm, 180 × 90 cm | 3 people, one piece each | ARS 44,062 | **ARS 35,164** | **20%** |
 
+**For acrylic, the price of the cutting is still to be confirmed.** At the dearer rate the same shop has for delicate boards, the four small pieces save 27% and the two large ones cost 1% more, so we would not list that sheet.
+
 It does not always pay off. For small pieces of cheap board, cutting costs more than what you save, and a sheet that is not nearly full saves much less. That is why we list a purchase only if every buyer saves at least 4%, fee included. [Every price, its source and what would change the result](docs/business-model.md#what-people-really-save).
 
 ## How it works
@@ -243,12 +245,12 @@ sh contracts/build.sh                             # Rust, wasm32v1-none and Stel
 (cd contracts/demo && cargo test --locked)        # 8 pass
 (cd contracts/gate && cargo test --locked)        # 9 pass
 (cd contracts/permit && cargo test --locked)      # 16 pass
-(cd web && npm test)                              # 200 pass
+(cd web && npm test)                              # 202 pass
 (cd web && npx playwright install chromium)       # the first time
 (cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 22 pass, the simulated demo in a browser
 ```
 
-And against the published site, making real purchases on testnet: **15 of 15 pass** (23 December 2026). GitHub repeats them [once a week](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml).
+And against the published site, making real purchases on testnet: **15 of 15 pass** (23 December 2026). GitHub runs them [every Monday, and when we publish](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml).
 
 ```sh
 cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx playwright test chain agent
@@ -279,7 +281,7 @@ cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx pla
 
 - **Not audited.** No real money until an external audit.
 - The web page checks that the parts fit on the sheet. The workshop approves the plan by signing it. The contract can check a plan (`check_layout`) but does not demand it to open a purchase.
-- The fingerprint account opens on another device only if the phone copies its passkeys there, as Google and Apple do. There is no second key yet: lose every copy and you lose the account. The purchase it is in is found only while the network keeps its history, about a week.
+- The fingerprint account opens on another device only if the phone copies its passkeys there, as Google and Apple do. There is no second key yet: lose every copy and you lose the account. Opening it there needs Stellar's public history to be up.
 - We have tested the fingerprint with a simulated one, not yet on a real phone, and we have not confirmed that a published audit covers the exact version of the account we use.
 - If a shop says the goods are ready and they are not, a buyer who does not report it in time loses.
 - A complaint waits for the arbiter, who has no screen yet. In the demo nobody answers, and the deadline is about a month away, so the way out is to tap **It is solved**. We tried [both decisions](docs/transactions.md#a-buyer-complains-and-the-arbiter-decides) and [an arbiter who never answers](docs/transactions.md#nobody-answers-a-complaint) in other purchases, from the command line.

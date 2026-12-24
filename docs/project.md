@@ -132,7 +132,7 @@ We have not found another Stellar project that joins the two things: a shared it
 
 | We know | How |
 |---|---|
-| Sharing a sheet saved 5% to 35% in the cases we calculated, with the sheet at least 90% full | Prices published by Argentine shops, read on 23 December 2026 |
+| Sharing a sheet saved 5% to 35% in the cases we calculated, with the sheet at least 90% full. For acrylic, the price of the cutting is still to be confirmed | Prices published by Argentine shops, read on 23 December 2026 |
 | It does not pay off for small pieces of cheap board, nor for large ones if the sheet is a quarter empty | The same calculation |
 | Some people already share sheets by hand | [Two public threads](business-model.md#who-does-this-by-hand-today), in Austin and Vancouver |
 | The whole purchase works on Stellar testnet | [Transactions](transactions.md) and the tests |

@@ -48,7 +48,7 @@ You can also open **Inspire** and choose a material, or type one you need or hav
 |---|---|
 | Tap **See ideas** | Three things you could make, each one finished, with its cutting plan. Every part fits |
 | Open **How to make it** | The steps and the tools for that material |
-| Tap a purpose, such as **To sell** | Its ideas come first |
+| Tap a purpose, such as **Business** | Its ideas come first |
 | Write *a box*, or *algo para mi escritorio* | It understands the question in both languages |
 | Write *a plate for food* or *a shelf for books* | It says no, says why, and offers what that piece is good for |
 

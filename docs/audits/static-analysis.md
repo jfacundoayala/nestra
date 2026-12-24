@@ -4,7 +4,7 @@ Two programs that read the source looking for common mistakes. They do not know 
 
 ## Clippy
 
-The official Rust checker, version 0.1.99, on the five contracts with every warning treated as an error. It runs [on each change](../../.github/workflows/ci.yml).
+The official Rust checker, version 0.1.99, on the six contracts with every warning treated as an error. It runs [on each change](../../.github/workflows/ci.yml).
 
 **Result: 0 alerts.** The first time there were 9: 6 in `nestra`, 2 in `demo` and 1 in `gate`. We corrected the source without changing the compiled file, so the contracts on Stellar are still the same. Three rules are switched off, and this is why:
 
@@ -22,14 +22,15 @@ CoinFabrik's checker for Stellar contracts, version 0.3.19. It runs by hand in [
 | `nestra` | 30 | 14 | 15 |
 | `demo` | 2 | 2 | 0 |
 | `gate` | 0 | 1 | 0 |
+| `permit` | 3 | 4 | 3 |
 | `mailbox` | 0 | 3 | 1 |
 | `person` | 0 | 2 | 0 |
 
-**We read the 70 and changed none of the code.** "Critical" is how serious that kind of mistake is, not proof that it is there.
+**We read the 80 and changed none of the code.** "Critical" is how serious that kind of mistake is, not proof that it is there.
 
-### Sums that could overflow: 32, critical
+### Sums that could overflow: 34, critical
 
-Scout marks each sum, subtraction or multiplication written with the ordinary sign. In these contracts a sum that overflows **stops the operation and undoes it**, because all five are compiled with `overflow-checks = true`. It never leaves a wrong amount.
+Scout marks each sum, subtraction or multiplication written with the ordinary sign. In these contracts a sum that overflows **stops the operation and undoes it**, because all six are compiled with `overflow-checks = true`. It never leaves a wrong amount.
 
 The numbers cannot get that far either:
 
@@ -37,6 +38,16 @@ The numbers cannot get that far either:
 - The one multiplication with an amount chosen by the buyer, the deposit in `join`, uses `checked_mul` and answers `BadOrder`.
 - Units never add up to more than the stock, and dates have a maximum number of days.
 - In the cutting plan, the sizes are 32-bit numbers added as 64-bit ones.
+- In `permit`, both are `until - now`, and the lines before refuse a date that has already passed.
+
+### Moving money that belongs to someone else: 1, critical
+
+It is the `transfer_from` in `buy`, in `permit`, and moving that money is what the contract is for. What keeps it safe:
+
+- The owner signed the limit, the date, the agent and the shop. USDC's own contract keeps that limit too.
+- The agent signs each purchase, and nobody else can.
+- The money can only go to the mailbox of an order **of that owner**. The agent does not choose who it belongs to or where the change goes.
+- If the spot is not theirs at the end, the whole operation is undone.
 
 ### Loops with no limit: 6, medium
 
@@ -44,9 +55,9 @@ The loops go over the orders and the shared sheets of a purchase, and both have 
 
 This kind of alert deserves attention. Our own review found that a workshop could open and withdraw sheets without end, and that is why `MAX_SHARED` exists.
 
-### `unwrap`: 9, medium
+### `unwrap`: 10, medium
 
-Seven read what the constructor always saves, so it cannot be missing. The other two, in `nestra`:
+Eight read what the constructor always saves, so it cannot be missing. The other two, in `nestra`:
 
 - `owner` reads who took a place, and is only called for an order that is being paid, which always has a buyer.
 - `pay` reads the workshop, and only when there is something to pay it. A shared sheet cannot be opened without a workshop.
@@ -56,13 +67,19 @@ Seven read what the constructor always saves, so it cannot be missing. The other
 - `create`, `open_shared` and `check_layout` receive lists of a fixed type and check each element before using it.
 - `act`, in `person`, passes the list on without looking. Only the demo contract that created that person can call it.
 
-### Changes without a notice: 16, suggestions
+### Changes without a notice: 19, suggestions
 
-The 15 of `nestra` do publish an event: `Created`, `Joined`, `Closed`, `Ready`, `Paid`, `Returned` and the rest. Scout does not see it. In the mailbox, the event is the transfer itself.
+The 15 of `nestra` do publish an event: `Created`, `Joined`, `Closed`, `Ready`, `Paid`, `Returned` and the rest. So do the 3 of `permit`: `Allowed`, `Stopped` and `Bought`. Scout does not see it. In the mailbox, the event is the transfer itself.
 
 ### List changed without permission: 2, medium
 
 One is a list in memory that is not saved. The other is in the constructor of the demo, which runs only once.
+
+### Three more in `permit`, medium
+
+- **A list that grows in storage.** It is what an agent bought for a person, and it keeps the last 20.
+- **A value read from a map that might not be there.** It is the shop of a purchase. The map comes from our own contract, which always has it, and without it the purchase would stop and nothing would move.
+- **A duration extended with two equal numbers.** It is on purpose: the permission has to last exactly until the date the person signed.
 
 ## Repeat it
 

@@ -64,7 +64,7 @@ The money is only in the contract. Our server and our page can fail or lie, and 
 
 | Threat | | What stops it | Test | What is left |
 |---|---|---|---|---|
-| Another finger uses the account | S | OpenZeppelin's smart account and its fingerprint verifier | `A16`, in `chain.spec.ts` | Tested with a simulated fingerprint. Clearing the browser loses the account |
+| Another finger uses the account | S | OpenZeppelin's smart account and its fingerprint verifier | `A16`, in `chain.spec.ts` | Tested with a simulated fingerprint. Losing every copy of the passkey loses the account |
 | A Stellar node that lies asks for another signature | T | The page compares it before the fingerprint and stops | `W3`, in `guard.test.ts` and `chain.spec.ts` | If the page itself is changed, nothing else compares |
 | Our page inside someone else's, to steal a tap | T E | The server forbids it (`frame-ancestors 'none'`) | None: seen in the published site | Nothing we know of |
 | A script that gets into the page sends data or a signature to someone else | I E | The page runs only its own files and talks only to this site and to Stellar (`default-src` and `connect-src`) | None: seen in the published site | A library that we use and that turns bad would still be one of our files. Versions are fixed |

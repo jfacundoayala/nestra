@@ -96,7 +96,7 @@ x402 clients usually stop at 1 dollar per payment. The deposit is 20 test USDC, 
 | `400` | Something in the order is wrong. Nothing was charged |
 | `409` | The spot was taken while you paid. The money went back |
 | `410` | The spot is gone. Nothing was charged |
-| `429` | Too many requests from the same address. Nothing was charged. Wait a minute |
+| `429` | Too many requests. This one charged nothing. If you had already paid, open the same link in a minute: you will not pay twice |
 | `503` | Stellar did not answer, so nothing can be said about the payment yet. Open the same link again |
 
 Any other method than `GET` gets `405`. An agent that runs inside a web page can pay too: the door answers the question browsers ask first.
