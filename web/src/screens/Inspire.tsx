@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Go } from '../App'
 import { Choice, MaterialField, NumberField, Page, sizeText, useMaterialName } from '../components/Basics'
 import { Ideas } from '../components/Ideas'
-import { allOffers, pageOf, pieceOf } from '../data/offers'
+import { allOffers, hasIdeas, pageOf, pieceOf } from '../data/offers'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { useStore } from '../store'
@@ -16,7 +16,7 @@ export function Inspire({ from, go }: { from?: string; go: Go }) {
   const { posts, update } = useStore()
   const name = useMaterialName()
   const [entry, setEntry] = useState<Entry>('published')
-  const published = allOffers(posts)
+  const published = allOffers(posts).filter(hasIdeas)
   const [chosen, setChosen] = useState(from)
   const [material, setMaterial] = useState('mdf')
   const [size, setSize] = useState({ w: 300, h: 200 })

@@ -44,7 +44,7 @@ test('A12: no screen is wider than a 360 px phone, in both languages', async ({ 
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
   for (const language of ['es', 'en']) {
-    for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'project', 'post', 'what-if', 'agent', 'glossary', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three']) {
+    for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'project', 'post', 'what-if', 'agent', 'glossary', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'sheet/paint-four']) {
       await page.evaluate((to) => { location.hash = `/${to}` }, screen)
       await expect(page.locator('main h1')).toBeVisible()
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
@@ -58,7 +58,7 @@ test('A12: no screen is wider than a 360 px phone, in both languages', async ({ 
 test('A12: with the letters at twice the size, everything still fits', async ({ page }) => {
   await page.goto('/')
   await page.addStyleTag({ content: 'html { font-size: 200% }' })
-  for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'project', 'post', 'what-if', 'agent', 'glossary', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three']) {
+  for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'project', 'post', 'what-if', 'agent', 'glossary', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'sheet/paint-four']) {
     await page.evaluate((to) => { location.hash = `/${to}` }, screen)
     await expect(page.locator('main h1')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), screen).toBeLessThanOrEqual(0)
@@ -150,7 +150,7 @@ test('A20: Inspire shows the thing finished, answers what the person asks and sa
 
 test('A22: in the made-up shops, people wait on open sheets, and taking a spot fills them', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByTestId('shop')).toHaveCount(6)
+  await expect(page.getByTestId('shop')).toHaveCount(7)
   await page.getByRole('button', { name: 'Ver todo' }).click()
   await expect(page.getByText('Comercios, personas y precios inventados para esta demo.')).toBeVisible()
   await page.getByRole('button', { name: /^Taller Norte/ }).click()
@@ -172,6 +172,12 @@ test('A22: in the made-up shops, people wait on open sheets, and taking a spot f
   await page.goto('/#/explore')
   await page.getByRole('searchbox').fill('mármol')
   await expect(page.getByTestId('row')).toHaveCount(2)
+  // Paint is shared by the litre, and there is nothing to cut out of it.
+  await page.goto('/#/sheet/paint-four')
+  await expect(page.getByText('5 litros en su envase')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Más ideas con Inspire' })).toHaveCount(0)
+  await page.goto('/#/inspire/paint-four')
+  await expect(page.getByText(/ya no está/)).toBeVisible()
   await page.goto('/#/shop/nobody')
   await expect(page.getByText('Ese comercio no está en la demo.')).toBeVisible()
 })
@@ -280,9 +286,9 @@ test('W1: the home compares a loose piece with a shared sheet and leads to the o
   await page.goto('/')
   const savings = page.getByTestId('savings')
   // The shared sheet, and what it gains by joining a larger order.
-  for (const text of ['$ 48.015', '$ 37.926', '$ 34.569', '28 % menos']) await expect(savings).toContainText(text)
+  for (const text of ['entre 4', '$ 36.278', '$ 29.534', '$ 27.016', '26 % menos']) await expect(savings).toContainText(text)
   await savings.getByRole('button', { name: 'MDF 18 mm' }).click()
-  await expect(savings).toContainText('20 % menos')
+  await expect(savings).toContainText('18 % menos')
   await savings.getByRole('button', { name: 'Tomar este lugar' }).click()
   await expect(page.getByTestId('units')).toHaveText('4')
 })
@@ -416,7 +422,8 @@ test('the foot of the page leads to the video and the code', async ({ page }) =>
   }
 })
 
-test('W10: a cut plan travels in its link', async ({ page, context }) => {
+test('W10: a cut plan travels in its link', async ({ page, context, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari does not let a test read the clipboard')
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/#/cut')
   await page.getByLabel('Material').selectOption('acrylic')
@@ -516,6 +523,7 @@ test('a price can have cents, and one out of range breaks nothing', async ({ pag
 test('the search finds the words in any order, with or without accents', async ({ page }) => {
   await page.goto('/#/explore')
   const search = page.getByRole('searchbox')
+  await expect(page.locator('.gallery > *').first()).toBeVisible()
   const all = await page.locator('.gallery > *').count()
   for (const [words, found] of [['acrilico', true], ['  ', true], ['acrílico transparente', true], ['transparente acrilico', true], ['acrilico eucalipto', false]] as const) {
     await search.fill(words)

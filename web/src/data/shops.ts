@@ -2,7 +2,7 @@ import { GAP, type Placed, type Size } from '../layout/pack'
 import { money, type Money } from '../purchase/money'
 import { seatDeal, type Seat } from '../purchase/prices'
 
-/** Made-up shops, people and prices, always shown with that notice. Only the sheet of the last spot uses Stellar. */
+/** Made-up shops, people and prices, always shown with that notice. Only the sheet of the last spot uses Stellar. The ones for 4 people go first: fewer spots fill up sooner. */
 export interface Shop { id: string; name: string; sells: [string, string] }
 export const SHOPS: Shop[] = [
   { id: 'taller-norte', name: 'Taller Norte', sells: ['Maderas y corte', 'Wood and cutting'] },
@@ -11,6 +11,7 @@ export const SHOPS: Shop[] = [
   { id: 'la-veta', name: 'La Veta', sells: ['Mármol', 'Marble'] },
   { id: 'luz-clara', name: 'Luz Clara', sells: ['Acrílicos', 'Acrylic'] },
   { id: 'papel-y-punto', name: 'Papel y Punto', sells: ['Cartón para maquetas', 'Cardboard for models'] },
+  { id: 'medio-balde', name: 'Medio Balde', sells: ['Pinturas', 'Paint'] },
 ]
 
 type Part = Omit<Placed, 'piece'>
@@ -27,6 +28,8 @@ export interface Row {
   /** What each person's cutting costs. A box of tiles has none. */
   cut: Money
   box?: true
+  /** A bucket of paint: the litres each person takes, in a pot of their own. `cut` is that pot. */
+  litres?: number
   spots: Spot[]
 }
 
@@ -39,6 +42,10 @@ const BOARD: Size = { w: 1200, h: 800 }
 const SLAB: Size = { w: 1200, h: 600 }
 const ACRYLIC: Size = { w: 1000, h: 600 }
 const CARD: Size = { w: 1000, h: 700 }
+/** A bucket, drawn as four equal parts. */
+const BUCKET: Size = { w: 1200, h: 500 }
+/** Sold by the litre and never cut, so it is not one of the materials to post or to plan. */
+export const PAINT = 'paint'
 /** Twelve tiles of 300 × 300 mm. */
 const TILES: Size = { w: 1250, h: 940 }
 
@@ -46,6 +53,7 @@ const TILES: Size = { w: 1250, h: 940 }
 const shared = (people: string[], parts: Part[][]): Spot[] => parts.map((one, i) => ({ who: people[i] || undefined, parts: one }))
 const halves = (sheet: Size) => [0, 1].map((x) => [cells(sheet, 2, 1)(x, 0)])
 const thirds = (sheet: Size) => [0, 1, 2].map((x) => [cells(sheet, 3, 1)(x, 0)])
+const columns = (sheet: Size) => [0, 1, 2, 3].map((x) => [cells(sheet, 4, 1)(x, 0)])
 const quarters = (sheet: Size) => [0, 1, 2, 3].map((n) => [cells(sheet, 2, 2)(n % 2, n >> 1)])
 const bigAndTwo = (sheet: Size) => [[cells(sheet, 2, 2)(0, 0, 1, 2)], [cells(sheet, 2, 2)(1, 0)], [cells(sheet, 2, 2)(1, 1)]]
 /** Whole columns of three tiles each. */
@@ -61,11 +69,12 @@ export const ROWS: Row[] = [
   { id: 'mdf-two', shop: 'dos-tablas', material: 'mdf', sheet: BOARD, price: money('42'), cut: money('4'), spots: shared(['Zoe'], halves(BOARD)) },
   { id: 'tiles-four', shop: 'cuatro-esquinas', material: 'ceramic', sheet: TILES, price: money('36'), cut: money('0'), box: true, spots: shared(['Adam', 'Ella', 'Jack'], tiles(1, 1, 1, 1)) },
   { id: 'tiles-three', shop: 'cuatro-esquinas', material: 'ceramic', sheet: TILES, price: money('36'), cut: money('0'), box: true, spots: shared(['Nora'], tiles(2, 1, 1)) },
-  { id: 'marble-two', shop: 'la-veta', material: 'marble', sheet: SLAB, price: money('160'), cut: money('12'), spots: shared(['Sam'], halves(SLAB)) },
   { id: 'marble-four', shop: 'la-veta', material: 'marble', sheet: SLAB, price: money('160'), cut: money('12'), spots: shared(['Ivy', 'Leo', 'Ruth'], quarters(SLAB)) },
-  { id: 'acrylic-two', shop: 'luz-clara', material: 'acrylic', sheet: ACRYLIC, price: money('54'), cut: money('4'), spots: shared(['Max'], halves(ACRYLIC)) },
+  { id: 'marble-two', shop: 'la-veta', material: 'marble', sheet: SLAB, price: money('160'), cut: money('12'), spots: shared(['Sam'], halves(SLAB)) },
   { id: 'acrylic-four', shop: 'luz-clara', material: 'acrylic', sheet: ACRYLIC, price: money('54'), cut: money('4'), spots: shared(['Alice', 'Tom'], quarters(ACRYLIC)) },
+  { id: 'acrylic-two', shop: 'luz-clara', material: 'acrylic', sheet: ACRYLIC, price: money('54'), cut: money('4'), spots: shared(['Max'], halves(ACRYLIC)) },
   { id: 'card-four', shop: 'papel-y-punto', material: 'greyboard', sheet: CARD, price: money('9'), cut: money('0.5'), spots: shared(['Kate', 'Finn', 'Dora'], quarters(CARD)) },
+  { id: 'paint-four', shop: 'medio-balde', material: PAINT, sheet: BUCKET, price: money('150'), cut: money('2'), litres: 5, spots: shared(['Hugo', 'Mia'], columns(BUCKET)) },
 ]
 
 /** Who comes in the simulation, after you. */
@@ -92,12 +101,12 @@ const area = (sizes: Size[]) => sizes.reduce((sum, { w, h }) => sum + w * h, 0)
 const seatsOf = (row: Row): Seat[] => row.spots.map(({ who, parts }) => ({ who: who ?? '', weight: BigInt(area(parts)), work: row.cut }))
 /** What one spot costs, with its cutting and the service fee. The same sums as the contract. */
 export const costOf = (row: Row, spot: number): Money => seatDeal(seatsOf(row), spot, row.price).cost
-/** The whole sheet and the same cutting, straight from the shop. */
-export const aloneOf = (row: Row): Money => row.price + row.cut
+/** The whole sheet and the same cutting, straight from the shop. A whole bucket needs no pot. */
+export const aloneOf = (row: Row): Money => (row.litres ? row.price : row.price + row.cut)
 /** How much less it is, in whole percent. */
 export const lessOf = (row: Row, spot: number) => Math.floor(100 - (Number(costOf(row, spot)) / Number(aloneOf(row))) * 100)
 /** The part of the sheet that goes home with somebody. The tiles of a box are all used. */
-export const usedOf = (row: Row) => (row.box ? 100 : Math.floor((area(row.spots.flatMap(({ parts }) => parts)) / area([row.sheet])) * 100))
+export const usedOf = (row: Row) => (row.box || row.litres ? 100 : Math.floor((area(row.spots.flatMap(({ parts }) => parts)) / area([row.sheet])) * 100))
 export const placedOf = (row: Row): Placed[] => row.spots.flatMap(({ parts }, piece) => parts.map((part) => ({ ...part, piece })))
 /** Every piece of a spot measures the same. */
 export const pieceIn = ({ spots }: Row, spot: number) => {

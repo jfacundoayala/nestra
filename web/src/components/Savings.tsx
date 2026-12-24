@@ -20,7 +20,7 @@ export function Savings({ go }: { go: Go }) {
         ))}
       </div>
       <div aria-live="polite">
-        <div className="bar"><span>{t('savingsAlone', { piece: chosen.piece })}</span><b>{pesos(chosen.alone)}</b><i /></div>
+        <div className="bar"><span>{t('savingsAlone', { piece: english ? chosen.piece.replace(',', '.') : chosen.piece })}</span><b>{pesos(chosen.alone)}</b><i /></div>
         <div className="bar with"><span>{t('savingsWith', { people: chosen.people })}</span><b>{pesos(chosen.nestra)}</b><i style={wide(chosen.nestra)} /></div>
         {chosen.grouped && <div className="bar with"><span>{t('savingsGrouped')}</span><b>{pesos(chosen.grouped)}</b><i style={wide(chosen.grouped)} /></div>}
         <p className="big">{t('savingsLess', { percent: Math.round((1 - best / chosen.alone) * 100) })}</p>

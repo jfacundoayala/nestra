@@ -1,5 +1,6 @@
 import { pack, type Piece, type Placed, type Size } from '../layout/pack'
 import { MATERIALS, PAPER } from './offers'
+import { PAINT } from './shops'
 
 type Both = [string, string]
 export const PURPOSES = ['study', 'gift', 'home', 'sell', 'play'] as const
@@ -232,13 +233,17 @@ export const USES: Record<string, { good: Both; care: Both; first: string[] }> =
     good: ['Para bases, posavasos y números de casa.', 'For display bases, coasters and house numbers.'], first: ['show-base', 'stone-coasters', 'house-number', 'plant-base'],
     care: ['Es pesado y muy firme. El limón y el vinagre lo manchan.', 'It is heavy and very strong. Lemon and vinegar stain it.'],
   },
+  [PAINT]: {
+    good: ['Para pintar muebles, maquetas y paredes.', 'For painting furniture, scale models and walls.'], first: [],
+    care: ['Cada persona se lleva su parte en un envase cerrado. Guárdala lejos del sol.', 'Each person takes their part in a closed pot. Keep it out of the sun.'],
+  },
   [PAPER]: {
     good: ['Para imprimir y para cuadernos, sobres y plantillas.', 'For printing and for notebooks, envelopes and templates.'], first: ['notebook', 'envelopes', 'templates', 'pennants'],
     care: ['Guárdalas en un lugar seco. La humedad ondula las hojas.', 'Keep the paper somewhere dry. Moisture makes it curl.'],
   },
 }
 const thickness = (material: string) => MATERIALS.find((m) => m.id === material)?.mm ?? 3
-export const suits = (idea: Pick<Written, 'only'>, material: string) => (idea.only ? idea.only.includes(material) : material !== PAPER && !STONE.includes(material))
+export const suits = (idea: Pick<Written, 'only'>, material: string) => (idea.only ? idea.only.includes(material) : material !== PAPER && material !== PAINT && !STONE.includes(material))
 /** The materials that are worked in the same way, and so share their ideas. */
 const alikeTo = (material: string) => (material === PAPER ? SHEETS : STONE.includes(material) ? STONE : [...THIN, 'eucalyptus'])
 export const suitsAlike = (idea: Pick<Written, 'only'>, material: string) => alikeTo(material).some((one) => suits(idea, one))
@@ -301,6 +306,7 @@ export const list = (names: string[], and: string) => names.join(', ').replace(/
 /** What it is for. In a small piece, only what they see: nothing is promised that does not fit. */
 export function goodFor(material: string, shown: Proposal[]): Both {
   const { good, first } = USES[material]!
+  if (!first.length) return good
   if (first.slice(0, 3).every((slug, i) => shown[i]?.idea.slug === slug)) return good
   if (!shown.length) return ['Es muy angosta para nuestras ideas.', 'It is too narrow for our ideas.']
   const [es, en] = ([0, 1] as const).map((n) => shown.map(({ idea }) => idea.title[n].toLowerCase()))

@@ -1,8 +1,11 @@
-import { defineConfig } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test'
 
 const port = process.env.PORT ?? '4180'
 
 // The smallest phone we support. Locally it uses the Edge already installed.
+// BROWSER=webkit runs the same journeys in Safari's engine, as an iPhone would.
+const safari = process.env.BROWSER === 'webkit'
+const { userAgent, hasTouch, isMobile, deviceScaleFactor } = devices['iPhone 13']
 export default defineConfig({
   testDir: 'e2e',
   // Each step is a real transaction and takes a while, more so on the public network.
@@ -12,7 +15,8 @@ export default defineConfig({
     baseURL: process.env.SITE ?? `http://localhost:${port}`,
     locale: 'es-AR',
     viewport: { width: 360, height: 740 },
-    channel: process.env.CI ? undefined : 'msedge',
+    channel: process.env.CI || safari ? undefined : 'msedge',
+    ...(safari && { browserName: 'webkit' as const, userAgent, hasTouch, isMobile, deviceScaleFactor }),
   },
   // SITE=https://… tests a site that is already running, such as the published one.
   webServer: process.env.SITE ? undefined : {

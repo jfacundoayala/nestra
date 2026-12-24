@@ -1,7 +1,7 @@
 import type { Post } from '../store'
 import type { TextKey } from '../i18n/texts'
 import { afterFee, money, withFee, type Money } from '../purchase/money'
-import { mineOf, pieceIn, ROWS, type Row } from './shops'
+import { mineOf, PAINT, pieceIn, ROWS, type Row } from './shops'
 
 export const MATERIALS = [
   { id: 'mdf', mm: 3, name: ['MDF · 3 mm', 'MDF · 3 mm'] },
@@ -52,7 +52,7 @@ const EXAMPLES: Offer[] = [
   { id: 'acrylic', kind: 'offcut', look: 'acrylic', material: 'acrylic', size: { w: 320, h: 210 }, tag: 'surplus', place: 'clear', split: sale(money('6')) },
 ]
 
-const fromRow = (row: Row): Offer => ({ id: row.id, kind: 'row', look: 'sheet', material: row.material, size: pieceIn(row, mineOf(row)).size, tag: row.box ? 'openBox' : 'openSheet', shop: row.shop, row })
+const fromRow = (row: Row): Offer => ({ id: row.id, kind: 'row', look: 'sheet', material: row.material, size: row.litres ? undefined : pieceIn(row, mineOf(row)).size, tag: row.litres ? 'openBucket' : row.box ? 'openBox' : 'openSheet', shop: row.shop, row })
 
 const fromPost = (post: Post): Offer => ({
   id: post.id, kind: 'offcut', look: 'wood', material: post.material, size: { w: post.w, h: post.h },
@@ -60,6 +60,8 @@ const fromPost = (post: Post): Offer => ({
   split: post.sale ? sale(money(post.price)) : HAND_OVER,
 })
 
+/** Paint is not cut into things, so Inspire has no ideas for it. */
+export const hasIdeas = ({ material }: Offer) => material !== PAINT
 export const allOffers = (posts: Post[]): Offer[] => [...EXAMPLES, ...ROWS.map(fromRow), ...posts.map(fromPost)]
 
 /** The piece somebody would work with. */

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { fits } from '../layout/pack'
 import { allOffers, MATERIALS } from './offers'
-import { aloneOf, costOf, lessOf, mineOf, openSpots, peopleOf, pieceIn, placedOf, ROWS, savedSpots, SHOPS, usedOf } from './shops'
+import { aloneOf, costOf, lessOf, mineOf, openSpots, PAINT, peopleOf, pieceIn, placedOf, ROWS, savedSpots, SHOPS, usedOf } from './shops'
 
 test('A22: every part is inside its sheet, with room for the saw, and none is on another', () => {
   for (const row of ROWS) expect(fits(placedOf(row), row.sheet), row.id).toBe(true)
@@ -28,10 +28,12 @@ test('A22: whoever takes the open spot pays less than for the whole sheet, and w
 test('every shop has open sheets, of 2, 3 or 4 people, with somebody waiting and a material we know', () => {
   for (const shop of SHOPS) expect(allOffers([]).some((offer) => offer.shop === shop.id), shop.id).toBe(true)
   for (const row of ROWS) {
-    expect(SHOPS.some(({ id }) => id === row.shop) && MATERIALS.some(({ id }) => id === row.material), row.id).toBe(true)
+    expect(SHOPS.some(({ id }) => id === row.shop) && (row.material === PAINT || MATERIALS.some(({ id }) => id === row.material)), row.id).toBe(true)
     expect([2, 3, 4]).toContain(row.spots.length)
     expect(openSpots(row).length, row.id).toBeGreaterThan(0)
     expect(openSpots(row).length, row.id).toBeLessThan(row.spots.length)
+    // The first sheet a shop shows is one for 4 people, if it has one.
+    if (row.spots.length === 4) expect(ROWS.find((one) => one.shop === row.shop)!.spots.length, row.shop).toBe(4)
     // The open spots of one sheet measure the same, so it does not matter which one is yours.
     expect(new Set(openSpots(row).map((spot) => JSON.stringify(pieceIn(row, spot)))).size, row.id).toBe(1)
   }

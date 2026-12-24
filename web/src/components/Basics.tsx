@@ -71,7 +71,7 @@ export const Picture = ({ look, tag }: { look: Look; tag: string }) => (
 export function useMaterialName() {
   const { t, english } = useLanguage()
   return (id: string) =>
-    id === 'reams' ? t('reams') : (MATERIALS.find((m) => m.id === id)?.name[english ? 1 : 0] ?? id)
+    id === 'reams' ? t('reams') : id === 'paint' ? t('paint') : (MATERIALS.find((m) => m.id === id)?.name[english ? 1 : 0] ?? id)
 }
 
 export const sizeText = ({ w, h }: { w: number; h: number }) => `${w} × ${h} mm`

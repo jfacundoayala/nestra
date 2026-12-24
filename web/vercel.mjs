@@ -50,5 +50,8 @@ await writeFile(path('config.json'), JSON.stringify({
     { src: '/assets/(.*)', headers: { 'cache-control': 'public, max-age=31536000, immutable' }, continue: true },
     ...Object.entries(FUNCTIONS).map(([name, [src]]) => ({ src, dest: `/api/${name}` })),
     { handle: 'filesystem' },
+    // An address of the API that does not exist answers like the API does.
+    { src: '/api/(.*)', dest: '/not-found.json', status: 404 },
   ],
 }, null, 2))
+await writeFile(path('static/not-found.json'), JSON.stringify({ error: 'not found' }))

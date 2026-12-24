@@ -35,7 +35,7 @@ export function Queue({ row }: { row: Row }) {
       <span className="people" role="img" aria-label={t('peopleIn', { n: people.length - open, all: people.length })}>
         {people.map(({ who, you }, i) => <i key={i} className={you ? 'you' : who ? `color-${i % 3}` : 'open'}>{you ? '★' : (who?.[0] ?? '+')}</i>)}
       </span>
-      <b>{open === 0 ? t('rowFull') : open === 1 ? t('missingOne') : t('missingMany', { n: open })}</b>
+      <b>{open === 0 ? t(row.litres ? 'bucketFull' : 'rowFull') : open === 1 ? t('missingOne') : t('missingMany', { n: open })}</b>
     </div>
   )
 }
@@ -45,6 +45,7 @@ export function usePiece() {
   const { t } = useLanguage()
   return (row: Row, spot: number) => {
     const { size, count } = pieceIn(row, spot)
+    if (row.litres) return t('litresOf', { n: row.litres })
     return count > 1 ? t('tilesOf', { n: count, size: sizeText(size) }) : sizeText(size)
   }
 }
@@ -58,11 +59,11 @@ export function RowCard({ offer, row, go }: { offer: Offer; row: Row; go: Go }) 
   return (
     <div className="card" data-testid="row">
       <button onClick={() => go(pageOf(offer))}>
-        <div className="picture row"><RowPlan row={row} tall={130} /><span className="tag">{t(openSpots(row, taken[row.id]).length ? offer.tag : 'rowFull')}</span></div>
+        <div className="picture row"><RowPlan row={row} tall={130} /><span className="tag">{t(openSpots(row, taken[row.id]).length ? offer.tag : row.litres ? 'bucketFull' : 'rowFull')}</span></div>
         <div className="details">
           <b className="name">{name}</b>
           <Queue row={row} />
-          <span>{t('pieceForYou')} · {piece(row, mine)}</span>
+          <span>{t(row.litres ? 'potForYou' : 'pieceForYou')} · {piece(row, mine)}</span>
           <small>{SHOPS.find(({ id }) => id === row.shop)!.name}</small>
           <Makes offer={offer} />
           <small className="notice">{t('simulated')}</small>
