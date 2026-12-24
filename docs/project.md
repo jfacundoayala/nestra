@@ -114,7 +114,7 @@ The question is who holds the money of people who do not know each other, while 
 - **USDC**, so every amount stays in dollars while the group fills up.
 - **Low network fees**, so the payment for a 14-dollar piece can be split among three recipients.
 - **Accounts opened with a fingerprint or face**, so nobody installs a wallet or writes down secret words.
-- **Allowances and x402**, so an AI agent can take a spot, within a limit its user signed or with its own money.
+- **Allowances and x402**, so an AI agent can take a spot, within a limit its user signed or with its own money. x402 is here so the agent can join a real group buy when the buyer is not watching their phone. It is not a generic paid-API paywall. The human buyer still confirms pickup with their passkey.
 - **Public transactions**, so every payment and refund can be checked.
 
 More in [Architecture](architecture.md).
@@ -125,7 +125,7 @@ Group buying on Stellar already exists. In the public designs we read, people gr
 
 In NESTRA **one unit can belong to several people**. Each spot has its own owner, its own share of the price and its own cutting cost, and the unit joins the larger group only when all of them have paid. The last person to arrive lowers the price for people they never met.
 
-As an extra, an AI agent can take the spot. An x402 payment normally reaches the seller right away. Here the money stays protected until a person picks up the goods. And a person can give their agent a limit with one touch, for one shop and until a set date, without ever handing over the money.
+As an extra, an AI agent can take the spot. A group-buy spot can fill while the buyer is not watching their phone, and the last person to join lowers the price for everyone. x402 lets that buyer's agent join a real group buy on their behalf and pay in USDC. It is not a generic paid-API paywall. An x402 payment normally reaches the seller right away. Here the money stays protected until a person picks up the goods. A person can also give their agent a limit with one touch, for one shop and until a set date, without ever handing over the money. If that limit is signed, Stellar enforces the hard spending cap. Either way, the human buyer remains the only one who can confirm pickup with their passkey and release funds to the shop.
 
 We have not found another Stellar project that combines these two things: a shared item, with parts of different sizes, that counts as one unit of a larger order whose price is still falling. If you know one, please open an issue.
 

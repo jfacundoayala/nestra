@@ -18,5 +18,5 @@
 | Know who pays, how much and why | [Business model](business-model.md) |
 | Know what could go wrong with the money | [Security](security.md) |
 | See what we found wrong, and how we looked for it | [Reviews](audits/README.md) |
-| See the next 30 days and what comes after | [Roadmap](roadmap.md) |
+| See what comes next | [Roadmap](roadmap.md) |
 | Publish my own copy | [Publishing](publishing.md) |

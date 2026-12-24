@@ -194,7 +194,9 @@ A payment app could work if everybody trusted that company with the money and th
 
 ## Shops, Inspire, and agents
 
-[Shops with open sheets](shops.md) are a simulation, except the last spot at Taller Norte. [Inspire](inspire.md) suggests only ideas whose parts fit. **NESTRA works fully without any AI.** An agent is an extra: [two ways to buy](agents.md), with x402 or with a signed limit. Either way a contract holds the money until the pickup and only the person can confirm it.
+[Shops with open sheets](shops.md) are a simulation, except the last spot at Taller Norte. [Inspire](inspire.md) suggests only ideas whose parts fit.
+
+**Why x402 is here.** NESTRA works fully without any AI. An agent is an extra for a buyer who already uses one. A group-buy spot can fill while that buyer is not watching their phone, and the last person to join lowers the price for everyone. x402 lets the buyer's AI agent join a real group buy on their behalf and pay in USDC. It is not a generic paid-API paywall. There are [two ways to buy](agents.md): the agent pays with its own USDC through x402, or the person signs a spending limit and the agent never holds the money. If that limit is signed, Stellar enforces the hard cap. Either way a contract holds the money until the pickup, and the human buyer remains the only one who can confirm pickup with their passkey and release funds to the shop.
 
 ## What is real and what is not
 

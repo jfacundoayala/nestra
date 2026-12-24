@@ -2,22 +2,6 @@
 
 Each stage starts only if the one before it worked. The limits we already know are in the [technical overview](technical-overview.md#known-limits).
 
-## Next 30 Days
-
-This is the first measurable window after the hackathon. Nothing here uses real money on Stellar. Purchases in a shop, if any, would be paid in pesos outside the contract, with each step recorded on testnet, as in stage 1 below.
-
-| Goal | Success criterion | How we will know |
-|---|---|---|
-| Talk to students | 10 Industrial Design students at UNNE try the last-spot demo or a supervised testnet purchase | A list of 10 names or student numbers, with the date of each try. We have 0 today |
-| Talk to shops | 3 local shops in Resistencia that sell whole sheets hear the offer and answer whether they would accept 4% and payment at pickup | Written notes from 3 conversations. No shop has confirmed this yet |
-| First real purchase | 1 purchase of real material for a real student piece, paid in pesos outside the contract, with the testnet steps recorded | One cutting plan, one pickup, and the testnet transaction links |
-| Keep the demo honest | The published site still completes a purchase, and a failed order still refunds | One successful visit and one **Make it fail** refund, with public links |
-| Do not skip the audit | No real USDC and no mainnet | The site still says testnet only |
-
-**We stop or change course if** we cannot find 10 students, if none of the 3 shops will even discuss pickup payment, or if the first real purchase cannot be cut as planned.
-
-The later stages stay the same. Stage 1 still asks for three purchases with one shop and 15 people from outside the team before we go on.
-
 ## Finish what is open
 
 | What | What is missing |

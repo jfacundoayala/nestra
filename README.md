@@ -113,6 +113,8 @@ Buyers do not know each other, so nobody should hold the others' money. The cont
 | Smart account with a passkey | OpenZeppelin account opened with [Smart Account Kit](https://github.com/stellar/smart-account-kit) by fingerprint or face |
 | Circle's USDC | What people pay with. We have no token of our own |
 | x402 and allowances | An agent can take a spot with its own money or within a signed limit |
+
+**Why x402 is here.** A group-buy spot can fill while the buyer is not watching their phone, and the last person to join lowers the price for everyone. x402 lets that buyer's AI agent join a real group buy on their behalf and pay in USDC. It is not a generic paid-API paywall. If the buyer signed a spending limit, Stellar enforces that hard cap. Either way, the human buyer remains the only one who can confirm pickup with their passkey and release funds to the shop. NESTRA still works fully without any AI. [Agents](docs/agents.md).
 | Code nobody can replace | No admin key and no upgrade |
 
 ## Who it is for
@@ -135,7 +137,7 @@ NESTRA takes 4% from the buyer and 4% from the seller, only when an order is pai
 | Architecture | [Architecture](docs/architecture.md) |
 | Tests and how to run them | [Testing](docs/testing.md) |
 | Five minutes as a judge, including a failed order | [Judge's guide](docs/test-guide.md) |
-| Next 30 days and later stages | [Roadmap](docs/roadmap.md) |
+| What comes next | [Roadmap](docs/roadmap.md) |
 
 ## How to run it
 
