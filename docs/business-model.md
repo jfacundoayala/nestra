@@ -161,8 +161,8 @@ The estimate takes 21% VAT and 5.61% turnover tax out of the fee. An accountant 
 
 | Who | Charges | For |
 |---|---:|---|
-| [Holdfy](https://holdfyai.com.br/) | 4.5%, or R$ 197 a month + 2.5% | Protected payments in Brazil |
-| [SorobanPool](https://github.com/SorobanPool/sorobanpool-contracts) | 1.5% from the supplier | Group buying of whole units |
+| A service for protected payments in Brazil | 4.5%, or R$ 197 a month + 2.5% | Holding the money until delivery |
+| A group-buying project on Stellar | 1.5% from the supplier | Grouping orders for whole units |
 | **NESTRA** | **4% + 4%** | Finding the people, planning the sheet, protecting the payment and organizing the pickup |
 
 ## The weak points

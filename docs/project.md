@@ -120,7 +120,7 @@ More in [Architecture](architecture.md).
 
 ## 9. What is new
 
-Group buying on Stellar exists. [SorobanPool](https://github.com/SorobanPool/sorobanpool-contracts) pools orders for whole units, and the price falls as the quantity grows. In [Kajora Pools](https://github.com/gsmart2k/kajora-pools) several people buy equal shares of one item, at a fixed price. [SplitOrbit](https://github.com/3371403449/splitorbit) unlocks group discounts, with each buyer paying the organizer directly. The [README](../README.md#what-is-new) compares them in a table, and names four more.
+Group buying on Stellar already exists. In the projects we found, people group orders for whole units, or buy equal shares of one item. The [README](../README.md#what-is-new) shows what we found and what NESTRA does.
 
 In NESTRA **one unit can belong to several people**. Each spot has its own owner, its own share of the price and its own cutting cost, and the unit joins the larger group only when all of them have paid. The last person to arrive lowers the price for people they never met.
 

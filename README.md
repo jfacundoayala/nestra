@@ -115,19 +115,16 @@ In this prototype the arbiter is our own team. Who pays for the material when a 
 
 Putting orders from several customers on one panel is [well established for circuit boards](https://www.eurocircuits.com/blog/the-history-of-order-pooling/). There, one company sets the price and handles the money. We bring the idea to sheets of wood and acrylic, among people who do not know each other, and a contract holds the money.
 
-Group buying on Stellar already exists too. This is what we found in the README of each project on 23 December 2026:
+Group buying on Stellar already exists too. We read the public README of seven projects on 23 December 2026. Some group orders for whole units, and some let several people buy equal shares of one item. We start from another need: a person who wants only a piece.
 
-| | Holds the money until delivery | The price drops for everyone as the group grows | Several people own parts of one item | That item counts as one unit of a bigger order |
-|---|---|---|---|---|
-| [SorobanPool](https://github.com/SorobanPool/sorobanpool-contracts) | Yes | Yes | No, whole units | No |
-| [Kajora Pools](https://github.com/gsmart2k/kajora-pools) | Yes | No, each share has a fixed price | Yes, in equal shares | No |
-| [SplitOrbit](https://github.com/3371403449/splitorbit) | No, buyers pay the organizer | Yes | The total price is split in equal parts | No |
-| A group chat | One person holds it | If the organizer passes it on | By hand | By hand |
-| **NESTRA** | Yes | Yes | Yes, **each part with its own size, share of the price and cutting cost** | **Yes** |
+| | What we found | What NESTRA does |
+|---|---|---|
+| **What each person buys** | Whole units, or an equal share of one item | Whole units, or a part of a sheet **with its own size, share of the price and cutting cost** |
+| **The price** | Fixed in most of them. In some, it drops as the group grows | It drops for everyone as the group grows |
+| **The money** | Usually a contract holds it. In one case, buyers pay the organizer | A contract holds it until each person picks up their piece |
+| **The shared item** | It is an order of its own | **It counts as one unit of a bigger order** |
 
-The new part is the last column. Half a sheet cannot be bought, so the shared sheet joins the group order only when all of its spots are paid. **The person who takes the last spot lowers the price for people they never met,** and one pickup pays the shop, the workshop and our fee. [With published prices](#does-sharing-a-sheet-really-save), sharing a sheet of melamine saves 21%, and when that sheet joins a group order of 10 sheets, the saving rises to 28%.
-
-We also read [Stellar Bazaar](https://github.com/Stellar-Bazaar/stellar-bazaar-core), [Kontena](https://github.com/Idolomart/Kontena), [PasabuySafe](https://github.com/Vallywi/PasabuySafe) and [Colectiva](https://github.com/EdwinSotto123/colectiva-stellar). They group whole units or slots at a fixed price. None of their READMEs describes one unit shared in parts of different sizes.
+The new part is the last row. Half a sheet cannot be bought, so the shared sheet joins the group order only when all of its spots are paid. **The person who takes the last spot lowers the price for people they never met,** and one pickup pays the shop, the workshop and our fee. [With published prices](#does-sharing-a-sheet-really-save), sharing a sheet of melamine saves 21%, and when that sheet joins a group order of 10 sheets, the saving rises to 28%.
 
 If you know another project that does this, please open an issue.
 
