@@ -15,7 +15,6 @@ export function Post({ go }: { go: Go }) {
   const [price, setPrice] = useState(10)
   const [place, setPlace] = useState('')
   const split = selling ? sale(money(price.toFixed(2))) : HAND_OVER
-  const ready = size.w > 0 && size.h > 0 && place.trim() && (!selling || price > 0)
   const publish = () => {
     const id = `own-${Date.now()}`
     update({ draft: undefined, posts: [...posts, { id, material, ...size, sale: selling, price: price.toFixed(2), place: place.trim() }] })
@@ -23,24 +22,26 @@ export function Post({ go }: { go: Go }) {
   }
   return (
     <Page title={t('offerOffcut')} back={() => go('explore')}>
-      <form className="panel" onSubmit={(e) => { e.preventDefault(); if (ready) publish() }}>
+      <form className="panel" onSubmit={(e) => { e.preventDefault(); publish() }}>
         <MaterialField value={material} onChange={setMaterial} />
         <div className="line">
           <NumberField label={`${t('width')} (mm)`} value={size.w} onChange={(w) => setSize({ ...size, w })} />
           <NumberField label={`${t('height')} (mm)`} value={size.h} onChange={(h) => setSize({ ...size, h })} />
         </div>
-        <select aria-label={t('handOver')} value={selling ? 'sell' : 'give'} onChange={(e) => setSelling(e.target.value === 'sell')}>
-          <option value="give">{t('handOver')}</option>
-          <option value="sell">{t('sell')}</option>
-        </select>
+        <label>{t('howOffer')}
+          <select value={selling ? 'sell' : 'give'} onChange={(e) => setSelling(e.target.value === 'sell')}>
+            <option value="give">{t('handOver')}</option>
+            <option value="sell">{t('sell')}</option>
+          </select>
+        </label>
         {selling && <NumberField cents label={t('basePrice')} value={price} min={0.01} onChange={setPrice} />}
         <label>{t('areaAndState')}
-          <input maxLength={48} required value={place} placeholder={t('unused')} onChange={(e) => setPlace(e.target.value)} />
+          <input maxLength={48} required pattern=".*\S.*" value={place} placeholder={t('unused')} onChange={(e) => setPlace(e.target.value)} />
         </label>
         <Line label={t('buyerPays')}>{amount(split.pays)}</Line>
         <Line label={t('youReceive')}>{amount(split.owner)}</Line>
         <Line label="NESTRA">{amount(split.pays - split.owner)}</Line>
-        <button className="cta" disabled={!ready}>{t('postHere')}</button>
+        <button className="cta">{t('postHere')}</button>
         <small className="notice">{t('simulated')}</small>
       </form>
     </Page>

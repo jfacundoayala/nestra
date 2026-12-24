@@ -7,7 +7,8 @@ if (!network) throw new Error('There is no deployment for this network')
 export const net = network
 // Only the local network, inside this computer, works without encryption.
 if (net.rpc.startsWith('http://localhost')) Config.setAllowHttp(true)
-const server = new rpc.Server(net.rpc)
+/** Nobody waits longer than this for one answer. */
+const server = new rpc.Server(net.rpc, { timeout: 15_000 })
 
 export const u32 = (value: number) => nativeToScVal(value, { type: 'u32' })
 export const i128 = (value: bigint) => nativeToScVal(value, { type: 'i128' })
@@ -57,6 +58,13 @@ export class Unsure extends Error {
   constructor(readonly hash: string, options?: ErrorOptions) { super(hash, options) }
 }
 export const happened = async (hash: string) => (await server.getTransaction(hash)).status === rpc.Api.GetTransactionStatus.SUCCESS
+
+/** What the network charged for one transaction, in stroops of XLM. It only remembers the last few days. */
+export async function chargedFor(hash: string): Promise<bigint> {
+  const result = await server.getTransaction(hash)
+  if (result.status === rpc.Api.GetTransactionStatus.NOT_FOUND) throw new Error(`the network no longer keeps ${hash}`)
+  return result.resultXdr.feeCharged
+}
 
 /** An answer that gets lost is not a lost transaction: it is sent and asked for again, until the network cannot take it any more. */
 async function submit(signer: Keypair, transaction: Transaction, what: string) {

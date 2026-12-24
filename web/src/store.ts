@@ -27,7 +27,8 @@ type Change = Partial<Data>
 interface Data { step: Step; visit?: Visit; list: string[]; favourites: string[]; held: string[]; posts: Post[]; draft?: { material: string; w: number; h: number } }
 
 const EMPTY: Data = { step: 'none', list: [], favourites: [], held: [], posts: [] }
-const KEY = 'nestra-demo-1'
+/** The simulation never touches the purchase on Stellar. */
+const KEY = network ? 'nestra-demo-1' : 'nestra-simulation'
 
 /** What the browser remembers, or nothing if it does not let us, as in some private windows. */
 function load(): Data | undefined {

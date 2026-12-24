@@ -24,5 +24,8 @@ export interface Network {
 const saved = import.meta.glob<Network>('../../../deployments/*.json', { eager: true, import: 'default' })
 const name = import.meta.env.VITE_NETWORK ?? 'testnet'
 
+/** `?simulation` in the address: the same demo without the network, for when it is down. */
+export const simulated = typeof location !== 'undefined' && new URLSearchParams(location.search).has('simulation')
+
 /** Without a deployment the demo still opens, as a simulation that says so. */
-export const network: Network | undefined = saved[`../../../deployments/${name}.json`]
+export const network: Network | undefined = simulated ? undefined : saved[`../../../deployments/${name}.json`]

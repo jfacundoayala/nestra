@@ -3,7 +3,7 @@ import { EMILY, EMILY_DEPOSIT, snapshot } from '../purchase/demo'
 import { withFee } from '../purchase/money'
 import type { Step, Visit } from '../store'
 import { createAccount, findAccount, sendAs } from './account'
-import { address, buyUsdc, fund, i128, net, NoAnswer, read, send, u32, variant, type Call } from './client'
+import { address, buyUsdc, chargedFor, fund, i128, net, NoAnswer, read, send, u32, variant, type Call } from './client'
 import { DISPUTED, PAID, pay, type Campaign } from './contract'
 import { findPurchase } from './find'
 
@@ -28,6 +28,9 @@ export async function openKnown(visit: Visit) {
   const known: Visit = { ...visit, account, id: await findPurchase(account.address), links: {} }
   return { visit: known, step: known.id === undefined ? 'none' as const : await readStep(known) }
 }
+
+/** What her steps cost her in network fees. */
+export const networkCost = async (visit: Visit) => (await Promise.all(Object.values(visit.links).map(chargedFor))).reduce((sum, one) => sum + one, 0n)
 
 /** Below this the demo contract could run out: about five visits, with 7 decimals. */
 const LOW_POT = 1_500_0000000n

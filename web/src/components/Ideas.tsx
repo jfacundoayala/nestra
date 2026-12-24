@@ -72,6 +72,7 @@ export function Ideas({ material: id, size, title = 'inspireTitle', open, next, 
       </div>
       {!busy && shown.length > 0 && (
         <>
+          {!open && !shown.some(({ idea }) => idea.ai) && <small>{t('inspireOwn')}</small>}
           <div className="ideas">{shown.map((proposal, i) => <IdeaCard key={proposal.idea.title[0]} {...proposal} material={id} size={size} delay={(i % 3) * 90} />)}</div>
           <div className="actions">
             {next && <button className="cta" onClick={next.go}>{t(next.text)}</button>}

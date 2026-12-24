@@ -37,7 +37,12 @@ test('without cuts, an idea that needs them does not get out', async () => {
   expect(readIdeas(await answer.json()).map((i) => i.title[0])).toEqual(['Pizarra'])
 })
 
-test.each([['no key', undefined, 503], ['the AI is down', async () => { throw new Error('down') }, 502], ['nonsense', async () => ({ ideas: 'hello' }), 502], ['nothing fits', async () => ({ ideas: [HUGE] }), 502]])('I3: %s is an error, so the web shows the written ideas', async (_, ask, status) => {
+test('I3: without a key there is no error, and no ideas of the AI either', async () => {
+  const answer = await handle(post(question), undefined)
+  expect([answer.status, await answer.json()]).toEqual([200, []])
+})
+
+test.each([['the AI is down', async () => { throw new Error('down') }, 502], ['nonsense', async () => ({ ideas: 'hello' }), 502], ['nothing fits', async () => ({ ideas: [HUGE] }), 502]])('I3: %s is an error, so the web shows the written ideas', async (_, ask, status) => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.stubEnv('GEMINI_API_KEY', '')
   expect((await handle(post({ ...question, h: 222 }, 'i3'), ask)).status).toBe(status)

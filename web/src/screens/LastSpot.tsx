@@ -4,6 +4,7 @@ import { sizeText } from '../components/Basics'
 import { OpenKnown } from '../components/OpenKnown'
 import { Share } from '../components/Share'
 import { SheetPlan } from '../components/SheetPlan'
+import { Trouble } from '../components/Trouble'
 import { Uses } from '../components/Uses'
 import { WhoHolds } from '../components/WhoHolds'
 import { allOffers } from '../data/offers'
@@ -14,7 +15,7 @@ import { withFee } from '../purchase/money'
 import { useStore } from '../store'
 import { useVisit } from '../visit'
 
-const NAMES = ['Sarah', 'Mike', 'Emily']
+const NAMES = ['Sarah', 'Mike']
 const BEFORE = snapshot(false)
 const AFTER = snapshot(true)
 const OFFER = allOffers([]).find((offer) => offer.kind === 'spot')!
@@ -31,14 +32,16 @@ export function LastSpot({ go }: { go: Go }) {
   return (
     <article className={`last-spot ${joined ? 'complete' : ''}`}>
       <div aria-live="polite">
+        <button className="back" aria-label={t('back')} onClick={() => go('home')}>←</button>
         <h1>{t(joined ? 'sheetComplete' : 'lastSpot')}</h1>
         <p className="lead">{t(joined ? 'droppedForAll' : 'lastSpotLead')}</p>
       </div>
       <SheetPlan
         placed={PIECES}
-        label={({ piece }) => (piece !== EMILY || joined ? NAMES[piece] : t('freeSpot'))}
+        label={({ piece }) => NAMES[piece] ?? t(joined ? 'you' : 'freeSpot')}
         className={({ piece }) => (piece !== EMILY ? '' : joined ? 'arrives' : 'open')}
       />
+      <small className="notice about">{t('thisSheet')}</small>
       <div className="counter">
         <b data-testid="units">{now.units}</b>
         <span>{t('sheetsInGroup')}<br />{amount(withFee(now.price))} {t('each')}</span>
@@ -53,6 +56,13 @@ export function LastSpot({ go }: { go: Go }) {
               <td>{joined && <s>{amount(BEFORE.orders[i]!.deal.cost)}</s>} <b>{amount(order.deal.cost)}</b></td>
             </tr>
           ))}
+          {NAMES.map((name, i) => (
+            <tr key={name} data-testid={name}>
+              <th scope="row">{name} · {sizeText(PIECES[i]!)}</th>
+              {/* Until the sheet is full, their part of it is not sold either. */}
+              <td>{joined ? <b>{amount(AFTER.seats[i]!.deal.cost)}</b> : <span>{t('waits')}</span>}</td>
+            </tr>
+          ))}
           <tr data-testid="emily">
             <th scope="row">{t('you')} · {sizeText(PIECES[EMILY]!)}</th>
             <td><small>{t('aloneYou', { price: amount(EMILY_ALONE) })}</small> <b>{amount(EMILY_DEAL.cost)}</b></td>
@@ -64,7 +74,7 @@ export function LastSpot({ go }: { go: Go }) {
       ) : (
         <>
           <p className="terms">{t('beforeDeposit', { deposit: amount(EMILY_DEPOSIT), cost: amount(EMILY_DEAL.cost), refund: amount(EMILY_REFUND) })}</p>
-          {problem && <p role="alert">{t(problem === 'refused' ? 'refused' : problem === 'unknown' ? 'noAccount' : prepared ? 'notSent' : 'notPrepared')}</p>}
+          <Trouble problem={problem} busy={busy} failed={prepared ? 'notSent' : 'notPrepared'} />
           {prepared || busy ? (
             <button className="cta wide" disabled={busy} onClick={() => advance('deposited')}>
               {busy ? t(prepared ? 'sending' : 'preparing') : t('deposit', { deposit: amount(EMILY_DEPOSIT) })}

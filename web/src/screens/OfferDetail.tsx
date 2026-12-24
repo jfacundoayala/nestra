@@ -10,7 +10,7 @@ export function OfferDetail({ id, go }: { id: string; go: Go }) {
   const { posts, held, update } = useStore()
   const name = useMaterialName()
   const offer = allOffers(posts).find((o) => o.id === id)
-  if (!offer?.split || !offer.size) return <Page title={t('exploreTitle')} back={() => go('explore')}><p>{t('noMatches')}</p></Page>
+  if (!offer?.split || !offer.size) return <Page title={t('exploreTitle')} back={() => go('explore')}><p>{t('postGone')}</p></Page>
   const own = posts.some((p) => p.id === id)
   const isHeld = held.includes(id)
   return (

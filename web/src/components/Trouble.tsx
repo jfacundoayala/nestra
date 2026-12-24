@@ -1,0 +1,33 @@
+import { useEffect, useState } from 'react'
+import { useLanguage } from '../i18n'
+import type { TextKey } from '../i18n/texts'
+import { network } from '../stellar/network'
+import type { Problem } from '../visit'
+
+const TEXT: Record<Exclude<Problem, 'failed'>, TextKey> = { refused: 'refused', unknown: 'noAccount', cancelled: 'cancelled' }
+/** Most steps take less than half of this. */
+const SLOW = 20_000
+
+/**
+ * What went wrong, or that the test network is slow. It is not ours and it can
+ * be down, so there is always a way to see the same thing without it.
+ */
+export function Trouble({ problem, busy, failed = 'notSent' }: { problem?: Problem; busy: boolean; failed?: TextKey }) {
+  const { t } = useLanguage()
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    setSlow(false)
+    if (!busy) return
+    const timer = setTimeout(() => setSlow(true), SLOW)
+    return () => clearTimeout(timer)
+  }, [busy])
+  if (!problem && !slow) return null
+  // The other screens need something from the network that a simulation does not have.
+  const same = location.hash === '#/what-if' ? 'what-if' : 'last-spot'
+  return (
+    <p role="alert">
+      {t(!problem ? 'slow' : problem === 'failed' ? failed : TEXT[problem])}
+      {network && (!problem || problem === 'failed') && <> <a href={`/?simulation#/${same}`}>{t('seeSimulation')}</a></>}
+    </p>
+  )
+}

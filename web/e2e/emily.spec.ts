@@ -7,12 +7,13 @@ test('A1: Emily takes the last spot, the price drops for everyone and she picks 
   await page.getByRole('button', { name: 'Entrar como Emily' }).click()
   await expect(page.getByTestId('units')).toHaveText('4')
   await expect(page.getByTestId('signShop')).toContainText('87,36')
+  await expect(page.getByTestId('Sarah')).toContainText('espera que se complete')
   await expect(page.getByText('Depositas 20,00 USDC. Si la placa se completa, pagas 14,68 USDC y recuperas 5,32 USDC.')).toBeVisible()
 
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
   await expect(page.getByTestId('units')).toHaveText('5')
   // The drop has to be seen without scrolling.
-  for (const who of ['units', 'signShop', 'maker', 'emily']) await expect(page.getByTestId(who)).toBeInViewport({ ratio: 1 })
+  for (const who of ['units', 'signShop', 'maker', 'Sarah', 'Mike', 'emily']) await expect(page.getByTestId(who)).toBeInViewport({ ratio: 1 })
   await expect(page.getByTestId('signShop').locator('s')).toHaveText('87,36 USDC')
   await expect(page.getByTestId('signShop').locator('b')).toHaveText('81,12 USDC')
 
@@ -23,6 +24,8 @@ test('A1: Emily takes the last spot, the price drops for everyone and she picks 
   await page.getByRole('button', { name: 'Simular aviso del comercio' }).click()
   await page.getByRole('button', { name: 'Ya lo retiré' }).click()
   for (const part of ['5,99', '7,56', '1,13']) await expect(page.getByText(part)).toBeVisible()
+  await page.getByRole('button', { name: 'Empezar otra compra' }).click()
+  await expect(page.getByTestId('units')).toHaveText('4')
 })
 
 test('A12: no screen is wider than a 360 px phone, in both languages', async ({ page }) => {
@@ -36,7 +39,7 @@ test('A12: no screen is wider than a 360 px phone, in both languages', async ({ 
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
       expect(extra, `${screen} (${language})`).toBeLessThanOrEqual(0)
     }
-    await page.getByRole('button', { name: /Ver en inglés|See in Spanish/ }).click()
+    await page.getByRole('button', { name: /View in English|Ver en español/ }).click()
   }
   expect(errors).toEqual([])
 })
@@ -284,6 +287,49 @@ test('W6: it opens in the language of the browser, and a link can choose', async
   }
 })
 
+test('W6: the language somebody chose stays, even over the link they came with', async ({ page }) => {
+  await page.goto('/?lang=es')
+  await expect(page).toHaveTitle('NESTRA · Compra lo justo, a mejor precio')
+  await page.getByRole('button', { name: 'View in English' }).click()
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.getByRole('button', { name: 'Cut', exact: true }).click()
+  await expect(page).toHaveTitle('Plan your cuts · NESTRA')
+  // Whoever does not use a mouse starts at the new screen.
+  await expect(page.getByRole('heading', { name: 'Plan your cuts' })).toBeFocused()
+})
+
+test('the foot of the page leads to the video and the code', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Código' })).toHaveAttribute('href', 'https://github.com/jfacundoayala/nestra')
+  const video = page.getByRole('link', { name: 'Video' })
+  for (const language of ['es', 'en']) {
+    if (language === 'en') await page.getByRole('button', { name: 'View in English' }).click()
+    await expect(video).toHaveAttribute('href', `/video/nestra-demo-${language}.mp4`)
+    expect((await page.request.head((await video.getAttribute('href'))!)).headers()['content-type']).toBe('video/mp4')
+  }
+})
+
+test('W10: a cut plan travels in its link', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/#/cut')
+  await page.getByLabel('Material').selectOption('acrylic')
+  await page.getByLabel('Ancho').first().fill('300')
+  await page.getByLabel('Cant.').last().fill('2')
+  await page.getByLabel('Permitir giro').check()
+  await page.getByRole('button', { name: 'Compartir este plan' }).click()
+  await expect(page.getByRole('status')).toHaveText('Enlace copiado ✓')
+  const link = await page.evaluate(() => navigator.clipboard.readText())
+  expect(link).toMatch(/#\/cut\/acrylic\/300x760,460x456,460x304x2\/turn$/)
+  const other = await context.newPage()
+  await other.goto(link)
+  await expect(other.getByLabel('Material')).toHaveValue('acrylic')
+  await expect(other.getByLabel('Ancho').first()).toHaveValue('300')
+  await expect(other.getByLabel('Permitir giro')).toBeChecked()
+  await other.goto('/#/cut/gold/1x1')
+  await expect(other.getByRole('status')).toContainText('no trae un plan')
+})
+
 /** Each screen of the visit, with buttons, from paying in to having the piece. */
 const VISIT = ['Depositar 20,00', 'Ver mi compra', 'Cerrar la compra', 'Recuperar 5,32', 'Simular aviso del comercio', 'Ya lo retiré']
 
@@ -311,7 +357,7 @@ test('W8: a browser that keeps nothing can still do the whole visit', async ({ p
 
 test('W8: a screen that breaks says so in both languages, and there is a way out', async ({ page }) => {
   await page.goto('/')
-  await page.evaluate(() => localStorage.setItem('nestra-demo-1', JSON.stringify({ posts: [{ id: 'own-1', material: 'mdf', w: 1, h: 1, sale: true, price: 'not a price', place: 'x' }] })))
+  await page.evaluate(() => localStorage.setItem('nestra-simulation', JSON.stringify({ posts: [{ id: 'own-1', material: 'mdf', w: 1, h: 1, sale: true, price: 'not a price', place: 'x' }] })))
   await page.goto('/?broken#/explore')
   await expect(page.getByRole('alert')).toContainText('Algo falló en esta pantalla')
   await expect(page.getByRole('alert')).toContainText('Something failed on this screen')
@@ -322,7 +368,7 @@ test('W8: a screen that breaks says so in both languages, and there is a way out
 
 test('a price can have cents, and one out of range breaks nothing', async ({ page }) => {
   await page.goto('/#/post')
-  await page.getByLabel('Ceder con aporte').selectOption('sell')
+  await page.getByLabel('¿Cómo lo ofreces?').selectOption('sell')
   const price = page.getByLabel('Precio base')
   await price.fill('')
   await price.pressSequentially('9.55')

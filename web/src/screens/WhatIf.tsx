@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Go } from '../App'
 import { Page } from '../components/Basics'
 import { SheetPlan } from '../components/SheetPlan'
+import { Trouble } from '../components/Trouble'
 import { useLanguage } from '../i18n'
 import { problemOf, type Problem } from '../layout/pack'
 import { CASES, simulateCase, type CaseTold, type FailedCase } from '../purchase/cases'
@@ -65,7 +66,7 @@ function Case({ which, busy, setBusy }: { which: FailedCase; busy: boolean; setB
   const [told, setTold] = useState<CaseTold[]>()
   const [failed, setFailed] = useState(false)
   const { title, button, story } = CASES[which]
-  const running = told && !failed && told.length < story.length
+  const running = !!told && !failed && told.length < story.length
 
   async function start() {
     setBusy(true)
@@ -93,7 +94,7 @@ function Case({ which, busy, setBusy }: { which: FailedCase; busy: boolean; setB
           ))}
         </ol>
       )}
-      {failed && <p role="alert">{t('notSent')}</p>}
+      <Trouble problem={failed ? 'failed' : undefined} busy={running} />
       <button className="cta wide" disabled={busy} onClick={start}>{running ? t('caseRunning') : t(button)}</button>
     </div>
   )

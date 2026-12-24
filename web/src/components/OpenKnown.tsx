@@ -1,5 +1,6 @@
 import { useLanguage } from '../i18n'
 import { useVisit } from '../visit'
+import { Trouble } from './Trouble'
 
 /** Before another account takes the place of an unfinished purchase, the person decides. */
 export function useLeave() {
@@ -19,7 +20,7 @@ export function OpenKnown({ join, alone }: { join?: boolean; alone?: boolean }) 
   if (!real || account || !fingerprint) return null
   return (
     <>
-      {alone && problem && <p role="alert">{t(problem === 'unknown' ? 'noAccount' : 'notPrepared')}</p>}
+      {alone && <Trouble problem={problem} busy={busy} failed="notPrepared" />}
       <div className="known">
         <button className="small" disabled={busy} onClick={() => { if (leave()) openKnown(join) }}>{t(alone && busy ? 'opening' : 'openKnown')}</button>
         <small>{t('openKnownHelp')}</small>

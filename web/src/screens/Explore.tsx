@@ -49,7 +49,7 @@ export function Explore({ go }: { go: Go }) {
         <label><input type="checkbox" checked={turn} onChange={(e) => setTurn(e.target.checked)} /> {t('allowTurn')}</label>
       </details>
       <div className="gallery">{found.map((offer) => <OfferCard key={offer.id} offer={offer} go={go} />)}</div>
-      {!found.length && <p>{t('noMatches')}</p>}
+      {!found.length && <p>{t(filter === 'favourites' && !favourites.length ? 'noFavourites' : 'noMatches')}</p>}
     </Page>
   )
 }

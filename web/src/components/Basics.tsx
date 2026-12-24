@@ -92,7 +92,7 @@ export function NumberField({ label, value, onChange, min = 1, max = 5000, cents
 }) {
   return (
     <label>{label}
-      <input type="number" inputMode={cents ? 'decimal' : 'numeric'} step={cents ? 0.01 : 1} min={min} max={max} value={value || ''} onChange={(e) => onChange(Math.min(max, +e.target.value))} />
+      <input type="number" inputMode={cents ? 'decimal' : 'numeric'} step={cents ? 0.01 : 1} required={min > 0} min={min} max={max} value={value || ''} onChange={(e) => onChange(Math.min(max, +e.target.value))} />
     </label>
   )
 }

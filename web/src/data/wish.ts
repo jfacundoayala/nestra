@@ -68,7 +68,9 @@ export function answer(material: string, sheet: Size, noCuts: boolean, { purpose
   const alike = WRITTEN.filter((idea) => suits(idea, PAPER) === (material === PAPER))
   const keeps = alike.filter(({ holds = '' }) => has(words, holds) && !has(things, holds))
   const wanted = [closest(alike), keeps, closest(WRITTEN)].find((ideas) => ideas.length) ?? []
-  const purposes = (Object.keys(FOR) as Purpose[]).filter((one) => one === purpose || has(words, FOR[one]))
+  // "A house for my cat" is not something for the house.
+  const aHouse = /\b(una|a) (\w+ )?(casa|casita|house)\b/.test(said)
+  const purposes = (Object.keys(FOR) as Purpose[]).filter((one) => one === purpose || (has(words, FOR[one]) && !(one === 'home' && aHouse)))
   // In "a box for letters", the box goes before the letters.
   const score = (idea: (typeof WRITTEN)[number]) => (wanted.includes(idea) ? (has(things, idea.words) ? 2.5 : 2) : 0) + (idea.purposes.some((one) => purposes.includes(one)) ? 1 : 0)
   const fitting = WRITTEN.filter((idea) => suits(idea, material))

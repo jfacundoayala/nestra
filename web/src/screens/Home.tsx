@@ -16,12 +16,12 @@ export function Home({ go }: { go: Go }) {
       <div className="hero">
         <div>
           <h1>{t('title')} <em>{t('titleEnd')}</em></h1>
-          <p>{t('lead')}</p>
+          <p>{t('lead')} {t('safe')}</p>
           <div className="actions">
             <button className="cta" onClick={() => go('last-spot')}>{t('enterAsEmily')}</button>
             <button className="outline" onClick={() => go('explore')}>{t('seeOpen')}</button>
           </div>
-          <small className="notice">{t('automatic')}</small>
+          <small className="notice">{t('playEmily')}</small>
         </div>
         <StackArt />
       </div>

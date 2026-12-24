@@ -85,7 +85,7 @@ export async function handle(request: Request, ask: Ask | undefined = hasKey() ?
   const question = readQuestion((await request.text()).slice(0, 1000))
   if (!question) return json(400, { error: `material, w, h (20 to 5000 mm) and noCuts. Optional: purpose, and question up to ${LONGEST} letters` })
   if (notSafe(written(question.material, question, question.noCuts, question).note)) return json(422, { error: 'We do not propose that: it may not be safe' })
-  if (!ask) return json(503, { error: 'There is no AI key in this server' })
+  if (!ask) return json(200, []) // no key, no ideas of its own: the page shows the written ones
   const { material, w, h, noCuts } = question
   const key = JSON.stringify(question).toLowerCase()
   const before = known.get(key)

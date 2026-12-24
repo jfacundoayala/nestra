@@ -3,13 +3,13 @@ import { network } from './stellar/network'
 import { useStore, type Step, type Visit } from './store'
 
 /** Emily's steps for the screens: on Stellar when there is a deployment, simulated when there is not. */
-type Problem = 'failed' | 'refused' | 'unknown'
+export type Problem = 'failed' | 'refused' | 'unknown' | 'cancelled'
 interface VisitState {
   real: boolean
   /** Her purchase exists and she can act. */
   prepared: boolean
   busy: boolean
-  /** 'refused': the approval was not what she tapped, so nothing was signed. 'unknown': no account behind that fingerprint. */
+  /** 'refused': the approval was not what she tapped, so nothing was signed. 'unknown': no account behind that fingerprint. 'cancelled': she said no. */
   problem?: Problem
   /** The person already made their NESTRA account in this browser. */
   account?: string
@@ -28,7 +28,12 @@ interface VisitState {
 }
 
 const VisitContext = createContext<VisitState | null>(null)
-const WHY: Record<string, Problem> = { NotWhatWasTapped: 'refused', NoAccount: 'unknown' }
+const WHY: Record<string, Problem> = { NotWhatWasTapped: 'refused', NoAccount: 'unknown', NotAllowedError: 'cancelled' }
+/** Libraries wrap the error of the browser in their own. */
+export function whyOf(error: unknown): Problem {
+  for (let one = error as Error | undefined; one; one = one.cause as Error | undefined) if (WHY[one.name]) return WHY[one.name]!
+  return 'failed'
+}
 /** The Stellar library is large, so it only loads when it is needed. */
 const stellar = () => import('./stellar/visit')
 const fresh = (secret: string): Visit => ({ nestra: network!.nestra, demo: network!.demo, secret, links: {} })
@@ -50,7 +55,7 @@ export function VisitProvider({ children }: { children: ReactNode }) {
       await work()
     } catch (error) {
       console.error(error)
-      setProblem(WHY[(error as Error)?.name] ?? 'failed')
+      setProblem(whyOf(error))
     }
     running.current = false
     setBusy(false)

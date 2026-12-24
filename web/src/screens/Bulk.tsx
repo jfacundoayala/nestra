@@ -15,8 +15,8 @@ const OFFER = allOffers([]).find((offer) => offer.kind === 'group')!
 export function Bulk({ go }: { go: Go }) {
   const { t, amount } = useLanguage()
   const { list, update } = useStore()
-  const [mine, setMine] = useState(2)
-  const [limit, setLimit] = useState('24')
+  const [mine, setMine] = useState(1)
+  const [limit, setLimit] = useState('12')
   const [note, setNote] = useState('')
 
   const group = REAMS.joined + mine
@@ -32,7 +32,7 @@ export function Bulk({ go }: { go: Go }) {
     <Page title={t('bulkTitle')} back={() => go('home')}>
       <div className="actions">
         <button className="small chosen">{t('reams')}</button>
-        <button className="small" onClick={() => go('last-spot')}>MDF · 3 mm</button>
+        <button className="small" onClick={() => go('last-spot')}>{t('lastSpot')} MDF · 3 mm</button>
       </div>
       <div className="two">
         <div>

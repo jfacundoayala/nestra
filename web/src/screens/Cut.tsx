@@ -4,21 +4,23 @@ import { Line, MaterialField, NumberField, Page, sizeText, useMaterialName } fro
 import { SheetPlan } from '../components/SheetPlan'
 import { useLanguage } from '../i18n'
 import { coverage, pack, type Piece } from '../layout/pack'
+import { LETTERS, readPlan, writePlan } from '../data/plan'
 import { PIECES } from '../purchase/demo'
 import { useStore } from '../store'
 
-const LETTERS = 'ABCDEFGH'
-const DEMO: Piece[] = PIECES.map(({ w, h }) => ({ w, h, count: 1 }))
+const DEMO = { material: 'mdf', pieces: PIECES.map(({ w, h }): Piece => ({ w, h, count: 1 })), turn: false }
 const area = (p: Piece) => p.w * p.h * p.count
 
-export function Cut({ go }: { go: Go }) {
+/** `from` is the plan somebody shared in a link. */
+export function Cut({ from, go }: { from?: string; go: Go }) {
   const { t, percent } = useLanguage()
   const { list, update } = useStore()
   const name = useMaterialName()
-  const [material, setMaterial] = useState('mdf')
-  const [pieces, setPieces] = useState(DEMO)
-  const [turn, setTurn] = useState(false)
-  const [note, setNote] = useState('')
+  const [shared] = useState(() => (from ? readPlan(from) : undefined))
+  const [material, setMaterial] = useState((shared ?? DEMO).material)
+  const [pieces, setPieces] = useState((shared ?? DEMO).pieces)
+  const [turn, setTurn] = useState((shared ?? DEMO).turn)
+  const [note, setNote] = useState(from && !shared ? t('planGone') : '')
 
   const placed = pack(pieces, turn)
   const total = pieces.reduce((sum, p) => sum + area(p), 0)
@@ -26,13 +28,14 @@ export function Cut({ go }: { go: Go }) {
     setNote('')
     setPieces(pieces.map((p, i) => (i === index ? { ...p, ...part } : p)))
   }
-  const save = (title: string) => {
-    update({ list: [`${title} · ${name(material)} · ${pieces.map((p) => `${sizeText(p)} × ${p.count}`).join(', ')}`, ...list] })
+  const save = () => {
+    update({ list: [`Cut · ${name(material)} · ${pieces.map((p) => `${sizeText(p)} × ${p.count}`).join(', ')}`, ...list] })
     setNote(t('saved'))
   }
+  const plan = writePlan({ material, pieces, turn })
   const share = () => {
-    if (material === 'mdf' && JSON.stringify(pieces) === JSON.stringify(DEMO)) go('last-spot')
-    else save(t('quotePending'))
+    const link = `${location.origin}/#/cut/${plan}`
+    void navigator.clipboard.writeText(link).then(() => setNote(t('linkCopied')), () => prompt(t('copyLink'), link))
   }
   return (
     <Page title={t('cutTitle')} back={() => go('home')}>
@@ -65,8 +68,9 @@ export function Cut({ go }: { go: Go }) {
               </>
             ) : t(pack(pieces, true) ? 'fitsTurned' : 'noFit')}
           </div>
-          <button className="cta" disabled={!placed} onClick={() => save('Cut')}>{t('save')}</button>
-          <button className="outline" disabled={!placed} onClick={share}>{t('shareSheet')}</button>
+          <button className="cta" disabled={!placed} onClick={save}>{t('save')}</button>
+          <button className="outline" disabled={!placed} onClick={share}>{t('sharePlan')}</button>
+          {plan === writePlan(DEMO) && <button className="outline" onClick={() => go('last-spot')}>{t('seeLastSpot')}</button>}
           <small role="status">{note}</small>
         </div>
       </div>

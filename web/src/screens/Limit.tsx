@@ -14,7 +14,7 @@ import { useStore } from '../store'
 const LIMITS = [30, 50, 100]
 const LASTS: [number, TextKey][] = [[1, 'limitDay'], [7, 'limitWeek'], [30, 'limitMonth']]
 /** What went wrong, for the person. Anything else is the network. */
-const WHY: Record<string, TextKey> = { NotWhatWasTapped: 'refused', BadAddress: 'limitBadAddress' }
+const WHY: Record<string, TextKey> = { NotWhatWasTapped: 'refused', BadAddress: 'limitBadAddress', NotAllowedError: 'cancelled' }
 
 const stellar = () => import('../stellar/permit')
 type Told = { text: TextKey; proof?: string; refused?: boolean }

@@ -3,6 +3,7 @@ import type { Go } from '../App'
 import { Bot, CopyRequest, Line, Page, sizeText, Steps } from '../components/Basics'
 import { LimitBoard } from '../components/LimitBoard'
 import { SheetPlan } from '../components/SheetPlan'
+import { Trouble } from '../components/Trouble'
 import { OpenKnown, useLeave } from '../components/OpenKnown'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
@@ -11,7 +12,7 @@ import { money } from '../purchase/money'
 import { network } from '../stellar/network'
 import type { AgentOrder, Moment } from '../stellar/order'
 import { useStore } from '../store'
-import { useVisit } from '../visit'
+import { useVisit, whyOf, type Problem } from '../visit'
 import { Limit } from './Limit'
 
 const NOW: Record<Moment, TextKey> = { waiting: 'agentWaiting', ready: 'agentReady', disputed: 'agentDisputed', paid: 'agentPaid', refunded: 'agentRefunded' }
@@ -22,7 +23,7 @@ const DONE: Record<Moment, number> = { waiting: 1, ready: 2, disputed: 2, paid: 
 export function Agent({ order, go }: { order?: string; go: Go }) {
   const { t } = useLanguage()
   return (
-    <Page title={t(order ? 'agentOrderTitle' : 'agentTitle')} back={() => go('project')}>
+    <Page title={t(order ? 'agentOrderTitle' : 'agentTitle')} back={() => go(order ? 'agent' : 'project')}>
       {!network ? <p>{t('agentNeedsNetwork')}</p> : order ? <Order mailbox={order} /> : <Invite go={go} />}
       <small className="notice">{t(network ? 'onStellar' : 'notOnStellar')}.</small>
     </Page>
@@ -35,7 +36,7 @@ function Account() {
   const leave = useLeave()
   return (
     <>
-      {problem && <p role="alert">{t(problem === 'unknown' ? 'noAccount' : 'notPrepared')}</p>}
+      <Trouble problem={problem} busy={busy} failed="notPrepared" />
       <button className="cta wide" disabled={busy || !fingerprint} onClick={() => { if (leave()) openAccount() }}>{t(busy ? 'preparing' : 'enterFingerprint')}</button>
       <small>{t(fingerprint ? 'fingerprintHelp' : 'agentNoFingerprint')}</small>
       <OpenKnown />
@@ -75,7 +76,7 @@ function Order({ mailbox }: { mailbox: string }) {
   const { account } = useVisit()
   const [order, setOrder] = useState<AgentOrder | 'failed'>()
   const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<TextKey>()
+  const [problem, setProblem] = useState<Problem>()
   const [proof, setProof] = useState<string>()
   const look = async () => setOrder(await (await import('../stellar/order')).readAgentOrder(mailbox))
   // Until the shop has it ready the page looks again by itself. A network that
@@ -106,7 +107,7 @@ function Order({ mailbox }: { mailbox: string }) {
       setProof(await (await import('../stellar/order')).answerOrder(visit!, mailbox, method))
     } catch (error) {
       console.error(error)
-      setProblem((error as Error)?.name === 'NotWhatWasTapped' ? 'refused' : 'notSent')
+      setProblem(whyOf(error))
     }
     // Also after an error: the network may have done it all the same.
     await look().catch(console.error)
@@ -124,7 +125,7 @@ function Order({ mailbox }: { mailbox: string }) {
       <p className="say">{t(NOW[order.moment])}</p>
       <Line label={t('agentPut')}>{amount(order.limit)}</Line>
       <Line label={t('agentBack')}>{amount(order.returned)}</Line>
-      {problem && <p role="alert">{t(problem)}</p>}
+      <Trouble problem={problem} busy={busy} />
       {order.moment === 'ready' && (mine ? (
         <>
           <small>{t('confirmWarning')}</small>

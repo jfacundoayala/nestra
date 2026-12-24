@@ -15,9 +15,20 @@ interface Language {
 
 const LanguageContext = createContext<Language | null>(null)
 
-/** `?lang=` wins; without it, the language of the browser. */
+const KEY = 'nestra-language'
+function chosen() {
+  try { return localStorage.getItem(KEY) } catch { return null }
+}
+function choose(language: string) {
+  try { localStorage.setItem(KEY, language) } catch { /* then only until the page closes */ }
+  // What the person taps wins over the link they came with, also after reloading.
+  const address = new URL(location.href)
+  address.searchParams.delete('lang')
+  history.replaceState(history.state, '', address)
+}
+/** `?lang=` wins; then the one they chose before; without either, the language of the browser. */
 const startsInEnglish = () =>
-  !(new URLSearchParams(location.search).get('lang') ?? navigator.language).toLowerCase().startsWith('es')
+  !(new URLSearchParams(location.search).get('lang') ?? chosen() ?? navigator.language).toLowerCase().startsWith('es')
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [english, setEnglish] = useState(startsInEnglish)
@@ -31,7 +42,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       pick: (both) => both[english ? 1 : 0],
       amount: (value) => `${show(value, mark)}\u00a0USDC`,
       percent: (value) => `${value.toFixed(1).replace('.', mark)}${english ? '%' : ' %'}`,
-      switchLanguage: () => setEnglish(!english),
+      switchLanguage: () => { choose(english ? 'es' : 'en'); setEnglish(!english) },
     }
   }, [english])
   return <LanguageContext value={language}>{children}</LanguageContext>

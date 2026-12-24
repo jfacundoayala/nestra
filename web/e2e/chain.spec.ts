@@ -51,6 +51,7 @@ test('A1 on Stellar: what the screen says is what the contract says', async ({ p
   await expect(page.getByText('Cómo se repartieron tus 14,68')).toBeVisible()
   expect((await ask(nestra, 'get', id)).shared[0].seats[2].state).toBe(2)
   await expect(page.locator('.proofs a')).toHaveCount(5)
+  await expect(page.getByTestId('cost')).toHaveText(/La red cobró 0,0\d\d XLM de prueba por estos 5 pasos/)
   // The automatic people give back what they have left, for the next visits.
   const { cast } = await ask(demo, 'get_stage')
   for (const person of cast) await expect.poll(() => ask(usdc, 'balance', nativeToScVal(person, { type: 'address' }))).toBe(0n)
@@ -74,6 +75,8 @@ test('if Stellar does not answer she can try again, and nothing is shown as done
   await page.goto('/#/last-spot')
   await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
   await expect(page.getByText('No pudimos preparar tu cuenta de prueba.')).toBeVisible()
+  // W9: and there is a way to see it all without the network.
+  await expect(page.getByRole('link', { name: 'O verlo como simulación' })).toHaveAttribute('href', '/?simulation#/last-spot')
   await page.unroute(blocked)
   await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
   await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeEnabled()
@@ -81,6 +84,24 @@ test('if Stellar does not answer she can try again, and nothing is shown as done
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
   await expect(page.getByRole('alert')).toContainText('No pudimos confirmarlo en Stellar')
   await expect(page.getByTestId('units')).toHaveText('4')
+})
+
+test('W9: with a network that never answers, the page says so and the simulation needs nothing from it', async ({ page }) => {
+  const { friendbot, rpc: url } = net()
+  let asked = 0
+  for (const address of [friendbot, url]) await page.route(to(address), () => { asked++ })
+  await page.goto('/#/last-spot')
+  await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
+  await expect(page.getByRole('alert')).toContainText('tardando más de lo normal', { timeout: 30_000 })
+  await page.getByRole('link', { name: 'O verlo como simulación' }).click()
+  await expect(page.getByText('Simulación: esto no pasa por Stellar')).toBeVisible()
+  const before = asked
+  for (const name of ['Depositar 20,00', 'Ver mi compra', 'Cerrar la compra', 'Recuperar 5,32', 'Simular aviso del comercio', 'Ya lo retiré']) await page.getByRole('button', { name, exact: name === 'Ya lo retiré' }).click()
+  await expect(page.getByText('Cómo se repartieron tus 14,68')).toBeVisible()
+  expect(asked).toBe(before)
+  await expect(page.locator('.proofs')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Volver a Stellar' }).click()
+  await expect(page.getByText('Todavía no te sumaste a ninguna compra.')).toBeVisible()
 })
 
 test('A16: with a fingerprint she makes her account, pays in and picks up', async ({ page }) => {
@@ -101,6 +122,7 @@ test('A16: with a fingerprint she makes her account, pays in and picks up', asyn
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
   await expect(page.getByRole('alert')).toBeVisible()
   expect(await balance()).toBe(200_000_000n)
+  await expect(page.getByRole('alert')).toContainText('No se aprobó con tu huella')
   expect(touches.count).toBe(0)
   await recognises(true)
 

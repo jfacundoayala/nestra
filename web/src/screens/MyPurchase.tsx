@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react'
 import type { Go } from '../App'
 import { Line, Page, Steps } from '../components/Basics'
 import { OpenKnown } from '../components/OpenKnown'
+import { Trouble } from '../components/Trouble'
 import { WhoHolds } from '../components/WhoHolds'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
@@ -46,8 +48,13 @@ function Decisions() {
 /** Each step has its own public transaction. */
 function Proofs() {
   const { t } = useLanguage()
-  const { visit } = useStore()
+  const { step, visit } = useStore()
   const { account } = useVisit()
+  const { english } = useLanguage()
+  const [cost, setCost] = useState<bigint>()
+  useEffect(() => {
+    if (network && visit && step === 'picked') void import('../stellar/visit').then(({ networkCost }) => networkCost(visit)).then(setCost, console.error)
+  }, [step])
   const done = PROOFS.filter(([step]) => visit?.links[step])
   if (!network || !done.length) return null
   return (
@@ -56,6 +63,7 @@ function Proofs() {
       {done.map(([step, name]) => (
         <a key={step} href={`${network!.explorer}/tx/${visit!.links[step]}`} target="_blank" rel="noreferrer">{t(name)} ↗</a>
       ))}
+      {cost !== undefined && <small data-testid="cost">{t('networkCost', { xlm: (Number(cost) / 1e7).toLocaleString(english ? 'en' : 'es', { minimumFractionDigits: 3, maximumFractionDigits: 3 }), n: done.length })}</small>}
       {account && <a data-testid="account" href={`${network.explorer}/contract/${account}`} target="_blank" rel="noreferrer">{t('myAccount')} {account.slice(0, 4)}…{account.slice(-4)} ↗</a>}
     </div>
   )
@@ -63,7 +71,7 @@ function Proofs() {
 
 export function MyPurchase({ go }: { go: Go }) {
   const { t, amount } = useLanguage()
-  const { step } = useStore()
+  const { step, restart } = useStore()
   const { real, busy, problem, advance } = useVisit()
   if (step === 'none') {
     return (
@@ -82,7 +90,7 @@ export function MyPurchase({ go }: { go: Go }) {
       <div className="panel" aria-live="polite">
         <p className="say">{t(text, values)}</p>
         {(step === 'ready' || step === 'reported') && <small>{t('confirmWarning')}</small>}
-        {problem && <p role="alert">{t(problem === 'refused' ? 'refused' : 'notSent')}</p>}
+        <Trouble problem={problem} busy={busy} />
         {button && next && <button className="cta wide" disabled={busy} onClick={() => advance(next)}>{busy ? t('sending') : t(button, values)}</button>}
         {step === 'ready' && <button className="outline wide" disabled={busy} onClick={() => { if (confirm(t('agentComplainAsk'))) advance('reported') }}>{t('agentComplain')}</button>}
         {step === 'picked' && (
@@ -97,7 +105,13 @@ export function MyPurchase({ go }: { go: Go }) {
       <WhoHolds />
       {step === 'reported' && <Decisions />}
       <Proofs />
-      <button className="small" onClick={() => go('what-if')}>{t('whatIfTitle')}</button>
+      <div className="actions">
+        <button className="small" onClick={() => go('what-if')}>{t('whatIfTitle')}</button>
+        {step === 'picked' && <>
+          <button className="small" onClick={() => go('agent')}>{t('agentTitle')}</button>
+          <button className="small" onClick={() => { restart(); go('last-spot') }}>{t('again')}</button>
+        </>}
+      </div>
       <small className="notice">{t(real ? 'onStellar' : 'notOnStellar')}.</small>
     </Page>
   )
