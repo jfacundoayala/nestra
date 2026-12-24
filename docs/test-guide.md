@@ -18,7 +18,7 @@ No wallet, no registration and no real money. Every visitor gets their own purch
 3. Tap **Simulate the shop's notice**. This is the step a real shop would do.
 4. Tap **I picked it up**.
 
-**What to look at:** where the 14.68 went, and the links under **Check it on Stellar**. At any step, open **Who has my money?**.
+**What to look at:** where the 14.68 went, what the network charged for the five steps, and the links under **Check it on Stellar**. At any step, open **Who has my money?**.
 
 **Want to complain?** Before tapping **I picked it up**, tap **Something is wrong**. Your money stays set aside and the shop is not paid. Nobody plays the arbiter in the demo, so tap **It is solved: I picked it up** to finish.
 
@@ -35,6 +35,8 @@ Open **What if something goes wrong?**
 | Drag one part onto another, then **Check the plan** | The contract refuses it |
 
 The deadlines last seconds here, so you do not have to wait for days.
+
+**Is Stellar's test network down?** The page tells you after 20 seconds. You can also go straight to [the same visit as a simulation](https://nestramarket.vercel.app/?simulation#/last-spot), which asks the network nothing.
 
 ## 4. Get ideas
 

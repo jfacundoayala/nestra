@@ -39,7 +39,7 @@ The reviews also found rules that were right but had no test. That is where the 
 | 18 | If the refund address could not hold USDC, the change was stuck and stopped the order | Medium | The agent is told before paying, and a stuck change stops nothing | `change_that_cannot_be_delivered_does_not_block_the_order`, `A14` |
 | 19 | One failed answer from the network could make the server say "nothing was charged" to an agent that had paid. No money was lost, and the next visit fixed it | Medium | A network that fails is never read as a "no" | `a network that fails is never read as "nothing was charged"`, in `agents.test.ts` |
 | 20 | If the made-up shop's notice failed once, nobody sent it again and the person could not confirm | Medium | It is tried three times, and again each time the order is opened | `the shop is asked again until it has the goods ready` |
-| 21 | A payment that fell short stayed in the mailbox until someone called the contract | Small | The next visit sends it back and says so | `G4: a short payment goes back, and the answer says so` |
+| 21 | A payment that fell short stayed in the mailbox until someone called the contract | Small | The next visit sends it back and says so | `G4: a short payment goes back, the answer says so, and the order can still be paid` |
 | 22 | Payments that were worth nothing stood in the same line as good ones | Small | They are refused before the line | `a payment that is worth nothing is refused before it stands in line` |
 | 23 | An agent inside a web page could see the price but not pay | Small | The browser's question before paying gets its answer | `an agent in a web page may send its payment, and only GET is answered` |
 | 24 | A stranger could stop the end of a demo visit | Small | It no longer matters | `a_strangers_claim_does_not_stop_the_end`, in `demo` |
@@ -57,9 +57,27 @@ The reviews also found rules that were right but had no test. That is where the 
 | 29 | The door could say "nothing was charged" about an order that was in, if the agent had set another limit | Medium | It asks the contract who has the spot, not which address it expected | `G12: the receipt of an order made with a limit never asks for money…`, in `agents.test.ts` |
 | 30 | The link for the receipt was also a link for paying | Small | With `receipt=1` it never asks for money | The same one |
 | 31 | Asking twice for the same order was told as "over the limit" | Small | It says that the order is already in | `the_same_order_is_not_paid_twice` |
-| 32 | Leaving the screen while the agent was buying allowed a second purchase | Small | There is one at a time, and the screen shows it when the person comes back | None yet |
+| 32 | Leaving the screen while the agent was buying allowed a second purchase | Small | There is one at a time, and the screen shows it when the person comes back | `two taps are one order`, in `permit.test.ts` |
 | 33 | If the first reading failed, a permission that was active looked as if it did not exist | Small | The page asks again, and offers to try again | None yet |
 | 34 | The drawing of the limit showed equal pieces, whatever each order had set aside | Small | Each piece has its real size | `G19`, in `limit.test.ts` |
+
+## The page and the server, once more
+
+`web`, 23 December 2026: a last review of everything, with the site already published.
+
+| # | What was wrong | Level | Now | Test |
+|---|---|---|---|---|
+| 35 | A purchase that had come undone could still look ready to pick up | Medium | The page says that it came undone and gives the money back. The same in the order of an agent | `W2: a purchase that came undone never looks ready to pick up`, `G10: an order that came undone says so, also when nobody has asked for the money yet` |
+| 36 | Somebody could send a crumb of USDC to the mailbox of an order, and the agent could not pay it any more | Medium | What is not enough goes back, and the order can still be paid | `G4: a short payment goes back, the answer says so, and the order can still be paid` |
+| 37 | If an answer got lost and the page was reloaded, the practice agent could buy a second spot | Medium | It looks for the first purchase before making another | `an answer that got lost is looked for before buying again, also after a reload` |
+| 38 | Two tabs of the same browser erased each other's purchase, and with it the key of the test account | Medium | They share it | `W8`, in `emily.spec.ts` |
+| 39 | On a new phone the fingerprint did not lead to the account or to its purchase | Medium | It finds both on the network, without a server of ours | `W7`, in `find.test.ts` and `chain.spec.ts` |
+| 40 | If the test network was down, the visit waited without end and there was nothing else to see | Medium | After 20 seconds the page says so and offers the same visit as a simulation | `W9`, in `chain.spec.ts` |
+| 41 | In a browser that keeps nothing, or if a screen broke, the page stayed blank | Small | The visit works without keeping anything, and there is a way out of a broken screen | `W8`, in `emily.spec.ts` |
+| 42 | The door for agents accepted any number of requests | Small | 120 a minute for each address, and 1,200 in total, on each server | `somebody who asks without end is told to wait, and the others are not` |
+| 43 | A script that got into the page could have sent data anywhere | Small | The page can talk only to this site and to Stellar | None: seen in the published site |
+| 44 | Closing the fingerprint window looked like a failure of the network | Small | It says that it was cancelled and that nothing moved | `A16`, in `chain.spec.ts` |
+| 45 | Nothing checked the savings that the page and these documents publish | Small | GitHub repeats the sums on every change | `B1`, in `savings.test.ts`, and `scripts/prices.py` |
 
 ## What we decided to leave
 

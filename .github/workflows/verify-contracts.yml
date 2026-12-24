@@ -13,6 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # Without this call, nobody can replace the code of a contract with money inside.
+      - name: No contract can change its own code
+        run: "! grep -rn update_current_contract contracts/*/src"
       - run: rustup toolchain install 1.99.1 --profile minimal --target wasm32v1-none && rustup default 1.99.1
       - uses: stellar/stellar-cli@f2a7b74175c34585f3b30a1abf42a2d41cbcc390 # v30.0.1
         with:

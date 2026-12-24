@@ -8,7 +8,7 @@ Instructions for coding agents, and for judges who want the short version.
 cd web && npm ci && npm run dev
 ```
 
-Open the address it prints. It uses the contracts already published on Stellar testnet, and needs Node 24 and an internet connection. No environment variables and no keys. With `VITE_NETWORK=none npm run dev` it is a simulation that needs no network.
+Open the address it prints. It uses the contracts already published on Stellar testnet, and needs Node 24 and an internet connection. No environment variables and no keys. Add `?simulation` to the address, or start it with `VITE_NETWORK=none`, for a simulation that needs no network.
 
 ## Test it
 
@@ -17,6 +17,8 @@ sh contracts/build.sh                                  # needs Rust, wasm32v1-no
 (cd contracts/nestra && cargo test --locked)
 (cd contracts/demo && cargo test --locked)
 (cd contracts/gate && cargo test --locked)
+(cd contracts/permit && cargo test --locked)
+python scripts/prices.py                               # the savings we publish
 (cd web && npm test && npx playwright install chromium && CI=1 VITE_NETWORK=none npm run e2e)
 ```
 

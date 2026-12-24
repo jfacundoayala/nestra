@@ -2,7 +2,7 @@
 
 A test that passes proves little if it would also pass with the rule missing. So we take the contracts, break one rule, run the tests, put the rule back and go on to the next. If no test fails, a test is missing.
 
-**Of 151 changes, the tests noticed 149. The other two repeat a check that is already somewhere else.**
+**Of 151 changes, the tests noticed 149. The other two repeat a check that is already somewhere else.** [The run on GitHub](https://github.com/jfacundoayala/nestra/actions/runs/51438605180).
 
 The list of changes is in [`contracts/mutants.txt`](../../contracts/mutants.txt) and the program that makes them is [`scripts/mutants.py`](../../scripts/mutants.py). It works on copies: the contracts are never touched.
 

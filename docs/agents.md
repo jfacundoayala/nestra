@@ -90,12 +90,13 @@ x402 clients usually stop at 1 dollar per payment. The deposit is 20 test USDC, 
 
 | Answer | Meaning |
 |---|---|
-| `402` | The price, and the address to pay. Scheme `exact`, network `stellar:testnet`, USDC. You pay no network fee |
+| `402` | The price, and the address to pay. If less than the deposit had arrived, it also says that it went back. Scheme `exact`, network `stellar:testnet`, USDC. You pay no network fee |
 | `200` | You are in. The receipt has every transaction and `seeYourOrder`, the link for the person |
 | `202` | The payment was sent, but you are not in yet. Open the same link again. You will not pay twice |
 | `400` | Something in the order is wrong. Nothing was charged |
-| `409` | The spot was taken while you paid, or less than the deposit had arrived. The money went back |
+| `409` | The spot was taken while you paid. The money went back |
 | `410` | The spot is gone. Nothing was charged |
+| `429` | Too many requests from the same address. Nothing was charged. Wait a minute |
 | `503` | Stellar did not answer, so nothing can be said about the payment yet. Open the same link again |
 
 Any other method than `GET` gets `405`. An agent that runs inside a web page can pay too: the door answers the question browsers ask first.

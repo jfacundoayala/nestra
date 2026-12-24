@@ -31,4 +31,4 @@ npx playwright install chromium   # the first time
 CI=1 SITE=https://your-site.vercel.app VITE_NETWORK=testnet npx playwright test chain agent
 ```
 
-These are the same tests that run while developing: real purchases, with real test money.
+These are the same tests that run while developing: real purchases, with real test money. GitHub repeats them against [nestramarket.vercel.app](https://nestramarket.vercel.app) every Monday, and by hand when we publish: [Published site](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml).

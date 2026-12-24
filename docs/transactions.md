@@ -1,6 +1,6 @@
 # Transactions
 
-Real operations on the Stellar **test network**, made on the published site on 23 December 2026. The money is Circle's test USDC. Four of them are the ones in the [video](video/nestra-demo-en.mp4): the whole purchase, the shop that does not deliver, and the two agents.
+Real operations on the Stellar **test network**, made on the published site on 23 December 2026. The money is Circle's test USDC. Four of them are the ones in the [video](https://nestramarket.vercel.app/video/nestra-demo-en.mp4): the whole purchase, the shop that does not deliver, and the two agents.
 
 Stellar's test network is reset from time to time. If a link stops working, that is why. Making a new purchase on [nestramarket.vercel.app](https://nestramarket.vercel.app) gives you your own five links, under **Check it on Stellar**.
 
@@ -58,6 +58,23 @@ Two purchases with the same complaint and opposite decisions. The buyer's steps 
 | 4. The buyer reports a problem, and the payment stops | [`5b2a0a8d…`](https://stellar.expert/explorer/testnet/tx/5b2a0a8de94cdd707c9fabeb5f6d8458fbacdec11df2a9af90b6ecfc8b17aa61) | [`01210553…`](https://stellar.expert/explorer/testnet/tx/01210553c8a23a5e9a3091a19fdf4de74ec9cfeb549885702bcbfd3b2ced1a3e) |
 | 5. The arbiter decides | [`e0952cf6…`](https://stellar.expert/explorer/testnet/tx/e0952cf66ebee8461315946e7eb80356462b2a26d806cd9cb75e3e65449321b8) | [`1665d455…`](https://stellar.expert/explorer/testnet/tx/1665d45541b174809673ef394c07263f631242f54f6a0c313e2ed5b71fbe549c): shop 5.99, workshop 7.56 |
 | 6. The other 14.68 go back to the buyer | [`e88ea9b0…`](https://stellar.expert/explorer/testnet/tx/e88ea9b001db316e81c5ce841ea77acffb8df1c89d99c94cb9b2eac01b489b79) | |
+
+## Nobody answers a complaint
+
+The arbiter could also say nothing. The contract gives them a time to answer, and after it the buyer takes the money back. In the demo that takes about a month, so we published another purchase with ten minutes, all from the command line. In it a buyer asks for one whole unit and deposits up to 4.00.
+
+| Step | Operation |
+|---|---|
+| 1. A purchase is published with ten minutes to complain and ten to answer | [`4770e293…`](https://stellar.expert/explorer/testnet/tx/4770e293912431ee22f28627433ea66da01c53d5191232eb9eb02968c6af6488) |
+| 2. The buyer pays in 4.00 | [`07bdf541…`](https://stellar.expert/explorer/testnet/tx/07bdf5412f699ddf18a41c22da9e790cf293c6526e6bcd608546f4319953d4f7) |
+| 3. The purchase closes. The unit costs 3.12 | [`c46fa289…`](https://stellar.expert/explorer/testnet/tx/c46fa289b4653a056ebaca4bc510e9e13b08f7e6732aeb0656fed1135d21eac0) |
+| 4. The shop says the order is ready | [`37aa2904…`](https://stellar.expert/explorer/testnet/tx/37aa290430c381c2a9ece9ec1f14459a8e97637ca721f24a19450cd4c324b104) |
+| 5. The buyer reports a problem, and the payment stops | [`cc1b4191…`](https://stellar.expert/explorer/testnet/tx/cc1b41914f25144951f1b1f0b0ef46c379995f03624d2741fa015090a5be4103) |
+| 6. The 0.88 that was not spent goes back at once | [`8dd7871f…`](https://stellar.expert/explorer/testnet/tx/8dd7871fca687b5e5e1280ff52879ffbcc780ca4fbbf5f96b26bb797507275f2) |
+| 7. The buyer asks for the other 3.12 before the time is over | The contract refuses it, so there is no operation |
+| 8. Ten minutes later, nobody has answered. The 3.12 go back to the buyer | [`666158ea…`](https://stellar.expert/explorer/testnet/tx/666158ea6011c60ee09ddf8342fcb3ae66336c86805e352d02981d8a879bb0dc) |
+
+It protects the buyer when the arbiter fails, and it has a cost: someone who complains without a reason gets the money back too. A real service needs an arbiter who answers.
 
 ## Taking money back without our site
 

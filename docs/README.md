@@ -4,6 +4,7 @@
 |---|---|
 | Understand the whole project, from the problem to the roadmap | [The project, from start to finish](project.md) |
 | Try it, and try to break it, in five minutes | [Test guide](test-guide.md) |
+| Check that what we say is true | [Our claims, each with its proof](claims.md) |
 | Check real operations on Stellar | [Transactions](transactions.md) |
 | See how the pieces fit together | [Architecture](architecture.md) |
 | Know exactly what the contract does | [The contract](contract.md) |

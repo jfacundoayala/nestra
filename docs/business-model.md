@@ -16,21 +16,32 @@ In each row the loose piece and the full sheet come from the same shop. The pric
 
 | Material | Shared by | Loose piece | With NESTRA | Saves |
 |---|---|---:|---:|---:|
-| Acrylic 3 mm, 59 × 59 cm | 6 people, 8 pieces from a 122 × 244 sheet: two of them take two | ARS 49,500 | **ARS 32,143** | **35%** |
+| Acrylic 3 mm, 59 × 59 cm | 4 of the 6 people on a 122 × 244 sheet | ARS 49,500 | **ARS 32,026** | **35%** |
+| Acrylic 3 mm, 119 × 59 cm | The other 2 people on that same sheet | ARS 63,450 | **ARS 60,165** | **5%** |
 | MDF 5.5 mm, 100 × 90 cm | 6 people, pieces of different sizes from a 183 × 260 sheet. They save 6% to 32%, and this is the largest | ARS 17,450 | **ARS 11,827** | **32%** |
 | MDF 18 mm, 180 × 90 cm | 3 pieces from a 183 × 275 sheet | ARS 44,062 | **ARS 35,164** | **20%** |
 | Melamine board 18 mm, whole sheets | 10 sheets among several workshops | ARS 96,839 | **ARS 90,641** | **6%** |
 
-`python scripts/prices.py` repeats the sums, checks that the pieces fit on the sheet and stops if one of them saves less than our minimum.
+`python scripts/prices.py` repeats the sums, checks that the pieces fit on the sheet and stops if one of them saves less than our minimum. GitHub runs it on every change.
 
 **What these numbers assume**
 
 - They are not prices from our city. The timber shops we checked there do not publish theirs.
 - Each piece pays for two saw passes, at the most expensive of the three rates we found for ordinary board.
-- **For acrylic, the cutting is still to be confirmed.** The same shop charges ARS 4,083.39 a pass for glossy, hard or delicate boards. At that rate acrylic would save 27%, not 35%.
-- A sheet accepts up to 6 people. Whoever needs two pieces takes them as one spot, at the same price per piece.
-- Sheets are 90% to 97% full. A sheet with more waste saves less.
+- **For acrylic, the cutting is still to be confirmed.** The same shop charges ARS 4,083.39 a pass for glossy, hard or delicate boards. At that rate the four small pieces would save 27%, not 35%, and the two large ones would cost 1% more than loose. By our own rule we would not list that sheet.
+- A sheet accepts up to 6 people.
+- Sheets are 90% to 97% full. That is what changes the result the most, as the next table shows.
 - The people and the cutting plans are made up. The prices are not.
+
+**If the sheet is not that full.** The first piece of each sheet would save:
+
+| Material | As planned | 85% full | 75% full |
+|---|---:|---:|---:|
+| Acrylic 3 mm, 59 × 59 cm | 35% | 29% | 21% |
+| MDF 5.5 mm, 100 × 90 cm | 32% | 30% | 24% |
+| MDF 18 mm, 180 × 90 cm | 20% | 11% | 0% |
+
+The dearer a material is by the piece, the more waste it can stand. Thick board in large pieces stands almost none. A purchase whose plan is not full enough is not listed.
 
 ### Where each price comes from
 
@@ -38,7 +49,7 @@ Published online and read on 23 December 2026, in pesos.
 
 | What | Price | Source |
 |---|---:|---|
-| Acrylic 3 mm: sheet of 122 × 244, and piece of 60 × 60 | 213,750 and 49,500 | [Mayorista de Acrílicos](https://www.mayoristadeacrilicos.com/productos/acrilico-cristal-3mm) |
+| Acrylic 3 mm: sheet of 122 × 244, and pieces of 60 × 60 and 120 × 60 | 213,750, 49,500 and 63,450 | [Mayorista de Acrílicos](https://www.mayoristadeacrilicos.com/productos/acrilico-cristal-3mm) |
 | MDF 5.5 mm: sheet of 183 × 260 | 34,099 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/1126210/mdf-55-mm-183-x-260-cm/1126210) |
 | MDF 5.5 mm: cut to size, per m² | 19,389 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/1126237/mdf-crudo-55-mm-x-m2/1126237/) |
 | MDF 18 mm: sheet of 183 × 275 | 88,869 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/1750704/mdf-18-mm-183-x-275-cm/1750704) |
@@ -55,13 +66,13 @@ Cutting a small piece costs almost as much as cutting a large one, so for small 
 | MDF 5.5 mm, 58 × 70 cm, on the sheet above | Saves 1.9%, below our minimum |
 | Reams of paper | Below our minimum in our first sums. The Bulk screen uses them only as a made-up example |
 
-That gives us our listing rule: **a purchase should be offered only if each buyer saves at least 4%, everything included.** It is a rule of the business. The code does not enforce it yet.
+That gives us our listing rule: **a purchase should be offered only if each buyer saves at least 4%, everything included.** GitHub checks it for everything the page lists. The contract cannot, because it does not know the price of the loose piece.
 
 It also gives us the order in which to grow: expensive materials first, then medium and large pieces of board.
 
 ## Why would a shop say yes?
 
-It is a fair question. A shop that already sells the same pieces loose earns more that way: the 8 pieces of acrylic bring ARS 396,000 one by one, and ARS 205,200 through NESTRA, or 237,364 if it also does the cutting.
+It is a fair question. A shop that already sells the same pieces loose earns more that way: the 6 pieces of acrylic bring ARS 324,900 one by one, and ARS 205,200 through NESTRA, or 229,323 if it also does the cutting.
 
 So the first shop is **not** the one that sells pieces. It is the one that sells whole sheets and today turns away the person who needs a part. For that shop:
 
@@ -71,9 +82,20 @@ So the first shop is **not** the one that sells pieces. It is the one that sells
 
 **No shop has confirmed this yet.** It is the first thing the pilot has to find out.
 
+## Who does this by hand today
+
+People already share sheets without us. These two public threads are from makers' spaces:
+
+- In Austin, in 2023, a member needs [half a sheet of acrylic](https://yo.asmbly.org/t/local-acrylic-supplier/9038) and asks who else is in. Another one answers that they will take the other half.
+- In Vancouver, in 2024, a member [organises a group order of plywood](https://talk.vanhack.ca/t/baltic-birch-plywood-group-buy/15471), because the delivery is what makes a single sheet expensive. The 140 dollars of delivery are divided among all the sheets.
+
+They show that the need exists, and that today somebody has to volunteer to collect the orders, do the sums and arrange the pickup. They do **not** show that people would pay 4% for it, that they would do it with strangers, or that the same happens in Resistencia. That is for the interviews and the pilot.
+
 ## Who brings the buyers
 
 Each open sheet has a button to share it, with a link, a WhatsApp message and a QR code. The person who joined first has a reason to use it: the sheet is not bought until it is full, and the price drops for them too. In a school, one link in a class group may be enough. We have not measured it.
+
+**How do strangers end up on the same sheet?** By leaving them few places to be. We would start with one school, one material, one pickup point and one closing day a week, so that everybody who needs MDF that week is looking at the same sheet. If fewer than half of the sheets fill up, the idea does not work this way, and we would try fixed sizes or a longer wait.
 
 If we had to pay for it, there is not much room: one sheet of MDF 5.5 mm leaves ARS 3,696 among 6 people, about **ARS 616 for each buyer**. Advertising does not fit in that number. Sharing, schools and large orders do.
 
@@ -91,7 +113,7 @@ They are the fees of the [operations we published](transactions.md), without ope
 | Purchase | NESTRA charges | Left after estimated sales taxes |
 |---|---:|---:|
 | One sheet of MDF 5.5 mm | ARS 4,738 | ARS 3,696 |
-| One sheet of acrylic | ARS 19,780 | ARS 15,430 |
+| One sheet of acrylic | ARS 19,110 | ARS 14,907 |
 | 10 sheets of melamine board | ARS 69,724 | ARS 54,391 |
 
 The estimate takes 21% VAT and 5.61% turnover tax out of the fee. An accountant still has to confirm it. Income tax, currency exchange, advertising and complaints are not included.
@@ -104,7 +126,7 @@ The estimate takes 21% VAT and 5.61% turnover tax out of the fee. An accountant 
 
 | Who | Charges | For |
 |---|---:|---|
-| [Holdfy](https://www.holdfy.com) | 4.5% | Protected payments in Brazil |
+| [Holdfy](https://holdfyai.com.br/) | 4.5% | Protected payments in Brazil |
 | [SorobanPool](https://github.com/SorobanPool/sorobanpool-contracts) | 1.5% from the supplier | Group buying of whole units |
 | **NESTRA** | **4% + 4%** | Finding the people, planning the sheet, protecting the payment and ordering the pickup |
 

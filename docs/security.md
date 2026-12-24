@@ -37,7 +37,7 @@ Accounts that cannot receive have their own tests: `a_workshop_that_cannot_recei
 - **When you give a limit to an agent, two things are compared**: the permission, and the USDC allowance inside it. Agent, shop, amount, date and contract have to be the ones on the screen.
 - **If the network does not answer after sending**, the page asks about that same operation until its time limit passes, instead of sending another one. If it still does not know, it says so.
 - **The page never holds keys that control real money.** The fingerprint key stays inside the device.
-- The published site cannot be shown inside another page, so nobody can trick you into tapping it.
+- The published site cannot be shown inside another page, so nobody can trick you into tapping it. It runs only its own files, and talks only to itself and to Stellar.
 
 ## In the server
 
@@ -45,7 +45,7 @@ Accounts that cannot receive have their own tests: `a_workshop_that_cannot_recei
 - `GEMINI_API_KEY` lives only there. Everything else is generated when it starts, and holds only test money.
 - What someone writes in Inspire is the only free text that reaches the server. It is cut to 120 letters, e-mails, links and long numbers are taken out, and the AI is told to treat it as a wish and not as an order. Whatever it answers, only ideas whose parts fit are shown.
 - Limits on the use of the AI are kept in memory, per server. They slow abuse down but do not stop someone determined.
-- The door for agents has no limit of its own, so someone could keep it busy. Anyone can also use up the demo's test USDC by calling the demo contract directly. The page buys more when it runs low, and the purchase contract depends on neither.
+- The door for agents accepts 120 requests a minute from each address. Each server counts its own, so someone determined could still keep it busy. Anyone can also use up the demo's test USDC by calling the demo contract directly. The page buys more when it runs low, and the purchase contract depends on neither.
 
 ## How it was reviewed
 
@@ -58,7 +58,7 @@ They found two serious problems, both fixed:
 
 | To see | Read |
 |---|---|
-| The 34 problems we found and how each was fixed, and the seven small ones we decided to leave | [What we found](audits/reviews.md) |
+| The 45 problems we found and how each was fixed, and the seven small ones we decided to leave | [What we found](audits/reviews.md) |
 | Each threat, what stops it and what is still open | [What someone could try](audits/threat-model.md) |
 | The rules of the contracts, broken on purpose one at a time | [Rules broken on purpose](audits/broken-rules.md) |
 | What Clippy and Scout say | [Static analysis](audits/static-analysis.md) |

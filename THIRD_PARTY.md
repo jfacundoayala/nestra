@@ -21,4 +21,4 @@ Everything in this repository is ours except what is listed here. Exact versions
 | Account | `c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1` |
 | Signature verifier | `e63a030d0f1a1481e36059a4837c433083b33e704c1f9625b7314795b6d72b76` |
 
-Tools used only to build and test: Vite, TypeScript, Vitest, Playwright, @x402/fetch and the Stellar CLI.
+Tools used only to build and test: Vite, TypeScript, Vitest, Playwright, @x402/fetch, jsQR and the Stellar CLI.
