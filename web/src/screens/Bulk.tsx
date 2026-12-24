@@ -44,7 +44,7 @@ export function Bulk({ go }: { go: Go }) {
           <label>{t('myReams', { n: mine })}
             <input type="range" min={1} max={MAX_MINE} value={mine} onChange={(e) => choose(+e.target.value)} />
           </label>
-          <progress max={TARGET.minUnits} value={group} />
+          <progress aria-label={t('inGroup')} max={TARGET.minUnits} value={group} />
           {group < TARGET.minUnits && <small>{t('missing', { n: TARGET.minUnits - group })}</small>}
           <label>{t('myLimit')} ({t('testMoney')})
             <input type="number" inputMode="decimal" min={0} step="0.01" value={limit} onChange={(e) => { setLimit(e.target.value); setNote('') }} />

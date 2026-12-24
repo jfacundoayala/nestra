@@ -1,0 +1,6 @@
+# The version the published contracts were built with. Another one gives different files.
+[toolchain]
+channel = "1.99.1"
+targets = ["wasm32v1-none"]
+components = ["clippy"]
+profile = "minimal"

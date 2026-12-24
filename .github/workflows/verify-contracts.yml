@@ -4,6 +4,9 @@ name: Verify contracts
 # with the ones people use on Stellar testnet.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['contracts/**', 'deployments/testnet.json', '.github/workflows/verify-contracts.yml']
 
 permissions:
   contents: read

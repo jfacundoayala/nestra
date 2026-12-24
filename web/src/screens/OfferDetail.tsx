@@ -18,7 +18,7 @@ export function OfferDetail({ id, go }: { id: string; go: Go }) {
       <div className="two">
         <Picture look={offer.look} tag={t(offer.tag)} />
         <div className="panel">
-          <div className="line"><b>{sizeText(offer.size)}</b><Heart id={id} /></div>
+          <div className="line"><b>{sizeText(offer.size)}</b><Heart id={id} of={`${name(offer.material)}, ${sizeText(offer.size)}`} /></div>
           <span>{offerPlace(offer, t)}</span>
           <div className="big">{amount(offer.split.pays)}</div>
           <small>{t('testMoney')}</small>

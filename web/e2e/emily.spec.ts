@@ -4,7 +4,7 @@ import jsQR from 'jsqr'
 /** The demo, step by step, on the smallest phone (docs/test-guide.md). */
 test('A1: Emily takes the last spot, the price drops for everyone and she picks up her piece', async ({ page }) => {
   await page.goto('/#/explore')
-  const favourite = page.getByRole('button', { name: 'Favorito', exact: true }).first()
+  const favourite = page.getByRole('button', { name: /^Favorito: / }).first()
   await favourite.click()
   await page.goto('/#/')
   await page.getByRole('button', { name: 'Entrar como Emily' }).click()
@@ -13,8 +13,11 @@ test('A1: Emily takes the last spot, the price drops for everyone and she picks 
   await expect(page.getByTestId('Sarah')).toContainText('espera que se complete')
   await expect(page.getByText('Depositas 20,00 USDC. Si la placa se completa, pagas 14,68 USDC y recuperas 5,32 USDC.')).toBeVisible()
 
+  // On a phone, the next step is always at hand.
+  await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeInViewport({ ratio: 1 })
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
   await expect(page.getByTestId('units')).toHaveText('5')
+  await expect(page.getByRole('button', { name: 'Ver mi compra' })).toBeInViewport({ ratio: 1 })
   // The drop has to be seen without scrolling.
   for (const who of ['units', 'signShop', 'maker', 'Sarah', 'Mike', 'emily']) await expect(page.getByTestId(who)).toBeInViewport({ ratio: 1 })
   await expect(page.getByTestId('signShop').locator('s')).toHaveText('87,36 USDC')
@@ -50,6 +53,44 @@ test('A12: no screen is wider than a 360 px phone, in both languages', async ({ 
     await page.getByRole('button', { name: /View in English|Ver en español/ }).click()
   }
   expect(errors).toEqual([])
+})
+
+test('A12: with the letters at twice the size, everything still fits', async ({ page }) => {
+  await page.goto('/')
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'project', 'post', 'what-if', 'agent', 'offer/eucalyptus']) {
+    await page.evaluate((to) => { location.hash = `/${to}` }, screen)
+    await expect(page.locator('main h1')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), screen).toBeLessThanOrEqual(0)
+  }
+})
+
+test('A12: with the keyboard, the focus goes on where something changed', async ({ page }) => {
+  const press = async (name: string) => { await page.getByRole('button', { name }).focus(); await page.keyboard.press('Enter') }
+  const at = (what: string) => expect(page.locator(`${what}:focus`)).toHaveCount(1)
+  await page.goto('/#/last-spot')
+  await press('Depositar 20,00')
+  await at('h1')
+  await press('Ver mi compra')
+  await press('Cerrar la compra')
+  await press('Recuperar 5,32')
+  await press('Simular aviso del comercio')
+  page.on('dialog', (dialog) => dialog.accept())
+  await press('Hay un problema')
+  await expect(page.getByText('Avisaste un problema.')).toBeVisible()
+  await press('Se resolvió: ya lo retiré')
+  await at('.say')
+  await page.goto('/#/what-if')
+  await press('Que el comercio no entregue')
+  await expect(page.getByText('Volvieron a ti 20,00 USDC.')).toBeVisible()
+  await at('.story')
+  await page.goto('/#/inspire')
+  await press('Ver ideas')
+  await expect(page.getByText('Ideas para este material: 3')).toBeAttached()
+  await at('[aria-live]')
+  await page.goto('/#/explore')
+  await page.getByRole('searchbox').or(page.locator('main input:not([type=checkbox]):not([type=number])')).first().fill('zzz')
+  await expect(page.getByRole('status')).toContainText('No encontramos nada así')
 })
 
 test('A17 without an AI key: Inspire starts from a posted material, a needed one or an offcut', async ({ page }) => {
@@ -187,8 +228,8 @@ test('I5: the picture of an idea is made only when asked, says it is a concept, 
 test('W1: the home compares a loose piece with a shared sheet and leads to the open spot', async ({ page }) => {
   await page.goto('/')
   const savings = page.getByTestId('savings')
-  await expect(savings).toContainText('$ 49.500')
-  await expect(savings).toContainText('35 % menos')
+  // The shared sheet, and what it gains by joining a larger order.
+  for (const text of ['$ 48.015', '$ 37.926', '$ 34.569', '28 % menos']) await expect(savings).toContainText(text)
   await savings.getByRole('button', { name: 'MDF 18 mm' }).click()
   await expect(savings).toContainText('20 % menos')
   await savings.getByRole('button', { name: 'Tomar este lugar' }).click()
@@ -356,9 +397,9 @@ test('W8: two tabs of the same browser show the same purchase, and none erases w
   const other = await context.newPage()
   await page.goto('/#/explore')
   await other.goto('/#/explore')
-  await page.getByRole('button', { name: 'Favorito', exact: true }).nth(0).click()
-  await other.getByRole('button', { name: 'Favorito', exact: true }).nth(1).click()
-  for (const tab of [page, other]) for (const n of [0, 1]) await expect(tab.getByRole('button', { name: 'Favorito', exact: true }).nth(n)).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: /^Favorito: / }).nth(0).click()
+  await other.getByRole('button', { name: /^Favorito: / }).nth(1).click()
+  for (const tab of [page, other]) for (const n of [0, 1]) await expect(tab.getByRole('button', { name: /^Favorito: / }).nth(n)).toHaveAttribute('aria-pressed', 'true')
   for (const tab of [page, other]) await tab.goto('/#/last-spot')
   await page.getByRole('button', { name: VISIT[0] }).click()
   await other.getByRole('button', { name: VISIT[1] }).click()

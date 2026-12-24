@@ -2,7 +2,7 @@ import { Keypair } from '@stellar/stellar-sdk'
 import { beforeEach, expect, test, vi } from 'vitest'
 import type { Visit } from '../store'
 
-/** The practice agent when something fails. The real one is in e2e/chain.spec.ts (rule A18). */
+/** The practice agent when something fails. The real one is in e2e/agent.spec.ts (A19). */
 const chain = vi.hoisted(() => ({ fails: [] as Error[], sent: [] as number[], happened: false, closed: [] as number[], spot: 4 }))
 const errors = vi.hoisted(() => {
   class NoAnswer extends Error {}

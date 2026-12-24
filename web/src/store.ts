@@ -21,11 +21,15 @@ export interface Visit {
   /** An order of the practice agent that nobody could tell whether it got in. */
   unsure?: { hash: string; purchase: number }
   id?: number
+  /** A step was sent and the network has not said yet whether it was done. */
+  paying?: boolean
   links: Partial<Record<Step, string>>
 }
 type Change = Partial<Data>
 interface Data { step: Step; visit?: Visit; list: string[]; favourites: string[]; held: string[]; posts: Post[]; draft?: { material: string; w: number; h: number } }
 
+/** An account without a purchase. */
+export const NOTHING = { id: undefined, paying: undefined, links: {} }
 const EMPTY: Data = { step: 'none', list: [], favourites: [], held: [], posts: [] }
 /** The simulation never touches the purchase on Stellar. */
 const KEY = network ? 'nestra-demo-1' : 'nestra-simulation'
@@ -35,7 +39,7 @@ function load(): Data | undefined {
   try {
     const saved: Data = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
     // The demo was published again: its purchase is of no use, and the account still is.
-    if (saved.visit && saved.visit.demo !== network?.demo) return { ...saved, step: 'none', visit: { ...saved.visit, demo: network?.demo ?? '', id: undefined, links: {} } }
+    if (saved.visit && saved.visit.demo !== network?.demo) return { ...saved, step: 'none', visit: { ...saved.visit, demo: network?.demo ?? '', ...NOTHING } }
     return saved
   } catch {
     return undefined
@@ -58,19 +62,19 @@ function write(next: Data) {
   screens.forEach((draw) => draw())
 }
 
-/** Another tab may have moved since, so every change starts from what is saved. */
+/** What is saved right now, also by another tab. */
+export const latest = () => (kept && load()) || read()
+
 export function update(change: Change | ((now: Data) => Change)) {
-  const now = (kept && load()) || read()
+  const now = latest()
   write({ ...now, ...(typeof change === 'function' ? change(now) : change) })
 }
 
-/** A purchase another tab has by now stays, because it may hold a deposit. */
-export const unlessAnother = (change: (now?: Visit) => Change) => ({ visit: now }: Data): Change => (now?.id !== undefined ? {} : change(now))
 /** What happened in a purchase is only written in that one: another tab may have started over. */
 export const inThat = (visit: Visit, change: (now: Visit) => Change) => ({ visit: now }: Data): Change => (!now || now.id !== visit.id ? {} : change(now))
 
 /** The account is theirs, and it stays. */
-const noPurchase = ({ visit }: Data): Change => ({ step: 'none', visit: visit?.account && { ...visit, id: undefined, links: {} } })
+const noPurchase = ({ visit }: Data): Change => ({ step: 'none', visit: visit?.account && { ...visit, ...NOTHING } })
 export const buyAgain = () => update(noPurchase)
 /** Everything goes but the account. */
 export const restart = () => update((now) => ({ ...EMPTY, draft: undefined, ...noPurchase(now) }))

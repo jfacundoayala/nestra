@@ -21,7 +21,9 @@ button:hover { opacity: .8; }
 button:disabled { opacity: .4; cursor: default; }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 /* It gets the focus so that a screen reader starts there, but it is not a button. */
-h1:focus { outline: none; }
+h1:focus, .say:focus, .story:focus, [aria-live]:focus { outline: none; }
+/* Only for screen readers. */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 canvas { width: 100%; display: block; aspect-ratio: 1.75; object-fit: cover; }
 progress { width: 100%; }
 summary { cursor: pointer; }
@@ -93,6 +95,9 @@ article h1 { margin: 20px 0; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 18px; margin: 22px 0; }
 .card { border: 1px solid #39221c26; background: var(--box); border-radius: var(--radius); overflow: hidden; display: grid; align-content: space-between; }
 .card > button { text-align: left; }
+/* The card hides what sticks out, so the ring goes around all of it. */
+.card:has(> button:focus-visible) { outline: 3px solid var(--brand); outline-offset: 2px; }
+.card > button:focus-visible { outline: none; }
 .details { display: grid; gap: 8px; padding: 18px; }
 .details .notice { margin: 0; }
 .details.foot { padding-top: 0; }
@@ -271,6 +276,7 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
   nav button { padding: 9px 7px; }
   th { font-size: 0.8125rem; }
   td s { font-size: 0.75rem; }
+  td b { font-size: 1.0625rem; }
   .two, .hero, section, .gains .three { grid-template-columns: minmax(0, 1fr); }
   .hero { padding: 24px 0 14px; }
   .hero h1 { font-size: clamp(2.375rem, 10.5vw, 4.5rem); }
@@ -283,6 +289,18 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
   .picture { height: 160px; }
   article { margin: 24px auto; }
   .ideas { grid-template-columns: minmax(0, 1fr); }
+  /* What to do next is always at hand, before and after paying. */
+  .last-spot > .cta { position: sticky; bottom: 9px; z-index: 1; box-shadow: 0 0 0 9px var(--paper); }
+  .last-spot .plan { max-width: 270px; }
+  /* With the letters at twice the size. */
+  .small { white-space: normal; }
+  nav, .counter { flex-wrap: wrap; }
+  h1 { overflow-wrap: anywhere; }
+  .panel { grid-template-columns: minmax(0, 1fr); }
+  .panel label, .panel small { overflow-wrap: anywhere; }
+  td { white-space: normal; }
+  th { overflow-wrap: anywhere; }
+  .panel .line { flex-wrap: wrap; }
 }
 @media (min-width: 851px) {
   .panel.agent, .panel.other { max-width: 560px; }

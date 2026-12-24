@@ -4,6 +4,7 @@ import { Line, Page, Steps } from '../components/Basics'
 import { OpenKnown } from '../components/OpenKnown'
 import { Trouble } from '../components/Trouble'
 import { WhoHolds } from '../components/WhoHolds'
+import { useKeepFocus } from '../focus'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { EMILY_DEAL, EMILY_DEPOSIT, EMILY_REFUND } from '../purchase/demo'
@@ -73,6 +74,7 @@ export function MyPurchase({ go }: { go: Go }) {
   const { t, amount } = useLanguage()
   const { step } = useStore()
   const { real, busy, problem, advance } = useVisit()
+  const say = useKeepFocus<HTMLParagraphElement>(busy ? 'busy' : `${step} ${problem}`)
   if (step === 'none') {
     return (
       <Page title={t('myPurchase')} back={() => go('home')}>
@@ -88,7 +90,7 @@ export function MyPurchase({ go }: { go: Go }) {
     <Page title={t('myPurchase')} back={() => go('last-spot')}>
       {done > 0 && <Steps steps={STEPS} done={done} />}
       <div className="panel" aria-live="polite">
-        <p className="say">{t(text, values)}</p>
+        <p className="say" ref={say} tabIndex={-1}>{t(text, values)}</p>
         {(step === 'ready' || step === 'reported') && <small>{t('confirmWarning')}</small>}
         <Trouble problem={problem} busy={busy} />
         {button && next && <button className="cta wide" disabled={busy} onClick={() => advance(next)}>{busy ? t('sending') : t(button, values)}</button>}

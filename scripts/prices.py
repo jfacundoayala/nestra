@@ -63,11 +63,21 @@ mdf = shared('MDF 5.5 mm', 34_099, 1830, 2600, [
 ], lambda w, h: 19_389 * w * h / 1e6)
 shared('MDF 18 mm', 88_869, 1830, 2750, [(10, 10 + 910 * i, 1800, 900) for i in range(3)], lambda w, h: 27_199 * w * h / 1e6)
 
+
+# What NESTRA adds: that shared sheet, bought as one more unit of an order of 10. The shop publishes both prices.
+BOARD, BOARD_FROM_10 = 96_839, 87_155.10
+thirds = [(10, 10 + 910 * i, 1800, 900) for i in range(3)]
+melamine = shared('Melamine board 18 mm', BOARD, 1830, 2750, thirds, lambda w, h: 29_639 * w * h / 1e6)
+part = 1.8 * 0.9 / melamine
+alone, grouped = 29_639 * 1.8 * 0.9, price(BOARD_FROM_10, part)
+print(f'  the same piece, if the sheet is one of 10 in a group: {grouped:,.0f}, saves {1 - grouped / alone:.1%}')
+assert f'grouped: {grouped:_.0f}' in PAGE, f'web/src/data/savings.ts does not say {grouped:_.0f}'
+
 # Why the rule exists: a slightly smaller piece on that sheet of MDF 5.5 mm would not reach it.
 small = 0.58 * 0.70
 ours, alone = price(34_099, small / mdf), 19_389 * small
 print(f'\nNot offered, MDF 5.5 mm, 58 x 70 cm: loose {alone:,.0f}, with NESTRA {ours:,.0f}, saves {1 - ours / alone:.1%}')
 
-group = 87_155.10 * (1 + FEE)
-print(f'\nMelamine board 18 mm, 10 sheets in a group: one sheet 96,839, with NESTRA {group:,.0f}, saves {1 - group / 96_839:.1%}')
-print(f'  NESTRA charges {871_551 * 2 * FEE:,.0f}')
+whole = BOARD_FROM_10 * (1 + FEE)
+print(f'\nMelamine board 18 mm, 10 whole sheets in a group: one sheet {BOARD:,}, with NESTRA {whole:,.0f}, saves {1 - whole / BOARD:.1%}')
+print(f'  NESTRA charges {BOARD_FROM_10 * 10 * 2 * FEE:,.0f}')

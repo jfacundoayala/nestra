@@ -33,7 +33,7 @@ export function OfferCard({ offer, go }: { offer: Offer; go: Go }) {
         </div>
       </button>
       <div className="details foot">
-        <div className="line"><b>{held.includes(offer.id) ? t('held') : price}</b><Heart id={offer.id} /></div>
+        <div className="line"><b>{held.includes(offer.id) ? t('held') : price}</b><Heart id={offer.id} of={[name(offer.material), offer.size && sizeText(offer.size)].filter(Boolean).join(', ')} /></div>
       </div>
     </div>
   )

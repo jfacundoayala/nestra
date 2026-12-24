@@ -4,6 +4,7 @@ import { pictureFile, PURPOSES, TOOLS, type Proposal, type Purpose } from '../da
 import { askIdeas, pictureOf } from '../data/inspire'
 import { PAPER } from '../data/offers'
 import { answer as written, LONGEST, type Answer, type Note } from '../data/wish'
+import { useKeepFocus } from '../focus'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import type { Size } from '../layout/pack'
@@ -38,6 +39,7 @@ export function Ideas({ material: id, size, title = 'inspireTitle', open, next, 
   }
   const shown = answer?.proposals.slice(0, all ? undefined : Math.min(3, answer.best || 3)) ?? []
   const note = answer?.note
+  const result = useKeepFocus<HTMLDivElement>(busy ? 'busy' : all ? 'all' : given)
   return (
     <div className="panel inspire">
       <div className="who"><span className="spark" aria-hidden="true">✦</span><h2>{t(title)}</h2></div>
@@ -58,7 +60,8 @@ export function Ideas({ material: id, size, title = 'inspireTitle', open, next, 
           <button type="button" className="outline" disabled={busy} onClick={() => void ask(true)}>{t('noCuts')}</button>
         </div>
       </form>
-      <div aria-live="polite">
+      <div aria-live="polite" ref={result} tabIndex={-1}>
+        {!busy && !open && shown.length > 0 && <span className="unseen">{t('ideasCount', { n: shown.length })}</span>}
         {!busy && note && (
           <div className="box note" data-testid="note">
             <span>{t(WHY[note.why], {

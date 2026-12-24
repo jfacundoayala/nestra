@@ -1,3 +1,4 @@
+#![allow(clippy::inconsistent_digit_grouping)] // 7 decimals
 extern crate std;
 use super::*;
 use gate::Client as Gate;

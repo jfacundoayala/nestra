@@ -58,15 +58,18 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - run: rustup target add wasm32v1-none
+      # The same version as the published contracts: another one gives different files.
+      - run: rustup toolchain install 1.99.1 --profile minimal --component clippy --target wasm32v1-none && rustup default 1.99.1
       - uses: stellar/stellar-cli@f2a7b74175c34585f3b30a1abf42a2d41cbcc390 # v30.0.1
         with:
           version: 30.0.1
-      # It calls itself testnet, so the official x402 client works with it.
+      # The `testing` image of 23 December 2026. It calls itself testnet, so the official x402 client works with it.
       - run: |
-          docker run -d --name nestra-local -p 8000:8000 -e NETWORK_PASSPHRASE='Test SDF Network ; September 2015' stellar/quickstart:testing --local --enable core,rpc,lab,horizon,friendbot
+          docker run -d --name nestra-local -p 8000:8000 -e NETWORK_PASSPHRASE='Test SDF Network ; September 2015' stellar/quickstart@sha256:ba6e77efbf5fff3496a3498d27ac0008a0bba62b8d6de49c7d9a2b0cc7a669e5 --local --enable core,rpc,lab,horizon,friendbot
           for i in $(seq 90); do curl -s -X POST localhost:8000/rpc -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' | grep -q healthy && curl -s localhost:8000/friendbot | grep -qi 'addr\|status' && exit 0; sleep 2; done; exit 1
       - run: sh scripts/deploy.sh local # builds, tests and publishes the contracts
+      - name: Clippy, also in the tests that read the compiled files
+        run: for c in gate permit demo; do (cd "contracts/$c" && cargo clippy --locked --all-targets -- -D warnings) || exit 1; done
       - run: npm ci && npx playwright install --with-deps chromium
         working-directory: web
       # emily.spec.ts is the simulation, and the job above runs it.

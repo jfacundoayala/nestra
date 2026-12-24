@@ -3,6 +3,7 @@ import type { Go } from '../App'
 import { Page } from '../components/Basics'
 import { SheetPlan } from '../components/SheetPlan'
 import { Trouble } from '../components/Trouble'
+import { useKeepFocus } from '../focus'
 import { useLanguage } from '../i18n'
 import { problemOf, type Problem } from '../layout/pack'
 import { CASES, simulateCase, type CaseTold, type FailedCase } from '../purchase/cases'
@@ -25,8 +26,8 @@ export function WhatIf({ go }: { go: Go }) {
   )
 }
 
-/** A whole purchase that fails, with its deadline, takes about 30 seconds. */
-const WHOLE_CASE = 45_000
+/** The longest wait between two lines of a case, with its deadline, is about 20 seconds. */
+const NEXT_LINE = 45_000
 const OWNERS = ['Sarah', 'Mike', 'Emily']
 
 /** Two pieces in the same place: the plan is checked by the contract, not by this page (A18). */
@@ -38,6 +39,7 @@ function OnTop() {
     setAnswer(undefined)
     setPlaced((now) => now.map((p, i) => (i === index ? { ...p, x, y } : p)))
   }
+  const says = useKeepFocus<HTMLParagraphElement>(answer)
   async function ask() {
     setAnswer('asking')
     try {
@@ -56,7 +58,7 @@ function OnTop() {
         <button className="small" onClick={() => move(EMILY, PIECES[1]!.x, PIECES[1]!.y + 200)}>{t('onTopDo')}</button>
         <button className="small" onClick={() => { setPlaced(PIECES); setAnswer(undefined) }}>{t('onTopUndo')}</button>
       </div>
-      <p aria-live="polite" className="say" hidden={!answer || answer === 'asking'}>{answer && answer !== 'asking' && t(({ overlap: 'onTopOverlap', outside: 'onTopOutside', fits: 'onTopFits', failed: 'notAnswered' } as const)[answer])}</p>
+      <p aria-live="polite" className="say" ref={says} tabIndex={-1} hidden={!answer || answer === 'asking'}>{answer && answer !== 'asking' && t(({ overlap: 'onTopOverlap', outside: 'onTopOutside', fits: 'onTopFits', failed: 'notAnswered' } as const)[answer])}</p>
       <button className="cta wide" disabled={answer === 'asking'} onClick={() => void ask()}>{t(answer === 'asking' ? 'caseRunning' : 'onTopAsk')}</button>
       <small>{t(network ? 'onTopWho' : 'onTopLocal')}</small>
     </div>
@@ -69,6 +71,7 @@ function Case({ which, busy, setBusy }: { which: FailedCase; busy: boolean; setB
   const [failed, setFailed] = useState(false)
   const { title, button, story } = CASES[which]
   const running = !!told && !failed && told.length < story.length
+  const list = useKeepFocus<HTMLOListElement>(running)
 
   async function start() {
     setBusy(true)
@@ -87,7 +90,7 @@ function Case({ which, busy, setBusy }: { which: FailedCase; busy: boolean; setB
     <div className="panel" data-testid={which}>
       <h2>{t(title)}</h2>
       {told && (
-        <ol className="story" aria-live="polite">
+        <ol className="story" aria-live="polite" ref={list} tabIndex={-1}>
           {told.map(({ hash, amount: back }, i) => (
             <li key={i} className={back === undefined ? '' : 'back'}>
               {t(story[i]!, { deposit: amount(EMILY_DEPOSIT), amount: back === undefined ? '' : amount(back) })}
@@ -96,7 +99,7 @@ function Case({ which, busy, setBusy }: { which: FailedCase; busy: boolean; setB
           ))}
         </ol>
       )}
-      <Trouble problem={failed ? 'failed' : undefined} busy={running} patience={WHOLE_CASE} />
+      <Trouble key={told?.length} problem={failed ? 'failed' : undefined} busy={running} patience={NEXT_LINE} />
       <button className="cta wide" disabled={busy} onClick={start}>{running ? t('caseRunning') : t(button)}</button>
     </div>
   )

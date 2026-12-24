@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { phone } from './phone'
 import { Account, Address, Contract, Keypair, nativeToScVal, rpc, scValToNative, TransactionBuilder, xdr } from '@stellar/stellar-sdk'
 
@@ -128,8 +128,9 @@ test('A16: with a fingerprint she makes her account, pays in and picks up', asyn
   // That warning belongs to this screen, and does not follow her to another.
   await page.goto('/#/purchase')
   await expect(page.getByRole('heading', { name: 'Mi compra' })).toBeVisible()
-  await expect(page.getByRole('alert')).toHaveCount(0)
   await page.goto('/#/last-spot')
+  await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeEnabled()
+  await expect(page.getByRole('alert')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
   await expect(page.getByTestId('units')).toHaveText('5')
@@ -201,6 +202,119 @@ test('W7: on another phone the same fingerprint opens the account and finds the 
   expect(await stranger.evaluate(() => JSON.parse(localStorage.getItem('nestra-demo-1') ?? '{}').visit)).toBeUndefined()
 })
 
+/** Two tabs of the same browser, which share one purchase, and what the tests of W8 do in them. */
+async function twoTabs(page: Page, context: BrowserContext) {
+  const { friendbot, nestra, rpc: url } = net()
+  const other = await context.newPage()
+  const { kept } = await phone(other)
+  const restart = (tab: Page) => tab.getByRole('button', { name: 'Reiniciar demo' })
+  const tap = (tab: Page, name: string) => tab.getByRole('button', { name }).click()
+  const pay = page.getByRole('button', { name: 'Depositar 20,00' })
+  const saved = () => page.evaluate(() => {
+    const { step, visit } = JSON.parse(localStorage.getItem('nestra-demo-1')!)
+    return { step, id: visit?.id, secret: visit?.secret, account: visit?.account?.address, paying: visit?.paying }
+  })
+  /** The network answers that tab only when it is let go. */
+  const hold = async (tab: Page) => {
+    let letGo = () => {}
+    const free = new Promise<void>((done) => { letGo = done })
+    for (const address of [friendbot, url]) await tab.route(to(address), async (route) => { await free; await route.continue() })
+    return async () => {
+      letGo()
+      await expect(restart(tab)).toBeEnabled({ timeout: 90_000 }) // it is not busy any more
+      await tab.unrouteAll({ behavior: 'wait' })
+    }
+  }
+  const ready = async () => {
+    await page.goto('/#/last-spot')
+    await tap(page, 'Probar sin crear una cuenta')
+    await expect(pay).toBeEnabled({ timeout: 60_000 })
+    return saved()
+  }
+  const refused = (tab: Page) => expect(tab.getByRole('alert')).toContainText('en otra pestaña')
+  /** Who has Emily's spot, asking the contract and not the page. */
+  const buyerIn = async (id: number) => (await ask(nestra, 'get', nativeToScVal(id, { type: 'u32' }))).shared[0].seats[2].buyer
+  return { other, kept, restart, tap, pay, saved, hold, ready, refused, buyerIn }
+}
+
+test('W8: while one tab prepares or pays, the other cannot put anything in its place', async ({ page, context }) => {
+  const { other, kept, tap, pay, saved, hold, refused, buyerIn } = await twoTabs(page, context)
+  for (const tab of [page, other]) await tab.goto('/#/last-spot')
+  let release = await hold(other)
+  await tap(other, 'Probar sin crear una cuenta')
+  await tap(page, 'Probar sin crear una cuenta')
+  await refused(page)
+  await release()
+  await expect(pay).toBeEnabled()
+  const purchase = await saved()
+
+  // Even if the person says that they want to leave the purchase.
+  other.on('dialog', (dialog) => dialog.accept())
+  release = await hold(page)
+  await pay.click()
+  await expect.poll(async () => (await saved()).paying).toBe(true)
+  for (const [screen, button] of [['agent', 'Entrar con tu huella o tu cara'], ['purchase', 'Ya tengo una cuenta']] as const) {
+    await other.goto(`/#/${screen}`)
+    await expect(other.getByRole('alert')).toHaveCount(0)
+    await tap(other, button)
+    await refused(other)
+  }
+  await release()
+  await expect(page.getByTestId('units')).toHaveText('5')
+  expect(await kept()).toHaveLength(0)
+  expect(await saved()).toEqual({ ...purchase, step: 'deposited' })
+  expect(await buyerIn(purchase.id)).toBe(Keypair.fromSecret(purchase.secret).publicKey())
+})
+
+test('W8: while one tab makes an account, the other cannot pay in the purchase it is about to leave', async ({ page, context }) => {
+  const { other, kept, restart, tap, pay, saved, hold, ready, refused, buyerIn } = await twoTabs(page, context)
+  const { id } = await ready()
+  await other.goto('/#/agent')
+  await expect(restart(other)).toBeEnabled()
+  const release = await hold(other)
+  await tap(other, 'Entrar con tu huella o tu cara')
+  await expect(restart(other)).toBeDisabled()
+  await pay.click()
+  await refused(page)
+  await release()
+  expect(await kept()).toHaveLength(1)
+  expect(await saved()).toMatchObject({ step: 'none', id: undefined, account: expect.stringMatching(/^C/) })
+  expect(await buyerIn(id)).toBeFalsy()
+})
+
+test('W8: starting over in one tab while the other pays leaves nothing half done', async ({ page, context }) => {
+  const { other, restart, pay, saved, hold, ready, buyerIn } = await twoTabs(page, context)
+  const { id } = await ready()
+  await other.goto('/#/last-spot')
+  await expect(restart(other)).toBeEnabled()
+  other.on('dialog', (dialog) => dialog.accept())
+  const release = await hold(page)
+  await pay.click()
+  await expect.poll(async () => (await saved()).paying).toBe(true)
+  await restart(other).click()
+  await release()
+  expect(await buyerIn(id)).toBeTruthy()
+  expect(await saved()).toMatchObject({ step: 'none', id: undefined })
+})
+
+test('W8: if nobody says whether a deposit was made, the page asks before leaving that purchase', async ({ page, context }) => {
+  const { tap, pay, saved, ready } = await twoTabs(page, context)
+  const purchase = await ready()
+  await page.route(to(net().rpc), (route) => route.abort())
+  await pay.click()
+  await expect(page.getByRole('alert')).toContainText('No pudimos confirmarlo en Stellar', { timeout: 90_000 })
+  const asked: string[] = []
+  page.on('dialog', (dialog) => { asked.push(dialog.message()); void dialog.dismiss() })
+  await page.goto('/#/agent')
+  await tap(page, 'Entrar con tu huella o tu cara')
+  await expect.poll(() => asked).toHaveLength(1)
+  expect(await saved()).toEqual({ ...purchase, paying: true })
+  // When the contract answers, there was no deposit and it is free again.
+  await page.unrouteAll({ behavior: 'wait' })
+  await page.reload()
+  await expect.poll(async () => (await saved()).paying).toBeUndefined()
+})
+
 test('W3: if the network asks her to approve something else, there is no fingerprint', async ({ page }) => {
   const { rpc: url, usdc } = net()
   const { touches } = await phone(page)
@@ -246,10 +360,10 @@ test('W5 on Stellar: the shop does not deliver, or the group does not fill up, a
   const start = Date.now()
   await page.getByRole('button', { name: 'Que el comercio no entregue' }).click()
   await expect(page.getByText('Volvieron a ti 20,00 USDC. El comercio no cobró.')).toBeVisible({ timeout: 60_000 })
-  if (Date.now() - start < 40_000) expect(await page.evaluate(() => document.body.dataset.alarm)).toBeUndefined()
   await page.getByRole('button', { name: 'Que no se complete el grupo' }).click()
   await expect(page.getByText('Volvieron a Sarah 58,00 USDC.')).toBeVisible({ timeout: 60_000 })
   await expect(page.getByText('Volvieron a Mike 32,00 USDC.')).toBeVisible()
+  if (Date.now() - start < 120_000) expect(await page.evaluate(() => document.body.dataset.alarm)).toBeUndefined()
   // Everything the demo lent goes back to it.
   const { cast } = await ask(demo, 'get_stage')
   for (const person of cast) await expect.poll(() => ask(usdc, 'balance', nativeToScVal(person, { type: 'address' })), { timeout: 60_000 }).toBe(0n)

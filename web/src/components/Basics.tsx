@@ -76,12 +76,12 @@ export function useMaterialName() {
 
 export const sizeText = ({ w, h }: { w: number; h: number }) => `${w} × ${h} mm`
 
-export function Heart({ id }: { id: string }) {
+export function Heart({ id, of }: { id: string; of: string }) {
   const { t } = useLanguage()
   const { favourites, update } = useStore()
   const on = favourites.includes(id)
   return (
-    <button className="heart" aria-label={t('favourite')} aria-pressed={on} onClick={() => update({ favourites: toggle(favourites, id) })}>
+    <button className="heart" aria-label={`${t('favourite')}: ${of}`} aria-pressed={on} onClick={() => update({ favourites: toggle(favourites, id) })}>
       {on ? '♥' : '♡'}
     </button>
   )

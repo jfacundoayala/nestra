@@ -43,8 +43,8 @@ export function Cut({ from, go }: { from?: string; go: Go }) {
         <div>
           <MaterialField value={material} onChange={setMaterial} />
           {pieces.map((p, i) => (
-            <div className="line piece-row" key={i}>
-              <b>{LETTERS[i]}</b>
+            <div className="line piece-row" role="group" aria-label={t('pieceName', { piece: LETTERS[i]! })} key={i}>
+              <b aria-hidden="true">{LETTERS[i]}</b>
               <NumberField label={t('width')} value={p.w} onChange={(w) => change(i, { w })} />
               <NumberField label={t('height')} value={p.h} onChange={(h) => change(i, { h })} />
               <NumberField label={t('count')} value={p.count} max={10} onChange={(count) => change(i, { count })} />

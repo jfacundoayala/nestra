@@ -9,7 +9,8 @@ export function Savings({ go }: { go: Go }) {
   const { t, amount, english } = useLanguage()
   const [chosen, setChosen] = useState(SAVINGS[0]!)
   const pesos = (value: number) => (english ? `ARS ${value.toLocaleString('en-US')}` : `$ ${value.toLocaleString('es-AR')}`)
-  const part = chosen.nestra / chosen.alone
+  const best = chosen.grouped ?? chosen.nestra
+  const wide = (price: number) => ({ width: `${(price / chosen.alone) * 100}%` })
   return (
     <div className="panel savings" data-testid="savings">
       <h2>{t('savingsTitle')}</h2>
@@ -20,8 +21,9 @@ export function Savings({ go }: { go: Go }) {
       </div>
       <div aria-live="polite">
         <div className="bar"><span>{t('savingsAlone', { piece: chosen.piece })}</span><b>{pesos(chosen.alone)}</b><i /></div>
-        <div className="bar with"><span>{t('savingsWith', { people: chosen.people })}</span><b>{pesos(chosen.nestra)}</b><i style={{ width: `${part * 100}%` }} /></div>
-        <p className="big">{t('savingsLess', { percent: Math.round((1 - part) * 100) })}</p>
+        <div className="bar with"><span>{t('savingsWith', { people: chosen.people })}</span><b>{pesos(chosen.nestra)}</b><i style={wide(chosen.nestra)} /></div>
+        {chosen.grouped && <div className="bar with"><span>{t('savingsGrouped')}</span><b>{pesos(chosen.grouped)}</b><i style={wide(chosen.grouped)} /></div>}
+        <p className="big">{t('savingsLess', { percent: Math.round((1 - best / chosen.alone) * 100) })}</p>
       </div>
       <small>{t('savingsSource')}</small>
       <div className="box line">

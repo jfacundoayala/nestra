@@ -4,7 +4,7 @@ import type { TextKey } from '../i18n/texts'
 import { network } from '../stellar/network'
 import type { Problem } from '../visit'
 
-const TEXT: Record<Exclude<Problem, 'failed'>, TextKey> = { refused: 'refused', unknown: 'noAccount', cancelled: 'cancelled' }
+const TEXT: Record<Exclude<Problem, 'failed'>, TextKey> = { refused: 'refused', unknown: 'noAccount', cancelled: 'cancelled', elsewhere: 'elsewhere' }
 /** Most steps take less than half of this. */
 const SLOW = 20_000
 

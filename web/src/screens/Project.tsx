@@ -17,7 +17,7 @@ export function Project({ go }: { go: Go }) {
         {list.map((entry, i) => (
           <div className="box line" key={i}>
             <span>{entry}</span>
-            <button aria-label={t('remove')} onClick={() => update({ list: list.filter((_, j) => j !== i) })}>×</button>
+            <button aria-label={`${t('remove')}: ${entry}`} onClick={() => update({ list: list.filter((_, j) => j !== i) })}>×</button>
           </div>
         ))}
         {!list.length && step === 'none' && <span>{t('emptyList')}</span>}

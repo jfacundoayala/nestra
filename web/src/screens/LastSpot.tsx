@@ -8,6 +8,7 @@ import { Trouble } from '../components/Trouble'
 import { Uses } from '../components/Uses'
 import { WhoHolds } from '../components/WhoHolds'
 import { allOffers } from '../data/offers'
+import { useKeepFocus } from '../focus'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { EMILY, EMILY_ALONE, EMILY_DEAL, EMILY_DEPOSIT, EMILY_REFUND, PIECES, snapshot } from '../purchase/demo'
@@ -28,12 +29,13 @@ export function LastSpot({ go }: { go: Go }) {
   useEffect(arrive, [])
   useEffect(() => { if (step === 'deposited') scrollTo(0, 0) }, [step])
   const joined = step !== 'none'
+  const title = useKeepFocus<HTMLHeadingElement>(busy ? 'busy' : `${joined} ${prepared} ${problem}`)
   const now = joined ? AFTER : BEFORE
   return (
     <article className={`last-spot ${joined ? 'complete' : ''}`}>
       <div aria-live="polite">
         <button className="back" aria-label={t('back')} onClick={() => go('home')}>←</button>
-        <h1>{t(joined ? 'sheetComplete' : 'lastSpot')}</h1>
+        <h1 ref={title} tabIndex={-1}>{t(joined ? 'sheetComplete' : 'lastSpot')}</h1>
         <p className="lead">{t(joined ? 'droppedForAll' : 'lastSpotLead')}</p>
       </div>
       <SheetPlan
