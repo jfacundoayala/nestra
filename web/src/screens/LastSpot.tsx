@@ -69,6 +69,7 @@ export function LastSpot({ go }: { go: Go }) {
           </tr>
         </tbody>
       </table>
+      <small className="notice">{t('cutIncluded')}</small>
       {joined ? (
         <button className="cta wide" onClick={() => go('purchase')}>{t('seeMyPurchase')}</button>
       ) : (

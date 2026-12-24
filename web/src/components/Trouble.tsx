@@ -12,13 +12,13 @@ const SLOW = 20_000
  * What went wrong, or that the test network is slow. It is not ours and it can
  * be down, so there is always a way to see the same thing without it.
  */
-export function Trouble({ problem, busy, failed = 'notSent' }: { problem?: Problem; busy: boolean; failed?: TextKey }) {
+export function Trouble({ problem, busy, failed = 'notSent', patience = SLOW }: { problem?: Problem; busy: boolean; failed?: TextKey; patience?: number }) {
   const { t } = useLanguage()
   const [slow, setSlow] = useState(false)
   useEffect(() => {
     setSlow(false)
     if (!busy) return
-    const timer = setTimeout(() => setSlow(true), SLOW)
+    const timer = setTimeout(() => setSlow(true), patience)
     return () => clearTimeout(timer)
   }, [busy])
   if (!problem && !slow) return null

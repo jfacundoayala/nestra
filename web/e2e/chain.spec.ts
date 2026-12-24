@@ -125,6 +125,11 @@ test('A16: with a fingerprint she makes her account, pays in and picks up', asyn
   await expect(page.getByRole('alert')).toContainText('No se aprobó con tu huella')
   expect(touches.count).toBe(0)
   await recognises(true)
+  // That warning belongs to this screen, and does not follow her to another.
+  await page.goto('/#/purchase')
+  await expect(page.getByRole('heading', { name: 'Mi compra' })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await page.goto('/#/last-spot')
 
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
   await expect(page.getByTestId('units')).toHaveText('5')
@@ -236,8 +241,12 @@ test('W3: if the network asks her to approve something else, there is no fingerp
 test('W5 on Stellar: the shop does not deliver, or the group does not fill up, and the money comes back', async ({ page }) => {
   const { demo, usdc } = net()
   await page.goto('/#/what-if')
+  // A case at its normal speed never says that the network is slow.
+  await page.evaluate(() => new MutationObserver(() => { if (document.querySelector('[role=alert]')) document.body.dataset.alarm = 'yes' }).observe(document.body, { childList: true, subtree: true }))
+  const start = Date.now()
   await page.getByRole('button', { name: 'Que el comercio no entregue' }).click()
   await expect(page.getByText('Volvieron a ti 20,00 USDC. El comercio no cobró.')).toBeVisible({ timeout: 60_000 })
+  if (Date.now() - start < 40_000) expect(await page.evaluate(() => document.body.dataset.alarm)).toBeUndefined()
   await page.getByRole('button', { name: 'Que no se complete el grupo' }).click()
   await expect(page.getByText('Volvieron a Sarah 58,00 USDC.')).toBeVisible({ timeout: 60_000 })
   await expect(page.getByText('Volvieron a Mike 32,00 USDC.')).toBeVisible()

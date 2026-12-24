@@ -181,6 +181,8 @@ test('somebody who asks without end is told to wait, and the others are not', as
   const answers = await Promise.all(Array.from({ length: 121 }, () => from('1.1.1.1')))
   expect(answers.filter(({ status }) => status === 429)).toHaveLength(1)
   expect(answers.at(-1)!.headers.get('retry-after')).toBe('60')
+  // It may have paid before, so it is not told that nothing was ever charged.
+  expect((await answers.at(-1)!.json()).error).toContain('If you had already paid, open the same link')
   expect((await from('2.2.2.2')).status).toBe(404)
 })
 

@@ -272,7 +272,7 @@ export async function handle(request: Request): Promise<Response> {
   // Someone checking that the link works. It prepares nothing.
   if (request.method === 'HEAD') return new Response(null, { headers: { 'content-type': 'application/json' } })
   if (request.method !== 'GET') return json(405, { error: 'Only GET' }, { allow: 'GET, HEAD, OPTIONS' })
-  if (!mayAsk(request)) return json(429, { error: 'Too many requests. Nothing was charged. Try again in a minute.' }, { 'retry-after': '60' })
+  if (!mayAsk(request)) return json(429, { error: 'Too many requests. This one charged nothing. If you had already paid, open the same link in a minute: you will not pay twice.' }, { 'retry-after': '60' })
   try {
     if (url.pathname === '/api/agents') return await listSpots(url.origin)
     if (url.pathname === '/api/agents/order') return await takeSpot(request, url)

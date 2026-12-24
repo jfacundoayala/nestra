@@ -25,6 +25,8 @@ export function WhatIf({ go }: { go: Go }) {
   )
 }
 
+/** A whole purchase that fails, with its deadline, takes about 30 seconds. */
+const WHOLE_CASE = 45_000
 const OWNERS = ['Sarah', 'Mike', 'Emily']
 
 /** Two pieces in the same place: the plan is checked by the contract, not by this page (A18). */
@@ -94,7 +96,7 @@ function Case({ which, busy, setBusy }: { which: FailedCase; busy: boolean; setB
           ))}
         </ol>
       )}
-      <Trouble problem={failed ? 'failed' : undefined} busy={running} />
+      <Trouble problem={failed ? 'failed' : undefined} busy={running} patience={WHOLE_CASE} />
       <button className="cta wide" disabled={busy} onClick={start}>{running ? t('caseRunning') : t(button)}</button>
     </div>
   )

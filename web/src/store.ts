@@ -64,8 +64,16 @@ export function update(change: Change | ((now: Data) => Change)) {
   write({ ...now, ...(typeof change === 'function' ? change(now) : change) })
 }
 
-/** The account is theirs: starting over only forgets the purchase. */
-export const restart = () => update(({ visit }) => ({ ...EMPTY, draft: undefined, visit: visit?.account && { ...visit, id: undefined, links: {} } }))
+/** A purchase another tab has by now stays, because it may hold a deposit. */
+export const unlessAnother = (change: (now?: Visit) => Change) => ({ visit: now }: Data): Change => (now?.id !== undefined ? {} : change(now))
+/** What happened in a purchase is only written in that one: another tab may have started over. */
+export const inThat = (visit: Visit, change: (now: Visit) => Change) => ({ visit: now }: Data): Change => (!now || now.id !== visit.id ? {} : change(now))
+
+/** The account is theirs, and it stays. */
+const noPurchase = ({ visit }: Data): Change => ({ step: 'none', visit: visit?.account && { ...visit, id: undefined, links: {} } })
+export const buyAgain = () => update(noPurchase)
+/** Everything goes but the account. */
+export const restart = () => update((now) => ({ ...EMPTY, draft: undefined, ...noPurchase(now) }))
 
 if (typeof window !== 'undefined') {
   addEventListener('storage', ({ key }) => {

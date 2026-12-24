@@ -38,6 +38,7 @@ footer { flex-wrap: wrap; font: 0.8125rem var(--text); color: var(--soft-ink); p
 .mark { width: 29px; height: 29px; background: var(--brand); clip-path: polygon(0 100%, 0 0, 31% 0, 69% 54%, 69% 0, 100% 0, 100% 100%, 69% 100%, 31% 46%, 31% 100%); }
 .active, .small { background: var(--chip); }
 .small { font-size: 0.875rem; padding: 10px 12px; border-radius: 40px; white-space: nowrap; }
+.band .small { flex-shrink: 0; }
 .small.chosen { background: var(--button); color: #fff; }
 .cta { border-radius: 50px; background: var(--button); color: #fff; padding: 15px 22px; font-weight: bold; font-size: 0.9375rem; }
 .cta:hover { background: var(--brand); opacity: 1; }
@@ -80,8 +81,8 @@ article h1 { margin: 20px 0; }
 .actions + .two { margin-top: 18px; }
 .cta + input[type='search'] { margin-top: 16px; }
 .cta + .notice, .notice + .outline { margin-top: 10px; }
-.known { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
-.known small { flex: 1; margin: 0; }
+.known { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+.known small { flex: 1 1 200px; margin: 0; }
 .piece-row { margin: 14px 0; }
 .broken { max-width: 460px; margin: 60px auto; display: grid; gap: 14px; }
 .broken span { display: block; }

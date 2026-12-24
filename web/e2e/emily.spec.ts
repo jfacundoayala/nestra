@@ -3,7 +3,10 @@ import jsQR from 'jsqr'
 
 /** The demo, step by step, on the smallest phone (docs/test-guide.md). */
 test('A1: Emily takes the last spot, the price drops for everyone and she picks up her piece', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/explore')
+  const favourite = page.getByRole('button', { name: 'Favorito', exact: true }).first()
+  await favourite.click()
+  await page.goto('/#/')
   await page.getByRole('button', { name: 'Entrar como Emily' }).click()
   await expect(page.getByTestId('units')).toHaveText('4')
   await expect(page.getByTestId('signShop')).toContainText('87,36')
@@ -16,6 +19,8 @@ test('A1: Emily takes the last spot, the price drops for everyone and she picks 
   for (const who of ['units', 'signShop', 'maker', 'Sarah', 'Mike', 'emily']) await expect(page.getByTestId(who)).toBeInViewport({ ratio: 1 })
   await expect(page.getByTestId('signShop').locator('s')).toHaveText('87,36 USDC')
   await expect(page.getByTestId('signShop').locator('b')).toHaveText('81,12 USDC')
+  // Together the three pieces cost more than a whole sheet, so the page says why.
+  await expect(page.getByText('Las tres piezas ya incluyen el corte del taller.')).toBeVisible()
 
   await page.getByRole('button', { name: 'Ver mi compra' }).click()
   await page.getByRole('button', { name: 'Cerrar la compra' }).click()
@@ -24,8 +29,11 @@ test('A1: Emily takes the last spot, the price drops for everyone and she picks 
   await page.getByRole('button', { name: 'Simular aviso del comercio' }).click()
   await page.getByRole('button', { name: 'Ya lo retiré' }).click()
   for (const part of ['5,99', '7,56', '1,13']) await expect(page.getByText(part)).toBeVisible()
+  // Another purchase, and what she had saved is still there.
   await page.getByRole('button', { name: 'Empezar otra compra' }).click()
   await expect(page.getByTestId('units')).toHaveText('4')
+  await page.goto('/#/explore')
+  await expect(favourite).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('A12: no screen is wider than a 360 px phone, in both languages', async ({ page }) => {
@@ -297,6 +305,12 @@ test('W6: the language somebody chose stays, even over the link they came with',
   await expect(page).toHaveTitle('Plan your cuts · NESTRA')
   // Whoever does not use a mouse starts at the new screen.
   await expect(page.getByRole('heading', { name: 'Plan your cuts' })).toBeFocused()
+  // Changing the language also changes the address, and Back still goes back.
+  await page.goto('/?lang=es#/explore')
+  await page.getByRole('button', { name: 'Cut', exact: true }).click()
+  await page.getByRole('button', { name: 'View in English' }).click()
+  await page.goBack()
+  await expect(page).toHaveTitle('Explore materials · NESTRA')
 })
 
 test('the foot of the page leads to the video and the code', async ({ page }) => {
@@ -321,6 +335,9 @@ test('W10: a cut plan travels in its link', async ({ page, context }) => {
   await expect(page.getByRole('status')).toHaveText('Enlace copiado ✓')
   const link = await page.evaluate(() => navigator.clipboard.readText())
   expect(link).toMatch(/#\/cut\/acrylic\/300x760,460x456,460x304x2\/turn$/)
+  // What was copied is that plan, and not the next one.
+  await page.getByLabel('Permitir giro').uncheck()
+  await expect(page.getByRole('status')).toHaveText('')
   const other = await context.newPage()
   await other.goto(link)
   await expect(other.getByLabel('Material')).toHaveValue('acrylic')
@@ -328,6 +345,8 @@ test('W10: a cut plan travels in its link', async ({ page, context }) => {
   await expect(other.getByLabel('Permitir giro')).toBeChecked()
   await other.goto('/#/cut/gold/1x1')
   await expect(other.getByRole('status')).toContainText('no trae un plan')
+  await other.getByRole('button', { name: 'View in English' }).click()
+  await expect(other.getByRole('status')).toContainText('We could not read a plan')
 })
 
 /** Each screen of the visit, with buttons, from paying in to having the piece. */

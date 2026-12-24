@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { network } from './stellar/network'
-import { useStore, type Step, type Visit } from './store'
+import { onMove } from './address'
+import { inThat, unlessAnother, useStore, type Step, type Visit } from './store'
 
 /** Emily's steps for the screens: on Stellar when there is a deployment, simulated when there is not. */
 export type Problem = 'failed' | 'refused' | 'unknown' | 'cancelled'
@@ -63,8 +64,13 @@ export function VisitProvider({ children }: { children: ReactNode }) {
 
   // What the browser remembers may be old: the contract has the last word.
   useEffect(() => {
-    if (network && visit?.id !== undefined) void run(async () => update({ step: await (await stellar()).readStep(visit) }))
+    if (network && visit?.id !== undefined) void run(async () => {
+      const step = await (await stellar()).readStep(visit)
+      update(inThat(visit, () => ({ step })))
+    })
   }, [])
+  // What went wrong belongs to the screen where it happened.
+  useEffect(() => onMove(() => setProblem(undefined)), [])
 
   function enter(how: 'fingerprint' | 'trial') {
     if (!network || visit?.id !== undefined) return
@@ -72,9 +78,9 @@ export function VisitProvider({ children }: { children: ReactNode }) {
       const { makeAccount, newKey, prepare } = await stellar()
       let mine = visit ?? fresh(newKey())
       if (how === 'fingerprint' && !mine.account) mine = { ...mine, account: await makeAccount(mine) }
-      update({ step: 'none', visit: mine })
+      update(unlessAnother(() => ({ step: 'none', visit: mine })))
       const id = await prepare(mine)
-      update(({ visit: now }) => ({ visit: { ...now, ...mine, id } })) // keeps what another screen added, and the account this purchase is for
+      update(unlessAnother((now) => ({ visit: { ...now, ...mine, id } }))) // keeps what another screen added, and the account this purchase is for
     })
   }
 
@@ -115,7 +121,7 @@ export function VisitProvider({ children }: { children: ReactNode }) {
         update(known)
         if (!join || known.visit.id !== undefined) return
         const id = await prepare(known.visit)
-        update(({ visit: now }) => ({ visit: { ...now!, id } }))
+        update(unlessAnother((now) => ({ visit: { ...now, ...known.visit, id } })))
       })
     },
     advance: (next) => {
@@ -128,14 +134,14 @@ export function VisitProvider({ children }: { children: ReactNode }) {
         try {
           const hash = await advance(visit, next)
           done = next
-          update(({ visit: now = visit }) => ({ visit: { ...now, links: { ...now.links, [next]: hash } } }))
+          update(inThat(visit, (now) => ({ visit: { ...now, links: { ...now.links, [next]: hash } } })))
           if (next === 'picked') void finish(visit).catch(console.error) // she does not have to wait for it
         } catch (error) {
           problem = error
         }
         // Also after an error: the network may have done it all the same, and then there is nothing to tell.
         const now = await readStep(visit).catch(() => done)
-        if (now) update({ step: now })
+        if (now) update(inThat(visit, () => ({ step: now })))
         if (problem && now !== next) throw problem
       })
     },

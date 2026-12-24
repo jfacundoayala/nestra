@@ -8,7 +8,7 @@ import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { EMILY_DEAL, EMILY_DEPOSIT, EMILY_REFUND } from '../purchase/demo'
 import { network } from '../stellar/network'
-import { useStore, type Step } from '../store'
+import { buyAgain, useStore, type Step } from '../store'
 import { useVisit } from '../visit'
 
 const STEPS: TextKey[] = ['stepDeposited', 'stepGroup', 'stepReady', 'stepPicked']
@@ -71,7 +71,7 @@ function Proofs() {
 
 export function MyPurchase({ go }: { go: Go }) {
   const { t, amount } = useLanguage()
-  const { step, restart } = useStore()
+  const { step } = useStore()
   const { real, busy, problem, advance } = useVisit()
   if (step === 'none') {
     return (
@@ -109,7 +109,7 @@ export function MyPurchase({ go }: { go: Go }) {
         <button className="small" onClick={() => go('what-if')}>{t('whatIfTitle')}</button>
         {step === 'picked' && <>
           <button className="small" onClick={() => go('agent')}>{t('agentTitle')}</button>
-          <button className="small" onClick={() => { restart(); go('last-spot') }}>{t('again')}</button>
+          <button className="small" onClick={() => { buyAgain(); go('last-spot') }}>{t('again')}</button>
         </>}
       </div>
       <small className="notice">{t(real ? 'onStellar' : 'notOnStellar')}.</small>

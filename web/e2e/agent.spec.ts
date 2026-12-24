@@ -198,18 +198,24 @@ test('G10: the agent pays, and only its person confirms the pickup or complains,
 const u32 = (value: number) => nativeToScVal(value, { type: 'u32' })
 /** Opens the agent page with a new account that already has its test money. */
 async function withAccount(page: Page) {
-  const { touches } = await phone(page)
+  const { touches, recognises } = await phone(page)
   await page.goto('/#/agent')
   await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()
   const panel = page.getByTestId('limit')
   await expect(panel).toContainText('Tienes100,00')
   const owner = /owner (C[A-Z2-7]{55})/.exec((await page.getByText('Usa como owner').textContent())!)![1]!
-  return { panel, owner, touches, left: () => ask(net.permit, 'left', addr(owner)) as Promise<bigint> }
+  return { panel, owner, touches, recognises, left: () => ask(net.permit, 'left', addr(owner)) as Promise<bigint> }
 }
 
 test('A19: one approval, the agent buys alone, and Stellar stops it at the limit', async ({ page }) => {
-  const { panel, owner, touches, left } = await withAccount(page)
+  const { panel, owner, touches, recognises, left } = await withAccount(page)
   const before = touches.count
+  // Without the person's finger there is no permission, and it is not told as a failure of the network.
+  await recognises(false)
+  await panel.getByRole('button', { name: 'Dar el permiso' }).click()
+  await expect(panel.getByRole('alert')).toContainText('No se aprobó con tu huella')
+  expect(await left()).toBe(0n)
+  await recognises(true)
   await panel.getByRole('button', { name: 'Dar el permiso' }).click()
   await expect(panel).toContainText('Tu agente ya puede comprar')
   expect([touches.count - before, await left(), await balance(owner)]).toEqual([1, 30_0000000n, 100_0000000n])

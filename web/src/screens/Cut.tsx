@@ -3,6 +3,7 @@ import type { Go } from '../App'
 import { Line, MaterialField, NumberField, Page, sizeText, useMaterialName } from '../components/Basics'
 import { SheetPlan } from '../components/SheetPlan'
 import { useLanguage } from '../i18n'
+import type { TextKey } from '../i18n/texts'
 import { coverage, pack, type Piece } from '../layout/pack'
 import { LETTERS, readPlan, writePlan } from '../data/plan'
 import { PIECES } from '../purchase/demo'
@@ -20,22 +21,20 @@ export function Cut({ from, go }: { from?: string; go: Go }) {
   const [material, setMaterial] = useState((shared ?? DEMO).material)
   const [pieces, setPieces] = useState((shared ?? DEMO).pieces)
   const [turn, setTurn] = useState((shared ?? DEMO).turn)
-  const [note, setNote] = useState(from && !shared ? t('planGone') : '')
+  const plan = writePlan({ material, pieces, turn })
+  /** What was done with a plan. It says nothing about the next one. */
+  const [note, setNote] = useState<{ text: TextKey; plan: string } | undefined>(from && !shared ? { text: 'planGone', plan } : undefined)
 
   const placed = pack(pieces, turn)
   const total = pieces.reduce((sum, p) => sum + area(p), 0)
-  const change = (index: number, part: Partial<Piece>) => {
-    setNote('')
-    setPieces(pieces.map((p, i) => (i === index ? { ...p, ...part } : p)))
-  }
+  const change = (index: number, part: Partial<Piece>) => setPieces(pieces.map((p, i) => (i === index ? { ...p, ...part } : p)))
   const save = () => {
     update({ list: [`Cut · ${name(material)} · ${pieces.map((p) => `${sizeText(p)} × ${p.count}`).join(', ')}`, ...list] })
-    setNote(t('saved'))
+    setNote({ text: 'saved', plan })
   }
-  const plan = writePlan({ material, pieces, turn })
   const share = () => {
     const link = `${location.origin}/#/cut/${plan}`
-    void navigator.clipboard.writeText(link).then(() => setNote(t('linkCopied')), () => prompt(t('copyLink'), link))
+    void navigator.clipboard.writeText(link).then(() => setNote({ text: 'linkCopied', plan }), () => prompt(t('copyLink'), link))
   }
   return (
     <Page title={t('cutTitle')} back={() => go('home')}>
@@ -71,7 +70,7 @@ export function Cut({ from, go }: { from?: string; go: Go }) {
           <button className="cta" disabled={!placed} onClick={save}>{t('save')}</button>
           <button className="outline" disabled={!placed} onClick={share}>{t('sharePlan')}</button>
           {plan === writePlan(DEMO) && <button className="outline" onClick={() => go('last-spot')}>{t('seeLastSpot')}</button>}
-          <small role="status">{note}</small>
+          <small role="status">{note?.plan === plan && t(note.text)}</small>
         </div>
       </div>
     </Page>

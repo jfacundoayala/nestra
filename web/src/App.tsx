@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { onMove } from './address'
 import { useLanguage } from './i18n'
 import { Agent } from './screens/Agent'
 import { Bulk } from './screens/Bulk'
@@ -25,11 +26,7 @@ const read = () => (location.hash.slice(2) || 'home') as Screen
 /** The screen lives in the address, so the back button and shared links work. */
 function useScreen(): [Screen, Go] {
   const [screen, setScreen] = useState(read)
-  useEffect(() => {
-    const change = () => { setScreen(read()); scrollTo(0, 0) }
-    addEventListener('hashchange', change)
-    return () => removeEventListener('hashchange', change)
-  }, [])
+  useEffect(() => onMove(() => { setScreen(read()); scrollTo(0, 0) }), [])
   return [screen, (next) => { location.hash = `/${next}` }]
 }
 

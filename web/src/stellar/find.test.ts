@@ -39,13 +39,25 @@ test('W7: it finds the newest purchase of that person, only in the spot this pag
   expect(await findPurchase('nobody')).toBeUndefined()
 })
 
-test('W7: it asks for the 200 newest, and for none when there are none', async () => {
-  const asked = vi.mocked(records).mockResolvedValue([])
-  const ids = () => (asked.mock.lastCall![1] as xdr.ScVal[]).map((key) => (scValToNative(key) as [string, number])[1])
-  vi.mocked(written).mockResolvedValue(1000)
-  await findPurchase('me')
-  expect([ids().length, ids()[0], ids().at(-1)]).toEqual([200, 999, 800])
+test('W7: it asks from the newest to the first, 200 at a time, and stops when it finds one', async () => {
+  const asked: number[][] = []
+  const has = (...mine: number[]) => {
+    asked.length = 0
+    vi.mocked(records).mockImplementation(async (_, keys: xdr.ScVal[]) => {
+      const ids = keys.map((key) => (scValToNative(key) as [string, number])[1])
+      asked.push([ids[0]!, ids.at(-1)!])
+      return ids.filter((id) => mine.includes(id)).map((id) => purchase(id, 'me')) as never
+    })
+  }
+  vi.mocked(written).mockResolvedValue(450)
+  has(30, 120)
+  expect(await findPurchase('me')).toBe(120)
+  expect(asked).toEqual([[449, 250], [249, 50]])
+  has()
+  expect(await findPurchase('me')).toBeUndefined()
+  expect(asked).toEqual([[449, 250], [249, 50], [49, 0]])
   vi.mocked(written).mockResolvedValue(undefined)
-  await findPurchase('me')
-  expect(ids()).toEqual([])
+  has()
+  expect(await findPurchase('me')).toBeUndefined()
+  expect(asked).toEqual([])
 })

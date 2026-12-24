@@ -10,11 +10,12 @@ import { UNIT } from '../purchase/money'
 import { network } from '../stellar/network'
 import type { Wallet } from '../stellar/permit'
 import { useStore } from '../store'
+import { whyOf, type Problem } from '../visit'
 
 const LIMITS = [30, 50, 100]
 const LASTS: [number, TextKey][] = [[1, 'limitDay'], [7, 'limitWeek'], [30, 'limitMonth']]
 /** What went wrong, for the person. Anything else is the network. */
-const WHY: Record<string, TextKey> = { NotWhatWasTapped: 'refused', BadAddress: 'limitBadAddress', NotAllowedError: 'cancelled' }
+const WHY: Partial<Record<Problem, TextKey>> = { refused: 'refused', cancelled: 'cancelled' }
 
 const stellar = () => import('../stellar/permit')
 type Told = { text: TextKey; proof?: string; refused?: boolean }
@@ -45,7 +46,7 @@ export function Limit({ go }: { go: Go }) {
       answer = await work()
     } catch (error) {
       console.error(error)
-      setProblem(WHY[(error as Error)?.name] ?? 'notSent')
+      setProblem((error as Error)?.name === 'BadAddress' ? 'limitBadAddress' : WHY[whyOf(error)] ?? 'notSent')
     }
     // Before telling it, so the figures are the new ones. Also after an error: the network may have done it all the same.
     await look().catch(look).catch((error) => {
