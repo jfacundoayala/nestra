@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Go } from '../App'
 import { NumberField, offerPlace, Page, sizeText, useMaterialName } from '../components/Basics'
 import { OfferCard } from '../components/OfferCard'
 import { Shops } from '../components/Rows'
+import { SEARCH } from '../components/StackArt'
 import { allOffers, type Kind, type Offer } from '../data/offers'
 import { SHOPS } from '../data/shops'
 import { plain } from '../data/wish'
@@ -18,7 +19,9 @@ export function Explore({ go }: { go: Go }) {
   const { posts, favourites } = useStore()
   const name = useMaterialName()
   const [filter, setFilter] = useState<Filter>('all')
-  const [query, setQuery] = useState('')
+  // A material chosen on the home picture arrives already searched.
+  const [query, setQuery] = useState(() => { try { return sessionStorage.getItem(SEARCH) ?? '' } catch { return '' } })
+  useEffect(() => { try { sessionStorage.removeItem(SEARCH) } catch { /* nothing to forget */ } }, [])
   const [min, setMin] = useState({ w: 0, h: 0 })
   const [turn, setTurn] = useState(true)
 

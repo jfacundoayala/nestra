@@ -18,7 +18,7 @@ Everything about NESTRA in one place. Shorter documents go deeper into each part
 
 ## 1. In one sentence
 
-**Buy just what you need at a better price, without wasting material.** NESTRA lets several people share one sheet of material, and a contract on Stellar holds their money until each one picks up their piece.
+**Buy what you need. Better prices. Less waste.** NESTRA lets several people share one sheet of material, and a contract on Stellar holds their money until each one picks up their piece.
 
 The name comes from *nesting*, the craft of fitting parts on a sheet so that little is wasted. A *nest* is also where different things come together, and in Spanish NESTRA sounds like *nuestra*, "ours".
 
@@ -137,7 +137,7 @@ We have not found another Stellar project that combines these two things: a shar
 
 | We know | How |
 |---|---|
-| Sharing a sheet saved 5% to 41% in the cases we calculated, with the sheet at least 94% full. For acrylic, the cutting price is still to be confirmed | Prices published by Argentine shops, read on 23 December 2026 |
+| Sharing a sheet would save 18% to 41% in the three cases we calculated, with the sheet at least 94% full. For acrylic, the cutting price is still to be confirmed | Prices published by Argentine shops, read on 23 December 2026 |
 | It does not pay off for small pieces of cheap board, nor for large ones if the sheet is a quarter empty | The same calculation |
 | Some people already do this by hand: in Austin and Vancouver, members of shared workshops agreed to split sheets of acrylic. Other attempts found nobody | [Public threads](business-model.md#who-does-this-by-hand-today) |
 | In our own school, Industrial Design students already [pooled their money to buy leftover fabric](https://medios.unne.edu.ar/2025/09/19/con-insumos-locales-estudiantes-de-diseno-industrial-confeccionaron-sus-delantales-de-trabajo-y-suenan-con-una-cooperativa). It was denim, not board, and they knew each other | The university's news site, September 2025 |
@@ -160,4 +160,4 @@ We have not found another Stellar project that combines these two things: a shar
 
 ## 13. Team
 
-**Lucía Paz**, design and product. **Facundo Ayala**, engineering and business. Resistencia, Chaco, Argentina.
+**Lucía Paz**, the idea, design, product and visual identity since the first day. **Juan Facundo Ayala**, engineering, product and business. Resistencia, Chaco, Argentina.

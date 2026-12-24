@@ -7,11 +7,11 @@ test('A1: Emily takes the last spot, the price drops for everyone and she picks 
   const favourite = page.getByRole('button', { name: /^Favorito: / }).first()
   await favourite.click()
   await page.goto('/#/')
-  await page.getByRole('button', { name: 'Entrar como Emily' }).click()
+  await page.getByRole('button', { name: 'Probá la demo' }).click()
   await expect(page.getByTestId('units')).toHaveText('4')
   await expect(page.getByTestId('signShop')).toContainText('87,36')
   await expect(page.getByTestId('Sarah')).toContainText('espera que se complete')
-  await expect(page.getByText('Depositas 20,00 USDC. Pagas 14,68 USDC y recuperas 5,32 USDC si la placa se completa.')).toBeVisible()
+  await expect(page.getByText('Depositás 20,00 USDC. Pagás 14,68 USDC y recuperás 5,32 USDC si la placa se completa.')).toBeVisible()
 
   // On a phone, the next step is always at hand.
   await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeInViewport({ ratio: 1 })
@@ -82,7 +82,7 @@ test('A12: with the keyboard, the focus goes on where something changed', async 
   await at('.say')
   await page.goto('/#/what-if')
   await press('Que el comercio no entregue')
-  await expect(page.getByText('Volvieron a ti 20,00 USDC.')).toBeVisible()
+  await expect(page.getByText('Volvieron a vos 20,00 USDC.')).toBeVisible()
   await at('.story')
   await page.goto('/#/inspire')
   await press('Ver ideas')
@@ -106,20 +106,20 @@ test('A17 without an AI key: Inspire starts from a posted material, a needed one
   await expect(page.getByTestId('idea').locator('.plan .piece').first()).toBeVisible()
   await expect(page.getByText(/Usa el \d+\s% del material/).first()).toBeVisible()
   await page.getByRole('button', { name: 'Buscar este material' }).click()
-  await expect(page.getByRole('heading', { name: 'Explora materiales' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Explorá materiales' })).toBeVisible()
 
   await page.goto('/#/inspire')
   await page.getByRole('button', { name: 'Un sobrante mío' }).click()
   await page.getByLabel('Ancho (mm)').fill('350')
   await page.getByRole('button', { name: 'Ver ideas' }).click()
-  await page.getByRole('button', { name: 'O publica tu sobrante' }).click()
+  await page.getByRole('button', { name: 'O publicá tu sobrante' }).click()
   await expect(page.getByLabel('Ancho (mm)')).toHaveValue('350')
 })
 
 test('A20: Inspire shows the thing finished, answers what the person asks and says what cannot be made', async ({ page }) => {
   await page.goto('/#/inspire')
   await page.getByRole('button', { name: 'Un sobrante mío' }).click()
-  const wish = page.getByLabel('Escribe lo que tienes en mente')
+  const wish = page.getByLabel('Escribí lo que tenés en mente')
   await wish.fill('una caja para regalar')
   await wish.press('Enter')
   const box = page.getByTestId('idea').filter({ hasText: 'Caja con tapa' })
@@ -128,8 +128,8 @@ test('A20: Inspire shows the thing finished, answers what the person asks and sa
   await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(840)
   await expect(page.getByTestId('idea')).toHaveCount(1) // only what they asked for
   await box.getByText('Cómo se hace').click()
-  await expect(box).toContainText('Pega las paredes largas')
-  await expect(box).toContainText('Usa mascarilla')
+  await expect(box).toContainText('Pegá las paredes largas')
+  await expect(box).toContainText('Usá mascarilla')
   await page.getByRole('button', { name: 'Ver más ideas' }).click()
   expect(await page.getByTestId('idea').count()).toBeGreaterThan(8)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
@@ -143,9 +143,9 @@ test('A20: Inspire shows the thing finished, answers what the person asks and sa
   await page.getByLabel('Ancho (mm)').fill('150')
   await wish.fill('una caja')
   await wish.press('Enter')
-  await expect(page.getByTestId('note')).toContainText(/Necesitas una pieza de al menos \d+ × \d+ mm/)
+  await expect(page.getByTestId('note')).toContainText(/Necesitás una pieza de al menos \d+ × \d+ mm/)
   await page.getByRole('button', { name: 'Buscar otro material' }).click()
-  await expect(page.getByRole('heading', { name: 'Explora materiales' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Explorá materiales' })).toBeVisible()
 })
 
 test('A22: in the made-up shops, people wait on open sheets, and taking a spot fills them', async ({ page }) => {
@@ -164,7 +164,7 @@ test('A22: in the made-up shops, people wait on open sheets, and taking a spot f
   await expect(queue).toContainText('Falta 1 persona')
   await page.reload() // it is remembered
   await page.getByRole('button', { name: 'Que llegue otra persona' }).click()
-  await expect(page.getByText('¡Placa completa!')).toBeVisible()
+  await expect(page.getByText('Todo encajó.')).toBeVisible()
   await expect(queue.getByRole('img', { name: '3 de 3 personas' })).toBeVisible()
   await page.getByRole('button', { name: 'Probar otra vez' }).click()
   await expect(queue).toContainText('Faltan 2 personas')
@@ -185,7 +185,7 @@ test('A22: in the made-up shops, people wait on open sheets, and taking a spot f
 test('A20: a purpose no idea of this material is for still has an answer', async ({ page }) => {
   await page.goto('/#/inspire/tiles-three')
   await page.getByRole('button', { name: 'Jugar' }).click()
-  await expect(page.getByTestId('note')).toContainText('Lo que sí puedes hacer')
+  await expect(page.getByTestId('note')).toContainText('Lo que sí podés hacer')
   await expect(page.getByTestId('idea')).toHaveCount(3)
   await expect(page.getByRole('button', { name: 'Jugar' })).toBeEnabled()
 })
@@ -194,7 +194,7 @@ test('A20: Inspire is a chat that remembers what was said about this piece', asy
   await page.goto('/#/inspire/tiles-three')
   await page.getByRole('button', { name: 'Regalo' }).click()
   await expect(page.locator('.says.mine')).toHaveText(['Regalo'])
-  await page.getByLabel('Escribe lo que tienes en mente').fill('una base para mi planta')
+  await page.getByLabel('Escribí lo que tenés en mente').fill('una base para mi planta')
   await page.keyboard.press('Enter')
   await expect(page.locator('.says.mine')).toHaveText(['Regalo', 'una base para mi planta'])
   await expect(page.getByTestId('idea')).toHaveCount(1)
@@ -230,7 +230,7 @@ test('A21: every material in the market shows, in small, what it is for and what
   }
   // A material that paper cannot be, and a saved link to a post that was taken down: both have an answer.
   await page.goto('/#/inspire/reams')
-  await page.getByLabel('Escribe lo que tienes en mente').fill('posavasos')
+  await page.getByLabel('Escribí lo que tenés en mente').fill('posavasos')
   await page.getByRole('button', { name: 'Ver ideas' }).click()
   await expect(page.getByTestId('note')).toContainText('Va mejor en MDF')
   await page.goto('/#/inspire/own-1')
@@ -296,11 +296,11 @@ test('W1: the home compares a loose piece with a shared sheet and leads to the o
 test('W2: she always sees who has her money', async ({ page }) => {
   await page.goto('/#/last-spot')
   const holds = page.getByTestId('holds')
-  await expect(holds).toContainText('Tú. Todavía no pusiste nada.')
+  await expect(holds).toContainText('La tenés vos. Todavía no pusiste nada.')
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
   await expect(holds).toContainText('Tus 20,00 USDC están apartados')
   await page.getByRole('button', { name: 'Ver mi compra' }).click()
-  for (const [button, text] of [['Cerrar la compra', '5,32 USDC que ya puedes recuperar'], ['Recuperar 5,32', 'ya volvieron a ti'], ['Simular aviso', 'guarda 14,68'], ['Ya lo retiré', 'No queda nada tuyo']] as const) {
+  for (const [button, text] of [['Cerrar la compra', '5,32 USDC que ya podés recuperar'], ['Recuperar 5,32', 'ya volvieron a vos'], ['Simular aviso', 'guarda 14,68'], ['Ya lo retiré', 'No queda nada tuyo']] as const) {
     await page.getByRole('button', { name: button }).click()
     await expect(holds).toContainText(text)
   }
@@ -349,7 +349,7 @@ test('W5: the visitor makes it fail and the money comes back', async ({ page }) 
   await page.goto('/#/last-spot')
   await page.getByRole('button', { name: '¿Y si algo sale mal?' }).click()
   await page.getByRole('button', { name: 'Que el comercio no entregue' }).click()
-  await expect(page.getByText('Volvieron a ti 20,00 USDC. El comercio no cobró.')).toBeVisible()
+  await expect(page.getByText('Volvieron a vos 20,00 USDC. El comercio no cobró.')).toBeVisible()
   await page.getByRole('button', { name: 'Que no se complete el grupo' }).click()
   await expect(page.getByText('Volvieron a Sarah 58,00 USDC.')).toBeVisible()
   await expect(page.getByText('Volvieron a Mike 32,00 USDC.')).toBeVisible()
@@ -388,14 +388,14 @@ test('W6: it opens in the language of the browser, and a link can choose', async
     const page = await context.newPage()
     await page.goto(address!)
     await expect(page.locator('html')).toHaveAttribute('lang', lang!)
-    await expect(page.locator('h1')).toContainText(lang === 'es' ? 'Compra lo justo' : 'Buy just what you need')
+    await expect(page.locator('h1')).toContainText(lang === 'es' ? 'Comprá lo justo' : 'Buy what you need')
     await context.close()
   }
 })
 
 test('W6: the language somebody chose stays, even over the link they came with', async ({ page }) => {
   await page.goto('/?lang=es')
-  await expect(page).toHaveTitle('NESTRA · Compra lo justo a mejor precio')
+  await expect(page).toHaveTitle('NESTRA · Comprá lo justo a mejor precio')
   await page.getByRole('button', { name: 'View in English' }).click()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
@@ -448,6 +448,70 @@ test('W10: a cut plan travels in its link', async ({ page, context, browserName 
   await expect(other.getByRole('status')).toContainText('We could not read a plan')
 })
 
+test('the cut plan follows the sheet somebody chooses, and its link too', async ({ page, context }) => {
+  await page.goto('/#/cut')
+  // Nothing changed: the sheet of the demo, as before.
+  await expect(page.getByLabel('Medida de la placa')).toHaveValue('demo')
+  await expect(page.getByText('Es la placa de ejemplo de la demo. No sale de un comercio.')).toBeVisible()
+  await expect(page.getByText('Entre pieza y pieza quedan 10 mm para la sierra.')).toBeVisible()
+  await expect(page.locator('.panel .big')).toHaveText('91,0 %')
+  await expect(page.getByRole('button', { name: 'Ver el último lugar' })).toBeVisible()
+  // A published sheet is larger, so the same pieces cover less of it.
+  await page.getByLabel('Medida de la placa').selectOption({ label: 'MDF 5,5 mm · 1830 × 2600 mm' })
+  await expect(page.getByText('Medida que publica Sodimac en su web para MDF 5,5 mm. El material que elegiste no es ese. Confirmá con tu comercio que venga en esta medida.')).toBeVisible()
+  // A size published for a material of the list brings that material. One for another product never changes it.
+  await expect(page.getByLabel('Material')).toHaveValue('mdf')
+  await page.getByLabel('Medida de la placa').selectOption('acrylic')
+  await expect(page.getByLabel('Material')).toHaveValue('acrylic')
+  await expect(page.getByText('Medida que publica Mayorista de Acrílicos en su web para Acrílico 3 mm.')).toBeVisible()
+  await expect(page.getByText('El material que elegiste no es ese.')).toHaveCount(0)
+  await page.getByLabel('Material').selectOption('mdf')
+  await expect(page.getByText('El material que elegiste no es ese.')).toBeVisible()
+  await page.getByLabel('Medida de la placa').selectOption('mdf-5')
+  await expect(page.getByLabel('Material')).toHaveValue('mdf')
+  await expect(page.locator('.panel .big')).toHaveText('18,4 %')
+  await expect(page.getByRole('button', { name: 'Ver el último lugar' })).toHaveCount(0)
+  await expect(page.locator('.plan')).toHaveAttribute('style', /aspect-ratio: 0\.70/)
+  // Any other sheet, typed. The largest piece fits in it only when turned.
+  await page.getByLabel('Medida de la placa').selectOption('other')
+  await page.getByLabel('Ancho de la placa').fill('2000')
+  await page.getByLabel('Alto de la placa').fill('720')
+  await expect(page.getByText('Entra si permitís girar las piezas.')).toBeVisible()
+  await page.getByLabel('Permitir giro').check()
+  await expect(page.locator('.panel .big')).toHaveText('60,7 %')
+  // The fields carry the real limits, and what is wrong is said next to them.
+  const width = page.getByLabel('Ancho de la placa')
+  await expect(width).toHaveAttribute('min', '100')
+  await expect(width).toHaveAttribute('max', '5000')
+  await expect(width).not.toHaveAttribute('aria-invalid')
+  await width.fill('50')
+  await expect(page.locator('#sheet-wrong')).toHaveText('La placa tiene que medir entre 100 y 5000 mm por lado.')
+  for (const field of [width, page.getByLabel('Alto de la placa')]) {
+    await expect(field).toHaveAttribute('aria-invalid', 'true')
+    await expect(field).toHaveAccessibleDescription(/^Cargá la medida que publica tu comercio\. De 100 a 5000 mm por lado\. La placa tiene que medir entre 100 y 5000 mm por lado\.$/)
+  }
+  await expect(page.getByText('Corregí la medida de la placa para ver el plano.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Compartir este plan' })).toBeDisabled()
+  // A sheet too long for its width has a plan nobody could read, so it is refused too.
+  await width.fill('4500')
+  await expect(page.locator('#sheet-wrong')).toHaveText('El lado largo puede medir hasta 6 veces el corto. Con más no se puede leer el plano.')
+  await expect(page.getByRole('button', { name: 'Guardar' })).toBeDisabled()
+  await width.fill('4320')
+  await expect(page.locator('#sheet-wrong')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Guardar' })).toBeEnabled()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  // The link brings the sheet. One from before opens on the sheet of the demo.
+  const other = await context.newPage()
+  await other.goto('/#/cut/mdf/900x1285x4/1830x2750')
+  await expect(other.getByLabel('Medida de la placa')).toHaveValue('board-18')
+  await expect(other.locator('.plan .piece')).toHaveCount(4)
+  await other.goto('/#/cut/mdf/900x1285x4/2000x3000')
+  await expect(other.getByLabel('Ancho de la placa')).toHaveValue('2000')
+  await other.goto('/#/cut/mdf/690x760,460x456,460x304')
+  await expect(other.getByLabel('Medida de la placa')).toHaveValue('demo')
+  await expect(other.locator('.panel .big')).toHaveText('91,0 %')
+})
+
 /** Each screen of the visit, with buttons, from paying in to having the piece. */
 const VISIT = ['Depositar 20,00', 'Ver mi compra', 'Cerrar la compra', 'Recuperar 5,32', 'Simular aviso del comercio', 'Ya lo retiré']
 
@@ -490,7 +554,7 @@ test('W8: a screen that breaks says so in both languages, and there is a way out
   await expect(page.getByRole('alert')).toContainText('Algo falló en esta pantalla')
   await expect(page.getByRole('alert')).toContainText('Something went wrong on this screen')
   await page.getByRole('button', { name: 'Empezar otra vez' }).click()
-  await page.getByRole('button', { name: 'Entrar como Emily' }).click()
+  await page.getByRole('button', { name: 'Probá la demo' }).click()
   await expect(page.getByText('¡Último lugar!')).toBeVisible()
 })
 
@@ -506,7 +570,7 @@ test('W8: if the program of the page does not arrive, the page is not left blank
 
 test('a price can have cents, and one out of range breaks nothing', async ({ page }) => {
   await page.goto('/#/post')
-  await page.getByLabel('¿Cómo lo ofreces?').selectOption('sell')
+  await page.getByLabel('¿Cómo lo ofrecés?').selectOption('sell')
   const price = page.getByLabel('Precio base')
   await price.fill('')
   await price.pressSequentially('9.55')
@@ -533,3 +597,168 @@ test('the search finds the words in any order, with or without accents', async (
   }
 })
 
+
+test('A material of the home picture opens Explore with that material searched, and the bar stays at hand', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.materials').getByRole('button', { name: 'Madera de eucalipto' }).press('Enter')
+  await page.getByRole('button', { name: 'Ver oportunidades' }).click()
+  await expect(page.getByRole('searchbox')).toHaveValue('eucalipto')
+  await expect(page.locator('.gallery > *').first()).toContainText('Eucalipto')
+  // On a phone the five sections are always in view, each with its name.
+  for (const name of ['Inicio', 'Cut', 'Bulk', 'Explore', 'Inspire']) await expect(page.locator('nav').getByRole('button', { name })).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('nav').getByRole('button', { name: 'Explore' })).toHaveAttribute('aria-current', 'page')
+})
+
+test('Materials can be identified and dismissed with the keyboard', async ({ page }) => {
+  await page.goto('/')
+  const art = page.locator('.materials')
+  for (const name of ['Acrílico azul', 'Madera de eucalipto', 'MDF · Durazno', 'MDF · Menta', 'MDF · Pistacho']) {
+    await art.getByRole('button', { name }).focus()
+    await expect(art.locator('output')).toHaveText(name)
+    await page.keyboard.press('Escape')
+    await expect(art.locator('output')).toHaveCount(0)
+  }
+})
+
+test('a sheet or an offcut has a drawing that turns, with buttons, keys and a finger', async ({ page }) => {
+  await page.goto('/#/offer/eucalyptus')
+  await expect(page.getByText('Dibujo del material. No es una foto. Arrastralo para girarlo.')).toBeVisible()
+  const slab = page.getByRole('slider', { name: 'Dibujo de Eucalipto · 15 mm. Mide 300 × 200 mm. Giralo con las flechas.' })
+  await expect(slab).toHaveAttribute('aria-valuenow', '30')
+  await page.getByRole('button', { name: 'Girar a la derecha' }).click()
+  await expect(slab).toHaveAttribute('aria-valuetext', 'Girado 45 grados')
+  await page.getByRole('button', { name: 'Girar a la izquierda' }).click()
+  await slab.focus()
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  await expect(slab).toHaveAttribute('aria-valuenow', '0')
+  await page.keyboard.press('ArrowLeft')
+  await expect(slab).toHaveAttribute('aria-valuenow', '345')
+  // Up and down turn it too, as in any slider, and Home takes it back to where it started.
+  await page.keyboard.press('ArrowUp')
+  await expect(slab).toHaveAttribute('aria-valuenow', '0')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await expect(slab).toHaveAttribute('aria-valuenow', '330')
+  await page.keyboard.press('Home')
+  await expect(slab).toHaveAttribute('aria-valuenow', '30')
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  await expect(slab).toHaveAttribute('aria-valuenow', '345')
+  // Dragged, it follows. With less motion asked for, it stops where it is let go.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await slab.scrollIntoViewIfNeeded()
+  const box = (await slab.boundingBox())!
+  await page.mouse.move(box.x + 100, box.y + 80)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 150, box.y + 80, { steps: 5 })
+  await page.mouse.up()
+  await expect(slab).toHaveAttribute('aria-valuenow', '25')
+  await page.waitForTimeout(300)
+  await expect(slab).toHaveAttribute('aria-valuenow', '25')
+  // Only the main button drags, and once let go a mouse passing over turns nothing.
+  await page.mouse.move(box.x + 60, box.y + 80, { steps: 3 })
+  await expect(slab).toHaveAttribute('aria-valuenow', '25')
+  await page.mouse.down({ button: 'right' })
+  await page.mouse.move(box.x + 120, box.y + 80, { steps: 3 })
+  await page.mouse.up({ button: 'right' })
+  await page.mouse.move(box.x + 90, box.y + 80, { steps: 3 })
+  await expect(slab).toHaveAttribute('aria-valuenow', '25')
+  // The pay button is not pushed down by it.
+  expect((await page.getByRole('button', { name: 'Simular reserva' }).boundingBox())!.y).toBeLessThan(box.y)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+})
+
+test('the drawing says when its thickness is drawn bigger, and paint or tiles have none', async ({ page }) => {
+  await page.goto('/#/sheet/mdf-three')
+  await expect(page.getByRole('slider', { name: 'Dibujo de MDF · 3 mm. Mide 1200 × 800 mm. Giralo con las flechas.' })).toBeVisible()
+  await expect(page.locator('.slab b')).toHaveText('1200 × 800 mm · 3 mm de grosor')
+  await expect(page.getByText('El grosor está agrandado para que se vea.')).toBeVisible()
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  for (const screen of ['sheet/paint-four', 'sheet/tiles-three']) {
+    await page.goto(`/#/${screen}`)
+    await expect(page.locator('main h1')).toBeVisible()
+    await expect(page.getByRole('slider')).toHaveCount(0)
+  }
+})
+
+test('P1: my project is at hand on the phone and starts with an empty history', async ({ page }) => {
+  await page.goto('/')
+  const entry = page.getByRole('button', { name: 'Mi proyecto' })
+  await expect(entry).toBeInViewport({ ratio: 1 })
+  expect((await entry.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await expect(page.getByRole('navigation').getByRole('button')).toHaveCount(5)
+  await entry.click()
+  for (const name of ['Compras', 'Cortes y listas guardadas', 'Favoritos', 'Mis sobrantes publicados']) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+  // Nothing is made up: without purchases there is one line and the way to the demo.
+  await expect(page.getByText('Todavía no hay compras acá. Probá la demo y tu compra va a aparecer en esta lista.')).toBeVisible()
+  await expect(page.getByTestId('history')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Borrar historial' })).toHaveCount(0)
+  for (const name of ['Agregar material', 'Ofrecer un sobrante', 'Comprar con tu agente de IA']) await expect(page.getByRole('button', { name })).toBeVisible()
+  await page.getByRole('button', { name: 'Probá la demo' }).click()
+  await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeVisible()
+})
+
+test('P2: the history tells what happened here, can be seen by state and cleared with a question in the page', async ({ page }) => {
+  const press = async (name: string) => { await page.getByRole('button', { name }).focus(); await page.keyboard.press('Enter') }
+  await page.goto('/#/last-spot')
+  await page.getByRole('button', { name: 'Depositar 20,00' }).click()
+  await page.goto('/#/project')
+  const lines = page.getByTestId('history').getByRole('listitem')
+  await expect(lines).toHaveCount(1)
+  for (const text of ['MDF · 3 mm', 'En curso', '20,00 USDC', 'Simulación. No se movió dinero.']) await expect(lines.first()).toContainText(text)
+  await expect(lines.getByRole('link')).toHaveCount(0) // a simulation has no transaction to show
+  await expect(page.getByRole('group', { name: 'Ver por estado' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Mi compra · MDF 3 mm' }).click()
+  for (const name of VISIT.slice(2)) await page.getByRole('button', { name }).click()
+  // A spot in a simulated sheet is a second line, and with two there is a filter.
+  await page.goto('/#/sheet/mdf-three')
+  await page.getByRole('button', { name: 'Tomar este lugar' }).click()
+  await page.goto('/#/project')
+  await expect(lines).toHaveCount(2)
+  await expect(lines.nth(1)).toContainText('Completada')
+  await expect(lines.nth(1)).toContainText('14,68 USDC')
+  await press('Completadas')
+  await expect(lines).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Completadas' })).toHaveAttribute('aria-pressed', 'true')
+  await press('Devueltas')
+  await expect(page.getByText('No hay compras en ese estado.')).toBeVisible()
+  await press('Devueltas')
+  await expect(lines).toHaveCount(2)
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  // Clearing asks first, in the page, and the keyboard is taken to the question.
+  page.on('dialog', () => { throw new Error('the page asks, not the browser') })
+  await press('Borrar historial')
+  await expect(page.getByText('¿Borrar el historial? Tu compra en curso no se toca.')).toBeVisible()
+  await expect(page.locator('.told:focus')).toHaveCount(1)
+  await press('No, dejarlo')
+  await expect(lines).toHaveCount(2)
+  await press('Borrar historial')
+  await press('Sí, borrar')
+  // The keyboard lands on a place that says what happened.
+  await expect(page.locator('.told:focus')).toHaveText('Borraste el historial.')
+  // Her purchase is still there, so nothing says there are none.
+  await expect(page.getByText('Todavía no hay compras acá.')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Probá la demo' })).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByTestId('history')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Mi compra · MDF 3 mm' })).toBeVisible()
+  await expect(page.getByText('Todavía no hay compras acá.')).toHaveCount(0)
+})
+
+test('P2: without a purchase under way, clearing the history does not speak of one', async ({ page }) => {
+  await page.goto('/#/sheet/mdf-three')
+  await page.getByRole('button', { name: 'Tomar este lugar' }).click()
+  await page.goto('/#/project')
+  await expect(page.getByTestId('history').getByRole('listitem')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Mi compra · MDF 3 mm' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Borrar historial' }).click()
+  await expect(page.locator('.told p')).toHaveText('¿Borrar el historial?')
+  await page.getByRole('button', { name: 'Sí, borrar' }).click()
+  await expect(page.getByText('Borraste el historial.')).toBeVisible()
+  await expect(page.getByText('Todavía no hay compras acá. Probá la demo y tu compra va a aparecer en esta lista.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Probá la demo' })).toBeVisible()
+})

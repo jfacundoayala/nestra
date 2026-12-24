@@ -27,7 +27,7 @@ const savedVisit = (page: Page) => page.evaluate(() => JSON.parse(localStorage.g
 test('A1 on Stellar: what the screen says is what the contract says', async ({ page }) => {
   const { demo, nestra, usdc } = net()
   await page.goto('/')
-  await page.getByRole('button', { name: 'Entrar como Emily' }).click()
+  await page.getByRole('button', { name: 'Probá la demo' }).click()
   await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
   await expect(page.getByTestId('units')).toHaveText('5')
@@ -360,7 +360,7 @@ test('W5 on Stellar: the shop does not deliver, or the group does not fill up, a
   await page.evaluate(() => new MutationObserver(() => { if (document.querySelector('[role=alert]')) document.body.dataset.alarm = 'yes' }).observe(document.body, { childList: true, subtree: true }))
   const start = Date.now()
   await page.getByRole('button', { name: 'Que el comercio no entregue' }).click()
-  await expect(page.getByText('Volvieron a ti 20,00 USDC. El comercio no cobró.')).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByText('Volvieron a vos 20,00 USDC. El comercio no cobró.')).toBeVisible({ timeout: 60_000 })
   await page.getByRole('button', { name: 'Que no se complete el grupo' }).click()
   await expect(page.getByText('Volvieron a Sarah 58,00 USDC.')).toBeVisible({ timeout: 60_000 })
   await expect(page.getByText('Volvieron a Mike 32,00 USDC.')).toBeVisible()

@@ -1,6 +1,6 @@
 # Check our claims
 
-Everything the README says, and where to see that it is true. Names in `code` are tests. The ones without a file are in the `src` folder of each contract.
+Everything the README says the product does and where to see that it is true. Names in `code` are tests. The ones without a file are in the `src` folder of each contract.
 
 | Claim | Where |
 |---|---|

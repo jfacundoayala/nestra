@@ -146,7 +146,7 @@ test('G10: the agent pays, and only its person confirms the pickup or complains,
   const { recognises } = await phone(page)
   await page.goto('/#/agent')
   await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()
-  const request = (await page.getByText('Usa como owner').textContent())!
+  const request = (await page.getByText('Usá como owner').textContent())!
   const owner = /owner (C[A-Z2-7]{55})/.exec(request)![1]!
   expect(request).toContain('/api/agents')
 
@@ -202,8 +202,8 @@ async function withAccount(page: Page) {
   await page.goto('/#/agent')
   await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()
   const panel = page.getByTestId('limit')
-  await expect(panel).toContainText('Tienes100,00')
-  const owner = /owner (C[A-Z2-7]{55})/.exec((await page.getByText('Usa como owner').textContent())!)![1]!
+  await expect(panel).toContainText('Tenés100,00')
+  const owner = /owner (C[A-Z2-7]{55})/.exec((await page.getByText('Usá como owner').textContent())!)![1]!
   return { panel, owner, touches, recognises, left: () => ask(net.permit, 'left', addr(owner)) as Promise<bigint> }
 }
 

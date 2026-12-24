@@ -1,10 +1,12 @@
 import type { Go } from '../App'
 import { Line, Page, useMaterialName } from '../components/Basics'
 import { Queue, RowPlan, usePiece } from '../components/Rows'
+import { Slab } from '../components/Slab'
 import { Uses } from '../components/Uses'
 import { allOffers } from '../data/offers'
 import { aloneOf, costOf, lessOf, mineOf, openSpots, SHOPS, usedOf } from '../data/shops'
 import { useKeepFocus } from '../focus'
+import { slabOf } from '../data/slab'
 import { useLanguage } from '../i18n'
 import { useStore } from '../store'
 
@@ -24,6 +26,7 @@ export function SheetDetail({ id, go }: { id: string; go: Go }) {
   const mine = mineOf(row, arrived)
   const joined = arrived.length > 0
   const kind = row.litres ? 'bucket' : row.box ? 'box' : 'sheet'
+  const slab = slabOf(offer)
   const write = (spots: number[]) => update(({ taken }) => ({ taken: { ...taken, [id]: spots } }))
   return (
     <Page title={name(row.material)} back={() => go(`shop/${shop.id}`)}>
@@ -51,6 +54,7 @@ export function SheetDetail({ id, go }: { id: string; go: Go }) {
           {joined && <button className="outline" onClick={() => write([])}>{t(open.length ? 'leaveSpot' : 'sheetAgain')}</button>}
         </div>
       </div>
+      {slab && <Slab slab={slab} />}
       <Uses offer={offer} go={go} />
     </Page>
   )

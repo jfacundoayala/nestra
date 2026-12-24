@@ -59,5 +59,5 @@ function firstSpot(placed: Placed[], piece: number, { w, h }: Size, canTurn: boo
 }
 
 /** Part of the sheet these pieces cover, from 0 to 100. */
-export const coverage = (sizes: Size[]): number =>
-  (sizes.reduce((sum, s) => sum + s.w * s.h, 0) / (SHEET.w * SHEET.h)) * 100
+export const coverage = (sizes: Size[], sheet = SHEET): number =>
+  (sizes.reduce((sum, s) => sum + s.w * s.h, 0) / (sheet.w * sheet.h)) * 100

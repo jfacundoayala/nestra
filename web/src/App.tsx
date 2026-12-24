@@ -71,19 +71,19 @@ export function App() {
     heading.tabIndex = -1
     heading.focus({ preventScroll: true })
   }, [screen, english])
-  const menu: [Screen, string][] = [['home', t('home')], ['cut', 'Cut'], ['bulk', 'Bulk'], ['explore', 'Explore'], ['inspire', 'Inspire']]
+  const menu: [Screen, string, string][] = [['home', t('home'), 'icon'], ['cut', 'Cut', 'cut'], ['bulk', 'Bulk', 'bulk'], ['explore', 'Explore', 'explore'], ['inspire', 'Inspire', 'inspire']]
   return (
     <>
       <header>
         <button className="brand" onClick={() => go('home')}><span className="mark" />NESTRA</button>
         <nav>
-          {menu.map(([to, label]) => (
-            <button key={to} className={screen.split('/')[0] === to ? 'active' : ''} aria-current={screen.split('/')[0] === to ? 'page' : undefined} onClick={() => go(to)}>{label}</button>
+          {menu.map(([to, label, icon]) => (
+            <button key={to} className={screen.split('/')[0] === to ? 'active' : ''} aria-current={screen.split('/')[0] === to ? 'page' : undefined} onClick={() => go(to)}><img src={`/${icon}.svg`} width="22" height="22" alt="" />{label}</button>
           ))}
         </nav>
         <div className="actions">
           <button className="small" lang={english ? 'es' : 'en'} aria-label={t('otherLanguageLabel')} onClick={switchLanguage}>{t('otherLanguage')}</button>
-          <button className="small" onClick={() => go('project')}>{t('myProject')}</button>
+          <button className="small" aria-current={screen === 'project' ? 'page' : undefined} onClick={() => go('project')}>{t('myProject')}</button>
         </div>
       </header>
       <main key={screen}><Current screen={screen} go={go} /></main>
