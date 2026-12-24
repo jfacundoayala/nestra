@@ -1,25 +1,32 @@
 # Rules and acceptance tests
 
-Tests and comments in the code mention rules such as `W3` or `A18`. These are the main ones, with what they mean and where each one is checked.
+Tests and comments in the code mention rules such as `W3` or `A18`. These are the ones they mention, with what they mean and where each one is checked.
 
 ## Purchase
 
 | Rule | What it says |
 |---|---|
+| C1 | A purchase has from 1 to 5 price steps. The more units, the lower the price |
+| C4 | The limit of a buyer includes the fee, and cannot be lower than the best price |
 | C5 | The price is the best step reached counting only the buyers who accept it |
 | C7 | Nobody pays more than their limit |
 | C8 | After its date, anyone can close a purchase |
 | C9 | One buyer cannot take so much that the others cannot reach the minimum |
+| C10 | At most 20 orders of whole units per purchase, and 50 payments in all, counting two for each spot of a shared unit |
 | C12 | If everything was sold, it can close before its date |
+| C13 | Each account takes part once per purchase: whole units, or one spot |
 
 ## Shared unit
 
 | Rule | What it says |
 |---|---|
 | P4 | The workshop opens it. Its signature approves the plan |
+| P5 | Once it is open, its parts, spots and costs do not change |
 | P7 | The parts of the price add up to exactly the total |
 | P8 | It counts as one unit only when every spot has its deposit |
+| P9 | Until it is complete it takes no stock. With no stock left, no unit is opened and no deposit goes into one |
 | P10 | If it is not completed, everyone in it gets their money back |
+| P11 | A spot is free or kept for one account. A free one is for whoever pays in first |
 | P12 | A deposit has to cover the spot in every price step |
 | P13 | A reservation cannot keep its own holder out |
 | P15 | At most 12 shared units per purchase, withdrawn ones included |
@@ -35,6 +42,8 @@ Tests and comments in the code mention rules such as `W3` or `A18`. These are th
 | E7 | If a buyer says nothing in time, the shop can be paid |
 | E8 | A forgotten payment goes to the shop first, and to the buyer only if the shop cannot receive it |
 | E9 | If the workshop cannot receive, the shop is paid anyway |
+| E15 | Every step leaves an event, so that a page can tell the story of the purchase |
+| E16 | The time to complain never starts before the published closing date, even if everything was ready earlier |
 
 These rules are tested in [`contracts/nestra/src/test.rs`](../contracts/nestra/src/test.rs).
 
@@ -42,8 +51,10 @@ These rules are tested in [`contracts/nestra/src/test.rs`](../contracts/nestra/s
 
 | Rule | What it says |
 |---|---|
+| G3 | An agent that only knows how to pay with x402 pays to a mailbox that belongs to that one order |
 | G4 | The contract checks the payment. If it was short or late, or the spot was taken, the money goes back |
 | G5 | If an agent pays twice, the second payment goes back |
+| G6 | The agent gets a receipt: what it bought, the highest price, the operation on Stellar and a link to follow it |
 | G8 | Paying does not pay the shop. The pickup does |
 | G10 | Only the owner confirms or complains, and a made-up link is not shown |
 | G11 | A person gives a limit to an agent with one signature, and only that agent can use it |
@@ -69,7 +80,7 @@ Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`contr
 | W5 | A visitor can make a purchase fail and see the money come back |
 | W6 | It opens in the language of the browser, and remembers the one somebody chose |
 | W7 | On another device, the same fingerprint opens the account and finds the purchase it is in |
-| W8 | Two tabs show the same purchase, a browser that keeps nothing can still do the visit, and a screen that breaks has a way out |
+| W8 | Two tabs show the same purchase and only one acts at a time, a browser that keeps nothing can still do the visit, and a screen that breaks has a way out |
 | W9 | If the network does not answer, the page says so and offers a simulation that asks it nothing |
 | W10 | A cutting plan travels in its link, and a link that says nonsense is refused |
 | B1 | Everything the page lists saves the buyer at least 4%, fee included |
@@ -89,7 +100,10 @@ They are done from the page, not from a console.
 |---|---|---|
 | A1 | Emily completes the sheet, and the sign shop's price goes from 87.36 to 81.12 | `emily.spec.ts`, `chain.spec.ts` |
 | A2 | What each one receives adds up to what the buyers pay | `prices.test.ts` |
-| A12 | Everything can be read on a phone 360 pixels wide | `emily.spec.ts` |
+| A3 | After the pickups and the refunds, that purchase holds nothing | `test.rs` of `demo` |
+| A5 | The shop does not deliver in time and everyone gets everything back | `test.rs` of `demo` |
+| A8 | Nobody takes the last spot, so the sheet does not count and its people get their money back | `test.rs` of `demo` |
+| A12 | Everything can be read on a phone 360 pixels wide, also with the letters at twice the size, and used with the keyboard | `emily.spec.ts` |
 | A14 | An agent finds the spot, pays with x402 and is in | `agent.spec.ts` |
 | A16 | Someone without a wallet enters with a fingerprint, buys and picks up | `chain.spec.ts` |
 | A17 | Inspire gives ideas for a posted material, a needed one and an offcut, and they all fit | `emily.spec.ts`, `inspire.test.ts` |

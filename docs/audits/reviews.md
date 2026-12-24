@@ -81,21 +81,39 @@ The reviews also found rules that were right but had no test. That is where the 
 
 ## Three more reviewers
 
-`web`, 23 December 2026. One read the code, another the documents and the third used the site for the first time, on a phone. A fourth checked what they said. They also found 10 mistakes in these documents, all corrected. One of them was serious: the page about [static analysis](static-analysis.md) left out the 10 alerts of `permit`.
+`web`, 23 December 2026. One read the code, another the documents and the third used the site for the first time, on a phone. A fourth checked what they said. They also found 10 mistakes in these documents, all corrected. One of those was serious: the page about [static analysis](static-analysis.md) left out the 10 alerts of `permit`.
+
+Then others looked at the corrections, twice. Number 47 was only half done both times, and our tests did not notice. So we stopped adding checks and changed the idea: now only one tab can act at a time. It is tested with two real tabs, and with the network stopped in the middle.
 
 | # | What was wrong | Level | Now | Test |
 |---|---|---|---|---|
-| 46 | **Make it fail** said that the network was slow when it was working well | Medium | It waits for as long as a whole purchase takes | `W5`, in `chain.spec.ts` |
-| 47 | With two tabs open, one could replace the purchase where the other had just paid | Medium | The one that is already there stays | `W8`, in `store.test.ts` |
+| 46 | **Make it fail** said that the network was slow when it was working well | Medium | It waits longer there, and starts again each time something happens | `W5`, in `chain.spec.ts`, for a case at its normal speed |
+| 47 | With two tabs open, one could replace the purchase where the other had just paid | Medium | Only one tab acts at a time. The other says so and changes nothing | `W8`, in `chain.spec.ts` |
 | 48 | On a new phone, only the 200 newest purchases were searched, and the demo makes those in a few hours | Medium | It looks through all of them, 200 at a time | `W7`, in `find.test.ts` |
 | 49 | **Start another purchase** also erased the favourites, the saved cuts and the offcuts | Medium | It only starts another purchase | `A1`, in `emily.spec.ts` |
 | 50 | After changing the language, the Back button could leave the page where it was | Medium | It goes back | `W6`, in `emily.spec.ts` |
 | 51 | The pieces of a shared sheet add up to more than a whole sheet, and nothing said why | Medium | The page says that the pieces include the cutting | `A1`, in `emily.spec.ts` |
 | 52 | An agent that had already paid could read "nothing was charged" if it asked too many times | Small | It says that the link still works and is not paid twice | `somebody who asks without end is told to wait, and the others are not` |
-| 53 | Starting over in one tab in the middle of a payment left the other with a purchase that could not go on | Small | What happens in a purchase is written only in that one | `W8`, in `store.test.ts` |
+| 53 | Starting over in one tab in the middle of a payment left the other with a purchase that could not go on | Small | What happens in a purchase is written only in that one | `W8`, in `chain.spec.ts` |
 | 54 | Cancelling the fingerprint when setting a limit looked like a failure of the network, and a warning followed the person to other screens | Small | It says that it was cancelled, and only where it happened | `A16`, in `chain.spec.ts`, and `A19`, in `agent.spec.ts` |
 | 55 | **Link copied** stayed on the page after changing the plan | Small | It goes away when the plan changes | `W10`, in `emily.spec.ts` |
 | 56 | On a phone, a button and a line of help were too narrow, and a sentence said "1 reams" | Small | They fit, and the sentence works with any number | None: seen on the page |
+
+## Four more reviewers, as if they were the judges
+
+The whole project, 23 December 2026: the last corrections, the page on a phone and with the keyboard, the numbers and the comparison, and the code. Another four checked what they said.
+
+| # | What was wrong | Level | Now | Test |
+|---|---|---|---|---|
+| 57 | No real price showed the new part: a shared sheet inside a larger order | High | Melamine, with the shop's price from 10 sheets: 21% less, and 28% in the group | `scripts/prices.py` and `W1`, in `emily.spec.ts` |
+| 58 | If the answer to a deposit got lost, making an account hid that purchase without asking | Medium | The page remembers that a payment is on its way, and asks first | `W8`, in `chain.spec.ts` |
+| 59 | On a phone, the main button of the last spot was below the screen, before and after paying | Medium | It is always at hand | `A1`, in `emily.spec.ts` |
+| 60 | The comparison left out four projects that group purchases on Stellar | Medium | They are named, with what we found in each | None: it is a document |
+| 61 | The version of Rust was not fixed, so somebody else could get files different from the published ones | Medium | It is fixed, also on GitHub | [Verify contracts](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml), on each change |
+| 62 | With the keyboard, the focus got lost after the main actions, and the cards hardly showed it | Small | It goes to what changed, and the ring goes around the card | `A12`, in `emily.spec.ts` |
+| 63 | A screen reader was not told about new ideas or an empty search, and several buttons had the same name | Small | It is told, and each one has its own name | `A12`, in `emily.spec.ts`, for the ideas and the search |
+| 64 | With the letters at twice the size, two screens were wider than the phone | Small | They fit | `A12`, in `emily.spec.ts` |
+| 65 | 14 rules named in the tests were not explained anywhere | Small | They are in [the rules](../rules.md) | None: it is a document |
 
 ## What we decided to leave
 

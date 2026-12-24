@@ -116,7 +116,7 @@ More in [Architecture](architecture.md).
 
 ## 9. What is new
 
-Group buying on Stellar exists. [SorobanPool](https://github.com/SorobanPool/sorobanpool-contracts) pools orders for whole units, and the price falls with the quantity. In [Kajora Pools](https://github.com/gsmart2k/kajora-pools) several people buy equal shares of one item, at a fixed price. [SplitOrbit](https://github.com/3371403449/splitorbit) unlocks group discounts, with each buyer paying the organiser directly. The [README](../README.md#what-is-new) compares them in a table.
+Group buying on Stellar exists. [SorobanPool](https://github.com/SorobanPool/sorobanpool-contracts) pools orders for whole units, and the price falls with the quantity. In [Kajora Pools](https://github.com/gsmart2k/kajora-pools) several people buy equal shares of one item, at a fixed price. [SplitOrbit](https://github.com/3371403449/splitorbit) unlocks group discounts, with each buyer paying the organiser directly. The [README](../README.md#what-is-new) compares them in a table, and names four more.
 
 In NESTRA **one unit can belong to several people**. Each spot has its own owner, its own weight in the price and its own cutting cost, and the unit joins the larger group only when all of them have paid. The last person to arrive lowers the price for people they never met.
 
@@ -134,7 +134,7 @@ We have not found another Stellar project that joins the two things: a shared it
 |---|---|
 | Sharing a sheet saved 5% to 35% in the cases we calculated, with the sheet at least 90% full. For acrylic, the price of the cutting is still to be confirmed | Prices published by Argentine shops, read on 23 December 2026 |
 | It does not pay off for small pieces of cheap board, nor for large ones if the sheet is a quarter empty | The same calculation |
-| Some people already share sheets by hand | [Two public threads](business-model.md#who-does-this-by-hand-today), in Austin and Vancouver |
+| Some people already do this by hand: in Austin two members agreed to split sheets of acrylic, and in Vancouver a group shared the delivery of whole sheets | [Two public threads](business-model.md#who-does-this-by-hand-today) |
 | The whole purchase works on Stellar testnet | [Transactions](transactions.md) and the tests |
 
 | We assume, and have not tested yet | How we will find out |

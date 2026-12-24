@@ -6,12 +6,13 @@ Two programs that read the source looking for common mistakes. They do not know 
 
 The official Rust checker, version 0.1.99, on the six contracts with every warning treated as an error. It runs [on each change](../../.github/workflows/ci.yml).
 
-**Result: 0 alerts.** The first time there were 9: 6 in `nestra`, 2 in `demo` and 1 in `gate`. We corrected the source without changing the compiled file, so the contracts on Stellar are still the same. Three rules are switched off, and this is why:
+**Result: 0 alerts.** The first time there were 9: 6 in `nestra`, 2 in `demo` and 1 in `gate`. We corrected the source without changing the compiled file, so the contracts on Stellar are still the same. Four are switched off, and this is why:
 
 | Contract | Rule | Why |
 |---|---|---|
 | `nestra` | `needless_borrows_for_generic_args` | Following it changes the compiled file, and it is only about style |
 | `demo` | `mistyped_literal_suffixes`, `inconsistent_digit_grouping` | `42_00` is 42.00 written in cents, on purpose |
+| `permit`, only its tests | `inconsistent_digit_grouping` | The amounts are written with their 7 decimals apart |
 
 ## Scout
 
@@ -84,7 +85,8 @@ One is a list in memory that is not saved. The other is in the constructor of th
 ## Repeat it
 
 ```sh
-cd contracts/nestra
+sh contracts/build.sh   # the tests of gate, permit and demo read the compiled files
+cd contracts/nestra     # and the same in the other five
 cargo clippy --all-targets --locked -- -D warnings
 docker run --rm -e INPUT_TARGET=/scoutme -v "$PWD:/scoutme" coinfabrik/scout:0.3.19
 ```

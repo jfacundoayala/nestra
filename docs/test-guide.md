@@ -36,7 +36,7 @@ Open **What if something goes wrong?**
 
 The deadlines last seconds here, so you do not have to wait for days.
 
-**Is Stellar's test network down?** The page tells you after 20 seconds. You can also go straight to [the same visit as a simulation](https://nestramarket.vercel.app/?simulation#/last-spot), which asks the network nothing.
+**Is Stellar's test network down?** The page tells you after 20 seconds, or 45 in this section. You can also go straight to [the same visit as a simulation](https://nestramarket.vercel.app/?simulation#/last-spot), which asks the network nothing.
 
 ## 4. Get ideas
 

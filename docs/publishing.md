@@ -2,7 +2,7 @@
 
 ## The contracts
 
-You need Rust with the `wasm32v1-none` target and the Stellar CLI 30.0.1.
+You need Rust 1.99.1 with the `wasm32v1-none` target and the Stellar CLI 30.0.1.
 
 ```sh
 sh scripts/deploy.sh testnet

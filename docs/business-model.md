@@ -16,11 +16,15 @@ In each row the loose piece and the full sheet come from the same shop. The pric
 
 | Material | Shared by | Loose piece | With NESTRA | Saves |
 |---|---|---:|---:|---:|
-| Acrylic 3 mm, 59 × 59 cm | 4 of the 6 people on a 122 × 244 sheet | ARS 49,500 | **ARS 32,026** | **35%** |
-| Acrylic 3 mm, 119 × 59 cm | The other 2 people on that same sheet | ARS 63,450 | **ARS 60,165** | **5%** |
+| Melamine 18 mm, 180 × 90 cm | 3 pieces from a 183 × 275 sheet | ARS 48,015 | **ARS 37,926** | **21%** |
+| The same piece, when that sheet is one of 10 in a group | The same 3 people, with the shop's price from 10 sheets | ARS 48,015 | **ARS 34,569** | **28%** |
 | MDF 5.5 mm, 100 × 90 cm | 6 people, pieces of different sizes from a 183 × 260 sheet. They save 6% to 32%, and this is the largest | ARS 17,450 | **ARS 11,827** | **32%** |
 | MDF 18 mm, 180 × 90 cm | 3 pieces from a 183 × 275 sheet | ARS 44,062 | **ARS 35,164** | **20%** |
-| Melamine board 18 mm, whole sheets | 10 sheets among several workshops | ARS 96,839 | **ARS 90,641** | **6%** |
+| Melamine 18 mm, whole sheets | 10 sheets among several workshops | ARS 96,839 | **ARS 90,641** | **6%** |
+| Acrylic 3 mm, 59 × 59 cm | 4 of the 6 people on a 122 × 244 sheet | ARS 49,500 | **ARS 32,026** | **35%** |
+| Acrylic 3 mm, 119 × 59 cm | The other 2 people on that same sheet | ARS 63,450 | **ARS 60,165** | **5%** |
+
+The first two rows are what is new in NESTRA: a sheet shared by three people counts as one unit of a larger order, and the seven extra points come only from that.
 
 `python scripts/prices.py` repeats the sums, checks that the pieces fit on the sheet and stops if one of them saves less than our minimum. GitHub runs it on every change.
 
@@ -28,10 +32,10 @@ In each row the loose piece and the full sheet come from the same shop. The pric
 
 - They are not prices from our city. The timber shops we checked there do not publish theirs.
 - Each piece pays for two saw passes, at the most expensive of the three rates we found for ordinary board.
-- **For acrylic, the cutting is still to be confirmed.** The same shop charges ARS 4,083.39 a pass for glossy, hard or delicate boards. At that rate the four small pieces would save 27%, not 35%, and the two large ones would cost 1% more than loose. By our own rule we would not list that sheet.
+- **For acrylic, the cutting is still to be confirmed.** San Francisco charges ARS 4,083.39 a pass for glossy, hard or delicate boards. At that rate the four small pieces would save 27%, not 35%, and the two large ones would cost 1% more than loose. By our own rule we would not list that sheet. Besides, two people who halve the same shop's 120 × 60 cm piece pay about the same as with us.
 - A sheet accepts up to 6 people.
 - Sheets are 90% to 97% full. That is what changes the result the most, as the next table shows.
-- The people and the cutting plans are made up. The prices are not.
+- The people, the cutting plans and the group of 10 sheets are made up. The prices are not.
 
 **If the sheet is not that full.** The first piece of each sheet would save:
 
@@ -40,6 +44,7 @@ In each row the loose piece and the full sheet come from the same shop. The pric
 | Acrylic 3 mm, 59 × 59 cm | 35% | 29% | 21% |
 | MDF 5.5 mm, 100 × 90 cm | 32% | 30% | 24% |
 | MDF 18 mm, 180 × 90 cm | 20% | 11% | 0% |
+| Melamine 18 mm, 180 × 90 cm | 21% | 12% | 1% |
 
 The dearer a material is by the piece, the more waste it can stand. Thick board in large pieces stands almost none. A purchase whose plan is not full enough is not listed.
 
@@ -54,8 +59,10 @@ Published online and read on 23 December 2026, in pesos.
 | MDF 5.5 mm: cut to size, per m² | 19,389 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/1126237/mdf-crudo-55-mm-x-m2/1126237/) |
 | MDF 18 mm: sheet of 183 × 275 | 88,869 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/1750704/mdf-18-mm-183-x-275-cm/1750704) |
 | MDF 18 mm: cut to size, per m² | 27,199 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/1126350/mdf-crudo-18-mm-x-m2/1126350/) |
-| Melamine board 18 mm: one sheet, and each one from 10 | 96,839 and 87,155.10 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/1126563/melamina-blanca-18-mm-183-x-275-cm/1126563) |
+| Melamine 18 mm: cut to size, per m² | 29,639 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/112658X/melamina-blanca-18-mm-x-m2/112658X/) |
+| Melamine 18 mm: one sheet of 183 × 275, and each one from 10 | 96,839 and 87,155.10 | [Sodimac](https://www.sodimac.com.ar/sodimac-ar/product/1126563/melamina-blanca-18-mm-183-x-275-cm/1126563) |
 | One saw pass | 2,094.03 | [San Francisco](https://sanfrancisco-tienda.ar/catalogue/servicio-de-corte_6) |
+| One saw pass, glossy, hard or delicate boards | 4,083.39 | [San Francisco](https://sanfrancisco-tienda.ar/catalogue/servicio-de-cortes-especiales_7/) |
 
 ## Where it does not work
 
@@ -66,7 +73,7 @@ Cutting a small piece costs almost as much as cutting a large one, so for small 
 | MDF 5.5 mm, 58 × 70 cm, on the sheet above | Saves 1.9%, below our minimum |
 | Reams of paper | Below our minimum in our first sums. The Bulk screen uses them only as a made-up example |
 
-That gives us our listing rule: **a purchase should be offered only if each buyer saves at least 4%, everything included.** GitHub checks it for everything the page lists. The contract cannot, because it does not know the price of the loose piece.
+That gives us our listing rule: **a purchase should be offered only if each buyer saves at least 4%, everything included.** GitHub checks it for everything the page lists, with the cutting rate for ordinary board. The contract cannot, because it does not know the price of the loose piece.
 
 It also gives us the order in which to grow: expensive materials first, then medium and large pieces of board.
 
@@ -84,7 +91,7 @@ So the first shop is **not** the one that sells pieces. It is the one that sells
 
 ## Who does this by hand today
 
-People already share sheets without us. These two public threads are from makers' spaces:
+People already share sheets, or group their orders, without us. These two public threads are from makers' spaces:
 
 - In Austin, in 2023, a member needs [half a sheet of acrylic](https://yo.asmbly.org/t/local-acrylic-supplier/9038) and asks who else is in. Another one answers that they will take the other half.
 - In Vancouver, in 2024, a member [organises a group order of plywood](https://talk.vanhack.ca/t/baltic-birch-plywood-group-buy/15471), because the delivery is what makes a single sheet expensive. The 140 dollars of delivery are divided among all the sheets.

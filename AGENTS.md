@@ -13,7 +13,7 @@ Open the address it prints. It uses the contracts already published on Stellar t
 ## Test it
 
 ```sh
-sh contracts/build.sh                                  # needs Rust, wasm32v1-none and Stellar CLI 30.0.1
+sh contracts/build.sh                                  # needs Rust 1.99.1, wasm32v1-none and Stellar CLI 30.0.1
 (cd contracts/nestra && cargo test --locked)
 (cd contracts/demo && cargo test --locked)
 (cd contracts/gate && cargo test --locked)
