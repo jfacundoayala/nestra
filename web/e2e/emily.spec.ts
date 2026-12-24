@@ -7,7 +7,7 @@ test('A1: Emily takes the last spot, the price drops for everyone and she picks 
   const favourite = page.getByRole('button', { name: /^Favorito: / }).first()
   await favourite.click()
   await page.goto('/#/')
-  await page.getByRole('button', { name: 'Entrar como Emily' }).click()
+  await page.getByRole('button', { name: 'Probá la demo' }).click()
   await expect(page.getByTestId('units')).toHaveText('4')
   await expect(page.getByTestId('signShop')).toContainText('87,36')
   await expect(page.getByTestId('Sarah')).toContainText('espera que se complete')
@@ -331,14 +331,14 @@ test('W6: it opens in the language of the browser, and a link can choose', async
     const page = await context.newPage()
     await page.goto(address!)
     await expect(page.locator('html')).toHaveAttribute('lang', lang!)
-    await expect(page.locator('h1')).toContainText(lang === 'es' ? 'Compra lo justo' : 'Buy just what you need')
+    await expect(page.locator('h1')).toContainText(lang === 'es' ? 'Comprá lo justo' : 'Buy what you need')
     await context.close()
   }
 })
 
 test('W6: the language somebody chose stays, even over the link they came with', async ({ page }) => {
   await page.goto('/?lang=es')
-  await expect(page).toHaveTitle('NESTRA · Compra lo justo a mejor precio')
+  await expect(page).toHaveTitle('NESTRA · Comprá lo justo a mejor precio')
   await page.getByRole('button', { name: 'View in English' }).click()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
@@ -432,7 +432,7 @@ test('W8: a screen that breaks says so in both languages, and there is a way out
   await expect(page.getByRole('alert')).toContainText('Algo falló en esta pantalla')
   await expect(page.getByRole('alert')).toContainText('Something went wrong on this screen')
   await page.getByRole('button', { name: 'Empezar otra vez' }).click()
-  await page.getByRole('button', { name: 'Entrar como Emily' }).click()
+  await page.getByRole('button', { name: 'Probá la demo' }).click()
   await expect(page.getByText('¡Último lugar!')).toBeVisible()
 })
 
@@ -474,3 +474,14 @@ test('the search finds the words in any order, with or without accents', async (
   }
 })
 
+
+test('Materials can be identified and dismissed with the keyboard', async ({ page }) => {
+  await page.goto('/')
+  const art = page.locator('.materials')
+  for (const name of ['Acrílico azul', 'Madera de eucalipto', 'MDF · Durazno', 'MDF · Menta', 'MDF · Pistacho']) {
+    await art.getByRole('button', { name }).focus()
+    await expect(art.locator('output')).toHaveText(name)
+    await page.keyboard.press('Escape')
+    await expect(art.locator('output')).toHaveCount(0)
+  }
+})

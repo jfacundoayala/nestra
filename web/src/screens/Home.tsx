@@ -15,7 +15,7 @@ export function Home({ go }: { go: Go }) {
     <>
       <div className="hero">
         <div>
-          <h1>{t('title')} <em>{t('titleEnd')}</em></h1>
+          <h1>{t('title')} <em>{t('titleEnd')}<br />{t('lessWaste')}</em></h1>
           <p>{t('lead')} {t('safe')}</p>
           <div className="actions">
             <button className="cta" onClick={() => go('last-spot')}>{t('enterAsEmily')}</button>
@@ -25,10 +25,11 @@ export function Home({ go }: { go: Go }) {
         </div>
         <StackArt />
       </div>
-      <section>
+      <section className="services">
         {TILES.map(([to, name, text]) => (
           <button key={to} className={`tile ${to}`} onClick={() => go(to)}>
-            <span className="line"><b>Nestra {name}</b><i aria-hidden="true">→</i></span>
+            <span className="line"><img src={`/${to}.svg`} width="40" height="40" alt="" /><i aria-hidden="true">→</i></span>
+            <b>{name}</b>
             <span>{t(text)}</span>
           </button>
         ))}

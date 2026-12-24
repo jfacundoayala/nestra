@@ -27,7 +27,7 @@ const savedVisit = (page: Page) => page.evaluate(() => JSON.parse(localStorage.g
 test('A1 on Stellar: what the screen says is what the contract says', async ({ page }) => {
   const { demo, nestra, usdc } = net()
   await page.goto('/')
-  await page.getByRole('button', { name: 'Entrar como Emily' }).click()
+  await page.getByRole('button', { name: 'Probá la demo' }).click()
   await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
   await expect(page.getByTestId('units')).toHaveText('5')
