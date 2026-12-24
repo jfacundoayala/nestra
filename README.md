@@ -358,4 +358,4 @@ cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx pla
 
 ## Team
 
-**Lucía Paz** has built NESTRA with us since the first day. The idea comes from her own purchase and she leads design, product and the visual identity. **Juan Facundo Ayala** does engineering and business. Resistencia, Chaco, Argentina.
+**Lucía Paz** and **Juan Facundo Ayala** have built NESTRA together since the first day. The idea comes from Lucía's own purchase and she leads design, product and the visual identity. Juan Facundo leads engineering and business. Resistencia, Chaco, Argentina.
