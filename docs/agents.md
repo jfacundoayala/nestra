@@ -1,5 +1,17 @@
 # Agents
 
+**NESTRA works fully without any AI.** This is an extra for people who already use an agent. It watches for the last spot so that you do not have to. We have no agent of our own and NESTRA works with the one you already use. There are [two ways](#agents) to do it.
+
+| | You give it a limit | It has its own money |
+|---|---|---|
+| Who pays | You. **The agent never holds your money** | The agent pays with [x402](https://x402.org) |
+| What you do | One touch to approve this agent, this shop, the most it can spend and the last date | Give it a request that already names you as the owner |
+| Who enforces the limit | Stellar. Neither the agent nor NESTRA can go over it | The agent's own wallet |
+
+Either way a contract holds the money until the pickup and only you can confirm it. x402 was made for paying a seller right away. Here the shop is paid when you have your piece. If the spot was taken, the money goes back.
+
+**[Try it with the practice agent](https://nestramarket.vercel.app/#/agent)** if you do not have one. Yours can start at [`/api/agents`](https://nestramarket.vercel.app/api/agents) and can [use the contract to check](#check-the-address-before-you-pay) the address we tell it to pay.
+
 NESTRA is about buying without wasting material, money or time. An agent is an extra: it watches for the last spot so that its user does not have to. NESTRA has no agent of its own: it works with the one you already use. There are two ways in:
 
 | | [Its own money](#its-own-money) | [With a limit](#with-a-limit) |

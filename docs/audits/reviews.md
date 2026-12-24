@@ -99,7 +99,7 @@ Then others looked at the corrections, twice. Number 47 was only half done both 
 | 55 | **Link copied** stayed on the page after changing the plan | Small | It goes away when the plan changes | `W10`, in `emily.spec.ts` |
 | 56 | On a phone, a button and a line of help were too narrow, and a sentence said "1 reams" | Small | They fit, and the sentence works with any number | None: seen on the page |
 
-## Four more reviewers on the whole project
+## Whole-project review (AI reviewers)
 
 The whole project, 23 December 2026: the last corrections, the page on a phone and with the keyboard, the numbers and the comparison, and the code. Another four checked what they said.
 

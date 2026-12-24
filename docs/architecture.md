@@ -2,6 +2,30 @@
 
 **The money and the rules live on Stellar. The page shows and helps, but does not decide.** If the page is down, the contract still gives everyone what is theirs.
 
+The page talks straight to Stellar. The server code does only two things. It receives orders from agents without ever deciding about the money. It also runs Inspire.
+
+```mermaid
+flowchart LR
+    P[Person, with a fingerprint] --> W[Web page]
+    W -->|signs and sends| N[(NESTRA contract)]
+    A[AI agent] -->|x402 payment| S[Server functions]
+    A -->|within its user's limit| L[Permit]
+    S --> G[Gate and one mailbox per order]
+    L --> G
+    G --> N
+    N -->|pickup confirmed, or no problem reported in time| T[Shop, workshop, fee]
+    N -->|if something fails| B[Back to the buyer]
+```
+
+| Folder | What is inside |
+|---|---|
+| [`contracts/nestra`](../contracts/nestra) | The group order. It holds the deposits until the pickup |
+| [`contracts/gate`](../contracts/gate), [`mailbox`](../contracts/mailbox), [`permit`](../contracts/permit) | Orders paid by AI agents and a person's limit for theirs |
+| [`contracts/demo`](../contracts/demo) and [`person`](../contracts/person) | Prepare a group order for each visitor and play the other people |
+| [`web`](../web) | The page. The functions for agents and Inspire are in `web/server` |
+| [`scripts`](../scripts) | Publish everything with one command and check our savings and fees again |
+
+
 ```mermaid
 flowchart LR
     subgraph Phone

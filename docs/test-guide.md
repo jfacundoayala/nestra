@@ -1,76 +1,89 @@
-# Test guide: five minutes
+# Judge's Guide (5 minutes)
 
-No wallet, no registration and no real money. Every visitor gets their own purchase, and the other buyers are automated.
+No wallet, no registration and no real money. Every visitor gets their own purchase, and the other buyers are automated. Each action below has the result you should see next to it.
+
+If Stellar's test network is down, the page tells you after 20 seconds, or 45 in **Make it fail**. You can also go straight to [the same demo as a simulation](https://nestramarket.vercel.app/?simulation#/last-spot).
 
 ## 1. Take the last spot
 
-1. Tap **Try it as Emily**.
-2. Tap **Use your fingerprint or face**. If your device does not have it, tap **Try it without an account**. It takes a few seconds: a test account is being created on Stellar.
-3. Look at the sheet. Sarah's and Mike's pieces are there, and the last spot is Emily's size.
-4. Tap **Deposit 20.00**.
-
-**What to look at:** the sheets go from 4 to 5, and the sign shop's price drops from 87.36 to 81.12. They did not have to do anything.
+| Do this | You should see |
+|---|---|
+| Open [the last spot](https://nestramarket.vercel.app/#/last-spot) | One open spot on a sheet that Sarah and Mike already share |
+| Tap **Try it without an account**. If you prefer a passkey, tap **Use your fingerprint or face** | After a few seconds, a test account exists on Stellar and **Deposit 20.00** is available |
+| Look at the sheet | Sarah's and Mike's pieces are there, and the last spot is Emily's size |
+| Tap **Deposit 20.00** | The group goes from 4 sheets to 5. The price per sheet drops from 43.68 to 40.56 for everyone. The sign shop's two sheets drop from 87.36 to 81.12. They did not have to do anything |
 
 ## 2. Finish the purchase
 
-1. Tap **See my order**, then **Close the group order**.
-2. Tap **Get 5.32 back**.
-3. Tap **Play the shop and say it’s ready**. A real shop would do this step.
-4. Tap **I picked it up**.
+| Do this | You should see |
+|---|---|
+| Tap **See my order**, then **Close the group order** | The final price is fixed |
+| Tap **Get 5.32 USDC back** | 5.32 USDC return. Emily's piece costs 14.68 |
+| Tap **Play the shop and say it’s ready** | A real shop would do this step. The time to report a problem starts |
+| Tap **I picked it up** | 14.68 is paid out: shop 5.99, workshop 7.56, NESTRA 1.13. The page shows what the network charged and links under **Check it on Stellar** |
 
-**What to look at:** where the 14.68 went, what the network charged for the five steps, and the links under **Check it on Stellar**. At any step, open **Who has my money?**.
+At any step, open **Who has my money?**. The contract holds it until pickup.
 
-**Want to report a problem?** Before tapping **I picked it up**, tap **Report a problem**. Your money stays on hold and the shop is not paid. The demo has no arbiter, so tap **Problem solved and I picked it up** to finish.
+**Want to report a problem?** Before tapping **I picked it up**, tap **Report a problem**. Your money stays on hold and the shop is not paid. The demo has no arbiter screen, so tap **Problem solved and I picked it up** to finish.
 
 **Do you have a second device with the same Google or Apple account?** If you signed in with your fingerprint, open **My project** there and tap **I already have an account**. Your purchase appears.
 
-## 3. Make it fail
+## 3. Break it yourself
 
-Open **What if something goes wrong?**
+Open **[What if something goes wrong?](https://nestramarket.vercel.app/#/what-if)**. Deadlines last seconds here.
 
-| Tap | What you should see |
+| Do this | You should see |
 |---|---|
-| **Let the shop miss the deadline** | Emily's 20.00 come back. The shop is not paid |
-| **Leave the last spot empty** | Sarah gets 58.00 back, and Mike 32.00 |
-| Drag one piece onto another, then **Check the plan** | The contract rejects it |
+| Tap **Let the shop miss the deadline** | A failed order. Emily's 20.00 come back. The shop is not paid. The page says the money returned and the shop did not get paid |
+| Confirm the refund | Open **Check it on Stellar** if a link is shown, or open **Who has my money?** and see that the contract no longer holds Emily's deposit |
+| Tap **Leave the last spot empty** | Sarah gets 58.00 back, and Mike 32.00. Only that shared sheet is canceled |
+| Drag one piece onto another, then **Check the plan** | The contract rejects it. Two pieces cannot occupy the same place |
 
-The deadlines last seconds here, so you do not have to wait for days.
-
-**Is Stellar's test network down?** The page tells you after 20 seconds, or 45 in this section. You can also go straight to [the same demo as a simulation](https://nestramarket.vercel.app/?simulation#/last-spot), which does not use the network.
+This is the same failure path as test [`W5` on Stellar](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/web/e2e/chain.spec.ts#L356): the shop does not deliver, or the group does not fill up, and the money comes back. Published examples: [the shop does not deliver](transactions.md#the-shop-does-not-deliver) and [the group does not fill up](transactions.md#the-group-does-not-fill-up).
 
 ## 4. Get ideas
 
 In **Explore**, open a sheet at any shop and tap **Take this spot**. The shops are a simulation. **Let someone else join** fills the sheet.
 
-Open any material. Below the price, in small text, it says what it is for and shows three finished things. Tap one for its cuts and steps, or **More ideas with Inspire** for the whole tool.
-
-You can also open **Inspire** and choose a material, or type one you need or have left over.
-
-| Do | What you should see |
+| Do this | You should see |
 |---|---|
-| Tap **See ideas** | Three things you could make, each one finished, with its cutting plan. Every part fits |
+| Open any material | Below the price, in small text, what it is for and three finished things |
+| Open **Inspire** and tap **See ideas** | Three things you could make, each one finished, with its cutting plan. Every part fits |
 | Open **How to make it** | The steps and the tools for that material |
 | Tap a purpose, such as **Business** | It answers in the chat, and its ideas come first |
 | Write *a box*, or *algo para mi escritorio* | It understands the question in both languages |
 | Write *a plate for food* or *a shelf for books* | It says no, says why, and offers what that piece is good for |
 
-The pictures are 3D examples we made. They show the idea, not a photo of the result.
+The pictures are 3D examples we made. They show the idea, not a photo of the result. More in [Inspire](inspire.md) and [Shops](shops.md).
 
 ## 5. An extra: let an agent buy for you
 
 Open **My project**, then **Buy with your AI agent**, and sign in with your fingerprint or face. The account gets test money automatically.
 
-1. Leave **Practice agent** selected and tap **Give permission**. That is the only time you use your fingerprint.
-2. Tap **Let it buy the last spot**. The agent signs with its own key.
-3. Tap **Let it try to buy another**. With a limit of 30, Stellar says no: 10 are left and a spot needs 20.
-4. Open **See order 1** and confirm the pickup, or tap **Remove permission**.
-
-**What to look at:** each order uses part of the limit, and the agent's own account never has any money.
+| Do this | You should see |
+|---|---|
+| Leave **Practice agent** selected and tap **Give permission** | That is the only time you use your fingerprint. The limit is 30.00 USDC |
+| Tap **Let it buy the last spot** | The agent signs with its own key. The order uses 20 of the limit, so 10 are left. The agent's own account never holds the money |
+| Tap **Let it try to buy another** | Stellar says no: 10 are left and a spot needs 20. No money moves |
+| Open **See order 1** and confirm the pickup, or tap **Remove permission** | Only the person can confirm. Removing the permission does not undo a purchase already made |
 
 To use your own agent, choose **My own**. The details are in [Agents](agents.md).
+
+## 6. Optional: run the checks on your computer
+
+These commands are for a machine with Node 24. Contract commands also need Rust 1.99.1.
+
+| Command | Expected output |
+|---|---|
+| `python scripts/prices.py` | Printed savings for acrylic, MDF and melamine. Shared MDF 5.5 mm fee line `NESTRA charges 4,068`. Shared melamine fee line `NESTRA charges 9,087`. Ten melamine sheets fee line `NESTRA charges 69,724`. The script exits 0 |
+| `cd web && npm ci && npm test` | `Test Files  20 passed (20)` and `Tests  237 passed (237)` |
+| `(cd contracts/nestra && cargo test --locked)` | `test result: ok. 68 passed; 0 failed; 1 ignored` |
+| `cd web && CI=1 VITE_NETWORK=none npm run e2e` | `37 passed` for the simulated demo |
+
+The same counts passed on [CI run 51551355336](https://github.com/jfacundoayala/nestra/actions/runs/51551355336). Full commands are in [Testing](testing.md).
 
 ## If something does not work
 
 - **It could not set up the test account.** It depends on Stellar's test network and its faucet, Friendbot. Wait a moment and tap **Try again**.
 - **You want to start over.** Tap **Restart demo** at the bottom.
-- **You prefer to run it on your computer.** See [Run it](../README.md#how-to-run-it).
+- **You prefer to run it on your computer.** See [How to run it](../README.md#how-to-run-it).
