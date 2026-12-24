@@ -267,7 +267,7 @@ test('G11: an agent we did not write uses the limit with what our public page sa
     expect(status).toBe('SUCCESS')
     // The network may show the order a moment later. Asking for the receipt never charges.
     let answer: Response
-    await expect.poll(async () => (answer = await fetch(then.replaceAll('{address of your person}', owner))).status, { timeout: 60_000 }).toBe(200)
+    await expect.poll(async () => (answer = await fetch(then.replaceAll('{address of your user}', owner))).status, { timeout: 60_000 }).toBe(200)
     return answer!.json()
   }
   const receipt = await buy()

@@ -44,7 +44,7 @@ test('A12: no screen is wider than a 360 px phone, in both languages', async ({ 
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
   for (const language of ['es', 'en']) {
-    for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'project', 'post', 'what-if', 'agent', 'offer/eucalyptus']) {
+    for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'project', 'post', 'what-if', 'agent', 'glossary', 'offer/eucalyptus']) {
       await page.evaluate((to) => { location.hash = `/${to}` }, screen)
       await expect(page.locator('main h1')).toBeVisible()
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
@@ -58,7 +58,7 @@ test('A12: no screen is wider than a 360 px phone, in both languages', async ({ 
 test('A12: with the letters at twice the size, everything still fits', async ({ page }) => {
   await page.goto('/')
   await page.addStyleTag({ content: 'html { font-size: 200% }' })
-  for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'project', 'post', 'what-if', 'agent', 'offer/eucalyptus']) {
+  for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'project', 'post', 'what-if', 'agent', 'glossary', 'offer/eucalyptus']) {
     await page.evaluate((to) => { location.hash = `/${to}` }, screen)
     await expect(page.locator('main h1')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), screen).toBeLessThanOrEqual(0)
@@ -408,6 +408,16 @@ test('W8: two tabs of the same browser show the same purchase, and none erases w
   await expect(page.getByText('Tu precio final es 14,68 USDC.')).toBeVisible()
 })
 
+test('W11: the page explains its own words, in both languages', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Glosario' }).click()
+  await expect(page.getByRole('term').filter({ hasText: 'Placa compartida' })).toBeVisible()
+  await page.getByRole('button', { name: /View in English/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Glossary' })).toBeVisible()
+  await expect(page.getByRole('term').filter({ hasText: 'Shared sheet' })).toBeVisible()
+  await expect(page.getByRole('definition')).toHaveCount(await page.getByRole('term').count())
+})
+
 test('W8: a browser that keeps nothing can still do the whole visit', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError') } }))
   await page.goto('/#/last-spot')
@@ -420,7 +430,7 @@ test('W8: a screen that breaks says so in both languages, and there is a way out
   await page.evaluate(() => localStorage.setItem('nestra-simulation', JSON.stringify({ posts: [{ id: 'own-1', material: 'mdf', w: 1, h: 1, sale: true, price: 'not a price', place: 'x' }] })))
   await page.goto('/?broken#/explore')
   await expect(page.getByRole('alert')).toContainText('Algo falló en esta pantalla')
-  await expect(page.getByRole('alert')).toContainText('Something failed on this screen')
+  await expect(page.getByRole('alert')).toContainText('Something went wrong on this screen')
   await page.getByRole('button', { name: 'Empezar otra vez' }).click()
   await page.getByRole('button', { name: 'Entrar como Emily' }).click()
   await expect(page.getByText('¡Último lugar!')).toBeVisible()

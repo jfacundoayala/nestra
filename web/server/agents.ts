@@ -92,7 +92,7 @@ async function listSpots(origin: string) {
   const { w, h } = PIECES[EMILY]!
   return json(200, {
     about: 'NESTRA: buy just what you need, at a better price, without wasting material. Several people share one sheet.',
-    notice: 'Stellar test network. Test USDC, not real money. People, shops and prices are made up.',
+    notice: 'Stellar testnet. Test USDC, not real money. People, shops and prices are made up.',
     spots: [{
       purchase,
       material: 'MDF 3 mm',
@@ -101,22 +101,22 @@ async function listSpots(origin: string) {
       expectedCost: usdc(EMILY_DEAL.cost),
       included: 'cutting and service fee',
       whatIsNotSpent: 'goes back to your refund address',
-      pickup: 'Taller Norte, Resistencia, Argentina. Only the owner can confirm the pickup. The shop is paid then, or when the time to complain ends and the owner has said nothing.',
+      pickup: 'Taller Norte workshop, Resistencia, Argentina. Only the owner can confirm the pickup. The shop is paid then, or when the time to report a problem ends and the owner has said nothing.',
       order: `${origin}/api/agents/order?purchase=${purchase}&refund={your Stellar address}&owner={address of the person who picks it up, optional}`,
       withALimitFromYourPerson: {
         contract: net.permit,
         call: 'buy',
-        args: { owner: '{address of your person}', purchase, shared: 0, seat: EMILY, limit: String(EMILY_DEPOSIT) },
+        args: { owner: '{address of your user}', purchase, shared: 0, seat: EMILY, limit: String(EMILY_DEPOSIT) },
         types: { owner: 'address', purchase: 'u32', shared: 'u32', seat: 'u32', limit: 'i128' },
-        then: `${origin}/api/agents/order?purchase=${purchase}&owner={address of your person}&refund={address of your person}&receipt=1`,
+        then: `${origin}/api/agents/order?purchase=${purchase}&owner={address of your user}&refund={address of your user}&receipt=1`,
       },
     }],
-    howToPay: 'With x402: GET the order link with any client (scheme "exact", network stellar:testnet, USDC). You pay no network fee. Clients usually stop at 1 dollar per payment: ask your person to allow this deposit.',
+    howToPay: 'With x402: GET the order link with any client (scheme "exact", network stellar:testnet, USDC). You pay no network fee. Clients usually have a limit of 1 dollar per payment: ask your user to allow this deposit.',
     howToUseALimit: [
-      `If your person gave you a limit at ${origin}/#/agent, you need no USDC, only a little test XLM for the network fee (${net.friendbot}?addr=your G… address).`,
+      `If your user gave you a spending limit at ${origin}/#/agent, you need no USDC, only a little test XLM for the network fee (${net.friendbot}?addr=your G… address).`,
       'Sign the contract call in withALimitFromYourPerson with the key they allowed and the arguments exactly as given.',
-      'Then GET "then": it closes the purchase, sends the change to your person and gives you the receipt. It never asks for money.',
-      `Each order uses its whole deposit, ${usdc(EMILY_DEPOSIT)}, of the limit. Error 302 means that is more than what is left, and nothing moved.`,
+      'Then GET "then": it closes the purchase, sends the unspent money to your user and gives you the receipt. It never asks for money.',
+      `Each order counts its whole deposit, ${usdc(EMILY_DEPOSIT)}, against the limit. Error 302 means that the deposit is more than what is left, and no money moved.`,
       'If you do not know whether the call went through, GET "then" before buying again.',
       'Every error, and how to see what is left: https://github.com/jfacundoayala/nestra/blob/main/docs/agents.md#with-a-limit',
     ],
@@ -184,7 +184,7 @@ const receipt = (order: Order, mailbox: string, origin: string, links: Record<st
   yourOrderOnStellar: proof('contract', mailbox),
   seeYourOrder: `${origin}/#/order/${mailbox}`,
   ...links,
-  next: 'Give seeYourOrder to the owner. After picking up the piece they confirm there and the shop is paid, or report a problem. An owner with another wallet signs confirm() or dispute() on the order contract. If the owner says nothing before the time to complain ends, the shop is paid.',
+  next: 'Give seeYourOrder to the owner. After picking up the piece they confirm there and the shop is paid, or report a problem. An owner with another wallet signs confirm() or dispute() on the order contract. If the owner says nothing before the time to report a problem ends, the shop is paid.',
 })
 
 /**
@@ -217,15 +217,15 @@ async function takeSpot(request: Request, url: URL) {
   if (arrived > 0n) {
     const late = await enter(order)
     if (late.value) return json(200, receipt(order, mailbox, url.origin, { spotTaken: proof('tx', late.hash), ...(await sendChange(order, mailbox)) }))
-    if (arrived >= order.limit) return json(409, { error: 'The spot was gone. Your money went back.', refundTransaction: proof('tx', late.hash) })
+    if (arrived >= order.limit) return json(409, { error: 'The spot was no longer available. Your money was returned.', refundTransaction: proof('tx', late.hash) })
     // A short payment goes back, and so does the crumb a stranger may send to get in the way. The order goes on.
-    before = `Less than the deposit had arrived, and it went back: ${proof('tx', late.hash)}. `
+    before = `An earlier payment was smaller than the deposit, and it was returned: ${proof('tx', late.hash)}. `
   }
   // Whoever only wants the receipt is never asked for money.
-  if (url.searchParams.has('receipt')) return json(404, { error: `${before}This order is not in the purchase, or not yet. There is nothing to pay here.`, seeOpenSpots: `${url.origin}/api/agents` })
-  if (!(await isFree(order.purchase))) return json(410, { error: `${before}That spot is gone. Nothing was charged.`, seeOpenSpots: `${url.origin}/api/agents` })
+  if (url.searchParams.has('receipt')) return json(404, { error: `${before}This order is not part of the purchase, at least not yet. There is nothing to pay here.`, seeOpenSpots: `${url.origin}/api/agents` })
+  if (!(await isFree(order.purchase))) return json(410, { error: `${before}That spot is no longer open. Nothing was charged.`, seeOpenSpots: `${url.origin}/api/agents` })
 
-  if (!(await canReceive(order.refund))) return json(400, { error: 'refund: that address cannot receive USDC yet. Open its USDC trustline first. Nothing was charged.' })
+  if (!(await canReceive(order.refund))) return json(400, { error: 'refund: that address cannot receive USDC yet. Create a USDC trustline for it first. Nothing was charged.' })
   const requirements: PaymentRequirements = {
     scheme: 'exact', network: NETWORK, asset: net.usdc, amount: String(EMILY_DEPOSIT), payTo: mailbox, maxTimeoutSeconds: 60, extra: { areFeesSponsored: true },
   }
@@ -251,16 +251,16 @@ async function takeSpot(request: Request, url: URL) {
   const paid = { 'PAYMENT-RESPONSE': encodePaymentResponseHeader(settled) }
   if (!settled.success) {
     if (!settled.transaction) return mustPay(settled.errorReason ?? 'The payment did not go through', paid)
-    return json(202, { error: 'We could not see your payment confirmed. Open this same link again: if it arrived it will be used, and you will not pay twice.', payment: proof('tx', settled.transaction) }, paid)
+    return json(202, { error: 'We could not confirm your payment yet. Open this same link again: if it arrived it will be used, and you will not pay twice.', payment: proof('tx', settled.transaction) }, paid)
   }
   const links = { payment: proof('tx', settled.transaction) }
   try {
     const entered = await enter(order)
     if (entered.value) return json(200, receipt(order, mailbox, url.origin, { ...links, spotTaken: proof('tx', entered.hash), ...(await sendChange(order, mailbox)) }), paid)
-    return json(409, { error: 'The spot was not available any more. Your money went back.', ...links, refundTransaction: proof('tx', entered.hash) }, paid)
+    return json(409, { error: 'The spot was no longer available. Your money was returned.', ...links, refundTransaction: proof('tx', entered.hash) }, paid)
   } catch (error) {
     console.error(error)
-    return json(202, { error: 'Paid, but not in yet. Open this same link again: you will not pay twice.', ...links }, paid)
+    return json(202, { error: 'Your payment arrived, but you do not have the spot yet. Open this same link again: you will not pay twice.', ...links }, paid)
   }
 }
 
@@ -272,7 +272,7 @@ export async function handle(request: Request): Promise<Response> {
   // Someone checking that the link works. It prepares nothing.
   if (request.method === 'HEAD') return new Response(null, { headers: { 'content-type': 'application/json' } })
   if (request.method !== 'GET') return json(405, { error: 'Only GET' }, { allow: 'GET, HEAD, OPTIONS' })
-  if (!mayAsk(request)) return json(429, { error: 'Too many requests. This one charged nothing. If you had already paid, open the same link in a minute: you will not pay twice.' }, { 'retry-after': '60' })
+  if (!mayAsk(request)) return json(429, { error: 'Too many requests. This request did not charge you anything. If you had already paid, open the same link in a minute: you will not pay twice.' }, { 'retry-after': '60' })
   try {
     if (url.pathname === '/api/agents') return await listSpots(url.origin)
     if (url.pathname === '/api/agents/order') return await takeSpot(request, url)

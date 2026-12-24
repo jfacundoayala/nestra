@@ -15,7 +15,7 @@ export async function draw({ material, title, how }: Wanted, ai = gemini()): Pro
   const answer = await ai.interactions.create({
     model: MODEL,
     store: false,
-    input: `A realistic photo of a small handmade object, finished and in use on a plain table, in daylight. Object: ${title}. How it is made: ${how} Material: ${nameForAi(material)}; show its real colour, thickness and edges. No people, no text, no logos.`,
+    input: `A realistic photo of a small handmade object, finished and in use on a plain table, in daylight. Object: ${title}. How it is made: ${how} Material: ${nameForAi(material)}; show its real color, thickness and edges. No people, no text, no logos.`,
     response_format: { type: 'image', mime_type: 'image/jpeg', aspect_ratio: '4:3', image_size: '1K' },
   }, { timeout_ms: 50_000, retries: { strategy: 'none' } })
   const picture = answer.output_image
@@ -33,8 +33,8 @@ export async function handle(request: Request, paint: Draw | undefined = hasPict
   if (request.method !== 'GET') return json(405, { error: 'GET' })
   const query = new URL(request.url).searchParams
   const [material, title, how, given] = ['material', 'title', 'how', 'seal'].map((name) => query.get(name) ?? '') as [string, string, string, string]
-  if (!paint) return json(503, { error: 'Pictures are off in this server' })
-  if (!isMaterial(material) || !isSealed(material, title, how, given)) return json(403, { error: 'Only for ideas of NESTRA Inspire' })
+  if (!paint) return json(503, { error: 'Pictures are off on this server' })
+  if (!isMaterial(material) || !isSealed(material, title, how, given)) return json(403, { error: 'Only for ideas from NESTRA Inspire' })
   let picture = known.get(given)
   if (!picture) {
     if (!mayAsk(request)) return json(429, { error: 'No more pictures today' })

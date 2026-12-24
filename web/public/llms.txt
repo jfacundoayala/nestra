@@ -2,17 +2,17 @@
 
 > Buy just what you need, at a better price, without wasting material. Several people share one sheet of material, and the last one to join lowers the price for everyone.
 
-Demo on the Stellar test network, with test USDC. People, shops and prices are made up.
+Demo on Stellar testnet, with test USDC. People, shops and prices are made up.
 
 ## For agents that buy
 
-Ask your person first. x402 clients usually stop at 1 dollar per payment, and the deposit is 20 USDC: your person decides whether to allow it.
+Ask your user first. x402 clients usually have a limit of 1 dollar per payment, and the deposit is 20 USDC: your user decides whether to raise it.
 
 1. GET /api/agents to see the open spots: material, piece size, deposit and expected cost.
-2. GET the `order` link of a spot with an x402 client. Fill in `refund` with your Stellar address and, if someone else picks the piece up, `owner` with theirs.
-3. Before paying, you can check the `payTo` of the 402 answer without trusting this site: ask `address_of(order)` to the gate contract CAC6IRSJMOVM5ENYZXQOSGQU7RBGTQGIAP6WUGOV4ZXOD7SMWP6C5KEJ. How to do it: https://github.com/jfacundoayala/nestra/blob/main/docs/agents.md#check-the-address-before-you-pay
-4. You get a receipt with the transactions. What is not spent goes back to `refund`. Give your person the `seeYourOrder` link: there they confirm the pickup or report a problem.
+2. GET the `order` link of a spot with an x402 client. Set `refund` to your Stellar address and, if someone else picks the piece up, `owner` to theirs.
+3. Before paying, you can check the `payTo` of the 402 answer without trusting this site: call `address_of(order)` on the gate contract CAC6IRSJMOVM5ENYZXQOSGQU7RBGTQGIAP6WUGOV4ZXOD7SMWP6C5KEJ. How to do it: https://github.com/jfacundoayala/nestra/blob/main/docs/agents.md#check-the-address-before-you-pay
+4. You get a receipt with the transactions. What is not spent goes back to `refund`. Give your user the `seeYourOrder` link: there they confirm the pickup or report a problem.
 
-If your person gave you a limit at /#/agent, you can buy with their money and never hold it: sign `buy` on the permit contract CAEQDFUOKJSVMGRACB4XZ3F42KA2A5ERL5RAPAU6Y33V4QCKWESGBHPX with the key they allowed. The arguments are in `withALimitFromYourPerson`, in /api/agents. How to do it: https://github.com/jfacundoayala/nestra/blob/main/docs/agents.md#with-a-limit
+If your user gave you a spending limit at /#/agent, you can buy with their money without ever holding it: sign `buy` on the permit contract CAEQDFUOKJSVMGRACB4XZ3F42KA2A5ERL5RAPAU6Y33V4QCKWESGBHPX with the key they allowed. The arguments are in `withALimitFromYourPerson`, in /api/agents. How to do it: https://github.com/jfacundoayala/nestra/blob/main/docs/agents.md#with-a-limit
 
-Payment: x402 version 2, scheme `exact`, network `stellar:testnet`, USDC. You pay no network fee. The money waits in a contract, and the shop is paid when the owner confirms the pickup, or when the time to complain ends and the owner has said nothing.
+Payment: x402 version 2, scheme `exact`, network `stellar:testnet`, USDC. You pay no network fee. A contract holds the money, and the shop is paid when the owner confirms the pickup, or when the time to report a problem ends and the owner has said nothing.

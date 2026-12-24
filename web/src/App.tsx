@@ -5,6 +5,7 @@ import { Agent } from './screens/Agent'
 import { Bulk } from './screens/Bulk'
 import { Cut } from './screens/Cut'
 import { Explore } from './screens/Explore'
+import { Glossary } from './screens/Glossary'
 import { Home } from './screens/Home'
 import { Inspire } from './screens/Inspire'
 import { LastSpot } from './screens/LastSpot'
@@ -17,7 +18,7 @@ import { network, simulated } from './stellar/network'
 import { useStore } from './store'
 import { useVisit } from './visit'
 
-export type Screen = 'home' | 'cut' | 'bulk' | 'explore' | 'inspire' | 'last-spot' | 'purchase' | 'project' | 'post' | 'what-if' | 'agent' | `cut/${string}` | `inspire/${string}` | `offer/${string}` | `order/${string}`
+export type Screen = 'home' | 'cut' | 'bulk' | 'explore' | 'inspire' | 'last-spot' | 'purchase' | 'project' | 'post' | 'what-if' | 'agent' | 'glossary' | `cut/${string}` | `inspire/${string}` | `offer/${string}` | `order/${string}`
 export type Go = (screen: Screen) => void
 
 const CODE = 'https://github.com/jfacundoayala/nestra'
@@ -46,6 +47,7 @@ function Current({ screen, go }: { screen: Screen; go: Go }) {
     case 'post': return <Post go={go} />
     case 'what-if': return <WhatIf go={go} />
     case 'agent': return <Agent go={go} />
+    case 'glossary': return <Glossary go={go} />
     default: return <Home go={go} />
   }
 }
@@ -84,6 +86,7 @@ export function App() {
       <footer>
         <span>{t(real ? 'testnetDemo' : 'localDemo')}{simulated && <> · <a href={`/${location.hash}`}>{t('backToNetwork')}</a></>}</span>
         <span className="actions">
+          <a href="#/glossary">{t('glossary')}</a>
           <a href={`/video/nestra-demo-${english ? 'en' : 'es'}.mp4`} target="_blank" rel="noreferrer">{t('video')} ↗</a>
           <a href={CODE} target="_blank" rel="noreferrer">{t('code')} ↗</a>
           {network?.explorer && <a href={`${network.explorer}/contract/${network.nestra}`} target="_blank" rel="noreferrer">{t('seeRules')} ↗</a>}

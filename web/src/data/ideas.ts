@@ -43,116 +43,116 @@ const one = (w: number, h: number, count = 1): Piece => ({ w, h, count })
 export const WRITTEN: Written[] = [
   {
     slug: 'model-base', purposes: ['study'], words: 'maqueta arquitectura edificio casita terreno topograf entrega model architect building landscape terrain base',
-    title: ['Base para maqueta', 'Base for a model'], how: ['Una hoja A3, A4 o A5 para apoyar tu maqueta.', 'An A3, A4 or A5 base for your model.'],
-    steps: [['Corta la base a la medida.', 'Marca con lápiz dónde va cada volumen.', 'Pega la maqueta de abajo hacia arriba.'], ['Cut the base to size.', 'Mark where each volume goes with a pencil.', 'Glue the model from the bottom up.']],
+    title: ['Base para maqueta', 'Base for a scale model'], how: ['Una hoja A3, A4 o A5 para apoyar tu maqueta.', 'An A3, A4 or A5 base for your scale model.'],
+    steps: [['Corta la base a la medida.', 'Marca con lápiz dónde va cada volumen.', 'Pega la maqueta de abajo hacia arriba.'], ['Cut the base to size.', 'Use a pencil to mark where each block goes.', 'Glue the model from the bottom up.']],
     versions: () => [[one(420, 297)], [one(297, 210)], [one(210, 148)]],
   },
   {
     slug: 'coasters', purposes: ['gift', 'home', 'sell'], words: 'posavaso apoyavaso taza cafe coaster mug cup',
-    title: ['Juego de posavasos', 'Set of coasters'], how: ['Van debajo de la taza y cuidan la mesa.', 'They go under the mug and look after the table.'],
+    title: ['Juego de posavasos', 'Set of coasters'], how: ['Van debajo de la taza y cuidan la mesa.', 'They go under the mug and protect the table.'],
     steps: [['Corta los cuadrados y redondea las esquinas.', 'Lija los bordes.', 'Pinta tu diseño y protégelo con laca al agua.'], ['Cut the squares and round the corners.', 'Sand the edges.', 'Paint your design and protect it with water-based varnish.']],
     versions: () => [6, 4, 2].map((count) => [one(90, 90, count)]),
   },
   {
-    slug: 'organizer', only: THIN, purposes: ['study', 'home', 'gift'], words: 'organiza escritorio oficina office lapic portalapic birome utiles orden desk pencil pen stationery tidy', holds: 'cuaderno libreta agenda apunte notebook notepad journal planner',
-    title: ['Organizador de escritorio', 'Desk organiser'], how: ['Lápices de un lado y cuadernos del otro.', 'Pencils on one side and notebooks on the other.'],
-    steps: [['Corta la base, el fondo, el frente y los tres lados cortos.', 'Prueba todo sin pegar.', 'Pega primero el fondo, después los lados y al final el frente.'], ['Cut the base, the back, the front and the three short sides.', 'Try it all without glue.', 'Glue the back first, then the sides and the front last.']],
+    slug: 'organizer', only: THIN, purposes: ['study', 'home', 'gift'], words: 'organiza organize escritorio oficina office lapic portalapic birome utiles orden desk pencil pen stationery tidy', holds: 'cuaderno libreta agenda apunte notebook notepad journal planner',
+    title: ['Organizador de escritorio', 'Desk organizer'], how: ['Lápices de un lado y cuadernos del otro.', 'Pencils on one side and notebooks on the other.'],
+    steps: [['Corta la base, el fondo, el frente y los tres lados cortos.', 'Prueba todo sin pegar.', 'Pega primero el fondo, después los lados y al final el frente.'], ['Cut the base, the back, the front and the three short sides.', 'Check that everything fits before you glue it.', 'Glue the back first, then the sides, and the front last.']],
     versions: (mm) => [[200, 100, 100, 50], [140, 80, 80, 40]].map(([w, d, back, low]) => [one(w!, d!), one(w!, back!), one(w!, low!), one(d! - 2 * mm, low!, 3)]),
   },
   {
     slug: 'box', only: THIN, purposes: ['gift', 'home', 'sell'], words: 'caja cajita cofre estuche joyero alhajero souvenir guardar envase packag box chest case jewel storage store',
-    title: ['Caja con tapa', 'Box with a lid'], how: ['Para regalar, guardar o entregar lo que vendes.', 'To give, to keep things or to deliver what you sell.'],
-    steps: [['Corta la base, la tapa y las cuatro paredes.', 'Pega las paredes largas y después las cortas.', 'Pega el rectángulo chico debajo de la tapa: así no se corre.'], ['Cut the base, the lid and the four walls.', 'Glue the long walls and then the short ones.', 'Glue the small rectangle under the lid, so that it stays in place.']],
+    title: ['Caja con tapa', 'Box with a lid'], how: ['Para regalar, guardar o entregar lo que vendes.', 'For gifts, for storage or to pack what you sell.'],
+    steps: [['Corta la base, la tapa y las cuatro paredes.', 'Pega las paredes largas y después las cortas.', 'Pega el rectángulo chico debajo de la tapa: así no se corre.'], ['Cut the base, the lid and the four walls.', 'Glue the long walls to the base, then the short ones.', 'Glue the small rectangle under the lid, so the lid does not slide.']],
     versions: (mm) => [[160, 110, 60], [100, 80, 40]].map(([w, d, h]) => [one(w!, d!, 2), one(w! - 2 * mm - 2, d! - 2 * mm - 2), one(w!, h!, 2), one(d! - 2 * mm, h!, 2)]),
   },
   {
     slug: 'signs', purposes: ['sell'], words: 'cartel letrero promo sign label',
-    title: ['Carteles para tu puesto', 'Signs for your stall'], how: ['Precios, promociones o tu marca, a la vista.', 'Prices, offers or your brand, in plain sight.'],
-    steps: [['Corta los carteles.', 'Pinta el fondo y, cuando seque, el texto.', 'Apóyalos en un soporte o contra lo que vendes.'], ['Cut the signs.', 'Paint the background and, once dry, the text.', 'Stand them on a holder or against what you sell.']],
+    title: ['Carteles para tu puesto', 'Signs for your market stand'], how: ['Precios, promociones o tu marca, a la vista.', 'Prices, special offers or your brand, easy to see.'],
+    steps: [['Corta los carteles.', 'Pinta el fondo y, cuando seque, el texto.', 'Apóyalos en un soporte o contra lo que vendes.'], ['Cut the signs.', 'Paint the background. When it is dry, paint the text.', 'Put them in a holder or lean them against what you sell.']],
     versions: () => [[one(200, 140, 3)], [one(150, 100, 3)], [one(120, 80, 2)]],
   },
   {
     slug: 'frame', only: THIN, purposes: ['gift', 'home'], words: 'portarretrato portaretrato marco foto retrato recuerdo frame photo picture portrait',
     title: ['Portarretrato', 'Photo frame'], how: ['Para una foto de 15 × 10 cm, o de 13 × 9.', 'For a 15 × 10 cm photo, or a 13 × 9 one.'],
-    steps: [['Corta el fondo, las cuatro tiras y el pie.', 'Pega las tiras sobre el fondo y deja sin pegar la de arriba: por ahí entra la foto.', 'Pega el pie atrás, un poco inclinado.'], ['Cut the back, the four strips and the foot.', 'Glue the strips to the back except the top one: the photo goes in there.', 'Glue the foot behind, at a slight angle.']],
+    steps: [['Corta el fondo, las cuatro tiras y el pie.', 'Pega las tiras sobre el fondo y deja sin pegar la de arriba: por ahí entra la foto.', 'Pega el pie atrás, un poco inclinado.'], ['Cut the back, the four strips and the stand.', 'Glue the strips to the back, but not the top one: the photo goes in there.', 'Glue the stand to the back, at a slight angle.']],
     versions: () => [[one(190, 140), one(190, 25, 2), one(90, 25, 2), one(100, 60)], [one(170, 130), one(170, 25, 2), one(80, 25, 2), one(90, 50)]],
   },
   {
     slug: 'display', purposes: ['sell'], words: 'exhib vidriera vitrina escalon mostrador planta maceta display showcase counter riser stand plant',
-    title: ['Escalones para exhibir', 'Display steps'], how: ['Tres alturas para que se vea todo lo que vendes.', 'Three heights, so that everything you sell is seen.'],
-    steps: [['Corta las tres tapas y los seis lados.', 'Pega dos lados iguales debajo de cada tapa.', 'Ponlos del más bajo al más alto. Son para cosas livianas.'], ['Cut the three tops and the six sides.', 'Glue two equal sides under each top.', 'Set them from the lowest to the highest. They are for light things.']],
+    title: ['Escalones para exhibir', 'Three display stands'], how: ['Tres alturas para que se vea todo lo que vendes.', 'Three heights, so people can see everything you sell.'],
+    steps: [['Corta las tres tapas y los seis lados.', 'Pega dos lados iguales debajo de cada tapa.', 'Ponlos del más bajo al más alto. Son para cosas livianas.'], ['Cut the three tops and the six sides.', 'Glue two sides of the same height under each top.', 'Arrange them from lowest to highest. Use them only for light objects.']],
     versions: () => [[one(180, 80, 3), one(80, 120, 2), one(80, 80, 2), one(80, 40, 2)], [one(120, 60, 3), one(60, 90, 2), one(60, 60, 2), one(60, 30, 2)]],
   },
   {
     slug: 'clock', only: THIN, purposes: ['home', 'gift', 'sell'], words: 'reloj clock escritorio desk oficina office',
-    title: ['Reloj de pared', 'Wall clock'], how: ['Un cuadrado, doce marcas y una máquina de reloj, que se compra aparte.', 'A square, twelve marks and a clock movement, which you buy separately.'],
-    steps: [['Corta el cuadrado y haz un agujero en el centro para el eje.', 'Pinta o pega las doce marcas.', 'Pon la máquina atrás y las agujas adelante.'], ['Cut the square and make a hole in the middle for the shaft.', 'Paint or glue the twelve marks.', 'Put the movement behind and the hands in front.']],
+    title: ['Reloj de pared', 'Wall clock'], how: ['Un cuadrado, doce marcas y una máquina de reloj, que se compra aparte.', 'A square, twelve marks and a clock mechanism, which you buy separately.'],
+    steps: [['Corta el cuadrado y haz un agujero en el centro para el eje.', 'Pinta o pega las doce marcas.', 'Pon la máquina atrás y las agujas adelante.'], ['Cut the square and make a hole in the middle for the shaft.', 'Paint the twelve marks or glue them on.', 'Put the mechanism on the back and the hands on the front.']],
     versions: () => [[one(250, 250)], [one(200, 200)], [one(150, 150)]],
   },
   {
     slug: 'phone-stand', only: THIN, purposes: ['study', 'home', 'gift'], words: 'celular telefono movil soporte atril phone mobile stand escritorio desk oficina office',
-    title: ['Soporte para el celular', 'Phone stand'], how: ['Lo sostiene inclinado mientras estudias o cocinas.', 'It holds it at an angle while you study or cook.'],
-    steps: [['Corta las cuatro partes. La más angosta se parte en diagonal: son los dos apoyos.', 'Pega los apoyos a la base y el respaldo encima.', 'Pega el tope adelante, para que no se resbale.'], ['Cut the four parts. The narrowest one is split along its diagonal: those are the two supports.', 'Glue the supports to the base and the back on top.', 'Glue the ledge in front, so that it does not slip.']],
+    title: ['Soporte para el celular', 'Phone stand'], how: ['Lo sostiene inclinado mientras estudias o cocinas.', 'It holds your phone at an angle while you study or cook.'],
+    steps: [['Corta las cuatro partes. La de 110 × 40 mm se parte en diagonal: son los dos apoyos.', 'Pega los apoyos a la base y el respaldo encima.', 'Pega el tope adelante, para que no se resbale.'], ['Cut the four parts. Cut the 110 × 40 mm one in half from corner to corner: those are the two supports.', 'Glue the supports to the base. Then glue the back panel onto them.', 'Glue the small strip in front, so that the phone does not slip.']],
     versions: () => [[one(80, 120), one(80, 90), one(80, 20), one(110, 40)]],
   },
   {
     slug: 'tags', only: THIN, purposes: ['sell', 'gift'], words: 'etiqueta llavero aro pendiente dije medalla souvenir marcador adorno navidad tag keyring keychain earring charm medal ornament christmas bookmark',
-    title: ['Etiquetas o llaveros', 'Tags or keyrings'], how: ['Salen muchos de una pieza chica. Sirven para vender o para un regalo.', 'Many come out of a small piece. For selling or for a gift.'],
+    title: ['Etiquetas o llaveros', 'Tags or keychains'], how: ['Salen muchos de una pieza chica. Sirven para vender o para un regalo.', 'You get many from one small piece, to sell or to give as gifts.'],
     steps: [['Corta los rectángulos y redondea las esquinas.', 'Haz un agujero de 4 mm cerca de un borde.', 'Pinta el diseño y pasa el cordón o la argolla.'], ['Cut the rectangles and round the corners.', 'Make a 4 mm hole near one edge.', 'Paint the design and add the cord or the ring.']],
     versions: () => [10, 6, 3].map((count) => [one(60, 40, count)]),
   },
   {
     slug: 'tangram', purposes: ['play', 'gift', 'study'], words: 'tangram rompecabeza encastre didactic puzzle',
-    title: ['Tangram', 'Tangram'], how: ['Un cuadrado que se parte en 7 piezas para armar figuras.', 'One square that splits into 7 pieces to make figures.'],
-    steps: [['Corta el cuadrado y marca las 7 piezas.', 'Córtalas con cortes rectos y lija bien los bordes.', 'Pinta cada una de un color. Tiene partes chicas: no es para menores de 3 años.'], ['Cut the square and mark the 7 pieces.', 'Cut them with straight cuts and sand the edges well.', 'Paint each one in a colour. It has small parts: not for children under 3.']],
+    title: ['Tangram', 'Tangram'], how: ['Un cuadrado que se parte en 7 piezas para armar figuras.', 'One square cut into 7 pieces that you arrange into shapes.'],
+    steps: [['Corta el cuadrado y marca las 7 piezas.', 'Córtalas con cortes rectos y lija bien los bordes.', 'Pinta cada una de un color. Tiene partes chicas: no es para menores de 3 años.'], ['Cut the square and mark the 7 pieces.', 'Cut them out with straight cuts and sand the edges well.', 'Paint each one a different color. It has small parts: not for children under 3.']],
     versions: () => [[one(160, 160)], [one(120, 120)], [one(90, 90)]],
   },
   {
     slug: 'panels', purposes: ['home', 'gift'], words: 'cuadro panel pared deco pintura arte wall decor art paint picture',
     title: ['Dos paneles decorativos', 'Two decorative panels'], how: ['Cuélgalos juntos, con el mismo dibujo partido en dos.', 'Hang them together, with one drawing split in two.'],
-    steps: [['Corta los dos paneles.', 'Ponlos juntos y pinta un solo dibujo sobre los dos.', 'Cuélgalos con un dedo de separación.'], ['Cut the two panels.', 'Put them together and paint one drawing across both.', 'Hang them a finger apart.']],
+    steps: [['Corta los dos paneles.', 'Ponlos juntos y pinta un solo dibujo sobre los dos.', 'Cuélgalos con un dedo de separación.'], ['Cut the two panels.', 'Put them together and paint one drawing across both.', 'Hang them a finger’s width apart.']],
     versions: () => [[one(300, 200, 2)], [one(180, 130, 2)], [one(120, 90, 2)]],
   },
   {
     slug: 'bookends', only: ['eucalyptus'], purposes: ['study', 'home', 'gift'], words: 'libro sujetalibro biblioteca book bookend library escritorio desk',
-    title: ['Sujetalibros', 'Bookends'], how: ['Dos escuadras de madera para que los libros no se caigan.', 'Two wooden angles, so that the books do not fall.'],
-    steps: [['Corta las cuatro partes.', 'Une cada par en L con cola y dos tornillos.', 'Pega fieltro debajo para que no se corran.'], ['Cut the four parts.', 'Join each pair in an L with glue and two screws.', 'Stick felt underneath, so that they do not slide.']],
+    title: ['Sujetalibros', 'Bookends'], how: ['Dos escuadras de madera para que los libros no se caigan.', 'Two L-shaped wooden supports that keep the books from falling over.'],
+    steps: [['Corta las cuatro partes.', 'Une cada par en L con cola y dos tornillos.', 'Pega fieltro debajo para que no se corran.'], ['Cut the four parts.', 'Join each pair in an L shape with glue and two screws.', 'Stick felt underneath, so that they do not slide.']],
     versions: () => [[one(150, 120, 2), one(100, 120, 2)], [one(120, 90, 2), one(80, 90, 2)]],
   },
   {
     slug: 'relief', purposes: ['home', 'gift', 'study'], words: 'relieve cuadro papel capa arte deco relief layer paper art decor picture',
-    title: ['Cuadro en relieve', 'Relief art'], how: ['Capas de papel que aprovechan recortes.', 'Layers of paper that make use of scraps.'],
-    steps: [['Recorta las capas en papeles que tengas.', 'Pégalas de atrás hacia adelante, con cartón entre medio.', 'Cuélgalo o apóyalo.'], ['Cut the layers out of paper you have.', 'Glue them from back to front, with card in between.', 'Hang it or lean it.']],
+    title: ['Cuadro en relieve', 'Layered paper art'], how: ['Capas de papel que aprovechan recortes.', 'Layers of paper, a good way to use up scraps.'],
+    steps: [['Recorta las capas en papeles que tengas.', 'Pégalas de atrás hacia adelante, con cartón entre medio.', 'Cuélgalo o apóyalo.'], ['Cut the layers from paper you already have.', 'Glue them from back to front, with cardboard in between.', 'Hang it or lean it against a wall.']],
     versions: () => [],
   },
   {
     slug: 'painted-sign', purposes: ['sell', 'home'], words: 'cartel letrero nombre marca logo bar cafe sign name brand',
     title: ['Cartel pintado', 'Painted sign'], how: ['El nombre de tu negocio, o lo que quieras decir.', 'The name of your business, or whatever you want to say.'],
-    steps: [['Lija suave y pinta el fondo.', 'Marca las letras con lápiz y una regla.', 'Píntalas y protégelo con laca al agua.'], ['Sand it lightly and paint the background.', 'Mark the letters with a pencil and a ruler.', 'Paint them and protect it with water-based varnish.']],
+    steps: [['Lija suave y pinta el fondo.', 'Marca las letras con lápiz y una regla.', 'Píntalas y protégelo con laca al agua.'], ['Sand it lightly and paint the background.', 'Draw the letters with a pencil and a ruler.', 'Paint them and protect the sign with water-based varnish.']],
     versions: () => [],
   },
   {
     slug: 'photos', purposes: ['home', 'gift', 'study'], words: 'foto mural recuerdo inspiracion moodboard panel photo memory',
-    title: ['Panel de fotos', 'Photo display'], how: ['Fotos o referencias de un proyecto, siempre a la vista.', 'Photos or references for a project, always in sight.'],
-    steps: [['Limpia la pieza y lija los bordes.', 'Prueba el orden sin pegar.', 'Sujeta las fotos con cinta removible.'], ['Clean the piece and sand the edges.', 'Try the order without sticking anything.', 'Hold the photos with removable tape.']],
+    title: ['Panel de fotos', 'Photo board'], how: ['Fotos o referencias de un proyecto, siempre a la vista.', 'Photos or reference pictures for a project, always where you can see them.'],
+    steps: [['Limpia la pieza y lija los bordes.', 'Prueba el orden sin pegar.', 'Sujeta las fotos con cinta removible.'], ['Clean the piece and sand the edges.', 'Arrange the photos before you attach them.', 'Attach the photos with removable tape.']],
     versions: () => [],
   },
   {
     slug: 'notebook', only: SHEETS, purposes: ['study', 'gift', 'sell'], words: 'cuaderno libreta anotador agenda apunte notebook notepad journal planner',
-    title: ['Cuaderno cosido', 'Sewn notebook'], how: ['Diez hojas dobladas al medio y una tapa de color.', 'Ten sheets folded in half and a coloured cover.'],
-    steps: [['Pon una hoja de color debajo de las diez: es la tapa.', 'Dóblalas al medio, todas juntas.', 'Haz cinco agujeros en el doblez y cóselos con hilo.'], ['Put a coloured sheet under the ten: that is the cover.', 'Fold them in half, all together.', 'Make five holes along the fold and sew them with thread.']],
+    title: ['Cuaderno cosido', 'Sewn notebook'], how: ['Diez hojas dobladas al medio y una tapa de color.', 'Ten sheets folded in half and a colored cover.'],
+    steps: [['Pon una hoja de color debajo de las diez: es la tapa.', 'Dóblalas al medio, todas juntas.', 'Haz cinco agujeros en el doblez y cóselos con hilo.'], ['Put a colored sheet under the ten: that is the cover.', 'Fold them in half, all together.', 'Make five holes along the fold and sew through them with thread.']],
     versions: () => [],
   },
   {
     slug: 'templates', only: SHEETS, cuts: true, purposes: ['study', 'sell'], words: 'plantilla molde patron template pattern stencil',
-    title: ['Plantillas para cortar', 'Cutting templates'], how: ['Dibuja las partes en papel antes de tocar la placa: entran más y sobra menos.', 'Draw the parts on paper before you touch the sheet: more fit and less is left over.'],
-    steps: [['Dibuja o imprime cada parte a tamaño real.', 'Ponlas sobre la placa lo más juntas que puedas.', 'Sujétalas con cinta y corta por la línea.'], ['Draw or print each part at its real size.', 'Lay them on the sheet as close together as you can.', 'Hold them with tape and cut along the line.']],
+    title: ['Plantillas para cortar', 'Cutting templates'], how: ['Dibuja las partes en papel antes de tocar la placa: entran más y sobra menos.', 'Draw the parts on paper before you cut the board: more parts fit and less is left over.'],
+    steps: [['Dibuja o imprime cada parte a tamaño real.', 'Ponlas sobre la placa lo más juntas que puedas.', 'Sujétalas con cinta y corta por la línea.'], ['Draw or print each part at full size.', 'Lay them on the board as close together as you can.', 'Tape them in place and cut along the lines.']],
     versions: () => [],
   },
   {
     slug: 'envelopes', only: SHEETS, purposes: ['gift', 'sell'], words: 'sobres carta invitacion envelope letter invitation',
-    title: ['Sobres', 'Envelopes'], how: ['Una hoja por sobre, solo con dobleces y pegamento.', 'One sheet for each, with nothing but folds and glue.'],
-    steps: [['Dobla los dos costados hacia el centro.', 'Dobla la parte de abajo y pégala sobre los costados.', 'Dobla las dos esquinas de arriba en punta y baja esa punta: es la tapa.'], ['Fold both sides towards the middle.', 'Fold the bottom up and glue it over the sides.', 'Fold the two top corners to a point and bring that point down: that is the flap.']],
+    title: ['Sobres', 'Envelopes'], how: ['Una hoja por sobre, solo con dobleces y pegamento.', 'One sheet for each envelope, with only folds and glue.'],
+    steps: [['Dobla los dos costados hacia el centro.', 'Dobla la parte de abajo y pégala sobre los costados.', 'Dobla las dos esquinas de arriba en punta y baja esa punta: es la tapa.'], ['Fold both sides toward the middle.', 'Fold the bottom up and glue it over the sides.', 'Fold the two top corners into a point, then fold that point down: that is the flap.']],
     versions: () => [],
   },
   {
@@ -162,9 +162,9 @@ export const WRITTEN: Written[] = [
     versions: () => [[one(190, 190)], [one(150, 150)]],
   },
   {
-    slug: 'pennants', only: SHEETS, purposes: ['gift', 'home', 'sell'], words: 'guirnalda banderin garland pennant bunting',
-    title: ['Guirnalda de banderines', 'Pennant garland'], how: ['Cuatro banderines por hoja y un hilo.', 'Four pennants from each sheet and a string.'],
-    steps: [['Corta los rectángulos y después cada uno en punta.', 'Decóralos.', 'Dobla el borde de arriba sobre el hilo y pégalo.'], ['Cut the rectangles and then each one to a point.', 'Decorate them.', 'Fold the top edge over the string and glue it.']],
+    slug: 'pennants', only: SHEETS, purposes: ['gift', 'home', 'sell'], words: 'guirnalda banderin garland pennant bunting flag',
+    title: ['Guirnalda de banderines', 'String of paper flags'], how: ['Cuatro banderines por hoja y un hilo.', 'Four small flags from each sheet, and a string.'],
+    steps: [['Corta los rectángulos y después cada uno en punta.', 'Decóralos.', 'Dobla el borde de arriba sobre el hilo y pégalo.'], ['Cut the rectangles. Then cut one end of each into a point.', 'Decorate them.', 'Fold the top edge over the string and glue it.']],
     versions: () => [[one(90, 130, 4)], [one(90, 130, 2)]],
   },
 ]
@@ -172,33 +172,33 @@ export const SLUGS = WRITTEN.map((idea) => idea.slug)
 
 /** What each material is worked with. */
 export const TOOLS: Record<string, Both> = {
-  mdf: ['Láser, caladora o sierra. Lija fina y cola vinílica. Usa mascarilla: el polvo de MDF no se respira.', 'Laser, jigsaw or saw. Fine sandpaper and white glue. Wear a mask: do not breathe MDF dust.'],
-  eucalyptus: ['Sierra o caladora. Lija y cola para madera. Con 15 mm, los tornillos ayudan.', 'Saw or jigsaw. Sandpaper and wood glue. At 15 mm, screws help.'],
-  greyboard: ['Trincheta y regla de metal, en varias pasadas. Cola vinílica.', 'Craft knife and metal ruler, in several passes. White glue.'],
-  acrylic: ['Láser, o cortador de acrílico y regla. Adhesivo para acrílico. Quítale el papel protector al final.', 'Laser, or an acrylic cutter and a ruler. Glue for acrylic. Take the protective film off last.'],
+  mdf: ['Láser, caladora o sierra. Lija fina y cola vinílica. Usa mascarilla: el polvo de MDF no se respira.', 'Laser cutter, jigsaw or saw. Fine sandpaper and white glue. Wear a dust mask: do not breathe in MDF dust.'],
+  eucalyptus: ['Sierra o caladora. Lija y cola para madera. Con 15 mm, los tornillos ayudan.', 'Saw or jigsaw. Sandpaper and wood glue. With boards 15 mm thick, screws help.'],
+  greyboard: ['Trincheta y regla de metal, en varias pasadas. Cola vinílica.', 'Craft knife and metal ruler. Cut in several light passes. White glue.'],
+  acrylic: ['Láser, o cortador de acrílico y regla. Adhesivo para acrílico. Quítale el papel protector al final.', 'Laser cutter, or an acrylic scoring knife and a ruler. Glue made for acrylic. Take the protective film off last.'],
   [PAPER]: ['Tijera o trincheta, regla y pegamento. Para el cuaderno, aguja e hilo.', 'Scissors or a craft knife, a ruler and glue. For the notebook, a needle and thread.'],
 }
 /** What each material is for and how it behaves, and what we show first of all that can be made with it. */
 export const USES: Record<string, { good: Both; care: Both; first: string[] }> = {
   mdf: {
-    good: ['Para organizadores, cajas y relojes.', 'For organisers, boxes and clocks.'], first: ['organizer', 'box', 'clock', 'model-base'],
-    care: ['Se corta con láser y se pinta bien. El agua lo hincha.', 'It cuts with a laser and takes paint well. Water makes it swell.'],
+    good: ['Para organizadores, cajas y relojes.', 'For desk organizers, boxes and clocks.'], first: ['organizer', 'box', 'clock', 'model-base'],
+    care: ['Se corta con láser y se pinta bien. El agua lo hincha.', 'You can cut it with a laser, and it is easy to paint. Water makes it swell.'],
   },
   eucalyptus: {
     good: ['Para sujetalibros, posavasos y carteles.', 'For bookends, coasters and signs.'], first: ['bookends', 'coasters', 'painted-sign', 'display'],
-    care: ['Es firme y se puede atornillar. Con barniz dura más.', 'It is firm and takes screws. Varnish makes it last longer.'],
+    care: ['Es firme y se puede atornillar. Con barniz dura más.', 'It is strong and you can use screws in it. Varnish makes it last longer.'],
   },
   greyboard: {
-    good: ['Para maquetas, cajas y portarretratos.', 'For models, boxes and photo frames.'], first: ['model-base', 'box', 'frame', 'organizer'],
-    care: ['Se corta con trincheta. La humedad lo arruina.', 'A craft knife cuts it. Damp ruins it.'],
+    good: ['Para maquetas, cajas y portarretratos.', 'For scale models, boxes and photo frames.'], first: ['model-base', 'box', 'frame', 'organizer'],
+    care: ['Se corta con trincheta. La humedad lo arruina.', 'You can cut it with a craft knife. Moisture ruins it.'],
   },
   acrylic: {
-    good: ['Para carteles, llaveros y soportes.', 'For signs, keyrings and stands.'], first: ['signs', 'tags', 'phone-stand', 'clock'],
-    care: ['Deja pasar la luz y se limpia con un paño húmedo. Se raya con facilidad.', 'It lets light through and a damp cloth cleans it. It scratches easily.'],
+    good: ['Para carteles, llaveros y soportes.', 'For signs, keychains and phone stands.'], first: ['signs', 'tags', 'phone-stand', 'clock'],
+    care: ['Deja pasar la luz y se limpia con un paño húmedo. Se raya con facilidad.', 'It lets light through, and you can clean it with a damp cloth. It scratches easily.'],
   },
   [PAPER]: {
     good: ['Para imprimir, y para cuadernos, sobres y plantillas.', 'For printing, and for notebooks, envelopes and templates.'], first: ['notebook', 'envelopes', 'templates', 'pennants'],
-    care: ['Guárdalas en un lugar seco. La humedad ondula las hojas.', 'Keep them somewhere dry. Damp makes the sheets curl.'],
+    care: ['Guárdalas en un lugar seco. La humedad ondula las hojas.', 'Keep the paper somewhere dry. Moisture makes it curl.'],
   },
 }
 const thickness = (material: string) => MATERIALS.find((m) => m.id === material)?.mm ?? 3
@@ -265,7 +265,7 @@ export function goodFor(material: string, shown: Proposal[]): Both {
   if (first.slice(0, 3).every((slug, i) => shown[i]?.idea.slug === slug)) return good
   if (!shown.length) return ['Es muy angosta para nuestras ideas.', 'It is too narrow for our ideas.']
   const [es, en] = ([0, 1] as const).map((n) => shown.map(({ idea }) => idea.title[n].toLowerCase()))
-  return [`Alcanza para: ${list(es!, 'y')}.`, `Enough for: ${list(en!, 'and')}.`]
+  return [`Alcanza para: ${list(es!, 'y')}.`, `Big enough for: ${list(en!, 'and')}.`]
 }
 
 /** The smallest sheet its smallest version needs, in steps of 10 mm. */

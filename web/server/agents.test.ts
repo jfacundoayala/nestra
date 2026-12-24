@@ -162,7 +162,7 @@ test('only the purchases of our own shop are sold here', async () => {
 test('G4: a short payment goes back, the answer says so, and the order can still be paid', async () => {
   chain.mailbox = 100_000_000n
   const { status, body } = await get()
-  expect([status, body.error]).toEqual([402, expect.stringContaining('Less than the deposit had arrived, and it went back')])
+  expect([status, body.error]).toEqual([402, expect.stringContaining('An earlier payment was smaller than the deposit, and it was returned')])
   expect(chain.mailbox).toBe(0n)
   // A stranger sends a crumb to get in the way, and the agent pays all the same.
   chain.mailbox = 1n

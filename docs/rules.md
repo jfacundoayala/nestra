@@ -26,7 +26,7 @@ Tests and comments in the code mention rules such as `W3` or `A18`. These are th
 | P8 | It counts as one unit only when every spot has its deposit |
 | P9 | Until it is complete it takes no stock. With no stock left, no unit is opened and no deposit goes into one |
 | P10 | If it is not completed, everyone in it gets their money back |
-| P11 | A spot is free or kept for one account. A free one is for whoever pays in first |
+| P11 | A spot is open or reserved for one account. An open one goes to whoever deposits first |
 | P12 | A deposit has to cover the spot in every price step |
 | P13 | A reservation cannot keep its own holder out |
 | P15 | At most 12 shared units per purchase, withdrawn ones included |
@@ -36,14 +36,14 @@ Tests and comments in the code mention rules such as `W3` or `A18`. These are th
 | Rule | What it says |
 |---|---|
 | E1 | Nobody is paid when the purchase closes |
-| E3 | If the goods are not ready in time, everyone can take everything back |
+| E3 | If the goods are not ready in time, everyone can get all their money back |
 | E5 | A complaint freezes only the order of the person who complains |
 | E6 | If the arbiter does not answer in time, the buyer wins |
 | E7 | If a buyer says nothing in time, the shop can be paid |
 | E8 | A forgotten payment goes to the shop first, and to the buyer only if the shop cannot receive it |
-| E9 | If the workshop cannot receive, the shop is paid anyway |
+| E9 | If the workshop cannot receive, the shop is still paid |
 | E15 | Every step leaves an event, so that a page can tell the story of the purchase |
-| E16 | The time to complain never starts before the published closing date, even if everything was ready earlier |
+| E16 | The time to report a problem never starts before the published closing date, even if everything was ready earlier |
 
 These rules are tested in [`contracts/nestra/src/test.rs`](../contracts/nestra/src/test.rs).
 
@@ -51,19 +51,19 @@ These rules are tested in [`contracts/nestra/src/test.rs`](../contracts/nestra/s
 
 | Rule | What it says |
 |---|---|
-| G3 | An agent that only knows how to pay with x402 pays to a mailbox that belongs to that one order |
+| G3 | An agent that can only pay with x402 pays into a mailbox that belongs to that one order |
 | G4 | The contract checks the payment. If it was short or late, or the spot was taken, the money goes back |
 | G5 | If an agent pays twice, the second payment goes back |
-| G6 | The agent gets a receipt: what it bought, the highest price, the operation on Stellar and a link to follow it |
-| G8 | Paying does not pay the shop. The pickup does |
-| G10 | Only the owner confirms or complains, and a made-up link is not shown |
+| G6 | The agent gets a receipt: what it bought, the most it can cost, the transaction on Stellar and a link to follow it |
+| G8 | The agent's payment does not go to the shop yet. The shop is paid after the pickup |
+| G10 | Only the owner can confirm the pickup or report a problem, and a made-up link is not shown |
 | G11 | A person gives a limit to an agent with one signature, and only that agent can use it |
 | G12 | With a limit, the agent never holds the money. The change goes to the person, and only they confirm |
 | G13 | All its orders together cannot go over the limit |
-| G14 | After its date, the permission is worth nothing |
-| G15 | The person takes it back whenever they want. What was bought stays bought |
+| G14 | After its date, the permission no longer works |
+| G15 | The person can remove it whenever they want. What was already bought does not change |
 | G16 | If the spot is gone nothing moves, and the same order is not paid twice |
-| G17 | An order bought with a limit has the same ways out as any other |
+| G17 | An order bought with a limit can be paid or refunded like any other |
 | G18 | With a limit, the agent buys only from the shop the person chose |
 | G19 | The person finds what their agents bought, even if the agent says nothing |
 
@@ -80,17 +80,18 @@ Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`contr
 | W5 | A visitor can make a purchase fail and see the money come back |
 | W6 | It opens in the language of the browser, and remembers the one somebody chose |
 | W7 | On another device, the same fingerprint opens the account and finds the purchase it is in |
-| W8 | Two tabs show the same purchase and only one acts at a time, a browser that keeps nothing can still do the visit, and a page that breaks or does not arrive says so |
-| W9 | If the network does not answer, the page says so and offers a simulation that asks it nothing |
-| W10 | A cutting plan travels in its link, and a link that says nonsense is refused |
+| W8 | Two tabs show the same purchase and only one acts at a time, a browser that saves nothing can still run the demo, and a page that breaks or does not load says so |
+| W9 | If the network does not answer, the page says so and offers a simulation that does not use the network |
+| W10 | A cutting plan travels in its link, and an invalid link is refused |
+| W11 | The page explains its own words, in both languages |
 | B1 | Everything the page lists saves the buyer at least 4%, fee included |
 | I1 | An idea is shown only if its parts really fit in the material |
 | I3 | If the AI does not answer, the ideas we wrote are shown |
-| I4 | The AI gets the material, the size, what it is for and, if someone writes one, a question of up to 120 letters. E-mails, links and long numbers are taken out first. Nothing else about the person |
+| I4 | The AI gets the material, the size, what it is for and, if someone writes one, a question of up to 120 characters. Emails, links and long numbers are taken out first. Nothing else about the person |
 | I5 | A picture made by AI is made only when asked, and says it is a concept |
 | I6 | Each idea we wrote shows what it could look like once finished, and says it is a 3D example |
 | I7 | If something cannot be made well or safely with that material, the page says so and why |
-| I8 | Every material in the market says, in small, what it is for and how it behaves, and shows up to three finished things that fit in it. In a small piece, the text names only those |
+| I8 | Every material in the market says, in small text, what it is for and how it behaves, and shows up to three finished things that fit in it. For a small piece, the text names only the things that fit |
 
 ## Acceptance tests
 
@@ -101,15 +102,15 @@ They are done from the page, not from a console.
 | A1 | Emily completes the sheet, and the sign shop's price goes from 87.36 to 81.12 | `emily.spec.ts`, `chain.spec.ts` |
 | A2 | What each one receives adds up to what the buyers pay | `prices.test.ts` |
 | A3 | After the pickups and the refunds, that purchase holds nothing | `test.rs` of `demo` |
-| A5 | The shop does not deliver in time and everyone gets everything back | `test.rs` of `demo` |
+| A5 | The shop does not deliver in time and everyone gets all their money back | `test.rs` of `demo` |
 | A8 | Nobody takes the last spot, so the sheet does not count and its people get their money back | `test.rs` of `demo` |
-| A12 | Everything can be read on a phone 360 pixels wide, also with the letters at twice the size, and used with the keyboard | `emily.spec.ts` |
-| A14 | An agent finds the spot, pays with x402 and is in | `agent.spec.ts` |
-| A16 | Someone without a wallet enters with a fingerprint, buys and picks up | `chain.spec.ts` |
-| A17 | Inspire gives ideas for a posted material, a needed one and an offcut, and they all fit | `emily.spec.ts`, `inspire.test.ts` |
+| A12 | Everything can be read on a phone 360 pixels wide, also with the text at twice the size, and used with the keyboard | `emily.spec.ts` |
+| A14 | An agent finds the spot, pays with x402 and gets the spot | `agent.spec.ts` |
+| A16 | Someone without a wallet signs in with a fingerprint, buys and picks up | `chain.spec.ts` |
+| A17 | Inspire gives ideas for a posted material, a size somebody needs and a leftover piece, and they all fit | `emily.spec.ts`, `inspire.test.ts` |
 | A18 | A visitor makes three things fail: overlapping parts, a shop that does not deliver and a spot nobody takes | `emily.spec.ts`, `chain.spec.ts` |
-| A19 | A person gives a limit with one touch, the agent takes the spot alone without holding the money, and the next one is refused | `agent.spec.ts` |
+| A19 | A person gives a limit with one touch, the agent takes the spot on its own without holding the money, and the next one is refused | `agent.spec.ts` |
 | A20 | Someone asks in their own words what to make, sees the finished thing, the cuts and the steps, and is told when the material is not right | `emily.spec.ts`, `wish.test.ts` |
 | A21 | Someone looking at any material in the market sees what it is for, opens one of the examples and gets to more ideas for that same material | `emily.spec.ts`, `ideas.test.ts` |
 
-`emily.spec.ts` runs as a simulation. `chain.spec.ts` and `agent.spec.ts` make real operations.
+`emily.spec.ts` runs as a simulation. `chain.spec.ts` and `agent.spec.ts` send real transactions.

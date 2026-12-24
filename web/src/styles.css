@@ -273,6 +273,13 @@ progress { accent-color: var(--wood); }
 .panel .idea .small { background: var(--panel); }
 article > [role='group'], article > label { display: block; margin-bottom: 14px; }
 
+/* The glossary. */
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 40px 60px; margin-top: 35px; }
+.words section { display: block; margin: 0; padding: 0; }
+.words dl { margin: 8px 0 0; }
+.words dl > div { padding: 14px 0; border-top: 1px solid var(--border); }
+.words dt { font-weight: bold; }
+.words dd { margin: 5px 0 0; line-height: 1.5; color: var(--soft-ink); }
 @media (max-width: 850px) {
   header { flex-wrap: wrap; gap: 8px; padding: 14px 0; }
   nav { order: 3; width: 100%; gap: 0; }
