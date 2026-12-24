@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { inThat, type Visit } from './store'
 
 const visit = (id?: number): Visit => ({ nestra: 'nestra', demo: 'demo', secret: 'secret', id, links: {} })
-const saved = (one?: Visit) => ({ step: 'none' as const, visit: one, list: [], favourites: [], held: [], posts: [] })
+const saved = (one?: Visit) => ({ step: 'none' as const, visit: one, list: [], favourites: [], held: [], posts: [], taken: {} })
 
 test('W8: what happened in a purchase is not written in another, nor after starting over', () => {
   const paid = inThat(visit(1), () => ({ step: 'deposited' }))

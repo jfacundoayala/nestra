@@ -1,6 +1,6 @@
 import type { Size } from '../layout/pack'
-import { MATERIALS, PAPER } from './offers'
-import { fitIn, forMaterial, needs, suits, WRITTEN, type Idea, type Proposal, type Purpose } from './ideas'
+import { MATERIALS } from './offers'
+import { fitIn, forMaterial, needs, suits, suitsAlike, WRITTEN, type Idea, type Proposal, type Purpose } from './ideas'
 
 type Unsafe = 'weight' | 'food' | 'heat' | 'baby'
 /** What the person wants to make. Both are optional. */
@@ -64,8 +64,8 @@ export function answer(material: string, sheet: Size, noCuts: boolean, { purpose
     const most = Math.max(...ideas.map((idea) => hits(words, idea.words)))
     return most ? ideas.filter((idea) => hits(words, idea.words) === most) : []
   }
-  // Paper and boards have different ideas. First, what this material can be: on a board, a box for letters is a box.
-  const alike = WRITTEN.filter((idea) => suits(idea, PAPER) === (material === PAPER))
+  // Paper, tiles and boards have different ideas. First, what this material can be: on a board, a box for letters is a box.
+  const alike = WRITTEN.filter((idea) => suitsAlike(idea, material))
   const keeps = alike.filter(({ holds = '' }) => has(words, holds) && !has(things, holds))
   const wanted = [closest(alike), keeps, closest(WRITTEN)].find((ideas) => ideas.length) ?? []
   // "A house for my cat" is not something for the house.
@@ -90,13 +90,13 @@ export function answer(material: string, sheet: Size, noCuts: boolean, { purpose
     if (!fitting.length && !wanted.length) return whyNot(WRITTEN.find((idea) => suits(idea, material) && !idea.versions(0).length)!)
     if (wanted.length) return best ? undefined : whyNot(wanted.find((idea) => suits(idea, material)) ?? wanted[0]!)
     if (has(words, PRICE)) return { why: 'price' }
-    if (purposes.length) return best ? undefined : whyNot(WRITTEN.find((idea) => score(idea) && suits(idea, material))!)
+    if (purposes.length) return best ? undefined : whyNot(WRITTEN.find((idea) => score(idea) && suits(idea, material)) ?? WRITTEN.find((idea) => score(idea))!)
     if (words.some((word) => word.length > 3 && !COMMON.test(word)) && !has(words, EASY) && !whole) return { why: 'unknown' }
   }
 
   function whyNot(written: (typeof WRITTEN)[number]): Note {
     const idea = forMaterial(written, material)
-    if (!suits(written, material)) return { why: 'material', idea, materials: written.only ?? MATERIALS.map((m) => m.id) }
+    if (!suits(written, material)) return { why: 'material', idea, materials: written.only ?? MATERIALS.map((m) => m.id).filter((id) => suits(written, id)) }
     return whole && (idea.versions.length || idea.cuts) ? { why: 'cuts', idea } : { why: 'small', idea, size: needs(idea)! }
   }
 }

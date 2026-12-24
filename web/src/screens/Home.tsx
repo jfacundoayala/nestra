@@ -1,9 +1,8 @@
 import type { Go, Screen } from '../App'
-import { OfferCard } from '../components/OfferCard'
+import { Shops } from '../components/Rows'
 import { Savings } from '../components/Savings'
 import { Gains } from '../components/Gains'
 import { StackArt } from '../components/StackArt'
-import { allOffers } from '../data/offers'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 
@@ -35,11 +34,7 @@ export function Home({ go }: { go: Go }) {
       </section>
       <Savings go={go} />
       <Gains />
-      <div className="band line">
-        <h2>{t('available')}</h2>
-        <button className="small" onClick={() => go('explore')}>{t('seeAll')}</button>
-      </div>
-      <div className="gallery">{allOffers([]).slice(0, 3).map((offer) => <OfferCard key={offer.id} offer={offer} go={go} />)}</div>
+      <Shops go={go} short />
       <p className="motto">{t('motto')}</p>
     </>
   )

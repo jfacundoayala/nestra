@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { Go } from '../App'
 import { examples, goodFor, pictureFile, USES } from '../data/ideas'
-import { pieceOf, type Offer } from '../data/offers'
+import type { Offer } from '../data/offers'
+import { pieceOf } from '../data/offers'
 import { useLanguage } from '../i18n'
 import { IdeaCard } from './Ideas'
 

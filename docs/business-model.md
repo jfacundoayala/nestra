@@ -181,7 +181,7 @@ The estimate takes 21% VAT and 5.61% turnover tax out of the fee. An accountant 
 | Single pieces are already cheap | Their price is similar to ours | More expensive materials, or whole sheets in groups |
 | Shops prefer to sell single pieces | They say no after seeing the numbers above | Start with shops that sell only whole sheets |
 | The shop raises its price to cover its 4% | The same sheet costs more on NESTRA. The savings on melamine would fall from 6.4% to 2.5% | Charge the shop less, and compare with its published price before listing |
-| Turning pesos into USDC is expensive | [Anclap](https://api.anclap.com/transfer24/info) charges 1% to deposit and 2% to withdraw, and it delivers digital pesos, which still have to be exchanged | Look for a better rate before the pilot |
+| Turning pesos into USDC is expensive | [Anclap](https://api.anclap.com/transfer24/info) charges 1% to deposit and 2% to withdraw, and it delivers digital pesos, which still have to be exchanged | In this first version people pay in USDC, so nobody pays for an exchange inside NESTRA. Look for a better rate before [taking pesos](roadmap.md#stages) |
 
 The thresholds are starting points for deciding, not measurements.
 

@@ -13,12 +13,14 @@ import { MyPurchase } from './screens/MyPurchase'
 import { OfferDetail } from './screens/OfferDetail'
 import { Post } from './screens/Post'
 import { Project } from './screens/Project'
+import { SheetDetail } from './screens/SheetDetail'
+import { ShopDetail } from './screens/ShopDetail'
 import { WhatIf } from './screens/WhatIf'
 import { network, simulated } from './stellar/network'
 import { useStore } from './store'
 import { useVisit } from './visit'
 
-export type Screen = 'home' | 'cut' | 'bulk' | 'explore' | 'inspire' | 'last-spot' | 'purchase' | 'project' | 'post' | 'what-if' | 'agent' | 'glossary' | `cut/${string}` | `inspire/${string}` | `offer/${string}` | `order/${string}`
+export type Screen = 'home' | 'cut' | 'bulk' | 'explore' | 'inspire' | 'last-spot' | 'purchase' | 'project' | 'post' | 'what-if' | 'agent' | 'glossary' | `cut/${string}` | `inspire/${string}` | `offer/${string}` | `shop/${string}` | `sheet/${string}` | `order/${string}`
 export type Go = (screen: Screen) => void
 
 const CODE = 'https://github.com/jfacundoayala/nestra'
@@ -33,6 +35,8 @@ function useScreen(): [Screen, Go] {
 
 function Current({ screen, go }: { screen: Screen; go: Go }) {
   if (screen.startsWith('offer/')) return <OfferDetail id={screen.slice(6)} go={go} />
+  if (screen.startsWith('shop/')) return <ShopDetail id={screen.slice(5)} go={go} />
+  if (screen.startsWith('sheet/')) return <SheetDetail id={screen.slice(6)} go={go} />
   if (screen.startsWith('cut/')) return <Cut from={screen.slice(4)} go={go} />
   if (screen.startsWith('inspire/')) return <Inspire from={screen.slice(8)} go={go} />
   if (screen.startsWith('order/')) return <Agent order={screen.slice(6)} go={go} />

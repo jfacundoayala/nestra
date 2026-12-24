@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { Go } from '../App'
-import { pictureFile, PURPOSES, TOOLS, type Proposal, type Purpose } from '../data/ideas'
+import { list, pictureFile, PURPOSES, TOOLS, type Proposal, type Purpose } from '../data/ideas'
 import { askIdeas, pictureOf } from '../data/inspire'
 import { PAPER } from '../data/offers'
 import { answer as written, LONGEST, type Answer, type Note } from '../data/wish'
@@ -9,7 +9,7 @@ import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import type { Size } from '../layout/pack'
 import { useStore } from '../store'
-import { Choice, sizeText, useMaterialName } from './Basics'
+import { sizeText, useMaterialName } from './Basics'
 import { SheetPlan } from './SheetPlan'
 
 const FOR: Record<Purpose, TextKey> = { study: 'forStudy', gift: 'forGift', home: 'forHome', sell: 'forSell', play: 'forPlay' }
@@ -17,72 +17,89 @@ const WHY: Record<Note['why'], TextKey> = {
   small: 'wishSmall', material: 'wishMaterial', cuts: 'wishCuts', weight: 'wishWeight', food: 'wishFood', heat: 'wishHeat', baby: 'wishBaby', price: 'wishPrice', unknown: 'wishUnknown',
 }
 
-/** NESTRA Inspire: what to make with one material, how it looks finished, and the step that follows. */
+/** One question and its answer. `about` is the piece it was asked for: after changing it, the old ideas may not fit. */
+interface Turn { about: string; said?: string; answer: Answer }
+
+/** NESTRA Inspire, as a chat: what to make with one material, how it looks finished, and the step that follows. */
 export function Ideas({ material: id, size, title = 'inspireTitle', open, next, go }: {
   /** `open` shows the ideas we wrote without asking for them. */
   material: string; size: Size; title?: TextKey; open?: boolean; next?: { text: TextKey; go: () => void }; go: Go
 }) {
   const { t, pick } = useLanguage()
   const name = useMaterialName()
-  const [busy, setBusy] = useState(false)
-  const [purpose, setPurpose] = useState<Purpose | ''>('')
+  const [asking, setAsking] = useState<string>()
   const [question, setQuestion] = useState('')
   const [all, setAll] = useState(false)
-  // With the size they are for: after changing it, the old ones may not fit.
-  const [given, setGiven] = useState<{ size: Size; id: string; answer: Answer } | undefined>(open ? { size, id, answer: written(id, size, false) } : undefined)
-  const answer = given && given.id === id && given.size.w === size.w && given.size.h === size.h ? given.answer : undefined
-  async function ask(noCuts: boolean) {
-    setBusy(true)
+  const about = `${id} ${sizeText(size)}`
+  const [chat, setChat] = useState<Turn[]>(open ? [{ about, answer: written(id, size, false) }] : [])
+  const turns = chat.filter((turn) => turn.about === about)
+  const busy = asking !== undefined
+  async function ask(noCuts: boolean, purpose?: Purpose) {
+    const said = [question.trim(), purpose && t(FOR[purpose]), noCuts && t('noCuts')].filter(Boolean).join(' · ') || t('inspireAsk')
+    setAsking(said)
     setAll(false)
-    setGiven({ size, id, answer: await askIdeas(id, size, noCuts, { purpose: purpose || undefined, question }) })
-    setBusy(false)
+    setQuestion('')
+    try {
+      const answer = await askIdeas(id, size, noCuts, { purpose, question })
+      setChat((before) => [...before, { about, said, answer }])
+    } finally {
+      setAsking(undefined)
+    }
   }
-  const shown = answer?.proposals.slice(0, all ? undefined : Math.min(3, answer.best || 3)) ?? []
-  const note = answer?.note
-  const result = useKeepFocus<HTMLDivElement>(busy ? 'busy' : all ? 'all' : given)
+  const last = turns.at(-1)
+  const firstOf = ({ answer }: Turn) => answer.proposals.slice(0, Math.min(3, answer.best || 3))
+  const shown = last ? (all ? last.answer.proposals : firstOf(last)) : []
+  const result = useKeepFocus<HTMLDivElement>(busy ? 'busy' : all ? 'all' : last)
+  const why = (note: Note) => t(WHY[note.why], {
+    idea: 'idea' in note ? pick(note.idea.title) : '',
+    size: 'size' in note ? sizeText(note.size) : '',
+    materials: 'materials' in note ? note.materials.map(name).join(', ') : '',
+  })
   return (
     <div className="panel inspire">
       <div className="who"><span className="spark" aria-hidden="true">✦</span><h2>{t(title)}</h2></div>
-      {(busy || !answer) && (
-        <div className={`material ${busy ? 'thinking' : ''}`}>
-          <SheetPlan placed={[]} sheet={size} material={id} tall={160} label={() => ''} />
-        </div>
-      )}
-      <small>{name(id)} · {sizeText(size)}. {t('inspireNote')}</small>
-      <form onSubmit={(event) => { event.preventDefault(); void ask(false) }}>
-        <Choice label={t('inspireFor')} value={purpose} onChange={setPurpose} options={[['', t('forAny')], ...PURPOSES.map((one) => [one, t(FOR[one])] as const)]} />
-        <label>{t('inspireWish')}
-          <input value={question} maxLength={LONGEST} placeholder={t('inspireWishHint')} enterKeyHint="search" onChange={(event) => setQuestion(event.target.value)} />
-          <small>{t('inspirePrivate')}</small>
-        </label>
-        <div className="actions">
-          <button className="cta" disabled={busy}>{t(busy ? 'thinking' : 'seeIdeas')}</button>
-          <button type="button" className="outline" disabled={busy} onClick={() => void ask(true)}>{t('noCuts')}</button>
-        </div>
-      </form>
-      <div aria-live="polite" ref={result} tabIndex={-1}>
-        {!busy && !open && shown.length > 0 && <span className="unseen">{t('ideasCount', { n: shown.length })}</span>}
-        {!busy && note && (
-          <div className="box note" data-testid="note">
-            <span>{t(WHY[note.why], {
-              idea: 'idea' in note ? pick(note.idea.title) : '',
-              size: 'size' in note ? sizeText(note.size) : '',
-              materials: 'materials' in note ? note.materials.map(name).join(', ') : '',
-            })}{shown.length > 0 && <> <b>{t('inspireCanDo')}</b></>}</span>
-            {(note.why === 'small' || note.why === 'material') && <button className="small" onClick={() => go('explore')}>{t('inspireOther')}</button>}
+      <div className="says">
+        <SheetPlan placed={[]} sheet={size} material={id} tall={84} label={() => ''} />
+        <span>{t('inspireHello', { material: name(id), size: sizeText(size) })} <small>{t('inspireNote')}</small></span>
+      </div>
+      {turns.slice(0, -1).map((turn, i) => (
+        <Fragment key={i}>
+          {turn.said && <p className="says mine">{turn.said}</p>}
+          <p className="says">{turn.answer.note && <>{why(turn.answer.note)} </>}{firstOf(turn).length > 0 && t('inspireShowed', { ideas: list(firstOf(turn).map(({ idea }) => pick(idea.title).toLowerCase()), pick(['y', 'and'])) })}</p>
+        </Fragment>
+      ))}
+      {last?.said && <p className="says mine">{last.said}</p>}
+      <div aria-live="polite" ref={result} tabIndex={-1} className="told">
+        {last && shown.length > 0 && !last.answer.note && (
+          <div key={turns.length} className="says">{t('inspireFits')} {!shown.some(({ idea }) => idea.ai) && <small>{t('inspireOwn')}</small>}<span className="unseen">{t('ideasCount', { n: shown.length })}</span></div>
+        )}
+        {last?.answer.note && (
+          <div key={turns.length} className="says note" data-testid="note">
+            <span>{why(last.answer.note)}{shown.length > 0 && <> <b>{t('inspireCanDo')}</b></>}</span>
+            {(last.answer.note.why === 'small' || last.answer.note.why === 'material') && <button className="small" onClick={() => go('explore')}>{t('inspireOther')}</button>}
           </div>
         )}
       </div>
-      {!busy && shown.length > 0 && (
+      {last && shown.length > 0 && (
         <>
-          {!open && !shown.some(({ idea }) => idea.ai) && <small>{t('inspireOwn')}</small>}
           <div className="ideas">{shown.map((proposal, i) => <IdeaCard key={proposal.idea.title[0]} {...proposal} material={id} size={size} delay={(i % 3) * 90} />)}</div>
           <div className="actions">
             {next && <button className="cta" onClick={next.go}>{t(next.text)}</button>}
-            {answer!.proposals.length > shown.length && <button className="outline" onClick={() => setAll(true)}>{t('inspireMore')}</button>}
+            {last.answer.proposals.length > shown.length && <button className="outline" onClick={() => setAll(true)}>{t('inspireMore')}</button>}
           </div>
         </>
       )}
+      {busy && <><p className="says mine">{asking}</p><p className="says typing" role="status">{t('thinking')}</p></>}
+      <form onSubmit={(event) => { event.preventDefault(); void ask(false) }}>
+        <div className="actions" role="group" aria-label={t('inspireFor')}>
+          {PURPOSES.map((one) => <button key={one} type="button" className="small" disabled={busy} onClick={() => void ask(false, one)}>{t(FOR[one])}</button>)}
+          <button type="button" className="small" disabled={busy} onClick={() => void ask(true)}>{t('noCuts')}</button>
+        </div>
+        <label>{t('inspireWish')}
+          <input value={question} maxLength={LONGEST} placeholder={t('inspireWishHint')} enterKeyHint="send" onChange={(event) => setQuestion(event.target.value)} />
+        </label>
+        <div className="line"><small>{t('inspirePrivate')}</small><button className="cta" disabled={busy}>{t('seeIdeas')}</button></div>
+      </form>
     </div>
   )
 }
@@ -92,7 +109,7 @@ const area = (piece: Size) => piece.w * piece.h
 /** One idea: finished, then the cut it needs and how to make it. */
 export function IdeaCard({ idea, pieces, placed, material, size, delay = 0 }: Proposal & { material: string; size: Size; delay?: number }) {
   const { t, pick } = useLanguage()
-  const { list, update } = useStore()
+  const { list: saved, update } = useStore()
   const name = useMaterialName()(material)
   const title = pick(idea.title)
   const entry = `${title} · ${name} ${sizeText(size)}`
@@ -121,7 +138,7 @@ export function IdeaCard({ idea, pieces, placed, material, size, delay = 0 }: Pr
       )}
       <div className="line">
         {idea.ai && <small className="state">{t('madeByAi')}</small>}
-        <button className="small" disabled={list.includes(entry)} onClick={() => update({ list: [entry, ...list] })}>{list.includes(entry) ? '✓' : t('save')}</button>
+        <button className="small" disabled={saved.includes(entry)} onClick={() => update({ list: [entry, ...saved] })}>{saved.includes(entry) ? '✓' : t('save')}</button>
       </div>
       {idea.seal && <Picture src={pictureOf(material, idea)!} title={title} />}
     </div>

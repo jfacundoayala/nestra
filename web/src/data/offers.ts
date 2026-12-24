@@ -1,12 +1,15 @@
 import type { Post } from '../store'
 import type { TextKey } from '../i18n/texts'
 import { afterFee, money, withFee, type Money } from '../purchase/money'
+import { mineOf, pieceIn, ROWS, type Row } from './shops'
 
 export const MATERIALS = [
   { id: 'mdf', mm: 3, name: ['MDF · 3 mm', 'MDF · 3 mm'] },
   { id: 'eucalyptus', mm: 15, name: ['Eucalipto · 15 mm', 'Eucalyptus wood · 15 mm'] },
   { id: 'greyboard', mm: 2, name: ['Cartón gris · 2 mm', 'Gray cardboard · 2 mm'] },
   { id: 'acrylic', mm: 3, name: ['Acrílico · 3 mm', 'Acrylic · 3 mm'] },
+  { id: 'ceramic', mm: 8, name: ['Cerámico · 8 mm', 'Ceramic tile · 8 mm'] },
+  { id: 'marble', mm: 20, name: ['Mármol · 20 mm', 'Marble · 20 mm'] },
 ] as const
 
 /** The paper of the group of reams. It is sold by the ream and nobody cuts it with others, so it is not one of the materials to post. */
@@ -17,7 +20,7 @@ export const isMaterial = (id: unknown) => id === PAPER || MATERIALS.some((m) =>
 export const nameForAi = (id: string) => (id === PAPER ? 'A4 printer paper, as many sheets as needed' : MATERIALS.find((m) => m.id === id)!.name[1])
 
 export type Look = 'sheet' | 'wood' | 'paper' | 'dark' | 'acrylic'
-export type Kind = 'spot' | 'group' | 'offcut'
+export type Kind = 'spot' | 'row' | 'group' | 'offcut'
 export interface Split { pays: Money; owner: Money }
 export interface Offer {
   id: string
@@ -30,6 +33,10 @@ export interface Offer {
   /** Free text, only for what the person posted. */
   ownPlace?: string
   split?: Split
+  /** The shop that opened it. */
+  shop?: string
+  /** The sheet that people are filling, only in the simulation. */
+  row?: Row
 }
 
 /** Handing something over has a fixed contribution: 2.00, of which 1.50 is for the owner. */
@@ -38,12 +45,14 @@ export const sale = (base: Money): Split => ({ pays: withFee(base), owner: after
 
 /** Made-up examples, always shown with the "Example" or "Simulated" notice. */
 const EXAMPLES: Offer[] = [
-  { id: 'last-spot', kind: 'spot', look: 'sheet', material: 'mdf', size: { w: 460, h: 304 }, tag: 'lastSpot', place: 'northWorkshop' },
+  { id: 'last-spot', kind: 'spot', look: 'sheet', material: 'mdf', size: { w: 460, h: 304 }, tag: 'lastSpot', place: 'northWorkshop', shop: 'taller-norte' },
   { id: 'eucalyptus', kind: 'offcut', look: 'wood', material: 'eucalyptus', size: { w: 300, h: 200 }, tag: 'contribution', place: 'unused', split: HAND_OVER },
   { id: 'reams', kind: 'group', look: 'paper', material: PAPER, tag: 'openGroup', place: 'reamsDetail' },
   { id: 'eucalyptus-sale', kind: 'offcut', look: 'dark', material: 'eucalyptus', size: { w: 400, h: 250 }, tag: 'forSale', place: 'lightMarks', split: sale(money('10')) },
   { id: 'acrylic', kind: 'offcut', look: 'acrylic', material: 'acrylic', size: { w: 320, h: 210 }, tag: 'surplus', place: 'clear', split: sale(money('6')) },
 ]
+
+const fromRow = (row: Row): Offer => ({ id: row.id, kind: 'row', look: 'sheet', material: row.material, size: pieceIn(row, mineOf(row)).size, tag: row.box ? 'openBox' : 'openSheet', shop: row.shop, row })
 
 const fromPost = (post: Post): Offer => ({
   id: post.id, kind: 'offcut', look: 'wood', material: post.material, size: { w: post.w, h: post.h },
@@ -51,12 +60,12 @@ const fromPost = (post: Post): Offer => ({
   split: post.sale ? sale(money(post.price)) : HAND_OVER,
 })
 
-export const allOffers = (posts: Post[]): Offer[] => [...EXAMPLES, ...posts.map(fromPost)]
+export const allOffers = (posts: Post[]): Offer[] => [...EXAMPLES, ...ROWS.map(fromRow), ...posts.map(fromPost)]
 
 /** The piece somebody would work with. */
 export const pieceOf = (offer: Offer) => offer.size ?? A4
 /** Where each one is seen and bought. */
-export const pageOf = ({ kind, id }: Offer) => (kind === 'spot' ? 'last-spot' : kind === 'group' ? 'bulk' : `offer/${id}`) as 'last-spot' | 'bulk' | `offer/${string}`
+export const pageOf = ({ kind, id }: Offer) => (kind === 'spot' ? 'last-spot' : kind === 'group' ? 'bulk' : kind === 'row' ? `sheet/${id}` : `offer/${id}`) as 'last-spot' | 'bulk' | `sheet/${string}` | `offer/${string}`
 
 /** Reams: 12 on its own, 10 from 10 and 8 from 20. */
 export const REAMS = {

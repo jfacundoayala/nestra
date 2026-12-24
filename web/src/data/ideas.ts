@@ -30,13 +30,15 @@ interface Written extends Omit<Idea, 'versions'> {
   words: string
   /** What people keep in it. It counts only when they do not ask for that very thing. */
   holds?: string
-  /** Without it, every material will do except paper, which has its own ideas. */
+  /** Without it, every board will do. Paper, tiles and marble have their own ideas. */
   only?: string[]
   /** `mm` is the thickness: the parts that go between others are that much shorter. */
   versions: (mm: number) => Piece[][]
 }
 
 const THIN = ['mdf', 'greyboard', 'acrylic']
+/** No saw at home cuts these, so they have their own ideas. */
+const STONE = ['ceramic', 'marble']
 const SHEETS = [PAPER]
 const one = (w: number, h: number, count = 1): Piece => ({ w, h, count })
 
@@ -167,6 +169,30 @@ export const WRITTEN: Written[] = [
     steps: [['Corta los rectángulos y después cada uno en punta.', 'Decóralos.', 'Dobla el borde de arriba sobre el hilo y pégalo.'], ['Cut the rectangles. Then cut one end of each into a point.', 'Decorate them.', 'Fold the top edge over the string and glue it.']],
     versions: () => [[one(90, 130, 4)], [one(90, 130, 2)]],
   },
+  {
+    slug: 'stone-coasters', only: STONE, purposes: ['gift', 'home', 'sell'], words: 'posavaso apoyavaso taza cafe coaster mug cup',
+    title: ['Posavasos', 'Coasters'], how: ['Fríos al tacto y fáciles de limpiar.', 'Cool to the touch and easy to clean.'],
+    steps: [['Pide en el taller que corten los cuadrados.', 'Suaviza los bordes con lija al agua mojada.', 'Pinta tu diseño y pega fieltro debajo.'], ['Ask the workshop to cut the squares.', 'Smooth the edges with wet sandpaper.', 'Paint your design and glue felt underneath.']],
+    versions: () => [6, 4, 2].map((count) => [one(90, 90, count)]),
+  },
+  {
+    slug: 'house-number', only: STONE, purposes: ['home', 'gift', 'sell'], words: 'numero number plaque',
+    title: ['Número para la puerta', 'House number'], how: ['El número de tu casa o el nombre de tu negocio.', 'The number of your house or the name of your business.'],
+    steps: [['Pide en el taller que corten la placa.', 'Marca el número con una plantilla y píntalo con esmalte para exterior.', 'Fíjala con el adhesivo que te indique el comercio para esa pared.'], ['Ask the workshop to cut the plaque.', 'Mark the number with a stencil and paint it with outdoor enamel.', 'Fix it with the adhesive the shop recommends for that wall.']],
+    versions: () => [[one(300, 170)], [one(200, 110)], [one(150, 85)]],
+  },
+  {
+    slug: 'plant-base', only: STONE, purposes: ['home', 'gift'], words: 'planta plants maceta pot',
+    title: ['Base para plantas', 'Base for a plant pot'], how: ['El agua no mancha el piso ni el mueble.', 'Water does not stain the floor or the furniture.'],
+    steps: [['Elige una maceta más chica que la base.', 'Pega cuatro topes de goma debajo.', 'Apoya la maceta en el centro.'], ['Choose a pot smaller than the base.', 'Glue four rubber feet underneath.', 'Put the pot in the middle.']],
+    versions: () => [[one(200, 200, 2)], [one(200, 200)], [one(150, 150)]],
+  },
+  {
+    slug: 'show-base', only: STONE, purposes: ['sell', 'home'], words: 'exhib display jabon joya soap jewel',
+    title: ['Base para mostrar', 'Display base'], how: ['Lo que vendes se luce más sobre una base lisa.', 'What you sell stands out on a smooth base.'],
+    steps: [['Limpia la pieza con agua y jabón neutro.', 'Pega fieltro debajo para que no raye.', 'Pon encima tres o cuatro productos.'], ['Clean the piece with water and mild soap.', 'Glue felt underneath so it does not scratch.', 'Put three or four products on top.']],
+    versions: () => [],
+  },
 ]
 export const SLUGS = WRITTEN.map((idea) => idea.slug)
 
@@ -176,6 +202,8 @@ export const TOOLS: Record<string, Both> = {
   eucalyptus: ['Sierra o caladora. Lija y cola para madera. Con 15 mm ayudan los tornillos.', 'Saw or jigsaw. Sandpaper and wood glue. Screws help with boards 15 mm thick.'],
   greyboard: ['Trincheta y regla de metal. Corta en varias pasadas. Cola vinílica.', 'Craft knife and metal ruler. Cut in several light passes. White glue.'],
   acrylic: ['Láser o cortador de acrílico con regla. Adhesivo para acrílico. Quítale el papel protector al final.', 'Laser cutter or an acrylic scoring knife with a ruler. Glue made for acrylic. Take the protective film off last.'],
+  ceramic: ['Los cortes los hace el taller con agua porque el polvo es dañino. Lija al agua y fieltro adhesivo.', 'The workshop cuts it with water because the dust is harmful. Wet sandpaper and adhesive felt.'],
+  marble: ['Los cortes los hace el taller con agua porque el polvo es dañino. Pesa bastante. Lija al agua y fieltro adhesivo.', 'The workshop cuts it with water because the dust is harmful. It is heavy. Wet sandpaper and adhesive felt.'],
   [PAPER]: ['Tijera o trincheta, regla y pegamento. Aguja e hilo para el cuaderno.', 'Scissors or a craft knife, a ruler and glue. A needle and thread for the notebook.'],
 }
 /** What each material is for and how it behaves, and what we show first of all that can be made with it. */
@@ -196,13 +224,24 @@ export const USES: Record<string, { good: Both; care: Both; first: string[] }> =
     good: ['Para carteles, llaveros y soportes.', 'For signs, keychains and phone stands.'], first: ['signs', 'tags', 'phone-stand', 'clock'],
     care: ['Deja pasar la luz y se limpia con un paño húmedo. Se raya con facilidad.', 'It lets light through and you can clean it with a damp cloth. It scratches easily.'],
   },
+  ceramic: {
+    good: ['Para posavasos, números de casa y bases.', 'For coasters, house numbers and plant bases.'], first: ['stone-coasters', 'house-number', 'plant-base', 'show-base'],
+    care: ['No le hace nada el agua. Se rompe si se cae.', 'Water does it no harm. It breaks if you drop it.'],
+  },
+  marble: {
+    good: ['Para bases, posavasos y números de casa.', 'For display bases, coasters and house numbers.'], first: ['show-base', 'stone-coasters', 'house-number', 'plant-base'],
+    care: ['Es pesado y muy firme. El limón y el vinagre lo manchan.', 'It is heavy and very strong. Lemon and vinegar stain it.'],
+  },
   [PAPER]: {
     good: ['Para imprimir y para cuadernos, sobres y plantillas.', 'For printing and for notebooks, envelopes and templates.'], first: ['notebook', 'envelopes', 'templates', 'pennants'],
     care: ['Guárdalas en un lugar seco. La humedad ondula las hojas.', 'Keep the paper somewhere dry. Moisture makes it curl.'],
   },
 }
 const thickness = (material: string) => MATERIALS.find((m) => m.id === material)?.mm ?? 3
-export const suits = (idea: Pick<Written, 'only'>, material: string) => (idea.only ? idea.only.includes(material) : material !== PAPER)
+export const suits = (idea: Pick<Written, 'only'>, material: string) => (idea.only ? idea.only.includes(material) : material !== PAPER && !STONE.includes(material))
+/** The materials that are worked in the same way, and so share their ideas. */
+const alikeTo = (material: string) => (material === PAPER ? SHEETS : STONE.includes(material) ? STONE : [...THIN, 'eucalyptus'])
+export const suitsAlike = (idea: Pick<Written, 'only'>, material: string) => alikeTo(material).some((one) => suits(idea, one))
 /** Two parts of the same size are one line in the list. */
 const joined = (pieces: Piece[]) => pieces.reduce<Piece[]>((list, piece) => {
   const same = list.find((other) => other.w === piece.w && other.h === piece.h)
@@ -258,7 +297,7 @@ export function examples(material: string, sheet: Size, most: number): Proposal[
   return found
 }
 
-const list = (names: string[], and: string) => names.join(', ').replace(/, ([^,]*)$/, ` ${and} $1`)
+export const list = (names: string[], and: string) => names.join(', ').replace(/, ([^,]*)$/, ` ${and} $1`)
 /** What it is for. In a small piece, only what they see: nothing is promised that does not fit. */
 export function goodFor(material: string, shown: Proposal[]): Both {
   const { good, first } = USES[material]!

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { savedSpots } from './data/shops'
 import { network } from './stellar/network'
 
 /** Where Emily is in the purchase. With a deployment, the contract answers this. */
@@ -26,18 +27,19 @@ export interface Visit {
   links: Partial<Record<Step, string>>
 }
 type Change = Partial<Data>
-interface Data { step: Step; visit?: Visit; list: string[]; favourites: string[]; held: string[]; posts: Post[]; draft?: { material: string; w: number; h: number } }
+interface Data { step: Step; visit?: Visit; list: string[]; favourites: string[]; held: string[]; posts: Post[]; /** The spots taken in each simulated sheet. The person's own is the first. */ taken: Record<string, number[]>; draft?: { material: string; w: number; h: number } }
 
 /** An account without a purchase. */
 export const NOTHING = { id: undefined, paying: undefined, links: {} }
-const EMPTY: Data = { step: 'none', list: [], favourites: [], held: [], posts: [] }
+const EMPTY: Data = { step: 'none', list: [], favourites: [], held: [], posts: [], taken: {} }
 /** The simulation never touches the purchase on Stellar. */
 const KEY = network ? 'nestra-demo-1' : 'nestra-simulation'
 
 /** What the browser remembers, or nothing if it does not let us, as in some private windows. */
 function load(): Data | undefined {
   try {
-    const saved: Data = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
+    const was = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    const saved: Data = { ...EMPTY, ...was, taken: savedSpots(was?.taken) }
     // The demo was published again: its purchase is of no use, and the account still is.
     if (saved.visit && saved.visit.demo !== network?.demo) return { ...saved, step: 'none', visit: { ...saved.visit, demo: network?.demo ?? '', ...NOTHING } }
     return saved

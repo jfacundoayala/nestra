@@ -47,7 +47,7 @@ No wallet and no install. Every visitor gets their own group order with real tra
 
 **Built in Resistencia, Chaco, Argentina** for Stellar Hacks: Full Orbit. It runs only on the test network with test money. It is not audited.
 
-**Contents** · [The problem](#the-problem) · [How it works](#how-it-works) · [What is new](#what-is-new) · [Why Stellar](#why-stellar) · [Who it is for](#who-it-is-for) · [Business model](#business-model) · [Inspire](#inspire-what-to-make-with-it) · [An extra for your agent](#an-extra-buy-with-your-own-ai-agent) · [Architecture](#architecture) · [How to run it](#how-to-run-it) · [Tests](#tests) · [Real and simulated](#what-is-real-and-what-is-not) · [Known limits](#known-limits)
+**Contents** · [The problem](#the-problem) · [How it works](#how-it-works) · [What is new](#what-is-new) · [Why Stellar](#why-stellar) · [Who it is for](#who-it-is-for) · [Business model](#business-model) · [Shops](#shops-with-open-sheets) · [Inspire](#inspire-what-to-make-with-it) · [An extra for your agent](#an-extra-buy-with-your-own-ai-agent) · [Architecture](#architecture) · [How to run it](#how-to-run-it) · [Tests](#tests) · [Real and simulated](#what-is-real-and-what-is-not) · [Known limits](#known-limits)
 
 ## The problem
 
@@ -167,11 +167,19 @@ It is not for someone who needs the piece today or who can get a whole sheet cut
 
 The fee is 4% from the buyer and 4% from the seller. It is charged only when an order is paid. Buyers always see one final price. NESTRA would earn ARS 4,738 before taxes on a sheet of 5.5 mm MDF at the published prices above. The [business model](docs/business-model.md) explains why a shop would say yes, who brings the buyers, what it costs to run and where it does **not** work.
 
+## Shops with open sheets
+
+[Explore](https://nestramarket.vercel.app/#/explore) shows how a neighborhood of shops could look. Each one has sheets that 2, 3 or 4 people are filling. There is wood, ceramic tile, marble, acrylic and cardboard. You see who is waiting, how many people are missing and what you would pay for your part. Take a spot and watch the sheet fill up.
+
+The shops, the people and the prices are made up and nothing is sent to Stellar. The sums are the same ones the contract does. Only the last spot at Taller Norte uses the real contract.
+
+![Three made-up shops with open sheets. Each one shows who is waiting, how many people are missing and what you can make with that material](docs/images/shops.png)
+
 ## Inspire: what to make with it
 
-Material is also wasted when nobody knows what to do with it. [Inspire](https://nestramarket.vercel.app/#/inspire) starts from a posted material, a size you need or a leftover piece you have. Say what it is for or ask in your own words. It shows the finished object, its cutting plan and the steps. It only suggests ideas whose parts really fit. If the material is not right for that, it says so and explains why.
+Material is also wasted when nobody knows what to do with it. [Inspire](https://nestramarket.vercel.app/#/inspire) starts from a posted material, a size you need or a leftover piece you have. It works like a chat. Tap what it is for or ask in your own words. It shows the finished object, its cutting plan and the steps. It only suggests ideas whose parts really fit. If the material is not right for that, it says so and explains why.
 
-The published site uses the 21 ideas we wrote. If the server has an API key, an AI adds its own ideas and the same code checks that they fit.
+The published site uses the 25 ideas we wrote. If the server has an API key, an AI adds its own ideas and the same code checks that they fit.
 
 ![Inspire shows what you could make with a piece of MDF, with the finished object, the cutting plan and the steps](docs/images/inspire.png)
 
@@ -286,7 +294,7 @@ cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx pla
 |---|---|
 | The contract and every deposit, refund and payment on Stellar's public test network | People, shops, workshops and the prices in the demo |
 | The account opened with a fingerprint or face | The shop saying the goods are ready. You tap a button for it |
-| The web page's check that the pieces fit | Offers in Explore and Bulk and the selling or passing on of leftover pieces |
+| The web page's check that the pieces fit | The shops with open sheets in Explore, the offers in Explore and Bulk and the selling or passing on of leftover pieces |
 | The limit that you give an agent and that Stellar enforces | The practice agent. The web page runs it and it signs with its own key |
 | The sizes, parts and steps of each idea in Inspire | The pictures of the finished objects. They are 3D examples we made and not photos |
 
@@ -300,8 +308,8 @@ cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx pla
 - A complaint waits for the arbiter, who has no screen yet. In the demo nobody answers and the deadline is about a month away, so the way out is to tap **Problem solved**. We tried [both decisions](docs/transactions.md#a-buyer-complains-and-the-arbiter-decides) and [an arbiter who never answers](docs/transactions.md#nobody-answers-a-complaint) in other purchases from the command line.
 - A shop or a workshop cannot publish an order from our page yet. The contract already lets them but the screens do not exist. Today an order is opened by the demo or from the command line.
 - If a buyer picks up and never says so, the shop's payment waits until someone asks the contract for it. Anyone can do it once the time to report a problem is over. Nothing does it automatically yet and our page has no button for it.
-- NESTRA does not exchange pesos for USDC.
-- Inspire's AI has only been tested with made-up answers and not with a real one yet. The published site shows the 21 ideas we wrote and matches your question by keywords. If it has no idea to suggest, it says so.
+- You can only pay in USDC for now. Opening the account needs no wallet app, but getting the USDC is still up to you. Paying in pesos is on the [roadmap](docs/roadmap.md#stages).
+- Inspire's AI has only been tested with made-up answers and not with a real one yet. The published site shows the 25 ideas we wrote and matches your question by keywords. If it has no idea to suggest, it says so.
 - The limit for an agent controls how much it spends and in which shop. It does not control which spot it takes. [What it does not do](docs/agents.md#with-a-limit).
 - The owner of an order bought by an agent can confirm the pickup or report a problem on our page only with a NESTRA account. With another wallet they have to call the order's contract directly.
 - The published demo depends on the public test network, which can be slow or get reset. Then the page offers [the same demo as a simulation](https://nestramarket.vercel.app/?simulation#/last-spot).

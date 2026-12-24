@@ -62,7 +62,8 @@ test('I8: everything in the market says what it is for and shows three finished 
     const { good, care, first } = USES[offer.material]!
     expect([...good, ...care].every(Boolean)).toBe(true)
     const shown = examples(offer.material, pieceOf(offer), 3)
-    expect(shown).toHaveLength(3)
+    // Of a tiny tile there is only one thing to make.
+    expect(shown).toHaveLength(offer.size?.w === 60 && ['ceramic', 'marble'].includes(offer.material) ? 1 : 3)
     for (const { idea } of shown) expect(existsSync(`public${pictureFile(idea, offer.material)}`)).toBe(true)
     // On what is published today, what the text names is what they see.
     if (!small.some((one) => one.id === offer.id)) expect(shown.map(({ idea }) => idea.slug)).toEqual(first.slice(0, 3))

@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { PURPOSES } from './ideas'
 import { MATERIALS, PAPER } from './offers'
 import { answer, clean } from './wish'
 
@@ -104,4 +105,14 @@ test('I4: e-mails, links and long numbers do not leave the page', () => {
   expect(clean('una caja, soy ana@mail.com, +54 9 362 412-3456 y www.ana.com')).toBe('una caja, soy y')
   expect(clean('<b>caja</b> de 20 × 10 cm "ya"')).toBe('b caja /b de 20 × 10 cm ya')
   expect(clean('x'.repeat(500))).toHaveLength(120)
+})
+
+test('every purpose has an answer for every material', () => {
+  for (const { id } of MATERIALS)
+    for (const purpose of PURPOSES)
+      for (const size of [BIG, { w: 300, h: 300 }, { w: 60, h: 40 }]) {
+        const { best, note } = answer(id, size, false, { purpose })
+        expect(best > 0 || !!note, `${id} ${purpose}`).toBe(true)
+      }
+  expect(answer('marble', BIG, false, { purpose: 'play' }).note).toMatchObject({ why: 'material' })
 })
