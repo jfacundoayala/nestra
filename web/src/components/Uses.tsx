@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { Go } from '../App'
 import { examples, goodFor, pictureFile, USES } from '../data/ideas'
-import { pieceOf, type Offer } from '../data/offers'
+import type { Offer } from '../data/offers'
+import { hasIdeas, pieceOf } from '../data/offers'
 import { useLanguage } from '../i18n'
 import { IdeaCard } from './Ideas'
 
@@ -26,7 +27,7 @@ export function Uses({ offer, go }: { offer: Offer; go: Go }) {
       </div>}
       {shown.length > 0 && <small>{t('usesNote')}</small>}
       {chosen && <IdeaCard key={open} {...chosen} material={material} size={size} />}
-      <button className="small" onClick={() => go(`inspire/${offer.id}`)}>{t('usesMore')}</button>
+      {hasIdeas(offer) && <button className="small" onClick={() => go(`inspire/${offer.id}`)}>{t('usesMore')}</button>}
     </aside>
   )
 }

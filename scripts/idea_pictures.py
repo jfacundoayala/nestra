@@ -16,7 +16,7 @@ import numpy as np
 from mathutils import Vector
 
 LILAC, YELLOW, GREEN, BRICK, INK, CREAM = '#c5acd7', '#f6c451', '#a4c2aa', '#b33922', '#35211e', '#faf4e6'
-THICK = {'mdf': .03, 'eucalyptus': .15, 'greyboard': .02, 'acrylic': .03, 'reams': .004}
+THICK = {'mdf': .03, 'eucalyptus': .15, 'greyboard': .02, 'acrylic': .03, 'reams': .004, 'ceramic': .08, 'marble': .2}
 
 
 def rgb(code):
@@ -97,6 +97,18 @@ def sheet_material(kind):
         face, edge = n.ramp(veins.outputs['Fac'], (.28, '#a8734f'), (.5, '#c99572'), (.72, '#dcb08c')), '#a8744f'
         n.main.inputs['Roughness'].default_value = .5
         n.bump(veins.outputs['Fac'], .12)
+    elif kind == 'ceramic':  # blue glaze over clay
+        cloud = n.add('ShaderNodeTexNoise', Scale=1.6, Detail=4.)
+        n.link(where.outputs['Object'], cloud.inputs['Vector'])
+        face, edge = n.ramp(cloud.outputs['Fac'], (.35, '#7f9cc4'), (.65, '#9db5d6')), '#b5694c'
+        n.main.inputs['Roughness'].default_value = .12
+        n.main.inputs['Coat Weight'].default_value = .6
+    elif kind == 'marble':
+        veins = n.add('ShaderNodeTexNoise', Scale=1.1, Detail=12., Roughness=.6, Distortion=2.2)
+        n.link(where.outputs['Object'], veins.inputs['Vector'])
+        face = n.ramp(veins.outputs['Fac'], (.4, '#f3f1ed'), (.485, '#e4e1dc'), (.5, '#8d8b8a'), (.515, '#e6e3de'), (.62, '#f5f3ef'))
+        edge = '#dedbd5'
+        n.main.inputs['Roughness'].default_value = .1
     else:
         speck = n.add('ShaderNodeTexNoise', Scale=55., Detail=8., Roughness=.75)
         n.link(where.outputs['Object'], speck.inputs['Vector'])
@@ -307,7 +319,7 @@ def model_base(board, high):
     light()
 
 
-def coasters(board, high):
+def coasters(board, high, stack=4):
     room()
     colors = [LILAC, YELLOW, GREEN, BRICK]
 
@@ -317,7 +329,7 @@ def coasters(board, high):
         ring.parent = one
         solid(circle(.2), .003, plain(CREAM, .5), (0, 0, high + .003)).parent = one
     gap = .004
-    for i, turn in enumerate((4, -7, 11, -2)):
+    for i, turn in enumerate((4, -7, 11, -2)[:stack]):
         coaster((.78, .3, i * (high + gap)), turn, colors[i])
     coaster((-.62, .28, 0), 12, YELLOW)
     coaster((.12, -.72, 0), -16, LILAC)
@@ -891,12 +903,60 @@ def pennants(paper, high):
 
 THIN = ('mdf', 'greyboard', 'acrylic')
 SHEETS = ('mdf', 'eucalyptus', 'greyboard', 'acrylic')
+def stone_coasters(board, high):
+    coasters(board, high, 2)
+
+
+def house_number(board, high):
+    room(1.2)
+    shelf(1.2)
+    one = hang(board, high, 3, 1.7, -.42, 1.55, 1.2)
+    words('24', 1.25, plain(INK, .5), one, (0, -.02, high + .004))
+    look((.95, -6.4, 1.75), (-.1, 1.2, 1.18), 62)
+    light((56, 0, -44))
+
+
+def plant_base(board, high):
+    room(1.4)
+    box(2, 2, high, board, (0, 0, 0), (0, 0, 14))
+    turned([(0, 0), (.5, 0), (.56, .04), (.7, .82), (.76, .84), (.76, .98), (.68, .98), (.66, .86), (0, .84)], plain(BRICK, .75, .15), (0, 0, high))
+    turned([(0, 0), (.66, 0)], plain('#3b2a20', .95, .4), (0, 0, high + .87))
+    leaf, stem = plain('#6f9a6a', .5), plain('#7b8a55', .8)
+    for i in range(11):
+        lean, turn, long = 12 + (i % 4) * 13, i * 137.5, 1.25 - (i % 4) * .14
+        twig = box(.03, .03, long, stem, (0, 0, high + .85), (lean, 0, turn))
+        blade = [(0, 0), (.12, .14), (.17, .34), (.12, .56), (0, .74), (-.12, .56), (-.17, .34), (-.12, .14)]
+        solid(blade, .008, leaf, (0, 0, long - .08), (68, 0, 0)).parent = twig
+    look((2.6, -7.2, 3.4), (0, .05, .95), 62)
+    light()
+
+
+def show_base(board, high):
+    room(1.6)
+    one = group(turn=8)
+    lying(3, 1.7, high, board, (0, 0, 0), one)
+    glass = plain('#c98d4e', .06, Transmission_Weight=.55)
+    cap, label = plain(INK, .35), plain(CREAM, .6)
+    for x, y, r, tall in ((-.9, .2, .26, .72), (-.32, .32, .2, .95)):
+        turned([(0, 0), (r, 0), (r, tall), (r * .42, tall + .1), (r * .42, tall + .16), (0, tall + .16)], glass, (x, y, high)).parent = one
+        turned([(0, 0), (r * .5, 0), (r * .5, .2), (0, .2)], cap, (x, y, high + tall + .16)).parent = one
+        turned([(r + .004, .16), (r + .004, tall - .2)], label, (x, y, high)).parent = one
+    for i, color in enumerate((LILAC, GREEN)):  # two bars of soap
+        soap = lying(.72, .46, .2, plain(color, .5), (.72 + i * .03, .05, high + i * .2), one, 8 - i * 17)
+        soap.modifiers['edge'].width = .05
+    for x, y in ((.2, -.5), (.36, -.44), (.28, -.6)):
+        ball(.055, plain(YELLOW, .4), (x, y, high + .05)).parent = one
+    look((1.5, -7.0, 3.0), (.02, .05, .5), 68)
+    light()
+
+
 SCENES = {
     'model-base': (model_base, SHEETS), 'coasters': (coasters, SHEETS), 'signs': (signs, SHEETS), 'panels': (panels, SHEETS),
     'relief': (relief, SHEETS), 'painted-sign': (painted_sign, SHEETS), 'photos': (photos, SHEETS), 'tangram': (tangram, SHEETS), 'display': (display, SHEETS),
     'organizer': (organizer, THIN), 'box': (box_with_lid, THIN), 'frame': (frame, THIN), 'clock': (clock, THIN), 'tags': (tags, THIN),
     'phone-stand': (phone_stand, THIN), 'bookends': (bookends, ('eucalyptus',)),
     **{name: (build, ('reams',)) for name, build in (('notebook', notebook), ('envelopes', envelopes), ('templates', templates), ('folded-box', folded_box), ('pennants', pennants))},
+    **{name: (build, ('ceramic', 'marble')) for name, build in (('stone-coasters', stone_coasters), ('house-number', house_number), ('plant-base', plant_base), ('show-base', show_base))},
 }
 
 

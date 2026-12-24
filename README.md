@@ -47,13 +47,17 @@ No wallet and no install. Every visitor gets their own group order with real tra
 
 **Built in Resistencia, Chaco, Argentina** for Stellar Hacks: Full Orbit. It runs only on the test network with test money. It is not audited.
 
-**Contents** · [The problem](#the-problem) · [How it works](#how-it-works) · [What is new](#what-is-new) · [Why Stellar](#why-stellar) · [Who it is for](#who-it-is-for) · [Business model](#business-model) · [Inspire](#inspire-what-to-make-with-it) · [An extra for your agent](#an-extra-buy-with-your-own-ai-agent) · [Architecture](#architecture) · [How to run it](#how-to-run-it) · [Tests](#tests) · [Real and simulated](#what-is-real-and-what-is-not) · [Known limits](#known-limits)
+**Contents** · [The problem](#the-problem) · [How it works](#how-it-works) · [What is new](#what-is-new) · [Why Stellar](#why-stellar) · [Who it is for](#who-it-is-for) · [Business model](#business-model) · [Shops](#shops-with-open-sheets) · [Inspire](#inspire-what-to-make-with-it) · [An extra for your agent](#an-extra-buy-with-your-own-ai-agent) · [Architecture](#architecture) · [How to run it](#how-to-run-it) · [Tests](#tests) · [Real and simulated](#what-is-real-and-what-is-not) · [Known limits](#known-limits)
 
 ## The problem
 
 You need one piece but the shop sells the whole sheet. So you overpay for a single cut. Or you buy the whole sheet and the rest ends up stored behind a door. Or you organize a group chat where one person pays first and then chases everybody else for the money.
 
-It happened to Lucía. She planned the cuts of one of her Industrial Design projects by hand and two large leftover pieces are still at her house. It happens elsewhere too. On a makers' forum in Austin someone is about to buy a sheet of acrylic, does not need all of it and [asks who wants the other half](https://yo.asmbly.org/t/14462). Another member says yes within the hour. In Vancouver a member used 60% of a sheet and [sold the other 40%](https://talk.vanhack.ca/t/acrylic-sheet-group-buy/11538) to a second one. It does not always work. [On another forum](https://community.glowforge.com/t/split-cost-of-gold-mirror-cast-acrylic-1-8/90736) nobody joined. [What these cases show and what they do not](docs/business-model.md#who-does-this-by-hand-today).
+It happened to Lucía in her first year of Industrial Design. Her team built VÉRTICE, a workstation you can carry with one hand. The leftover pieces she found were too small, so she bought a whole eucalyptus plank about three meters long. She also bought a can of paint for the front of one drawer. A lot of both was left over.
+
+<img src="docs/images/vertice.jpg" width="300" alt="VÉRTICE is a small wooden work table with a green drawer and green legs. Behind it, a board with samples of the wood and the paint">
+
+It happens elsewhere too. On a makers' forum in Austin someone is about to buy a sheet of acrylic, does not need all of it and [asks who wants the other half](https://yo.asmbly.org/t/14462). Another member says yes within the hour. In Vancouver a member used 60% of a sheet and [sold the other 40%](https://talk.vanhack.ca/t/acrylic-sheet-group-buy/11538) to a second one. It does not always work. [On another forum](https://community.glowforge.com/t/split-cost-of-gold-mirror-cast-acrylic-1-8/90736) nobody joined. [What these cases show and what they do not](docs/business-model.md#who-does-this-by-hand-today).
 
 | You save | How |
 |---|---|
@@ -68,10 +72,10 @@ We compared prices published by Argentine shops on 23 December 2026. In each row
 
 | Material | Shared by | Bought alone | With NESTRA | You save |
 |---|---|---:|---:|---:|
-| **180 × 90 cm of 18 mm melamine** | 3 people with one piece each | ARS 48,015 | **ARS 37,926** | **21%** |
-| **The same piece when that sheet joins a group order of 10 sheets** | The same 3 people and 9 more sheets | ARS 48,015 | **ARS 34,569** | **28%** |
-| 100 × 90 cm of 5.5 mm MDF | 6 people with pieces of different sizes. They save 6% to 32% and this is the largest piece | ARS 17,450 | **ARS 11,827** | **32%** |
-| 180 × 90 cm of 18 mm MDF | 3 people with one piece each | ARS 44,062 | **ARS 35,164** | **20%** |
+| **136 × 90 cm of 18 mm melamine** | 4 people with one piece each | ARS 36,278 | **ARS 29,534** | **19%** |
+| **The same piece when that sheet joins a group order of 10 sheets** | The same 4 people and 9 more sheets | ARS 36,278 | **ARS 27,016** | **26%** |
+| 128.5 × 90 cm of 5.5 mm MDF | 4 people with one piece each | ARS 22,423 | **ARS 13,221** | **41%** |
+| 136 × 90 cm of 18 mm MDF | 4 people with one piece each | ARS 33,292 | **ARS 27,462** | **18%** |
 | 59 × 59 cm of 3 mm acrylic | 6 people. Four take this size and save 35%. Two take 119 × 59 cm and save 5% | ARS 49,500 | **ARS 32,026** | **35%** to be confirmed |
 
 **For acrylic the cutting price is still to be confirmed.** Our cutting price comes from a shop called San Francisco. It charges more for delicate boards. At that rate the four small pieces save 27% and the two large ones cost 1% more, so we would not list that sheet. Two people who buy one 120 × 60 cm piece from the acrylic shop and cut it in half pay about the same as with us.
@@ -124,7 +128,7 @@ Group buying on Stellar already exists too. We read the public README of seven p
 | **The money** | Usually a contract holds it. In one case buyers pay the organizer | A contract holds it until each person picks up their piece |
 | **The shared item** | It is an order of its own | **It counts as one unit of a bigger order** |
 
-The new part is the last row. Half a sheet cannot be bought, so the shared sheet joins the group order only when all of its spots are paid. **The person who takes the last spot lowers the price for people they never met** and one pickup pays the shop, the workshop and our fee. Sharing a sheet of melamine saves 21% [with published prices](#does-sharing-a-sheet-really-save). The saving rises to 28% when that sheet joins a group order of 10 sheets.
+The new part is the last row. Half a sheet cannot be bought, so the shared sheet joins the group order only when all of its spots are paid. **The person who takes the last spot lowers the price for people they never met** and one pickup pays the shop, the workshop and our fee. Sharing a sheet of melamine saves 19% [with published prices](#does-sharing-a-sheet-really-save). The saving rises to 26% when that sheet joins a group order of 10 sheets.
 
 If you know another project that does this, please open an issue.
 
@@ -155,9 +159,9 @@ If you know another project that does this, please open an issue.
 
 | Step | Who | Our first goal | What they bring |
 |---|---|---|---|
-| **1. Try it** | Industrial Design students at UNNE, the public university in Resistencia | **10 people** out of [364 students](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf). That is about three small sheets | The proof. We expect them to have the same problem Lucía had. Everyone in a class has the same deadline |
+| **1. Try it** | Industrial Design students at UNNE, the public university in Resistencia | **10 people** out of [364 students](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf). That fills two sheets of 4 and starts a third | The proof. We expect them to have the same problem Lucía had. Everyone in a class has the same deadline |
 | **2. Fill the sheets** | The whole Architecture, Industrial and Graphic Design school. Then technical schools, artists and makers | **One full sheet a week** in a school of [5,453 students](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf) | Many small orders that fill the sheets. Little money for each one |
-| **3. Keep it going** | Furniture workshops, sign shops and small businesses | **One order of 10 sheets.** There were 93 registered furniture companies in Chaco ([2020 data](http://biblioteca.cfi.org.ar/wp-content/uploads/sites/2/2025/01/informe-final-obra-oferta-y-demanda-de-habilidades-digitales-ex-2022-00136476-cfi-gesdc-1.pdf)) | They buy whole sheets and we expect them to buy all year. One order of 10 leaves as much as 15 shared sheets of MDF |
+| **3. Keep it going** | Furniture workshops, sign shops and small businesses | **One order of 10 sheets.** There were 93 registered furniture companies in Chaco ([2020 data](http://biblioteca.cfi.org.ar/wp-content/uploads/sites/2/2025/01/informe-final-obra-oferta-y-demanda-de-habilidades-digitales-ex-2022-00136476-cfi-gesdc-1.pdf)) | They buy whole sheets and we expect them to buy all year. One order of 10 leaves as much as 17 shared sheets of MDF |
 
 We start small because we have no customers yet and most of the people who hear about it will not try it. The totals say how many people exist and not how many would buy. On the other side the shop sells a full sheet with the money already deposited and the workshop does all the cuts in one job.
 
@@ -165,13 +169,21 @@ It is not for someone who needs the piece today or who can get a whole sheet cut
 
 ## Business model
 
-The fee is 4% from the buyer and 4% from the seller. It is charged only when an order is paid. Buyers always see one final price. NESTRA would earn ARS 4,738 before taxes on a sheet of 5.5 mm MDF at the published prices above. The [business model](docs/business-model.md) explains why a shop would say yes, who brings the buyers, what it costs to run and where it does **not** work.
+The fee is 4% from the buyer and 4% from the seller. It is charged only when an order is paid. Buyers always see one final price. NESTRA earns the same share on any material it helps people buy together. That is about ARS 8,000 of every ARS 100,000 of material at the shop's price, before taxes. At the published prices above it is ARS 4,068 on a sheet of 5.5 mm MDF, 19,110 on a sheet of acrylic and 69,724 on an order of 10 sheets of melamine. The [business model](docs/business-model.md) explains why a shop would say yes, who brings the buyers, what it costs to run and where it does **not** work.
+
+## Shops with open sheets
+
+[Explore](https://nestramarket.vercel.app/#/explore) shows how a neighborhood of shops could look. Each one has a sheet, a box or a bucket that 2, 3 or 4 people are filling. There is wood, ceramic tile, marble, acrylic, cardboard and paint from a shared bucket. The sheets for 4 people come first. You see who is waiting, how many people are missing and what you would pay for your part. Take a spot and watch the sheet fill up.
+
+The shops, the people and the prices are made up and nothing is sent to Stellar. The sums are the same ones the contract does. Only the last spot at Taller Norte uses the real contract.
+
+![Three made-up shops with open sheets. Each one shows who is waiting, how many people are missing and what you can make with that material](docs/images/shops.png)
 
 ## Inspire: what to make with it
 
-Material is also wasted when nobody knows what to do with it. [Inspire](https://nestramarket.vercel.app/#/inspire) starts from a posted material, a size you need or a leftover piece you have. Say what it is for or ask in your own words. It shows the finished object, its cutting plan and the steps. It only suggests ideas whose parts really fit. If the material is not right for that, it says so and explains why.
+Material is also wasted when nobody knows what to do with it. [Inspire](https://nestramarket.vercel.app/#/inspire) starts from a posted material, a size you need or a leftover piece you have. It works like a chat. Tap what it is for or ask in your own words. It shows the finished object, its cutting plan and the steps. It only suggests ideas whose parts really fit. If the material is not right for that, it says so and explains why.
 
-The published site uses the 21 ideas we wrote. If the server has an API key, an AI adds its own ideas and the same code checks that they fit.
+The published site uses the 25 ideas we wrote. If the server has an API key, an AI adds its own ideas and the same code checks that they fit.
 
 ![Inspire shows what you could make with a piece of MDF, with the finished object, the cutting plan and the steps](docs/images/inspire.png)
 
@@ -286,7 +298,7 @@ cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx pla
 |---|---|
 | The contract and every deposit, refund and payment on Stellar's public test network | People, shops, workshops and the prices in the demo |
 | The account opened with a fingerprint or face | The shop saying the goods are ready. You tap a button for it |
-| The web page's check that the pieces fit | Offers in Explore and Bulk and the selling or passing on of leftover pieces |
+| The web page's check that the pieces fit | The shops with open sheets in Explore, the offers in Explore and Bulk and the selling or passing on of leftover pieces |
 | The limit that you give an agent and that Stellar enforces | The practice agent. The web page runs it and it signs with its own key |
 | The sizes, parts and steps of each idea in Inspire | The pictures of the finished objects. They are 3D examples we made and not photos |
 
@@ -300,8 +312,8 @@ cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx pla
 - A complaint waits for the arbiter, who has no screen yet. In the demo nobody answers and the deadline is about a month away, so the way out is to tap **Problem solved**. We tried [both decisions](docs/transactions.md#a-buyer-complains-and-the-arbiter-decides) and [an arbiter who never answers](docs/transactions.md#nobody-answers-a-complaint) in other purchases from the command line.
 - A shop or a workshop cannot publish an order from our page yet. The contract already lets them but the screens do not exist. Today an order is opened by the demo or from the command line.
 - If a buyer picks up and never says so, the shop's payment waits until someone asks the contract for it. Anyone can do it once the time to report a problem is over. Nothing does it automatically yet and our page has no button for it.
-- NESTRA does not exchange pesos for USDC.
-- Inspire's AI has only been tested with made-up answers and not with a real one yet. The published site shows the 21 ideas we wrote and matches your question by keywords. If it has no idea to suggest, it says so.
+- You can only pay in USDC for now. Opening the account needs no wallet app, but getting the USDC is still up to you. Paying in pesos is on the [roadmap](docs/roadmap.md#stages).
+- Inspire's AI has only been tested with made-up answers and not with a real one yet. The published site shows the 25 ideas we wrote and matches your question by keywords. If it has no idea to suggest, it says so.
 - The limit for an agent controls how much it spends and in which shop. It does not control which spot it takes. [What it does not do](docs/agents.md#with-a-limit).
 - The owner of an order bought by an agent can confirm the pickup or report a problem on our page only with a NESTRA account. With another wallet they have to call the order's contract directly.
 - The published demo depends on the public test network, which can be slow or get reset. Then the page offers [the same demo as a simulation](https://nestramarket.vercel.app/?simulation#/last-spot).
@@ -312,6 +324,7 @@ cd web && CI=1 SITE=https://nestramarket.vercel.app VITE_NETWORK=testnet npx pla
 
 - All the code in this repository was written during the hackathon. We started on 21 December 2026 in a folder on our own computer and the public history starts on 23 December.
 - It follows a web prototype that Lucía made to explain the idea. Its look and its texts were our reference. Its code is not here.
+- The logo, the colors and the type are Lucía's design. She prepared that change with Codex, another AI coding tool, and we merged it on 24 December. The logo files are in [docs/brand](docs/brand).
 - We used Claude Code to write and review code and documents. The decisions are ours.
 - Third-party code is listed in [THIRD_PARTY.md](THIRD_PARTY.md). Our code is under the [MIT license](LICENSE).
 

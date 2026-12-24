@@ -71,7 +71,7 @@ React and TypeScript, built with Vite.
 | `web/src/components` | Pieces used by several screens | No |
 | `web/src/layout` | Fitting parts on a sheet | No |
 | `web/src/purchase` | Prices, as integers in the smallest unit of USDC (7 decimal places) | No |
-| `web/src/data` | Materials, the ideas we wrote for Inspire and how a request is understood | No |
+| `web/src/data` | Materials, the simulated shops, the ideas we wrote for Inspire and how a request is understood | No |
 | `web/src/i18n` | Every text, in Spanish and English | No |
 | `web/src/stellar` | Reads, signs and sends | **Only here** |
 | `web/server` | The three server functions | Yes |

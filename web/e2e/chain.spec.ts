@@ -360,7 +360,7 @@ test('W5 on Stellar: the shop does not deliver, or the group does not fill up, a
   await page.evaluate(() => new MutationObserver(() => { if (document.querySelector('[role=alert]')) document.body.dataset.alarm = 'yes' }).observe(document.body, { childList: true, subtree: true }))
   const start = Date.now()
   await page.getByRole('button', { name: 'Que el comercio no entregue' }).click()
-  await expect(page.getByText('Volvieron a ti 20,00 USDC. El comercio no cobró.')).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByText('Volvieron a vos 20,00 USDC. El comercio no cobró.')).toBeVisible({ timeout: 60_000 })
   await page.getByRole('button', { name: 'Que no se complete el grupo' }).click()
   await expect(page.getByText('Volvieron a Sarah 58,00 USDC.')).toBeVisible({ timeout: 60_000 })
   await expect(page.getByText('Volvieron a Mike 32,00 USDC.')).toBeVisible()

@@ -1,6 +1,6 @@
 # Business model
 
-**NESTRA fills a sheet with orders from several people. It earns 4% from the buyer and 4% from the seller, only when an order is paid.**
+**NESTRA organizes purchases that several people make together, so that nobody wastes material or money. It can be one sheet for four people or ten sheets for several workshops. It earns 4% from the buyer and 4% from the seller, only when an order is paid.**
 
 | Who | What they gain | What they pay |
 |---|---|---|
@@ -17,12 +17,12 @@ If the group does not fill up, the shop does not deliver or the money is returne
 | Step | Who | Our first goal | What they need from us | What they bring |
 |---|---|---|---|---|
 | **1. Try it** | Industrial Design students at UNNE, Resistencia, starting with one class | **10 people**, out of [364](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf) in 2025 | One piece before a deadline | Proof. A class has the same assignment on the same date |
-| **2. Fill the sheets** | The rest of the school: Architecture (3,443) and Graphic Design (1,646). Then technical schools, artists and makers | **One full sheet a week.** The school has [5,453 students](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf), counting the first group | Pieces and spots | Full sheets. About ARS 616 for each person on a sheet of MDF 5.5 mm |
+| **2. Fill the sheets** | The rest of the school: Architecture (3,443) and Graphic Design (1,646). Then technical schools, artists and makers | **One full sheet a week.** The school has [5,453 students](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf), counting the first group | Pieces and spots | Full sheets. About ARS 793 for each person on a sheet of MDF 5.5 mm and 1,772 on one of melamine |
 | **3. Keep it going** | Furniture workshops, sign shops and small businesses | **One order of 10 sheets.** There were 93 registered furniture companies in Chaco, [2020 data](http://biblioteca.cfi.org.ar/wp-content/uploads/sites/2/2025/01/informe-final-obra-oferta-y-demanda-de-habilidades-digitales-ex-2022-00136476-cfi-gesdc-1.pdf) | Whole sheets, at the price for ten | Income. About ARS 54,391 for each order of 10 melamine sheets |
 
-**Why only 10 people at first.** Most of the people who hear about something new do not try it. Ten people are enough for two sheets of 3 spots and one of 4, and for us to learn whether strangers share a sheet, whether they come back and what goes wrong. It proves the idea, it does not pay for it. If we cannot find 10 in a school of thousands, we should stop and change something.
+**Why only 10 people at first.** Most of the people who hear about something new do not try it. Ten people fill two sheets of 4 and start a third. That is enough for us to learn whether strangers share a sheet, whether they come back and what goes wrong. It proves the idea, it does not pay for it. If we cannot find 10 in a school of thousands, we should stop and change something.
 
-**Why they need each other.** Without the first two groups there is nobody to fill a sheet. Without the third there is no business: to be left with ARS 406,400 a month, [the legal minimum wage](https://www.boletinoficial.gob.ar/detalleAviso/primera/346775/20260902) in December 2026, we would need 110 shared sheets of MDF, which is 660 spots, or 8 orders of 10 melamine sheets.
+**Why they need each other.** Without the first two groups there is nobody to fill a sheet. Without the third there is not enough money. NESTRA keeps the same share of any purchase. It is about ARS 6,241 of every ARS 100,000 of material at the shop's price, after estimated sales taxes. To be left with ARS 406,400 a month, [the legal minimum wage](https://www.boletinoficial.gob.ar/detalleAviso/primera/346775/20260902) in December 2026, people would have to buy about ARS 6.5 million a month through NESTRA. One mix gets there with 4 orders of 10 melamine sheets, 8 shared sheets of melamine, 15 of MDF, 4 of acrylic and 3 buckets of paint. The paint is an idea we have not tested. With cheap board alone it would take 129 sheets of MDF 5.5 mm, so the mix matters.
 
 **Who it is not for:** someone who needs the piece today, someone who already buys in quantity, and a group of friends who can get a sheet cut for free.
 
@@ -34,15 +34,15 @@ In each row, the piece bought alone and the full sheet come from the same shop. 
 
 | Material | Shared by | Bought alone | With NESTRA | You save |
 |---|---|---:|---:|---:|
-| Melamine 18 mm, 180 × 90 cm | 3 pieces from a 183 × 275 sheet | ARS 48,015 | **ARS 37,926** | **21%** |
-| The same piece, when that sheet is one of 10 in a group | The same 3 people, with the shop's price for 10 or more sheets | ARS 48,015 | **ARS 34,569** | **28%** |
-| MDF 5.5 mm, 100 × 90 cm | 6 people, pieces of different sizes from a 183 × 260 sheet. They save 6% to 32%, and this is the largest | ARS 17,450 | **ARS 11,827** | **32%** |
-| MDF 18 mm, 180 × 90 cm | 3 pieces from a 183 × 275 sheet | ARS 44,062 | **ARS 35,164** | **20%** |
+| Melamine 18 mm, 136 × 90 cm | 4 pieces from a 183 × 275 sheet | ARS 36,278 | **ARS 29,534** | **19%** |
+| The same piece, when that sheet is one of 10 in a group | The same 4 people, with the shop's price for 10 or more sheets | ARS 36,278 | **ARS 27,016** | **26%** |
+| MDF 5.5 mm, 128.5 × 90 cm | 4 pieces from a 183 × 260 sheet | ARS 22,423 | **ARS 13,221** | **41%** |
+| MDF 18 mm, 136 × 90 cm | 4 pieces from a 183 × 275 sheet | ARS 33,292 | **ARS 27,462** | **18%** |
 | Melamine 18 mm, whole sheets | 10 sheets among several workshops | ARS 96,839 | **ARS 90,641** | **6%** |
 | Acrylic 3 mm, 59 × 59 cm | 4 of the 6 people on a 122 × 244 sheet | ARS 49,500 | **ARS 32,026** | **35%** |
 | Acrylic 3 mm, 119 × 59 cm | The other 2 people on that same sheet | ARS 63,450 | **ARS 60,165** | **5%** |
 
-The first two rows are what is new in NESTRA: a sheet shared by three people counts as one unit of a larger order, and the seven extra percentage points come only from that.
+The first two rows are what is new in NESTRA: a sheet shared by four people counts as one unit of a larger order, and the seven extra percentage points come only from that.
 
 `python scripts/prices.py` repeats the calculations, checks that the pieces fit on the sheet and stops if one of them saves less than our minimum. GitHub runs it on every change.
 
@@ -51,8 +51,8 @@ The first two rows are what is new in NESTRA: a sheet shared by three people cou
 - They are not prices from our city. The lumberyards we checked there do not publish theirs.
 - Each piece pays for two cuts, at the most expensive of the three rates we found for ordinary board.
 - **For acrylic, the cutting price is still to be confirmed.** San Francisco charges ARS 4,083.39 per cut for glossy, hard or delicate boards. At that rate the four small pieces would save 27%, not 35%, and the two large ones would cost 1% more than bought alone. By our own rule we would not list that sheet. Also, two people who buy one 120 × 60 cm piece from the acrylic shop and cut it in half pay about the same as with us.
-- Up to 6 people can share a sheet.
-- Sheets are 90% to 97% full. That is what changes the result the most, as the next table shows.
+- We start with sheets for 4 people, because fewer spots fill up sooner. The contract allows 2 to 6, and the acrylic example has 6.
+- Sheets are 94% to 97% full. That is what changes the result the most, as the next table shows.
 - The people, the cutting plans and the group of 10 sheets are made up. The prices are not.
 
 **If the sheet is not that full.** For each sheet, the first piece listed in the table above would save:
@@ -60,9 +60,9 @@ The first two rows are what is new in NESTRA: a sheet shared by three people cou
 | Material | As planned | 85% full | 75% full |
 |---|---:|---:|---:|
 | Acrylic 3 mm, 59 × 59 cm | 35% | 29% | 21% |
-| MDF 5.5 mm, 100 × 90 cm | 32% | 30% | 24% |
-| MDF 18 mm, 180 × 90 cm | 20% | 11% | 0% |
-| Melamine 18 mm, 180 × 90 cm | 21% | 12% | 1% |
+| MDF 5.5 mm, 128.5 × 90 cm | 41% | 35% | 29% |
+| MDF 18 mm, 136 × 90 cm | 18% | 7% | costs 3% more |
+| Melamine 18 mm, 136 × 90 cm | 19% | 9% | costs 2% more |
 
 The more a material costs when bought by the piece, the more waste its sheet can have and still save money. Thick board in large pieces leaves room for almost none. We do not list a sheet whose plan is not full enough.
 
@@ -88,10 +88,10 @@ Cutting a small piece costs almost as much as cutting a large one, so for small 
 
 | Case | Result |
 |---|---|
-| MDF 5.5 mm, 58 × 70 cm, on the sheet above | Saves 1.9%, below our minimum |
+| MDF 5.5 mm, a small piece of 50 × 60 cm from the same kind of sheet | Costs 14% more than bought alone |
 | Reams of paper | Below our minimum in our first calculations. The Bulk screen uses them only as a made-up example |
 
-| Friends who organize themselves, near a shop that cuts for free | They can pay less without us. One large store in Resistencia lists [a sheet of MDF 5.5 mm at ARS 33,900](https://www.easy.com.ar/1-placa-fibrofacil-crudo-5-5mm--m-/p), about the same as the sheet in our table. If the cutting were free, that is ARS 5,650 for each of six people, against 10,266 on average with us. But somebody has to find the other five, pay first and bring home a sheet of 2.60 × 1.83 m. We still have to ask whether that store cuts, and how much it charges |
+| Friends who organize themselves, near a shop that cuts for free | They can pay less without us. One large store in Resistencia lists [a sheet of MDF 5.5 mm at ARS 33,900](https://www.easy.com.ar/1-placa-fibrofacil-crudo-5-5mm--m-/p), about the same as the sheet in our table. If the cutting were free, that is ARS 8,475 for each of four people, against 13,221 with us. But somebody has to find the other three, pay first and bring home a sheet of 2.60 × 1.83 m. We still have to ask whether that store cuts, and how much it charges |
 
 That last row is our strongest competitor: a group chat and a cheap sheet. NESTRA makes sense when the people do not know each other, when nobody wants to be the one who pays first, or when the material is expensive or hard to cut.
 
@@ -134,7 +134,7 @@ Each open sheet has a button to share it, with a link, a WhatsApp message and a 
 
 **How do strangers end up on the same sheet?** By giving them only a few sheets to choose from. We would start with one school, one material, one pickup point and one day a week when orders close, so that everybody who needs MDF that week is looking at the same sheet. If fewer than half of the sheets fill up, the idea does not work this way, and we would try fixed sizes or a longer wait.
 
-If we had to pay to find buyers, we could not spend much: one sheet of MDF 5.5 mm leaves us ARS 3,696 from 6 buyers, about **ARS 616 for each buyer**. That is not enough for advertising. It is enough for sharing, schools and large orders.
+If we had to pay to find buyers, we could not spend much: one sheet of MDF 5.5 mm leaves us ARS 3,173 from 4 buyers, about **ARS 793 for each buyer**. That is not enough for advertising. It is enough for sharing, schools and large orders.
 
 ## What it costs to run
 
@@ -149,15 +149,33 @@ These are the fees of the [transactions we published](transactions.md), not coun
 
 | Purchase | NESTRA charges | Left after estimated sales taxes |
 |---|---:|---:|
-| One sheet of MDF 5.5 mm | ARS 4,738 | ARS 3,696 |
-| One sheet of acrylic | ARS 19,110 | ARS 14,907 |
+| One sheet of MDF 5.5 mm, for 4 people | ARS 4,068 | ARS 3,173 |
+| One sheet of melamine, for 4 people | ARS 9,087 | ARS 7,089 |
+| One bucket of 20 liters of paint, for 4 people. An idea to test, without the pot | ARS 17,109 | ARS 13,346 |
+| One sheet of acrylic, for 6 people | ARS 19,110 | ARS 14,908 |
 | 10 sheets of melamine board | ARS 69,724 | ARS 54,391 |
 
 The estimate takes 21% VAT and 5.61% turnover tax out of the fee. An accountant still has to confirm it. Income tax, currency exchange, advertising and complaints are not included.
 
-**The shared sheet attracts people. Bulk orders keep the business alive.** One order of 10 melamine sheets leaves about as much as 15 shared sheets of MDF.
+**What we earn follows the money that moves, not the material.** A cheap sheet leaves little and an expensive material or a large order leaves much more. One order of 10 melamine sheets leaves about as much as 17 shared sheets of MDF. So the shared sheet attracts people, and expensive materials and bulk orders keep the business alive.
 
 **One exception.** Passing on a leftover piece, which is a simulation today, has a fixed contribution of 2.00 USDC: 1.50 for the person who offers it and 0.50 for NESTRA. That is 25% of the contribution, far above our 4% + 4%. We have not tested whether people accept it, and it may change.
+
+### An idea to test: paint by the liter
+
+The same thing happens with paint. Lucía needed paint for one drawer front and had to buy a whole can. A shop could open one bucket for four people and give each one their part in a closed pot.
+
+| White latex paint, same brand and shop | Published price | Per liter |
+|---|---:|---:|
+| 1 liter | ARS 20,184 | ARS 20,184 |
+| 4 liters | ARS 62,477 | ARS 15,619 |
+| 20 liters | ARS 213,862 | ARS 10,693 |
+
+Prices from [Daria Pinturerías](https://www.dariapinturerias.com.ar/productos/albalatex-mate), read on 24 December 2026.
+
+Someone who needs 5 liters pays ARS 82,661 alone for a 4-liter can and a 1-liter can. With a share of a 20-liter bucket that person would pay ARS 55,604 with our fee and before the pot. That is 33% less. The buyer still saves our 4% minimum if the pot and the work of filling it cost less than ARS 22,837. This helps people who paint a room. With 1 liter each the saving is about 20% before the pot. Someone who needs less than a liter, like Lucía, is not covered yet.
+
+**What we do not know.** Whether a shop is allowed to sell paint from a bucket it has opened, what a pot costs, and whether paint with a custom color can be shared. In the demo this is one made-up shop. We would ask a paint shop before offering it.
 
 ## Our fee, compared
 
@@ -173,7 +191,7 @@ The estimate takes 21% VAT and 5.61% turnover tax out of the fee. An accountant 
 |---|---|---|
 | Shops do not accept 4% | Two out of three say no | Try 6% from the buyer and 2% from the seller |
 | Shops dislike waiting to be paid | They ask for part of it in advance | Shorter deadlines, or a deposit for the material |
-| Sheets do not fill up | Less than half are completed | One material and one day a week when orders close. Start with 3 or 4 spots: if each has an 80% chance, a sheet with 6 fills up 26% of the time, and one with 4, 41% |
+| Sheets do not fill up | Less than half are completed | One material and one day a week when orders close. Start with 4 spots and try 3 if they do not fill. If each spot has an 80% chance, a sheet with 6 fills up 26% of the time, and one with 4, 41% |
 | The wait is too long: up to 11 days, 4 until the order closes and 7 for the shop | More than 2 in 10 people need the piece sooner | Show the pickup day before the deposit, and agree on cutting within 48 hours |
 | Workshops and the shop go on without us | A workshop buys once and does not come back, but the shop keeps selling to it | Charge less from the second order on, or a monthly fee to the shop |
 | The shop copies the idea with a form and a group chat | It announces its own shared sheets | More than one shop, and buyers who come through their school and not through the shop |
@@ -181,7 +199,7 @@ The estimate takes 21% VAT and 5.61% turnover tax out of the fee. An accountant 
 | Single pieces are already cheap | Their price is similar to ours | More expensive materials, or whole sheets in groups |
 | Shops prefer to sell single pieces | They say no after seeing the numbers above | Start with shops that sell only whole sheets |
 | The shop raises its price to cover its 4% | The same sheet costs more on NESTRA. The savings on melamine would fall from 6.4% to 2.5% | Charge the shop less, and compare with its published price before listing |
-| Turning pesos into USDC is expensive | [Anclap](https://api.anclap.com/transfer24/info) charges 1% to deposit and 2% to withdraw, and it delivers digital pesos, which still have to be exchanged | Look for a better rate before the pilot |
+| Turning pesos into USDC is expensive | [Anclap](https://api.anclap.com/transfer24/info) charges 1% to deposit and 2% to withdraw, and it delivers digital pesos, which still have to be exchanged | In this first version people pay in USDC, so nobody pays for an exchange inside NESTRA. Look for a better rate before [taking pesos](roadmap.md#stages) |
 
 The thresholds are starting points for deciding, not measurements.
 

@@ -28,6 +28,7 @@ Everything the README says, and where to see that it is true. Names in `code` ar
 | A link to a contract that is not ours is not shown as an order | [`web/src/stellar/order.test.ts`](../web/src/stellar/order.test.ts) |
 | Every idea in Inspire fits its material | [`web/src/data/ideas.test.ts`](../web/src/data/ideas.test.ts), [`web/server/inspire.test.ts`](../web/server/inspire.test.ts) |
 | Every material in the market shows what can be made with it | Tests `I8` in [`web/src/data/ideas.test.ts`](../web/src/data/ideas.test.ts) and `A21` in [`web/e2e/emily.spec.ts`](../web/e2e/emily.spec.ts) |
+| In the simulated shops every plan fits its sheet, the parts add up to the price and a shared part costs less than the whole sheet | [`web/src/data/shops.test.ts`](../web/src/data/shops.test.ts), and test `A22` in [`web/e2e/emily.spec.ts`](../web/e2e/emily.spec.ts) |
 | Inspire says no to what is not safe or cannot be made with that material | [`web/src/data/wish.test.ts`](../web/src/data/wish.test.ts), and test `A20` in [`web/e2e/emily.spec.ts`](../web/e2e/emily.spec.ts) |
 | Two tabs of the same browser show the same purchase, and only one acts at a time | Tests `W8` in [`web/e2e/emily.spec.ts`](../web/e2e/emily.spec.ts) and [`web/e2e/chain.spec.ts`](../web/e2e/chain.spec.ts), and [`web/src/alone.test.ts`](../web/src/alone.test.ts) |
 | A browser that saves nothing can still run the whole demo | Test `W8` in [`web/e2e/emily.spec.ts`](../web/e2e/emily.spec.ts) |

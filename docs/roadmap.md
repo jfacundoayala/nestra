@@ -20,7 +20,7 @@ Each stage starts only if the one before it worked. The limits we already know a
 |---|---|---|
 | **1. Pilot in Resistencia**, 30 days | Three purchases with one shop and 15 people from outside the team. They pay in pesos, outside the contract, and each step is recorded on testnet | One in three buys again, and the shop wants to continue |
 | **2. The shop runs it alone** | It publishes, marks orders as ready and gets paid without our help. Leftover pieces are sold for real | One shop publishes on its own |
-| **3. More ways to pay** | USDC from other networks, and pesos | One payment of each kind arrives correctly |
+| **3. Pay in pesos** | People pay in pesos and never see USDC. A licensed partner makes the exchange, or NESTRA does it once the law allows us to. The buyer sees the cost before paying. USDC from other networks comes here too | One payment of each kind arrives correctly, and the saving is still at least 4% after the exchange |
 | **4. Getting ready for real money** | External audit and legal review | No serious finding is left open |
 | **5. Growing** | More schools, materials with special cuts, more cities | |
 

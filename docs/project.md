@@ -32,7 +32,7 @@ You need one piece, but the shop sells the whole sheet. You have three options, 
 | Buy the whole sheet | The rest ends up stored behind a door |
 | Organize a group chat | One person pays first and then chases the others for the money |
 
-It happened to Lucía. She planned the cuts of her first Industrial Design project by hand, and two large leftover pieces are still at her house.
+It happened to Lucía in her first year of Industrial Design. Her team built VÉRTICE, a workstation you can carry with one hand. The leftover pieces she found were too small, so she bought a whole eucalyptus plank about three meters long. She also bought a can of paint for the front of one drawer. A lot of both was left over.
 
 The hard part is not the discount. It is finding people who need the same material, fitting their pieces on one sheet, collecting the money and deciding who holds it. That is the work NESTRA does.
 
@@ -88,7 +88,8 @@ You can cause several of these yourself in the demo, and report a problem from *
 | **My order**, after you take the spot | Follow each step, get money back, confirm the pickup, see who holds the money | Real transactions on testnet |
 | **[What if something goes wrong?](https://nestramarket.vercel.app/#/what-if)** | Make the order fail and watch the money come back | Real transactions on testnet |
 | **[Cut](https://nestramarket.vercel.app/#/cut)** | See how your pieces fit on a sheet, and share the plan with a link | Calculated by the page |
-| **[Inspire](https://nestramarket.vercel.app/#/inspire)** | What you could make with any posted material, a size you need or a leftover piece: the finished object, the cuts and the steps. You can say what it is for, or ask in your own words | The page checks that every idea fits. The pictures are 3D examples we made. AI answers need an API key on the server |
+| **[Inspire](https://nestramarket.vercel.app/#/inspire)** | A chat about what you could make with any posted material, a size you need or a leftover piece. It shows the finished object, the cuts and the steps | The page checks that every idea fits. The pictures are 3D examples we made. AI answers need an API key on the server |
+| **[Shops with open sheets](https://nestramarket.vercel.app/#/explore)** | Seven made-up shops that sell wood, ceramic tile, marble, acrylic, cardboard and paint. In each one 2, 3 or 4 people are filling a sheet, a box or a bucket. You take a spot, see your price and watch it fill up | Simulated, and it says so on the screen. The sums are the same as the contract's |
 | **[Explore](https://nestramarket.vercel.app/#/explore), [Bulk](https://nestramarket.vercel.app/#/bulk) and posting leftover pieces** | What a materials marketplace would look like | Simulated, and it says so on the screen |
 | An extra: **[buy with your AI agent](https://nestramarket.vercel.app/#/agent)** | Give your agent a limit and let it watch for the last spot. You find what it bought, and you confirm the pickup | Real transactions on testnet. The page runs the practice agent |
 
@@ -136,7 +137,7 @@ We have not found another Stellar project that combines these two things: a shar
 
 | We know | How |
 |---|---|
-| Sharing a sheet saved 5% to 35% in the cases we calculated, with the sheet at least 90% full. For acrylic, the cutting price is still to be confirmed | Prices published by Argentine shops, read on 23 December 2026 |
+| Sharing a sheet saved 5% to 41% in the cases we calculated, with the sheet at least 94% full. For acrylic, the cutting price is still to be confirmed | Prices published by Argentine shops, read on 23 December 2026 |
 | It does not pay off for small pieces of cheap board, nor for large ones if the sheet is a quarter empty | The same calculation |
 | Some people already do this by hand: in Austin and Vancouver, members of shared workshops agreed to split sheets of acrylic. Other attempts found nobody | [Public threads](business-model.md#who-does-this-by-hand-today) |
 | In our own school, Industrial Design students already [pooled their money to buy leftover fabric](https://medios.unne.edu.ar/2025/09/19/con-insumos-locales-estudiantes-de-diseno-industrial-confeccionaron-sus-delantales-de-trabajo-y-suenan-con-una-cooperativa). It was denim, not board, and they knew each other | The university's news site, September 2025 |

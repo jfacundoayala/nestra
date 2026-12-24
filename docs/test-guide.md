@@ -40,7 +40,9 @@ The deadlines last seconds here, so you do not have to wait for days.
 
 ## 4. Get ideas
 
-Open any material in **Explore**. Below the price, in small text, it says what it is for and shows three finished things. Tap one for its cuts and steps, or **More ideas with Inspire** for the whole tool.
+In **Explore**, open a sheet at any shop and tap **Take this spot**. The shops are a simulation. **Let someone else join** fills the sheet.
+
+Open any material. Below the price, in small text, it says what it is for and shows three finished things. Tap one for its cuts and steps, or **More ideas with Inspire** for the whole tool.
 
 You can also open **Inspire** and choose a material, or type one you need or have left over.
 
@@ -48,7 +50,7 @@ You can also open **Inspire** and choose a material, or type one you need or hav
 |---|---|
 | Tap **See ideas** | Three things you could make, each one finished, with its cutting plan. Every part fits |
 | Open **How to make it** | The steps and the tools for that material |
-| Tap a purpose, such as **Business** | Its ideas come first |
+| Tap a purpose, such as **Business** | It answers in the chat, and its ideas come first |
 | Write *a box*, or *algo para mi escritorio* | It understands the question in both languages |
 | Write *a plate for food* or *a shelf for books* | It says no, says why, and offers what that piece is good for |
 
