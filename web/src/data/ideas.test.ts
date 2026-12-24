@@ -81,7 +81,7 @@ test('paper has its own ideas, and the ones for boards are not for paper', () =>
 test('I8: a small piece only promises what fits in it', () => {
   const text = (material: string, size: { w: number; h: number }) => goodFor(material, examples(material, size, 3))
   expect(text('eucalyptus', { w: 300, h: 200 })).toEqual(USES.eucalyptus!.good)
-  expect(text('eucalyptus', { w: 60, h: 40 })[0]).toMatch(/^Alcanza para: cartel pintado, .+ y .+\.$/)
+  expect(text('eucalyptus', { w: 60, h: 40 })[0]).toMatch(/^Alcanza para cartel pintado, .+ y .+\.$/)
   expect(examples('mdf', { w: 5000, h: 10 }, 3)).toEqual([])
   expect(text('mdf', { w: 5000, h: 10 })[1]).toBe('It is too narrow for our ideas.')
   expect(answer('mdf', { w: 5000, h: 10 }, false).note).toMatchObject({ why: 'small', size: { w: 40, h: 40 } })

@@ -71,7 +71,7 @@ What each NESTRA word means. The page speaks Spanish and English, so each entry 
 | **Final price** | Precio final | `Deal.cost` | What the buyer pays in total, with the service fee and, on a shared sheet, the cutting. It is fixed when the group order closes. | The deposit |
 | **Share** | Parte del costo | `weight`, `seat_part` | How much of the price of the sheet each spot pays, such as 16%. The workshop's work is added separately. | The piece |
 | **Cutting price** | Precio del corte | `work` | What the workshop charges for a spot. It cannot change after the shared sheet is opened. | Part of the price of the sheet |
-| **Service fee** | Servicio | `buyer_fee_bps`, `seller_fee_bps` | What NESTRA earns: 4% added to what the buyer pays and 4% taken from what the shop and the workshop receive, only when an order is paid. | The network fee |
+| **Service fee** | Servicio | `buyer_fee_bps`, `seller_fee_bps` | NESTRA earns 4% added to what the buyer pays and 4% taken from what the shop and the workshop receive. It earns this only when an order is paid. | The network fee |
 | **Refund** | Devolución, recuperar | `claim` | Money that returns to the buyer: what was not spent, or the whole deposit. Anyone can request it, but it only goes to the buyer. | Returning a product |
 | **Contribution** | Aporte | `HAND_OVER` | The fixed 2.00 USDC paid for a leftover piece that someone passes on: 1.50 for that person and 0.50 for NESTRA. A simulation today. | A donation, or a price chosen by the seller |
 
@@ -89,7 +89,7 @@ The page avoids technical words, so three things have a plain name there and a t
 | **XLM** | XLM | `networkCost` | Stellar's own currency, used here only for the network fee. | What buyers pay with |
 | **Network fee** | Lo que cobra la red | `chargedFor` | The very small amount Stellar charges for each transaction. | The service fee |
 | **Transaction** | Operación | `send` | One step recorded on Stellar, with a public link. | The whole order, which has several |
-| **Simulation** | Simulación | `simulated` | Something that happens only in your browser, without Stellar and without money. | The test network, where the steps are real and the money is not |
+| **Simulation** | Simulación | `simulated` | Something that happens only in your browser. It uses no Stellar and no money. | The test network, where the steps are real and the money is not |
 
 ## AI agents
 

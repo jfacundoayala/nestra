@@ -15,12 +15,12 @@ No wallet, no registration and no real money. Every visitor gets their own purch
 
 1. Tap **See my order**, then **Close the group order**.
 2. Tap **Get 5.32 back**.
-3. Tap **Play the shop: say it’s ready**. A real shop would do this step.
+3. Tap **Play the shop and say it’s ready**. A real shop would do this step.
 4. Tap **I picked it up**.
 
 **What to look at:** where the 14.68 went, what the network charged for the five steps, and the links under **Check it on Stellar**. At any step, open **Who has my money?**.
 
-**Want to report a problem?** Before tapping **I picked it up**, tap **Report a problem**. Your money stays on hold and the shop is not paid. The demo has no arbiter, so tap **Problem solved: I picked it up** to finish.
+**Want to report a problem?** Before tapping **I picked it up**, tap **Report a problem**. Your money stays on hold and the shop is not paid. The demo has no arbiter, so tap **Problem solved and I picked it up** to finish.
 
 **Do you have a second device with the same Google or Apple account?** If you signed in with your fingerprint, open **My project** there and tap **I already have an account**. Your purchase appears.
 

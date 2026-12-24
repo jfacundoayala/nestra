@@ -91,7 +91,7 @@ async function listSpots(origin: string) {
   const purchase = await openPurchase()
   const { w, h } = PIECES[EMILY]!
   return json(200, {
-    about: 'NESTRA: buy just what you need, at a better price, without wasting material. Several people share one sheet.',
+    about: 'NESTRA. Buy just what you need at a better price, without wasting material. Several people share one sheet.',
     notice: 'Stellar testnet. Test USDC, not real money. People, shops and prices are made up.',
     spots: [{
       purchase,

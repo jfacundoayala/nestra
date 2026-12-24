@@ -1,6 +1,6 @@
 # NESTRA
 
-> Buy just what you need, at a better price, without wasting material. Several people share one sheet of material, and the last one to join lowers the price for everyone.
+> Buy just what you need at a better price, without wasting material. Several people share one sheet of material, and the last one to join lowers the price for everyone.
 
 Demo on Stellar testnet, with test USDC. People, shops and prices are made up.
 

@@ -18,7 +18,7 @@ Everything about NESTRA in one place. Shorter documents go deeper into each part
 
 ## 1. In one sentence
 
-**Buy just what you need, at a better price, without wasting material.** NESTRA lets several people share one sheet of material, and a contract on Stellar holds their money until each one picks up their piece.
+**Buy just what you need at a better price, without wasting material.** NESTRA lets several people share one sheet of material, and a contract on Stellar holds their money until each one picks up their piece.
 
 The name comes from *nesting*, the craft of fitting parts on a sheet so that little is wasted. A *nest* is also where different things come together, and in Spanish NESTRA sounds like *nuestra*, "ours".
 

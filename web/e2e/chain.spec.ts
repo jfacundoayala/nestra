@@ -94,7 +94,7 @@ test('W9: with a network that never answers, the page says so and the simulation
   await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
   await expect(page.getByRole('alert')).toContainText('tardando más de lo normal', { timeout: 30_000 })
   await page.getByRole('link', { name: 'O verlo como simulación' }).click()
-  await expect(page.getByText('Simulación: esto no pasa por Stellar')).toBeVisible()
+  await expect(page.getByText('Esto es una simulación y no pasa por Stellar')).toBeVisible()
   const before = asked
   for (const name of ['Depositar 20,00', 'Ver mi compra', 'Cerrar la compra', 'Recuperar 5,32', 'Simular aviso del comercio', 'Ya lo retiré']) await page.getByRole('button', { name, exact: name === 'Ya lo retiré' }).click()
   await expect(page.getByText('Cómo se repartieron tus 14,68')).toBeVisible()
@@ -149,7 +149,7 @@ test('A16: with a fingerprint she makes her account, pays in and picks up', asyn
   expect((await ask(nestra, 'get', id)).shared[0].seats[2].state).toBe(1)
   if (net().network === 'testnet') await expect(page.getByRole('link', { name: 'Devolvió la plata' })).toHaveAttribute('href', /\/testnet\/tx\/e0952cf6/)
   await page.reload()
-  await page.getByRole('button', { name: 'Se resolvió: ya lo retiré' }).click()
+  await page.getByRole('button', { name: 'Se resolvió y ya lo retiré' }).click()
   await expect(page.getByText('Cómo se repartieron tus 14,68')).toBeVisible()
   expect((await ask(nestra, 'get', id)).shared[0].seats[2].state).toBe(2)
   expect(await balance()).toBe(53_152_000n)
@@ -373,7 +373,7 @@ test('W5 on Stellar: the shop does not deliver, or the group does not fill up, a
 test('A18 on Stellar: the contract refuses a plan with a part on top of another', async ({ page }) => {
   await page.goto('/#/what-if')
   const panel = page.getByTestId('OnTop')
-  for (const [button, says] of [[undefined, 'Aprobado'], ['Encimar a Emily con Mike', 'Rechazado: dos piezas se pisan'], ['Volver al plano original', 'Aprobado']] as const) {
+  for (const [button, says] of [[undefined, 'Plano aprobado'], ['Encimar a Emily con Mike', 'Plano rechazado. Dos piezas se pisan'], ['Volver al plano original', 'Plano aprobado']] as const) {
     if (button) await panel.getByRole('button', { name: button }).click()
     await panel.getByRole('button', { name: 'Revisar el plano' }).click()
     await expect(panel).toContainText(says)

@@ -11,7 +11,7 @@ test('A1: Emily takes the last spot, the price drops for everyone and she picks 
   await expect(page.getByTestId('units')).toHaveText('4')
   await expect(page.getByTestId('signShop')).toContainText('87,36')
   await expect(page.getByTestId('Sarah')).toContainText('espera que se complete')
-  await expect(page.getByText('Depositas 20,00 USDC. Si la placa se completa, pagas 14,68 USDC y recuperas 5,32 USDC.')).toBeVisible()
+  await expect(page.getByText('Depositas 20,00 USDC. Pagas 14,68 USDC y recuperas 5,32 USDC si la placa se completa.')).toBeVisible()
 
   // On a phone, the next step is always at hand.
   await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeInViewport({ ratio: 1 })
@@ -78,7 +78,7 @@ test('A12: with the keyboard, the focus goes on where something changed', async 
   page.on('dialog', (dialog) => dialog.accept())
   await press('Hay un problema')
   await expect(page.getByText('Avisaste un problema.')).toBeVisible()
-  await press('Se resolvió: ya lo retiré')
+  await press('Se resolvió y ya lo retiré')
   await at('.say')
   await page.goto('/#/what-if')
   await press('Que el comercio no entregue')
@@ -86,7 +86,7 @@ test('A12: with the keyboard, the focus goes on where something changed', async 
   await at('.story')
   await page.goto('/#/inspire')
   await press('Ver ideas')
-  await expect(page.getByText('Ideas para este material: 3')).toBeAttached()
+  await expect(page.getByText('Ideas para este material · 3')).toBeAttached()
   await at('[aria-live]')
   await page.goto('/#/explore')
   await page.getByRole('searchbox').or(page.locator('main input:not([type=checkbox]):not([type=number])')).first().fill('zzz')
@@ -134,7 +134,7 @@ test('A20: Inspire shows the thing finished, answers what the person asks and sa
   expect(await page.getByTestId('idea').count()).toBeGreaterThan(8)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
 
-  for (const [question, says] of [['una silla', 'no es seguro'], ['un robot', 'Todavía no tenemos una idea'], ['sujetalibros', 'va mejor en Eucalipto']] as const) {
+  for (const [question, says] of [['una silla', 'no es seguro'], ['un robot', 'Todavía no tenemos una idea'], ['sujetalibros', 'Va mejor en Eucalipto']] as const) {
     await wish.fill(question)
     await wish.press('Enter')
     await expect(page.getByTestId('note')).toContainText(says)
@@ -143,7 +143,7 @@ test('A20: Inspire shows the thing finished, answers what the person asks and sa
   await page.getByLabel('Ancho (mm)').fill('150')
   await wish.fill('una caja')
   await wish.press('Enter')
-  await expect(page.getByTestId('note')).toContainText(/necesitas una pieza de al menos \d+ × \d+ mm/)
+  await expect(page.getByTestId('note')).toContainText(/Necesitas una pieza de al menos \d+ × \d+ mm/)
   await page.getByRole('button', { name: 'Buscar otro material' }).click()
   await expect(page.getByRole('heading', { name: 'Explora materiales' })).toBeVisible()
 })
@@ -175,7 +175,7 @@ test('A21: every material in the market shows, in small, what it is for and what
   await page.goto('/#/inspire/reams')
   await page.getByLabel('¿Qué tienes en mente? (opcional)').fill('posavasos')
   await page.getByRole('button', { name: 'Ver ideas' }).click()
-  await expect(page.getByTestId('note')).toContainText('va mejor en MDF')
+  await expect(page.getByTestId('note')).toContainText('Va mejor en MDF')
   await page.goto('/#/inspire/own-1')
   await expect(page.getByText('Esa publicación ya no está.')).toBeVisible()
 })
@@ -217,7 +217,7 @@ test('I5: the picture of an idea is made only when asked, says it is a concept, 
   expect(pictures).toBe(0)
   await page.getByRole('button', { name: 'Ver cómo quedaría' }).first().click()
   await expect(page.getByRole('img', { name: 'Buena' })).toBeVisible()
-  await expect(page.getByText('Idea conceptual, hecha con IA')).toBeVisible()
+  await expect(page.getByText('Idea conceptual hecha con IA')).toBeVisible()
   await page.getByRole('button', { name: 'Ver cómo quedaría' }).click()
   await expect(page.getByRole('alert')).toContainText('no pudimos hacer la imagen')
   expect(pictures).toBe(2)
@@ -261,8 +261,8 @@ test('E5: she can report a problem instead of confirming, and then solve it', as
   page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Hay un problema' }).click()
   await expect(page.getByText('Avisaste un problema.')).toBeVisible()
-  await expect(page.getByTestId('holds')).toContainText('El árbitro elige entre dos salidas')
-  await page.getByRole('button', { name: 'Se resolvió: ya lo retiré' }).click()
+  await expect(page.getByTestId('holds')).toContainText('El árbitro solo puede pagarle al comercio o devolverte la plata')
+  await page.getByRole('button', { name: 'Se resolvió y ya lo retiré' }).click()
   await expect(page.getByText('Cómo se repartieron tus 14,68')).toBeVisible()
 })
 
@@ -303,7 +303,7 @@ test('A18: a part dragged onto another, or out of the sheet, is refused', async 
   const panel = page.getByTestId('OnTop')
   const check = panel.getByRole('button', { name: 'Revisar el plano' })
   await check.click()
-  await expect(panel).toContainText('Aprobado')
+  await expect(panel).toContainText('Plano aprobado')
   const emily = panel.getByText('Emily', { exact: true })
   const drag = async (dx: number, dy: number) => {
     await emily.scrollIntoViewIfNeeded()
@@ -314,13 +314,13 @@ test('A18: a part dragged onto another, or out of the sheet, is refused', async 
     await page.mouse.up()
   }
   await drag(0, -50)
-  await expect(panel).not.toContainText('Aprobado')
+  await expect(panel).not.toContainText('Plano aprobado')
   await check.click()
-  await expect(panel).toContainText('Rechazado: dos piezas se pisan')
+  await expect(panel).toContainText('Plano rechazado. Dos piezas se pisan')
   await panel.getByRole('button', { name: 'Volver al plano original' }).click()
   await drag(200, 0)
   await check.click()
-  await expect(panel).toContainText('Rechazado: una pieza se sale')
+  await expect(panel).toContainText('Plano rechazado. Una pieza se sale')
   await expect(panel).toContainText('En esta simulación lo revisa la página')
   await panel.screenshot({ path: 'test-results/ontop.png' })
 })
@@ -338,7 +338,7 @@ test('W6: it opens in the language of the browser, and a link can choose', async
 
 test('W6: the language somebody chose stays, even over the link they came with', async ({ page }) => {
   await page.goto('/?lang=es')
-  await expect(page).toHaveTitle('NESTRA · Compra lo justo, a mejor precio')
+  await expect(page).toHaveTitle('NESTRA · Compra lo justo a mejor precio')
   await page.getByRole('button', { name: 'View in English' }).click()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
