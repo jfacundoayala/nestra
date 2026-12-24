@@ -153,13 +153,13 @@ If you know another project that does this, please open an issue.
 
 **Anyone who needs less material than shops sell at a time.** It is a wide audience, so we would reach it in three steps, and each one has its own part in the business:
 
-| Step | Who | How many | What they bring |
-|---|---|---:|---|
-| **1. Try it** | Industrial Design students at UNNE, the public university in Resistencia | [364](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf) | The proof. We expect them to have the problem, as Lucía did. They have the same deadlines, and one link reaches all of them |
-| **2. Fill the sheets** | The whole Architecture, Industrial and Graphic Design school, then technical schools, artists and makers | [5,453](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf) | Many small orders, so sheets fill up. Little money for each one |
-| **3. Keep it going** | Furniture workshops, sign shops and small businesses | 93 registered furniture companies in Chaco ([2020 data](http://biblioteca.cfi.org.ar/wp-content/uploads/sites/2/2025/01/informe-final-obra-oferta-y-demanda-de-habilidades-digitales-ex-2022-00136476-cfi-gesdc-1.pdf)) | They buy whole sheets, and we expect them to buy all year. One order of 10 leaves as much as 15 shared sheets of MDF |
+| Step | Who | Our first goal | What they bring |
+|---|---|---|---|
+| **1. Try it** | Industrial Design students at UNNE, the public university in Resistencia | **10 people**, out of [364 students](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf). That is about three small sheets | The proof. We expect them to have the problem, as Lucía did, and a class has the same deadline |
+| **2. Fill the sheets** | The whole Architecture, Industrial and Graphic Design school, then technical schools, artists and makers | **One full sheet a week**, in a school of [5,453 students](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf) | Many small orders, so sheets fill up. Little money for each one |
+| **3. Keep it going** | Furniture workshops, sign shops and small businesses | **One order of 10 sheets.** There were 93 registered furniture companies in Chaco ([2020 data](http://biblioteca.cfi.org.ar/wp-content/uploads/sites/2/2025/01/informe-final-obra-oferta-y-demanda-de-habilidades-digitales-ex-2022-00136476-cfi-gesdc-1.pdf)) | They buy whole sheets, and we expect them to buy all year. One order of 10 leaves as much as 15 shared sheets of MDF |
 
-These are the people who exist, not our customers: we have none yet. On the other side, the shop sells a full sheet with the money already deposited, and the workshop does all the cuts in one job.
+We start small because we have no customers yet, and most of the people who hear about it will not try it. The totals say how many people exist, not how many would buy. On the other side, the shop sells a full sheet with the money already deposited, and the workshop does all the cuts in one job.
 
 It is not for someone who needs the piece today, or who can get a whole sheet cut for free and share it with friends. [What each group is worth, and how we would find out if it works](docs/business-model.md#who-it-is-for-and-what-each-group-brings).
 

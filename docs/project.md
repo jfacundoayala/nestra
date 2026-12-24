@@ -98,7 +98,7 @@ It works in Spanish and English and is designed for a phone 360 pixels wide. If 
 
 Anyone who needs part of a sheet and not the whole sheet. We would reach them in three steps:
 
-1. **Try it** with Industrial Design students at UNNE, in Resistencia. They need one piece, by the same date, and one link reaches all of them.
+1. **Try it** with 10 Industrial Design students at UNNE, in Resistencia. They need one piece, and a class needs it by the same date.
 2. **Fill the sheets** with the rest of their school, technical schools, artists and makers.
 3. **Keep it going** with furniture workshops, sign shops and small businesses, which buy whole sheets.
 

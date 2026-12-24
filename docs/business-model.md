@@ -14,17 +14,19 @@ If the group does not fill up, the shop does not deliver or the money is returne
 
 **Anyone who needs less material than shops sell at a time.** That is wide on purpose, because the same contract works for all of them. What changes is the job each group does in the business.
 
-| Step | Who | How many there are | What they need from us | What they bring |
-|---|---|---:|---|---|
-| **1. Try it** | Industrial Design students at UNNE, Resistencia, starting with one class | [364](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf) in 2025 | One piece before a deadline | Proof. They have the same assignment on the same date, and one link reaches all of them |
-| **2. Fill the sheets** | The rest of the school: Architecture (3,443) and Graphic Design (1,646). Then technical schools, artists and makers | [5,453](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf) with the first group | Pieces and spots | Full sheets. About ARS 616 for each person on a sheet of MDF 5.5 mm |
-| **3. Keep it going** | Furniture workshops, sign shops and small businesses | 93 registered furniture companies in Chaco, [2020 data](http://biblioteca.cfi.org.ar/wp-content/uploads/sites/2/2025/01/informe-final-obra-oferta-y-demanda-de-habilidades-digitales-ex-2022-00136476-cfi-gesdc-1.pdf) | Whole sheets, at the price for ten | Income. About ARS 54,391 for each order of 10 melamine sheets |
+| Step | Who | Our first goal | What they need from us | What they bring |
+|---|---|---|---|---|
+| **1. Try it** | Industrial Design students at UNNE, Resistencia, starting with one class | **10 people**, out of [364](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf) in 2025 | One piece before a deadline | Proof. A class has the same assignment on the same date |
+| **2. Fill the sheets** | The rest of the school: Architecture (3,443) and Graphic Design (1,646). Then technical schools, artists and makers | **One full sheet a week.** The school has [5,453 students](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf), counting the first group | Pieces and spots | Full sheets. About ARS 616 for each person on a sheet of MDF 5.5 mm |
+| **3. Keep it going** | Furniture workshops, sign shops and small businesses | **One order of 10 sheets.** There were 93 registered furniture companies in Chaco, [2020 data](http://biblioteca.cfi.org.ar/wp-content/uploads/sites/2/2025/01/informe-final-obra-oferta-y-demanda-de-habilidades-digitales-ex-2022-00136476-cfi-gesdc-1.pdf) | Whole sheets, at the price for ten | Income. About ARS 54,391 for each order of 10 melamine sheets |
+
+**Why only 10 people at first.** Most of the people who hear about something new do not try it. Ten people are enough for two sheets of 3 spots and one of 4, and for us to learn whether strangers share a sheet, whether they come back and what goes wrong. It proves the idea, it does not pay for it. If we cannot find 10 in a school of thousands, we should stop and change something.
 
 **Why they need each other.** Without the first two groups there is nobody to fill a sheet. Without the third there is no business: to be left with ARS 406,400 a month, [the legal minimum wage](https://www.boletinoficial.gob.ar/detalleAviso/primera/346775/20260902) in December 2026, we would need 110 shared sheets of MDF, which is 660 spots, or 8 orders of 10 melamine sheets.
 
 **Who it is not for:** someone who needs the piece today, someone who already buys in quantity, and a group of friends who can get a sheet cut for free.
 
-The student and company counts are public. They say how many people exist, not how many would buy. How often each group buys is our assumption.
+The student and company counts are public. They say how many people exist, not how many would buy. The first goals are our own numbers, and how often each group buys is our assumption.
 
 ## What people really save
 
@@ -89,7 +91,7 @@ Cutting a small piece costs almost as much as cutting a large one, so for small 
 | MDF 5.5 mm, 58 × 70 cm, on the sheet above | Saves 1.9%, below our minimum |
 | Reams of paper | Below our minimum in our first calculations. The Bulk screen uses them only as a made-up example |
 
-| Friends who organize themselves, near a shop that cuts for free | They pay less without us. In Resistencia, Easy has a store, and its website lists [a sheet of MDF 5.5 mm at ARS 33,900](https://www.easy.com.ar/1-placa-fibrofacil-crudo-5-5mm--m-/p): ARS 5,650 for each of six people if the cutting is free, against 10,266 on average with us. We still have to ask whether that store cuts, and how much it charges |
+| Friends who organize themselves, near a shop that cuts for free | They can pay less without us. One large store in Resistencia lists [a sheet of MDF 5.5 mm at ARS 33,900](https://www.easy.com.ar/1-placa-fibrofacil-crudo-5-5mm--m-/p), about the same as the sheet in our table. If the cutting were free, that is ARS 5,650 for each of six people, against 10,266 on average with us. But somebody has to find the other five, pay first and bring home a sheet of 2.60 × 1.83 m. We still have to ask whether that store cuts, and how much it charges |
 
 That last row is our strongest competitor: a group chat and a cheap sheet. NESTRA makes sense when the people do not know each other, when nobody wants to be the one who pays first, or when the material is expensive or hard to cut.
 
