@@ -426,6 +426,16 @@ test('W8: a screen that breaks says so in both languages, and there is a way out
   await expect(page.getByText('¡Último lugar!')).toBeVisible()
 })
 
+test('W8: if the program of the page does not arrive, the page is not left blank', async ({ page }) => {
+  await page.route(/main\.tsx|assets\/.*\.js/, (route) => route.abort())
+  await page.goto('/#/last-spot')
+  await expect(page.getByText('NESTRA no terminó de cargar.')).toBeVisible()
+  await page.unrouteAll()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: '¡Último lugar!' })).toBeVisible()
+  await expect(page.getByText('NESTRA no terminó de cargar.')).toHaveCount(0)
+})
+
 test('a price can have cents, and one out of range breaks nothing', async ({ page }) => {
   await page.goto('/#/post')
   await page.getByLabel('¿Cómo lo ofreces?').selectOption('sell')

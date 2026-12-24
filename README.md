@@ -253,7 +253,7 @@ sh contracts/build.sh                             # Rust 1.99.1, wasm32v1-none a
 (cd contracts/permit && cargo test --locked)      # 16 pass
 (cd web && npm test)                              # 204 pass
 (cd web && npx playwright install chromium)       # the first time
-(cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 24 pass, the simulated demo in a browser
+(cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 25 pass, the simulated demo in a browser
 ```
 
 And against the published site, making real purchases on testnet: **19 of 19 pass** (23 December 2026). GitHub runs them [every Monday, and when we publish](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml).

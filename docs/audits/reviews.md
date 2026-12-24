@@ -114,6 +114,7 @@ The whole project, 23 December 2026: the last corrections, the page on a phone a
 | 63 | A screen reader was not told about new ideas or an empty search, and several buttons had the same name | Small | It is told, and each one has its own name | `A12`, in `emily.spec.ts`, for the ideas and the search |
 | 64 | With the letters at twice the size, two screens were wider than the phone | Small | They fit | `A12`, in `emily.spec.ts` |
 | 65 | 14 rules named in the tests were not explained anywhere | Small | They are in [the rules](../rules.md) | None: it is a document |
+| 66 | In one of our tests of the published site the page stayed blank, as if its program had not arrived. It did not happen again | Small | If that happens, the page says to load it again | `W8`, in `emily.spec.ts` |
 
 ## What we decided to leave
 

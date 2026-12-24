@@ -80,7 +80,7 @@ Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`contr
 | W5 | A visitor can make a purchase fail and see the money come back |
 | W6 | It opens in the language of the browser, and remembers the one somebody chose |
 | W7 | On another device, the same fingerprint opens the account and finds the purchase it is in |
-| W8 | Two tabs show the same purchase and only one acts at a time, a browser that keeps nothing can still do the visit, and a screen that breaks has a way out |
+| W8 | Two tabs show the same purchase and only one acts at a time, a browser that keeps nothing can still do the visit, and a page that breaks or does not arrive says so |
 | W9 | If the network does not answer, the page says so and offers a simulation that asks it nothing |
 | W10 | A cutting plan travels in its link, and a link that says nonsense is refused |
 | B1 | Everything the page lists saves the buyer at least 4%, fee included |

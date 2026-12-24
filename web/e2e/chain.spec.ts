@@ -245,6 +245,7 @@ test('W8: while one tab prepares or pays, the other cannot put anything in its p
   await tap(page, 'Probar sin crear una cuenta')
   await refused(page)
   await release()
+  await expect(other.getByRole('button', { name: 'Depositar 20,00' })).toBeEnabled()
   await expect(pay).toBeEnabled()
   const purchase = await saved()
 
