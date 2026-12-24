@@ -99,7 +99,7 @@ We have not found another Stellar project that combines these two things: a shar
 
 ## Economics
 
-Sharing a sheet **would save 18% to 41%** in the three board cases we calculated, with the sheet at least 94% full. These are not savings from real users. [`python scripts/prices.py`](../scripts/prices.py) repeats the math. Sources, acrylic, and cases where sharing does not pay are in [the business model](business-model.md#what-people-really-save).
+Sharing a sheet **would save 18% to 41%** in the three board cases we calculated, with the sheet 97% full. These are not savings from real users. [`python scripts/prices.py`](../scripts/prices.py) repeats the math. Sources, acrylic, and cases where sharing does not pay are in [the business model](business-model.md#what-people-really-save).
 
 NESTRA takes 4% from the buyer and 4% from the seller, only when an order is paid. At published prices:
 
@@ -196,7 +196,7 @@ A payment app could work if everybody trusted that company with the money and th
 
 [Shops with open sheets](shops.md) are a simulation, except the last spot at Taller Norte. [Inspire](inspire.md) suggests only ideas whose parts fit.
 
-**Why x402 is here.** NESTRA works fully without any AI. An agent is an extra for a buyer who already uses one. A group-buy spot can fill while that buyer is not watching their phone, and the last person to join lowers the price for everyone. x402 lets the buyer's AI agent join a real group buy on their behalf and pay in USDC. It is not a generic paid-API paywall. There are [two ways to buy](agents.md): the agent pays with its own USDC through x402, or the person signs a spending limit and the agent never holds the money. If that limit is signed, Stellar enforces the hard cap. Either way a contract holds the money until the pickup, and the human buyer remains the only one who can confirm pickup with their passkey and release funds to the shop.
+**Why x402 is here.** The last spot can open while the buyer is not looking, and whoever takes it lowers the price for everyone. With x402 a buyer's AI agent can take that spot in the testnet demo and pay the deposit in test USDC. It is not a generic paid-API paywall. The payment goes to a contract made for that order, not to the shop. If the agent names its user as the owner, only that person can confirm the pickup or report a problem. The shop is paid then, or when the time to report a problem ends. A signed spending limit is a second way in that does not use x402. Stellar enforces the amount and the date. NESTRA works fully without any AI. There are [two ways to buy](agents.md).
 
 ## What is real and what is not
 
@@ -221,14 +221,14 @@ A payment app could work if everybody trusted that company with the money and th
 - The fingerprint account opens on another device only if the phone copies its passkeys there the way Google and Apple do. There is no second key yet. If you lose every copy, you lose the account. Opening it on another device works only if Stellar's public history service is up.
 - We have tested everything that uses a fingerprint with a simulated one and not yet on a real phone. We have not confirmed that a published audit covers the exact version of the account we use.
 - If a shop says the goods are ready and they are not, a buyer who does not report it in time loses their money.
-- A complaint waits for the arbiter, who has no screen yet. In the demo nobody answers and the deadline is about a month away, so the way out is to tap **Problem solved**. We tried [both decisions](transactions.md#a-buyer-complains-and-the-arbiter-decides) and [an arbiter who never answers](transactions.md#nobody-answers-a-complaint) in other purchases from the command line.
+- A complaint waits for the arbiter, who has no screen yet. In the demo nobody answers and the deadline is about a month away, so the way out is to tap **Problem solved and I picked it up**. We tried [both decisions](transactions.md#a-buyer-complains-and-the-arbiter-decides) and [an arbiter who never answers](transactions.md#nobody-answers-a-complaint) in other purchases from the command line.
 - A shop or a workshop cannot publish an order from our page yet. The contract already lets them but the screens do not exist. Today an order is opened by the demo or from the command line.
 - If a buyer picks up and never says so, the shop's payment waits until someone asks the contract for it. Anyone can do it once the time to report a problem is over. Nothing does it automatically yet and our page has no button for it.
 - You can only pay in USDC for now. Opening the account needs no wallet app, but getting the USDC is still up to you. Paying in pesos is on the [roadmap](roadmap.md).
 - Inspire's AI has only been tested with made-up answers and not with a real one yet. The published site shows the 25 ideas we wrote and matches your question by keywords. If it has no idea to suggest, it says so.
 - The limit for an agent controls how much it spends and in which shop. It does not control which spot it takes. [What it does not do](agents.md#with-a-limit).
 - The owner of an order bought by an agent can confirm the pickup or report a problem on our page only with a NESTRA account. With another wallet they have to call the order's contract directly.
-- The published demo depends on the public test network, which can be slow or get reset. Then the page offers [the same demo as a simulation](https://nestramarket.vercel.app/?simulation#/last-spot).
+- The published demo depends on the public test network, which can be slow or get reset. Then the page offers [the same demo as a simulation](https://nestramarket.vercel.app/?simulation&lang=en#/last-spot).
 - We have no users, interviews or real purchases yet.
 - The minimum saving of 4% is our listing rule. CI checks it for everything the page lists. For acrylic it uses the cutting rate for ordinary board. The contract cannot check it because it does not know the price of a single piece.
 

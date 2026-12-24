@@ -18,7 +18,7 @@ The latest `main` CI run that this page cites is [51551355336](https://github.co
 | Simulated browser demo, WebKit | 36 passed | Same web job, Safari's engine |
 | Chain and agent browser tests | 19 passed | CI job **Whole demo on a Stellar network of its own** |
 
-`mailbox` and `person` have no unit tests of their own. Clippy still checks them. The published-site workflow is separate: [Published site](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml). The README used to say 19 of 19 published-site tests on 24 December 2026. The CI chain job above is the count we can point at on the cited run.
+`mailbox` and `person` have no unit tests of their own. Clippy still checks them. The published-site workflow is separate: [Published site](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml). It makes real purchases on testnet against the published site every Monday and when we publish. 19 of 19 passed on 24 December 2026.
 
 ## Commands
 

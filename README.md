@@ -42,15 +42,15 @@
 
 ## Test it in two minutes
 
-No wallet and no install. Every visitor gets their own group order. Each step is a real testnet transaction. The [judge's guide](docs/test-guide.md) lists the expected result of each step, including a failed order.
+No wallet and no install. Every visitor gets their own group order. Each step is a real testnet transaction. The [judge's guide](docs/test-guide.md) lists the expected result of each step, including a failed order. If the test network is down the page offers [the same demo as a simulation](https://nestramarket.vercel.app/?simulation&lang=en#/last-spot).
 
 | | Do this | You see |
 |---|---|---|
-| 1 | Open **[the last spot](https://nestramarket.vercel.app/#/last-spot)** and tap **Try it without an account**, or **Use your fingerprint or face** | One open spot on a sheet three people share |
-| 2 | **Deposit 20.00** | The sheet fills up and the price per sheet drops from 43.68 to 40.56 for everyone |
+| 1 | Open **[the last spot](https://nestramarket.vercel.app/?lang=en#/last-spot)** and tap **Try it without an account**, or **Use your fingerprint or face** | One open spot on a sheet three people share |
+| 2 | **Deposit 20.00 USDC** | The sheet fills up and the price per sheet drops from 43.68 to 40.56 for everyone |
 | 3 | **See my order**, **Close the group order**, **Get 5.32 USDC back** | You get back what you did not spend |
 | 4 | **Play the shop and say it’s ready**, then **I picked it up** | Who received what, and a public link for each step |
-| 5 | **[Make it fail](https://nestramarket.vercel.app/#/what-if)** | The shop misses the deadline, or the group does not fill up. The money comes back |
+| 5 | **[Make it fail](https://nestramarket.vercel.app/?lang=en#/what-if)** | The shop misses the deadline, or the group does not fill up. The money comes back |
 
 **Then check it.** One finished purchase: [deposit](https://stellar.expert/explorer/testnet/tx/b04f4d8a5e03266743b22586269ec4779c3607eb1aee66651fd279d32791f2ed) → [close](https://stellar.expert/explorer/testnet/tx/ff8cf1d488b94062d847e31b523f622fbeed15de0fe009513201da5e899ae2c6) → [5.32 back](https://stellar.expert/explorer/testnet/tx/ba01e527bb55b03ec52b644023c1e15a7ca4b898d7c78a78f517a94ad08fe26c) → [shop ready](https://stellar.expert/explorer/testnet/tx/1210d8a9654f432db5bbc48e54ade7722c80db62541ad61094fd54efeb602820) → [pickup](https://stellar.expert/explorer/testnet/tx/2fc084665281401210f15703b0b29978649d3fc827a14edf90a038f061ceeffc). Those five steps cost 0.035 XLM. Other cases are in [transactions](docs/transactions.md).
 
@@ -113,9 +113,9 @@ Buyers do not know each other, so nobody should hold the others' money. The cont
 | Smart account with a passkey | OpenZeppelin account opened with [Smart Account Kit](https://github.com/stellar/smart-account-kit) by fingerprint or face |
 | Circle's USDC | What people pay with. We have no token of our own |
 | x402 and allowances | An agent can take a spot with its own money or within a signed limit |
-
-**Why x402 is here.** A group-buy spot can fill while the buyer is not watching their phone, and the last person to join lowers the price for everyone. x402 lets that buyer's AI agent join a real group buy on their behalf and pay in USDC. It is not a generic paid-API paywall. If the buyer signed a spending limit, Stellar enforces that hard cap. Either way, the human buyer remains the only one who can confirm pickup with their passkey and release funds to the shop. NESTRA still works fully without any AI. [Agents](docs/agents.md).
 | Code nobody can replace | No admin key and no upgrade |
+
+**Why x402 is here.** The last spot can open while the buyer is not looking, and whoever takes it lowers the price for everyone. With x402 a buyer's AI agent can take that spot in the testnet demo and pay the deposit in test USDC. It is not a generic paid-API paywall. The payment goes to a contract made for that order, not to the shop. If the agent names its user as the owner, only that person can confirm the pickup or report a problem. The shop is paid then, or when the time to report a problem ends. A signed spending limit is a second way in that does not use x402. Stellar enforces the amount and the date. NESTRA works fully without any AI. [Agents](docs/agents.md).
 
 ## Who it is for
 
@@ -138,6 +138,9 @@ NESTRA takes 4% from the buyer and 4% from the seller, only when an order is pai
 | Tests and how to run them | [Testing](docs/testing.md) |
 | Five minutes as a judge, including a failed order | [Judge's guide](docs/test-guide.md) |
 | What comes next | [Roadmap](docs/roadmap.md) |
+| What a word means | [Glossary](docs/glossary.md) and [on the page](https://nestramarket.vercel.app/?lang=en#/glossary) |
+| The contract, security and our reviews | [Contract](docs/contract.md) · [Security](docs/security.md) · [Reviews](docs/audits/README.md) |
+| Every document | [Docs index](docs/README.md) |
 
 ## How to run it
 
@@ -168,9 +171,9 @@ Inspire needs no key. It shows the 25 ideas we wrote. For AI ideas set `GEMINI_A
 
 ## Tests
 
-[101 contract tests and 237 web tests](https://github.com/jfacundoayala/nestra/actions/runs/51551355336) pass on the latest `main` CI run: 68 in `nestra`, 8 in `demo`, 9 in `gate`, 16 in `permit`. CI also deploys the contracts on a Stellar network of its own and runs the demo with real transactions, then repeats the simulated demo in Safari's engine. [Commands and expected counts](docs/testing.md). Published-site tests run [every Monday](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml). The chain job of that CI run reports **19 of 19** chain and agent browser tests passing.
+[101 contract tests and 237 web tests](https://github.com/jfacundoayala/nestra/actions/runs/51551355336) pass on the latest `main` CI run: 68 in `nestra`, 8 in `demo`, 9 in `gate`, 16 in `permit`. CI also deploys the contracts on a Stellar network of its own and runs the demo with real transactions, then repeats the simulated demo in Safari's engine. [Commands and expected counts](docs/testing.md). We also test the published site by making real purchases on testnet. **19 of 19 pass** (24 December 2026). GitHub runs these tests [every Monday and when we publish](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml).
 
-Eight claims a judge can open at the source: [last spot lowers the price](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test.rs#L602), [failed group refund](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test.rs#L124), [late shop refund](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test.rs#L161), [complaint freezes one order](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test.rs#L191), [forgotten payment still pays the shop](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test.rs#L362), [no money lost](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test/any_order.rs#L135), [fingerprint checks `A16` and `W3`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/web/e2e/chain.spec.ts#L107), [failed order refund `W5`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/web/e2e/chain.spec.ts#L356).
+Eight claims a judge can open at the source: [last spot lowers the price](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test.rs#L602), [failed group refund](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test.rs#L124), [late shop refund](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test.rs#L161), [complaint freezes one order](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test.rs#L191), [forgotten payment still pays the shop](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test.rs#L362), [no money lost](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test/any_order.rs#L135), [fingerprint check `A16`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/web/e2e/chain.spec.ts#L107) and [`W3`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/web/e2e/chain.spec.ts#L319), [failed order refund `W5`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/web/e2e/chain.spec.ts#L356).
 
 We broke 151 rules on purpose. The tests caught 149. Another check covers the other two. [Each change](docs/audits/broken-rules.md). [All claims](docs/claims.md).
 
@@ -188,8 +191,8 @@ We broke 151 rules on purpose. The tests caught 149. Another check covers the ot
 
 ## AI and prior work
 
-All the code in this repository was written during the hackathon. Public history starts with [commit `4e8ac20`](https://github.com/jfacundoayala/nestra/commit/4e8ac200951416666ab59fedb2218f57ae2f0a0b). It follows a web prototype Lucía made. That prototype's code is not here. Lucía designed the logo, colors, type and screens. We used Claude Code to write and review. The decisions are ours. [THIRD_PARTY.md](THIRD_PARTY.md) · [LICENSE](LICENSE).
+All the code in this repository was written during the hackathon. We started on 21 December 2026 in a folder on our own computer. Public history starts on 23 December with [commit `4e8ac20`](https://github.com/jfacundoayala/nestra/commit/4e8ac200951416666ab59fedb2218f57ae2f0a0b). It follows a web prototype Lucía made. That prototype's code is not here. Lucía designed the logo, colors, type and screens. She prepared the latest version with Codex, another AI coding tool, and we adopted it on 24 December. The logo files are in [docs/brand](docs/brand). We used Claude Code to write and review code and documents. The decisions are ours. [THIRD_PARTY.md](THIRD_PARTY.md) · [LICENSE](LICENSE).
 
 ## Team
 
-**Lucía Paz and Juan Facundo Ayala have built NESTRA together since day one.** Lucía brought the idea from her own purchase. She leads design, product and the visual identity. Juan Facundo leads engineering, product and business. Resistencia, Chaco, Argentina.
+**Lucía Paz and Juan Facundo Ayala have built NESTRA together since day one.** Lucía brought the idea from her own purchase and her creativity from the start. She leads design, product and the visual identity. Juan Facundo leads engineering, product and business. Resistencia, Chaco, Argentina.

@@ -1,7 +1,5 @@
 # Shops with open sheets
 
-This page keeps the shop demo that used to sit in the README, with the same links and the same honesty about what is simulated.
-
 [Explore](https://nestramarket.vercel.app/#/explore) shows how a neighborhood of shops could look. Each one has a sheet, a box or a bucket that 2, 3 or 4 people are filling. There is wood, ceramic tile, marble, acrylic, cardboard and paint from a shared bucket. The sheets for 4 people come first. You see who is waiting, how many people are missing and what you would pay for your part. Take a spot and watch the sheet fill up.
 
 The shops, the people and the prices are made up and nothing is sent to Stellar. The sums are the same ones the contract does. Only the last spot at Taller Norte uses the real contract.

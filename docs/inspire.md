@@ -1,7 +1,5 @@
 # Inspire: what to make with it
 
-This page keeps the Inspire section that used to sit in the README, with the same links.
-
 Material is also wasted when nobody knows what to do with it. [Inspire](https://nestramarket.vercel.app/#/inspire) starts from a posted material, a size you need or a leftover piece you have. It works like a chat. Tap what it is for or ask in your own words. It shows the finished object, its cutting plan and the steps. It only suggests ideas whose parts really fit. If the material is not right for that, it says so and explains why.
 
 The published site uses the 25 ideas we wrote. If the server has an API key, an AI adds its own ideas and the same code checks that they fit.
