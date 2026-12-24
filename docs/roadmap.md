@@ -1,6 +1,6 @@
 # Roadmap
 
-Each stage starts only if the one before it worked. The limits we already know are in the [README](../README.md#known-limits).
+Each stage starts only if the one before it worked. The limits we already know are in the [technical overview](technical-overview.md#known-limits).
 
 ## Finish what is open
 

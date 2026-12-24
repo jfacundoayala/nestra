@@ -1,6 +1,6 @@
 # The project, from start to finish
 
-Everything about NESTRA in one place. Shorter documents go deeper into each part, and are linked along the way.
+Everything about NESTRA in one place. For the architecture, contract rules, security model and real-versus-simulated breakdown in the same document, read the [technical overview](technical-overview.md). Shorter documents go deeper into each part, and are linked along the way.
 
 1. [In one sentence](#1-in-one-sentence)
 2. [The problem](#2-the-problem)
@@ -114,18 +114,18 @@ The question is who holds the money of people who do not know each other, while 
 - **USDC**, so every amount stays in dollars while the group fills up.
 - **Low network fees**, so the payment for a 14-dollar piece can be split among three recipients.
 - **Accounts opened with a fingerprint or face**, so nobody installs a wallet or writes down secret words.
-- **Allowances and x402**, so an AI agent can take a spot, within a limit its user signed or with its own money.
+- **Allowances and x402**, so an AI agent can take a spot, within a limit its user signed or with its own money. x402 is here so the agent can take a spot in the testnet demo when the buyer is not looking. It is not a generic paid-API paywall. If the agent names its user as the owner, only that person can confirm the pickup.
 - **Public transactions**, so every payment and refund can be checked.
 
 More in [Architecture](architecture.md).
 
 ## 9. What is new
 
-Group buying on Stellar already exists. In the projects we found, people group orders for whole units, or buy equal shares of one item. The [README](../README.md#what-is-new) shows what we found and what NESTRA does.
+Group buying on Stellar already exists. In the public designs we read, people group orders for whole units, or buy equal shares of one item. The [README](../README.md#what-is-new) and the [technical overview](technical-overview.md#what-is-new) show what we found and what NESTRA does. We do not publish a named competitor list.
 
 In NESTRA **one unit can belong to several people**. Each spot has its own owner, its own share of the price and its own cutting cost, and the unit joins the larger group only when all of them have paid. The last person to arrive lowers the price for people they never met.
 
-As an extra, an AI agent can take the spot. An x402 payment normally reaches the seller right away. Here the money stays protected until a person picks up the goods. And a person can give their agent a limit with one touch, for one shop and until a set date, without ever handing over the money.
+As an extra, an AI agent can take the spot. A group-buy spot can fill while the buyer is not watching their phone, and the last person to join lowers the price for everyone. With x402 that buyer's agent can take the spot in the testnet demo and pay the deposit in test USDC. It is not a generic paid-API paywall. An x402 payment normally reaches the seller right away. Here the money stays protected until a person picks up the goods. A person can also give their agent a limit with one touch, for one shop and until a set date, without ever handing over the money. That limit does not use x402. Stellar enforces the amount and the date. If the agent names its user as the owner, only that person can confirm the pickup or report a problem. The shop is paid then, or when the time to report a problem ends.
 
 We have not found another Stellar project that combines these two things: a shared item, with parts of different sizes, that counts as one unit of a larger order whose price is still falling. If you know one, please open an issue.
 
@@ -156,8 +156,8 @@ We have not found another Stellar project that combines these two things: a shar
 
 - The contracts are published on Stellar testnet. Nothing is on mainnet.
 - It has **not been audited**. No real money until an external audit.
-- What is unfinished is in [Known limits](../README.md#known-limits), and what comes next in the [roadmap](roadmap.md).
+- What is unfinished is in [Known limits](technical-overview.md#known-limits), and what comes next in the [roadmap](roadmap.md).
 
 ## 13. Team
 
-**Lucía Paz**, the idea, design, product and visual identity since the first day. **Juan Facundo Ayala**, engineering, product and business. Resistencia, Chaco, Argentina.
+**Lucía Paz and Juan Facundo Ayala have built NESTRA together since day one.** Lucía brought the idea from her own purchase and her creativity from the start. She leads design, product and the visual identity. Juan Facundo leads engineering, product and business. Resistencia, Chaco, Argentina.
