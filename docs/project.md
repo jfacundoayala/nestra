@@ -32,7 +32,9 @@ You need one piece, but the shop sells the whole sheet. You have three options, 
 | Buy the whole sheet | The rest ends up stored behind a door |
 | Organize a group chat | One person pays first and then chases the others for the money |
 
-It happened to Lucía in her first year of Industrial Design. Her team built VÉRTICE, a workstation you can carry with one hand. The leftover pieces she found were too small, so she bought a whole eucalyptus plank about three meters long. She also bought a can of paint for the front of one drawer. A lot of both was left over.
+It happened to Lucía in her first year of Industrial Design. Her team built VÉRTICE, a workstation you can carry with one hand. The leftover pieces she found were too small, so she bought a whole 0.90 × 2.40 m board of 15 mm eucalyptus. She also bought a can of paint for the front of one drawer. A lot of both was left over.
+
+As Lucía recalls it, with no receipts, the wood cost about ARS 70,000 and transport about ARS 20,000. The shop made the 12 cuts at no charge. Close to half of the board was left over. [Field notes](field-notes.md).
 
 The hard part is not the discount. It is finding people who need the same material, fitting their pieces on one sheet, collecting the money and deciding who holds it. That is the work NESTRA does.
 
@@ -50,7 +52,7 @@ The hard part is not the discount. It is finding people who need the same materi
 
 ## 4. One purchase, step by step
 
-This is the example in the demo. People, shops and prices are made up; the transactions are real, on the Stellar test network.
+This is the example in the demo. People, shops and prices are made up. The transactions are real, on the Stellar test network.
 
 Each sheet costs 42 USDC if the group buys 3 or more, and 39 if it buys 5 or more.
 
@@ -62,9 +64,9 @@ Each sheet costs 42 USDC if the group buys 3 or more, and 39 if it buys 5 or mor
 6. The shop says the goods are ready.
 7. Emily picks up her piece and confirms, and the shop and the workshop get paid for it. If she forgets, they can be paid when the time to report a problem ends.
 
-**Where Emily's 14.68 goes:** 5.99 to the shop, 7.56 to the workshop and 1.13 to NESTRA.
+**Where Emily's 14.68 goes.** When she confirms the pickup 13.56 leave the contract, 5.99 to the shop and 7.56 to the workshop after rounding. NESTRA's 1.13 is recorded as a fee and stays in the contract until anyone calls `collect_fees`. In the demo the shop is our own Demo contract.
 
-**Why the shared sheet waits for everyone.** Half a sheet cannot be bought. The contract counts it only when all of its spots are paid, so nobody can be left paying for an empty one.
+**Why the shared sheet waits for everyone.** Half a sheet cannot be bought. The contract counts it only when all of its spots are paid, so nobody can be left paying for an empty one. That is why the last spot can lower the price for everyone. Here it does because the full sheet is number 5 and the cheaper price step starts at 5.
 
 ## 5. When something goes wrong
 
@@ -113,7 +115,7 @@ The question is who holds the money of people who do not know each other, while 
 
 - **USDC**, so every amount stays in dollars while the group fills up.
 - **Low network fees**, so the payment for a 14-dollar piece can be split among three recipients.
-- **Accounts opened with a fingerprint or face**, so nobody installs a wallet or writes down secret words.
+- **Accounts opened with a fingerprint or face**, so nobody installs a wallet or writes down secret words. Built and tested in desktop browsers with a simulated fingerprint. Not yet tested on a real phone.
 - **Allowances and x402**, so an AI agent can take a spot, within a limit its user signed or with its own money. x402 is here so the agent can take a spot in the testnet demo when the buyer is not looking. It is not a generic paid-API paywall. If the agent names its user as the owner, only that person can confirm the pickup.
 - **Public transactions**, so every payment and refund can be checked.
 
@@ -121,13 +123,11 @@ More in [Architecture](architecture.md).
 
 ## 9. What is new
 
-Group buying on Stellar already exists. In the public designs we read, people group orders for whole units, or buy equal shares of one item. The [README](../README.md#what-is-new) and the [technical overview](technical-overview.md#what-is-new) show what we found and what NESTRA does. We do not publish a named competitor list.
+Group buying already exists. We do not claim that nobody else does what follows. We show that our contract does it, with the rule in the code and the tests that prove it. They are in the [README](../README.md#what-is-new) and the [technical overview](technical-overview.md#what-is-new).
 
-In NESTRA **one unit can belong to several people**. Each spot has its own owner, its own share of the price and its own cutting cost, and the unit joins the larger group only when all of them have paid. The last person to arrive lowers the price for people they never met.
+In NESTRA **one unit can belong to several people**. Each spot has its own owner, its own share of the price and its own cutting cost, and the unit joins the larger group only when all of them have paid. The person who takes the last spot can lower the price for people they never met. It happens when the full sheet takes the group past one of the shop's price steps. In the demo it does, 43.68 → 40.56 per sheet.
 
-As an extra, an AI agent can take the spot. A group-buy spot can fill while the buyer is not watching their phone, and the last person to join lowers the price for everyone. With x402 that buyer's agent can take the spot in the testnet demo and pay the deposit in test USDC. It is not a generic paid-API paywall. An x402 payment normally reaches the seller right away. Here the money stays protected until a person picks up the goods. A person can also give their agent a limit with one touch, for one shop and until a set date, without ever handing over the money. That limit does not use x402. Stellar enforces the amount and the date. If the agent names its user as the owner, only that person can confirm the pickup or report a problem. The shop is paid then, or when the time to report a problem ends.
-
-We have not found another Stellar project that combines these two things: a shared item, with parts of different sizes, that counts as one unit of a larger order whose price is still falling. If you know one, please open an issue.
+As an extra, an AI agent can take the spot. A group-buy spot can fill while the buyer is not watching their phone, and whoever takes the last spot can lower the price for everyone. With x402 that buyer's agent can take the spot in the testnet demo and pay the deposit in test USDC. It is not a generic paid-API paywall. An x402 payment normally reaches the seller right away. Here the money stays protected until a person picks up the goods. A person can also give their agent a limit with one touch, for one shop and until a set date, without ever handing over the money. That limit does not use x402. The USDC token's own allowance enforces the amount and the date. Our server is its own x402 facilitator, on testnet only, and offers one fixed demo spot. If the agent names its user as the owner, only that person can confirm the pickup or report a problem. The shop is paid then, or when the time to report a problem ends.
 
 ## 10. How it earns money
 
@@ -137,20 +137,28 @@ We have not found another Stellar project that combines these two things: a shar
 
 | We know | How |
 |---|---|
-| Sharing a sheet would save 18% to 41% in the three cases we calculated, with the sheet at least 94% full. For acrylic, the cutting price is still to be confirmed | Prices published by Argentine shops, read on 23 December 2026 |
+| A quarter of a full shared sheet would cost 17.5% to 41% less than the same piece cut alone in the three board cases we calculated, with the sheet 97% full. With the cut at ARS 2,500 that one seller quoted by chat the range is 15% to 37%. It is a calculation and not a measured saving. For acrylic, the cutting price is still to be confirmed | Prices published by Argentine shops, read on 23 December 2026 |
 | It does not pay off for small pieces of cheap board, nor for large ones if the sheet is a quarter empty | The same calculation |
 | Some people already do this by hand: in Austin and Vancouver, members of shared workshops agreed to split sheets of acrylic. Other attempts found nobody | [Public threads](business-model.md#who-does-this-by-hand-today) |
 | In our own school, Industrial Design students already [pooled their money to buy leftover fabric](https://medios.unne.edu.ar/2025/09/19/con-insumos-locales-estudiantes-de-diseno-industrial-confeccionaron-sus-delantales-de-trabajo-y-suenan-con-una-cooperativa). It was denim, not board, and they knew each other | The university's news site, September 2025 |
-| The whole purchase works on Stellar testnet | [Transactions](transactions.md) and the tests |
+| One fixed order works from deposit to pickup on Stellar testnet | [Transactions](transactions.md) and the tests |
 
 | We assume, and have not tested yet | How we will find out |
 |---|---|
-| Other people have the same problem as Lucía | Interviews about their last purchase, not about our idea |
+| Other people have the same problem as Lucía | More conversations about their last purchase, not about our idea, and outside one class. The first three are in the [field notes](field-notes.md) |
 | A shop that sells only whole sheets will accept our 4% fee and being paid at pickup | Asking three shops in Resistencia |
 | A workshop will cut pieces for several people from one sheet | Showing a real cutting plan to three workshops |
 | Strangers will deposit money together | The first real purchase |
 
-**We have no users, interviews or real purchases to show yet**, and we would rather say so here than have you find out.
+**We have no users, no study and no real purchases to show yet**, and we would rather say so here than have you find out. What we have is three exploratory conversations and a stated intention.
+
+What we do have is small. On 24 December 2026 Lucía asked three first-year Industrial Design classmates by chat about their last purchase of material. Those are three short exploratory conversations in one class. One classmate had bought MDF and wrote this, in our translation from Spanish.
+
+> "Yes. I had to buy the whole board." And about what was left: "The material is at my home, with no use."
+
+The other two answers were different. One ran short of material and one buys extra in case of mistakes.
+
+The founders report that the three also told Lucía in conversation that they would use NESTRA and that it would be useful to them. That is a stated intention from three classmates of one class. It is not a purchase and not a measured willingness to pay, and no written record of that sentence is in this repository yet. What was asked, what was answered and the limits are in the [field notes](field-notes.md).
 
 ## 12. Where it stands today
 
