@@ -69,7 +69,7 @@ function Case({ which, busy, setBusy }: { which: FailedCase; busy: boolean; setB
   const { t, amount } = useLanguage()
   const [told, setTold] = useState<CaseTold[]>()
   const [failed, setFailed] = useState(false)
-  const { title, button, story } = CASES[which]
+  const { title, button, story, doing } = CASES[which]
   const running = !!told && !failed && told.length < story.length
   const list = useKeepFocus<HTMLOListElement>(running)
 
@@ -99,6 +99,8 @@ function Case({ which, busy, setBusy }: { which: FailedCase; busy: boolean; setB
           ))}
         </ol>
       )}
+      {/* A wait of many seconds says what it is waiting for. */}
+      {running && <small className="notice doing" role="status" data-testid="doing">{t('caseStep', { n: told.length + 1, all: story.length })} · {t(doing[told.length]!)}</small>}
       <Trouble key={told?.length} problem={failed ? 'failed' : undefined} busy={running} patience={NEXT_LINE} />
       <button className="cta wide" disabled={busy} onClick={start}>{running ? t('caseRunning') : t(button)}</button>
     </div>

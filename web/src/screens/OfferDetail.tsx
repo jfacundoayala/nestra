@@ -1,8 +1,11 @@
 import type { Go } from '../App'
 import { Heart, Line, offerPlace, Page, Picture, sizeText, useMaterialName } from '../components/Basics'
+import { FitTold } from '../components/FitTold'
 import { Uses } from '../components/Uses'
 import { Slab } from '../components/Slab'
+import { fitFor } from '../data/fit'
 import { allOffers } from '../data/offers'
+import { carried } from '../data/plan'
 import { slabOf } from '../data/slab'
 import { useLanguage } from '../i18n'
 import { toggle, useStore } from '../store'
@@ -16,6 +19,9 @@ export function OfferDetail({ id, go }: { id: string; go: Go }) {
   const own = posts.some((p) => p.id === id)
   const slab = slabOf(offer)
   const isHeld = held.includes(id)
+  // The pieces somebody brought from Cut: the same answer as on its card in Explore.
+  const plan = carried()
+  const fit = plan && fitFor(plan, offer)
   return (
     <Page title={name(offer.material)} back={() => go('explore')}>
       <div className="two">
@@ -23,6 +29,7 @@ export function OfferDetail({ id, go }: { id: string; go: Go }) {
         <div className="panel">
           <div className="line"><b>{sizeText(offer.size)}</b><Heart id={id} of={`${name(offer.material)}, ${sizeText(offer.size)}`} /></div>
           <span>{offerPlace(offer, t)}</span>
+          {fit && <FitTold state={fit.state} offcut />}
           <div className="big">{amount(offer.split.pays)}</div>
           <small>{t('testMoney')}</small>
           <Line label={t('owner')}>{amount(offer.split.owner)}</Line>

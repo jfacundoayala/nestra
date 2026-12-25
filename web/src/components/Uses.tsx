@@ -21,7 +21,7 @@ export function Uses({ offer, go }: { offer: Offer; go: Go }) {
       {shown.length > 0 && <div className="minis">
         {shown.map(({ idea }) => (
           <button key={idea.slug} aria-expanded={idea === chosen?.idea} onClick={() => setOpen(idea === chosen?.idea ? undefined : idea.slug)}>
-            <img src={pictureFile(idea, material)} alt="" width="840" height="630" loading="lazy" />{pick(idea.title)}
+            <img src={pictureFile(idea, material)} alt="" width="840" height="630" loading="lazy" /><span>{pick(idea.title)}</span>
           </button>
         ))}
       </div>}

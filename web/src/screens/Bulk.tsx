@@ -14,7 +14,7 @@ const OFFER = allOffers([]).find((offer) => offer.kind === 'group')!
 
 export function Bulk({ go }: { go: Go }) {
   const { t, amount } = useLanguage()
-  const { list, update } = useStore()
+  const { list, step, update } = useStore()
   const [mine, setMine] = useState(1)
   const [limit, setLimit] = useState('12')
   const [note, setNote] = useState('')
@@ -30,9 +30,16 @@ export function Bulk({ go }: { go: Go }) {
   }
   return (
     <Page title={t('bulkTitle')} back={() => go('home')}>
+      {/* Two ways of buying with others. Each has its heading and what it leads to. */}
+      <h2 className="mode">{t('bulkShare')}</h2>
+      <p>{t('bulkShareLead')}</p>
       <div className="actions">
-        <button className="small chosen">{t('reams')}</button>
-        <button className="small" onClick={() => go('last-spot')}>{t('lastSpot')} MDF · 3 mm</button>
+        <button className="small" onClick={() => go('last-spot')}>{t(step === 'none' ? 'lastSpot' : 'lastSpotTaken')} · MDF 3 mm</button>
+      </div>
+      <h2 className="mode">{t('bulkUnits')}</h2>
+      <p>{t('bulkUnitsLead')}</p>
+      <div className="actions">
+        <span className="small chosen">{t('reams')}</span>
       </div>
       <div className="two">
         <div>

@@ -14,7 +14,8 @@
 * { box-sizing: border-box; }
 body { margin: auto; max-width: 1450px; padding: 0 5% 25px; background: var(--paper); color: var(--ink); font: 1rem var(--text); }
 h1, h2, p { margin: 0; }
-h1 { font: 500 clamp(2.5rem, 5vw, 4.25rem)/1 var(--title); letter-spacing: -.05em; }
+/* On a phone the title leaves room for its longest word, also with the letters at twice the size. */
+h1 { font: 500 min(12.5vw, clamp(2.5rem, 5vw, 4.25rem))/1 var(--title); letter-spacing: -.05em; }
 h2 { font: 1.875rem var(--title); }
 em { color: var(--brand); font-weight: 400; }
 p { line-height: 1.55; color: var(--soft-ink); max-width: 560px; margin: 16px 0; font-size: 1.0625rem; }
@@ -22,13 +23,15 @@ small { line-height: 1.45; }
 a { color: inherit; }
 button { border: 0; background: none; color: inherit; cursor: pointer; font: inherit; padding: 0; min-width: 24px; min-height: 24px; }
 button:hover { opacity: .8; }
-button:disabled { opacity: .4; cursor: default; }
+button:disabled, button[aria-disabled='true'] { opacity: .4; cursor: default; }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 /* It gets the focus so that a screen reader starts there, but it is not a button. */
 h1:focus, .say:focus, .story:focus, [aria-live]:focus { outline: none; }
 /* The page takes its place as soon as it arrives. */
 .late { padding: 60px 0; animation: late 0s 5s backwards; }
 @keyframes late { from { visibility: hidden; } }
+/* A screen that is arriving. It keeps the room of one, and says so only if it takes a while. */
+.wait { min-height: 60vh; padding: 60px 0; animation: late 0s .4s backwards; }
 /* Only for screen readers. */
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 canvas { width: 100%; display: block; aspect-ratio: 1.75; object-fit: cover; }
@@ -62,7 +65,7 @@ footer { flex-wrap: wrap; font: 0.8125rem var(--text); color: var(--soft-ink); p
 .warn { color: #952e17; }
 /* Light buttons have to stand out from the panel behind them. */
 .panel .small:not(.chosen) { background: var(--box); }
-.big { font: 2rem var(--title); }
+.big { font: clamp(1.125rem, 9vw, 2rem) var(--title); }
 .eyebrow { font: 0.8125rem var(--text); }
 
 .hero { display: grid; grid-template-columns: 47% 53%; align-items: center; padding: 32px 0; }
@@ -76,7 +79,7 @@ section { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .tile.bulk { background: var(--yellow); }
 .tile.explore { background: var(--green); }
 .band { margin: 48px 0 22px; flex-wrap: wrap; }
-.motto { font: 1.5rem var(--title); margin: 40px 0 10px; }
+.motto { font: clamp(1rem, 6.7vw, 1.5rem) var(--title); margin: 40px 0 10px; }
 
 article { max-width: 930px; margin: 40px auto; }
 article h1 { margin: 20px 0; }
@@ -93,7 +96,8 @@ article h1 { margin: 20px 0; }
 .cta + .notice, .notice + .outline { margin-top: 10px; }
 .known { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
 .known small { flex: 1 1 200px; margin: 0; }
-.piece-row { margin: 14px 0; }
+.piece-row { margin: 14px 0; flex-wrap: wrap; }
+.piece-row label { flex: 1 1 4rem; }
 .sheet-field, .sheet-from { display: block; margin-top: 14px; }
 .sheet-from { margin-top: 7px; color: var(--soft-ink); }
 .sheet-from.wrong { color: var(--ink); font-weight: 600; }
@@ -137,7 +141,7 @@ article h1 { margin: 20px 0; }
 
 /* The whole scene has to fit in a phone without scrolling. */
 .last-spot { max-width: 480px; margin: 14px auto; }
-.last-spot h1 { font-size: 2.125rem; margin: 0; }
+.last-spot h1 { font-size: min(2.125rem, 10.5vw); margin: 0; }
 .last-spot .lead { margin: 2px 0 10px; font-size: 1rem; }
 .last-spot .plan { max-width: 330px; }
 .last-spot .back { float: left; margin-right: 12px; font-size: 1.625rem; line-height: 34px; }
@@ -162,9 +166,12 @@ td small { display: block; margin: 0; }
 td span { font-size: 0.8125rem; color: var(--soft-ink); }
 .complete td b { color: var(--brand); }
 .terms { margin: 8px 0; font-size: 0.875rem; line-height: 1.4; }
+/* How a payment was split: what left the program and what stays in it, each under its own line. */
+.box.split { display: grid; gap: 4px; }
+.box.split small { margin-top: 8px; line-height: 1.45; }
 .last-spot .cta { margin-top: 6px; }
 
-.steps { list-style: none; padding: 0; margin: 22px 0; display: grid; gap: 6px; font-size: 0.8125rem; text-align: center; }
+.steps { list-style: none; padding: 0; margin: 22px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr)); gap: 6px; font-size: 0.8125rem; text-align: center; }
 .steps li { display: grid; justify-items: center; align-content: start; gap: 6px; color: var(--soft-ink); }
 .steps span { width: 32px; height: 32px; display: grid; place-items: center; border: 2px solid; border-radius: 50%; }
 .steps .done { color: var(--ink); font-weight: bold; }
@@ -173,6 +180,16 @@ td span { font-size: 0.8125rem; color: var(--soft-ink); }
 
 button:disabled { opacity: .6; cursor: progress; }
 [role=alert] { color: var(--brand); font-size: 0.875rem; margin: 8px 0; }
+/* What happened in a purchase: one line for each record, with its time and its transaction. */
+.told-how { display: grid; gap: 10px; margin: 14px 0; }
+.told-how .state { width: fit-content; white-space: normal; background: var(--panel, #fff); }
+/* An amount is one word: it goes to the next row whole. */
+[data-testid=story-totals] .line { flex-wrap: wrap; }
+[data-testid=story-totals] .line b { white-space: nowrap; margin-left: auto; }
+.story { margin: 14px 0 22px; padding-left: 1.7em; display: grid; gap: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.story li > * { display: block; }
+.story small { color: var(--soft-ink); margin-top: 4px; }
+.story a { width: fit-content; padding: 8px 0; font-weight: bold; font-size: 0.875rem; }
 .proofs { display: grid; gap: 10px; margin: 20px 0; font-size: 0.875rem; }
 
 .holds { display: grid; gap: 6px; margin: 16px 0; font-size: 0.875rem; }
@@ -189,23 +206,22 @@ progress { accent-color: var(--wood); }
 .gains .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .gains .box { display: grid; gap: 6px; align-content: start; }
 .savings .box { flex-wrap: wrap; }
-.savings .cta { white-space: nowrap; }
+.savings .cta { flex: none; max-width: 100%; }
 .savings .big { margin: 14px 0 0; color: var(--brand); }
 .bar { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-bottom: 14px; font-size: 0.875rem; }
 .bar i { grid-column: 1 / -1; height: 16px; border-radius: var(--radius); background: var(--wood); }
 .bar.with i { background: var(--brand); transition: width .3s; }
 
 /* Options that are all in sight. */
-.choice { display: flex; gap: 4px; margin-top: 6px; padding: 4px; border-radius: var(--radius); background: var(--chip); }
-.choice button { flex: 1; min-height: 44px; padding: 6px 8px; border-radius: var(--radius); font-size: 0.875rem; line-height: 1.25; }
+.choice { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; padding: 4px; border-radius: var(--radius); background: var(--chip); }
+.choice button { flex: 1; min-width: min-content; max-width: 100%; overflow-wrap: break-word; min-height: 44px; padding: 6px 8px; border-radius: var(--radius); font-size: 0.875rem; line-height: 1.25; }
 .choice [aria-pressed='true'] { background: var(--button); color: #fff; }
 .panel .choice { background: var(--box); }
-.choice.many { flex-wrap: wrap; }
 .choice.many button { flex: 1 0 30%; }
 
 /* The agent and its limit: a sheet, and each purchase is a piece cut out of it. */
 .who { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.who h2 { flex: 1 1 150px; font-size: 1.5625rem; line-height: 1.12; }
+.who h2 { flex: 1 1 150px; font-size: clamp(1.16rem, 7vw, 1.5625rem); line-height: 1.12; }
 .state { background: var(--box); padding: 6px 11px; border-radius: var(--radius); font-size: 0.75rem; white-space: nowrap; }
 .state.on { background: var(--green); }
 .bot { flex: none; width: 46px; height: 46px; border-radius: var(--radius); background: var(--wood); fill: var(--ink); }
@@ -231,9 +247,22 @@ progress { accent-color: var(--wood); }
 .facts { margin: 0; display: flex; flex-wrap: wrap; gap: 12px 26px; border-top: 1px solid #39221c22; padding-top: 16px; }
 .facts dt { font-size: 0.75rem; color: var(--soft-ink); margin-bottom: 3px; }
 .facts dd { margin: 0; font-size: 0.875rem; font-weight: bold; }
-.panel.other { display: block; }
-.other > :not(summary) { margin-top: 14px; }
+/* A panel that unfolds. Its padding is in the title, so a tap anywhere on the folded panel opens it. */
+.panel.other { display: block; padding: 0; --pad: 24px; }
+.other > summary { min-height: 44px; padding: var(--pad); }
+.other > :not(summary) { margin: 0 var(--pad) 14px; }
+.other > :last-child:not(summary) { margin-bottom: var(--pad); }
+/* A button as wide as the panel leaves room for those margins. */
+.other > .wide { width: calc(100% - 2 * var(--pad)); }
 .request { font-size: 0.875rem; }
+/* How the agent paid: three steps, each with the link to its transaction when there is one. */
+.paid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.paid h2 { flex: 1 1 150px; font-size: clamp(1.16rem, 6vw, 1.375rem); line-height: 1.15; }
+.paid .state { white-space: normal; }
+.paid ol { margin: 0; padding-left: 1.5em; display: grid; gap: 10px; font-size: 0.875rem; line-height: 1.45; overflow-wrap: anywhere; }
+.paid a, .see-402 a { display: inline-block; padding: 6px 0; font-weight: bold; }
+.paid li a { display: block; width: fit-content; }
+.see-402 { display: grid; gap: 2px; overflow-wrap: anywhere; }
 .piece.others { opacity: .4; }
 .panel .steps { margin: 4px 0; }
 
@@ -246,12 +275,14 @@ progress { accent-color: var(--wood); }
 .plan.greyboard, .slab.greyboard i { background: #c9c5bb; }
 .plan.reams { background: #fffef8; box-shadow: inset 0 0 0 1px #39221c33; }
 /* Small, because the material and its price come first. */
-.uses { display: grid; justify-items: start; gap: 10px; margin-top: 24px; padding: 16px; border-radius: var(--radius); background: #97dac0; font-size: 0.875rem; line-height: 1.45; }
+.uses { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 10px; margin-top: 24px; padding: 16px; border-radius: var(--radius); background: #97dac0; font-size: 0.875rem; line-height: 1.45; }
 .uses h2 { margin: 0; font: 1.25rem/1.2 var(--title); }
-.minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 330px; }
-.minis button { align-self: start; font-size: 0.75rem; line-height: 1.3; }
+/* Three in a row. With bigger letters, one under another with the name next to its picture. */
+.minis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr)); gap: 10px; width: 100%; max-width: 330px; }
+.minis button { align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.75rem; line-height: 1.3; }
+.minis span { flex: 99 1 5rem; }
 .minis img, .makes img { display: block; object-fit: cover; background: #dfd9cf; }
-.minis img { width: 100%; height: auto; margin-bottom: 6px; border-radius: var(--radius); }
+.minis img { flex: 1 1 84px; min-width: 0; height: auto; border-radius: var(--radius); }
 .minis [aria-expanded='true'] img { outline: 3px solid var(--brand); }
 .uses .idea { max-width: 420px; }
 .uses > .small, .uses .idea .small { background: var(--panel); }
@@ -271,7 +302,7 @@ progress { accent-color: var(--wood); }
 .says .plan { width: 100%; }
 .typing { animation: wait 1s ease-in-out infinite alternate; }
 @keyframes wait { to { opacity: .45; } }
-.inspire .line small { flex: 1; }
+.inspire .line small { flex: 1 1 8rem; }
 /* The shops and the people waiting on each sheet. */
 .shop { display: grid; gap: 10px; align-content: start; padding: 18px; border: 1px solid #39221c26; border-radius: var(--radius); background: var(--box); text-align: left; }
 .shop > button { text-align: left; }
@@ -287,7 +318,9 @@ progress { accent-color: var(--wood); }
 .people .open { margin-left: 2px !important; border: 2px dashed var(--brand); background: var(--box); color: var(--brand); }
 .people .you { background: var(--brand); color: #fff; }
 .picture.row { padding: 34px 20px 10px; background: #eee7da; }
-.plan .piece { font-size: 0.875rem; }
+/* The names on a drawing grow with the drawing, not past it. */
+.plan { container-type: inline-size; }
+.plan .piece { font-size: 0.875rem; font-size: clamp(14px, 7cqw, 0.875rem); }
 .less { color: var(--brand); }
 .ideas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .idea { display: grid; align-content: start; gap: 10px; padding: 12px; border-radius: var(--radius); background: var(--box); font-size: 0.875rem; line-height: 1.4; animation: rise .45s backwards; }
@@ -301,7 +334,7 @@ progress { accent-color: var(--wood); }
 .idea .line button { margin-left: auto; }
 @keyframes rise { from { transform: translateY(14px); opacity: 0; } }
 .idea .piece { border: 1px solid #fffdf8; }
-.idea .name { font: 1.25rem/1.2 var(--title); }
+.idea .name { font: clamp(.9rem, 5.6vw, 1.25rem)/1.2 var(--title); }
 .idea .state { background: none; padding: 0; color: var(--soft-ink); }
 .panel .idea .small { background: var(--panel); }
 article > [role='group'], article > label { display: block; margin-bottom: 14px; }
@@ -332,9 +365,10 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
   .brand { font-size: 1.375rem; }
   .mark { width: 24px; height: 24px; }
   header .small { font-size: 0.75rem; padding: 9px; }
-  /* My project is not in the bottom bar, so up here it has to be easy to tap. */
-  header .small { min-height: 44px; }
+  /* Every small button has to be easy to tap. */
+  button.small { min-height: 44px; }
   .panel { padding: 16px; }
+  .panel.other { --pad: 16px; }
   .picture { height: 160px; }
   article { margin: 24px auto; }
   .ideas { grid-template-columns: minmax(0, 1fr); }
@@ -347,8 +381,13 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
   h1 { overflow-wrap: anywhere; }
   .panel { grid-template-columns: minmax(0, 1fr); }
   .panel label, .panel small { overflow-wrap: anywhere; }
-  td { white-space: normal; }
-  th { overflow-wrap: anywhere; }
+  /* A row puts the price under the name before either is cut. */
+  table, tbody, caption { display: block; }
+  tr { display: flex; flex-wrap: wrap; align-items: center; border-top: 1px solid #39221c22; }
+  th, td { border: 0; }
+  th { flex: 1 1 auto; overflow-wrap: anywhere; }
+  td { margin-left: auto; white-space: normal; }
+  td b, td s { display: inline-block; white-space: nowrap; }
   .panel .line { flex-wrap: wrap; }
 }
 @media (min-width: 851px) {
@@ -365,7 +404,8 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
   .about { margin: 0; text-align: left; }
   .last-spot > .small { justify-self: start; }
 }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+/* Showing a wait only after a while is not movement, so it stays. */
+@media (prefers-reduced-motion: reduce) { *:not(.wait, .late), ::before, ::after { animation: none !important; transition: none !important; } }
 .concept { margin: 10px 0 0; }
 .concept img { display: block; width: 100%; border-radius: var(--radius); }
 .concept img[hidden] { display: none; }
@@ -387,9 +427,9 @@ h2 { font-size: clamp(1.16rem, 2vw, 1.6rem); letter-spacing: -.035em; }
 .services .tile { justify-content: start; gap: 6px; }
 .services b { font: 500 1.35rem var(--title); letter-spacing: -.04em; margin-top: 8px; }
 @media (max-width: 850px) {
-  .hero h1 { font-size: min(8.8vw, 3.6rem); }
+  .hero h1 { font-size: clamp(min(8.8vw, 3.6rem), 1.75rem, 12.5vw); }
   .materials { max-width: 390px; }
-  .services { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .services { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 40%)), 1fr)); gap: 9px; }
   .services .tile { padding: 14px; font-size: .88rem; }
   .services b { font-size: 1.1rem; }
 }
@@ -400,7 +440,7 @@ h2 { font-size: clamp(1.16rem, 2vw, 1.6rem); letter-spacing: -.035em; }
 .card .line { flex-wrap: wrap; }
 .card .line > *, .cta { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
 main { overflow-wrap: anywhere; }
-.big, .motto, .choice button { white-space: normal; overflow-wrap: anywhere; }
+.big, .motto { white-space: normal; overflow-wrap: anywhere; }
 .line:has(> b > .big) { flex-wrap: wrap; }
 .line > b:has(> .big) { min-width: 0; overflow-wrap: anywhere; text-align: right; }
 /* A sheet drawn as a box of six faces. It takes the colours of the plan of its material. */
@@ -431,6 +471,87 @@ main { overflow-wrap: anywhere; }
 .history a { padding: 6px 0; }
 .history .state { padding: 4px 8px; background: var(--chip); }
 .told .box { display: grid; gap: 12px; }
-.profile .choice, .panel > .choice { display: flex; flex-wrap: wrap; }
-.panel > .choice button { flex: 1 1 auto; white-space: nowrap; overflow-wrap: normal; }
+/* The shop's side: sections with a short heading, and rows that go under each other before they are cut. */
+.seller h2 { margin: 30px 0 4px; }
+.seller .box { display: grid; gap: 8px; margin: 16px 0; }
+.seller .line { flex-wrap: wrap; }
+.seller .box h2 { margin: 0; font: bold 1rem var(--text); }
+/* On a wide screen each sum stays near its name. */
+.seller table { max-width: 560px; }
 .slab.marble i { box-shadow: inset 0 0 0 1px #39221c73; }
+/* Which material: each answer of ours is a box, with its buttons under the reason. */
+.guide [aria-live] { display: grid; gap: 10px; }
+.guide .box { display: grid; gap: 8px; justify-items: start; }
+.guide .box .small { background: var(--panel); }
+/* Bulk: the two ways of buying together, each under its short heading. */
+.mode { margin: 30px 0 4px; }
+.mode + p { margin: 8px 0 12px; }
+/* What getting there takes: each figure under its name before either is cut, and the options one under another on a phone. */
+.trip { display: grid; gap: 8px; }
+.trip .line { flex-wrap: wrap; gap: 2px 14px; }
+.trip .line b { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+.trip p { margin: 0; }
+.option { display: grid; gap: 10px; align-content: start; }
+.option h2 { margin: 0; font: bold 1.125rem var(--text); }
+.shops > .actions { margin-top: 12px; }
+/* Cut: what the cutting costs by pass. Each plan under its name, with the amount next to its passes or under them. */
+.passes, .passes .told { display: grid; gap: 10px; justify-items: start; }
+.passes label, .pass-plan { justify-self: stretch; }
+.pass-plan { display: grid; gap: 2px; }
+.passes .line { flex-wrap: wrap; gap: 2px 14px; }
+.passes .line b { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+.panel .passes .small:not(.chosen) { background: var(--panel); white-space: normal; }
+/* Whether the pieces of Cut go in an open place: the word says it, the colour only helps. Their drawing is over the open place. */
+.fit { font-size: 0.875rem; padding: 2px 8px; justify-self: start; background: var(--green); color: var(--ink); overflow-wrap: anywhere; }
+.fit.check, .fit.no { background: var(--chip); box-shadow: inset 0 0 0 1px var(--ink); }
+.fit-place { margin: 12px 0; }
+.fit-mine, .fit-told { display: grid; gap: 8px; justify-items: start; }
+.fit-mine h2 { margin: 0; font: bold 1.125rem var(--text); }
+.fit-told { margin-top: 12px; }
+.plan .piece.mine { background: var(--brand); color: #fff; box-shadow: inset 0 0 0 1px #fff; }
+/* A budget: the questions of the guide and what fits, one under another. */
+.budget .told { display: grid; gap: 8px; justify-items: start; }
+.budget .box { justify-self: stretch; }
+/* Cut: the plan opened in the contract. Each step and each spot on its own line, with the link under the words when it does not fit. */
+.own, .own-told { display: grid; gap: 10px; justify-items: start; }
+.own > *, .own-told > * { min-width: 0; max-width: 100%; }
+.own label, .own .line, .own-told, .own > div { justify-self: stretch; }
+.own .line { flex-wrap: wrap; gap: 2px 14px; }
+.own .line b { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+.own .cta, .own .outline { justify-self: stretch; white-space: normal; }
+.own-steps, .own-spots { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; justify-self: stretch; }
+.own-steps li { color: var(--soft-ink); overflow-wrap: anywhere; }
+.own-steps li.done, .own-steps li.now { color: var(--ink); }
+.own-steps li.now { font-weight: bold; }
+.own-spots li { display: grid; gap: 2px; padding-left: 10px; border-left: 5px solid var(--border); overflow-wrap: anywhere; }
+.own-spots li.mine { border-left-color: var(--green); }
+.panel .own .small { background: var(--panel); white-space: normal; }
+/* The example of the home: the same piece with the whole sheet or on a shared one. */
+.hero > .problem { grid-column: 1 / -1; margin: 28px 0 0; }
+.problem .sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 10px; }
+.problem .box { display: grid; gap: 8px; align-content: start; padding: 12px; }
+.problem .plan { margin: 0; }
+.problem .price { font-size: 1.125rem; }
+.problem ul { margin: 0; padding-left: 1.1em; font-size: 0.875rem; line-height: 1.4; }
+.problem .big { color: var(--brand); }
+/* What nobody uses is seen as an area. */
+.plan.unused { background: repeating-linear-gradient(45deg, #39221c2e 0 2px, transparent 2px 9px), var(--wood); }
+.plan .piece.spare { background: none; color: var(--soft-ink); }
+.gains ul { list-style: none; margin: 0; padding: 0; }
+.gains .others { grid-template-columns: repeat(2, 1fr); }
+.gains summary { min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.gains summary::before { content: '+'; }
+.gains details[open] summary::before { content: '−'; }
+.gains summary::-webkit-details-marker { display: none; }
+.case .link { justify-self: start; }
+@media (max-width: 850px) {
+  .hero > .problem { margin: 18px 0 4px; }
+  .hero > .materials { order: 1; }
+  .gains .others { grid-template-columns: minmax(0, 1fr); }
+}
+/* The three blocks that explain the home are read on a phone, so their words are a little smaller and closer. */
+.problem, .case, .gains { gap: 12px; }
+.problem p:not(.big), .case p, .gains p { font-size: 0.9375rem; line-height: 1.45; }
+.gains .three { gap: 8px; }
+.gains .three .box { display: block; padding: 10px 12px; font-size: 0.9375rem; line-height: 1.45; }
+.gains .three .box b::after { content: ' · '; font-weight: normal; }

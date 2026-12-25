@@ -2,6 +2,8 @@ import type { Go, Screen } from '../App'
 import { Shops } from '../components/Rows'
 import { Savings } from '../components/Savings'
 import { Gains } from '../components/Gains'
+import { Problem } from '../components/Problem'
+import { RealCase } from '../components/RealCase'
 import { StackArt } from '../components/StackArt'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
@@ -15,7 +17,8 @@ export function Home({ go }: { go: Go }) {
       <div className="hero">
         <div>
           <h1>{t('title')} <em>{t('titleEnd')}<br />{t('lessWaste')}</em></h1>
-          <p>{t('lead')} {t('safe')}</p>
+          <p>{t('lead')}</p>
+          <p>{t('safe')}</p>
           <div className="actions">
             <button className="cta" onClick={() => go('last-spot')}>{t('enterAsEmily')}</button>
             <button className="outline" onClick={() => go('explore')}>{t('seeOpen')}</button>
@@ -23,7 +26,12 @@ export function Home({ go }: { go: Go }) {
           <small className="notice">{t('playEmily')}</small>
         </div>
         <StackArt go={go} />
+        {/* The example comes before anything else. On a phone it goes right under the buttons, above the picture. */}
+        <Problem />
       </div>
+      {/* The real purchase comes second, so the reason for the six gains is a person and not a list. */}
+      <RealCase />
+      <Gains go={go} />
       <section className="services">
         {TILES.map(([to, name, text]) => (
           <button key={to} className={`tile ${to}`} onClick={() => go(to)}>
@@ -34,7 +42,6 @@ export function Home({ go }: { go: Go }) {
         ))}
       </section>
       <Savings go={go} />
-      <Gains />
       <Shops go={go} short />
       <p className="motto">{t('motto')}</p>
     </>

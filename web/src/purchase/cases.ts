@@ -7,9 +7,11 @@ export type FailedCase = 'NoDelivery' | 'NobodyCame'
 /** One thing that happened: its transaction and the money that came back, when it has them. */
 export interface CaseTold { hash?: string; amount?: Money }
 
-export const CASES: Record<FailedCase, { title: TextKey; button: TextKey; story: TextKey[] }> = {
-  NoDelivery: { title: 'noDelivery', button: 'tryNoDelivery', story: ['noDeliveryPaid', 'noDeliveryLate', 'noDeliveryBack'] },
-  NobodyCame: { title: 'nobodyCame', button: 'tryNobodyCame', story: ['nobodyPaid', 'nobodyClosed', 'nobodySarah', 'nobodyMike'] },
+/** `doing`: what is under way while each line of the story has not arrived yet, in the order of `runCase` (stellar/cases.ts). */
+export const CASES: Record<FailedCase, { title: TextKey; button: TextKey; story: TextKey[]; doing: TextKey[] }> = {
+  // The refund is asked for as soon as the deadline passes, so the last two lines arrive together.
+  NoDelivery: { title: 'noDelivery', button: 'tryNoDelivery', story: ['noDeliveryPaid', 'noDeliveryLate', 'noDeliveryBack'], doing: ['caseSetUp', 'caseDeadline', 'caseDeadline'] },
+  NobodyCame: { title: 'nobodyCame', button: 'tryNobodyCame', story: ['nobodyPaid', 'nobodyClosed', 'nobodySarah', 'nobodyMike'], doing: ['caseSetUp', 'caseClosing', 'caseSarah', 'caseMike'] },
 }
 
 const EXPECTED: Record<FailedCase, CaseTold[]> = {

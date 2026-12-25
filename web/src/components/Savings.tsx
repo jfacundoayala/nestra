@@ -2,13 +2,13 @@ import { useState } from 'react'
 import type { Go } from '../App'
 import { SAVINGS } from '../data/savings'
 import { useLanguage } from '../i18n'
-import { EMILY_ALONE, EMILY_DEAL } from '../purchase/demo'
+import { buyAgain, useStore } from '../store'
 
 /** The same piece, bought loose or with others, with real shop prices (rule W1). */
 export function Savings({ go }: { go: Go }) {
-  const { t, amount, english } = useLanguage()
+  const { t, pesos, english } = useLanguage()
+  const { step } = useStore()
   const [chosen, setChosen] = useState(SAVINGS[0]!)
-  const pesos = (value: number) => (english ? `ARS ${value.toLocaleString('en-US')}` : `$ ${value.toLocaleString('es-AR')}`)
   const best = chosen.grouped ?? chosen.nestra
   const wide = (price: number) => ({ width: `${(price / chosen.alone) * 100}%` })
   return (
@@ -24,12 +24,23 @@ export function Savings({ go }: { go: Go }) {
         <div className="bar with"><span>{t('savingsWith', { people: chosen.people })}</span><b>{pesos(chosen.nestra)}</b><i style={wide(chosen.nestra)} /></div>
         {chosen.grouped && <div className="bar with"><span>{t('savingsGrouped')}</span><b>{pesos(chosen.grouped)}</b><i style={wide(chosen.grouped)} /></div>}
         <p className="big">{t('savingsLess', { percent: Math.round((1 - best / chosen.alone) * 100) })}</p>
+        {chosen.id === 'acrylic' && <small className="notice" data-testid="savings-example">{t('savingsExample')}</small>}
       </div>
       <small>{t('savingsSource')}</small>
-      <div className="box line">
-        <span>{t('oneSpotLeft', { alone: amount(EMILY_ALONE), cost: amount(EMILY_DEAL.cost) })}</span>
-        <button className="cta" onClick={() => go('last-spot')}>{t('takeSpot')}</button>
-      </div>
+      {/* Once the spot is theirs the home no longer offers it: it leads to the order. */}
+      {step === 'none' ? (
+        <div className="box line">
+          <span>{t('oneSpotLeft')}</span>
+          <button className="cta" onClick={() => go('last-spot')}>{t('takeSpot')}</button>
+        </div>
+      ) : (
+        <div className="box line" data-testid="took">
+          <span>{t('tookLastSpot')}</span>
+          <button className="cta" onClick={() => go('purchase')}>{t('seeMyPurchase')}</button>
+          {/* The same reset as in My order, and only when that order is finished. */}
+          {step === 'picked' && <button className="outline" onClick={() => { buyAgain(); go('last-spot') }}>{t('again')}</button>}
+        </div>
+      )}
     </div>
   )
 }

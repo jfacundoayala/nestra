@@ -12,7 +12,7 @@ const NOW: Record<Step, TextKey> = {
 export function WhoHolds() {
   const { t, amount } = useLanguage()
   const { step } = useStore()
-  const values = { deposit: amount(EMILY_DEPOSIT), cost: amount(EMILY_DEAL.cost), refund: amount(EMILY_REFUND) }
+  const values = { deposit: amount(EMILY_DEPOSIT), cost: amount(EMILY_DEAL.cost), refund: amount(EMILY_REFUND), out: amount(EMILY_DEAL.shop + EMILY_DEAL.workshop) }
   return (
     <div className="box holds" data-testid="holds">
       <b>{t('whoHolds')}</b>

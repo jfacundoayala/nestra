@@ -42,7 +42,7 @@ export const Bot = () => (
 export function Steps({ steps, done }: { steps: TextKey[]; done: number }) {
   const { t } = useLanguage()
   return (
-    <ol className="steps" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
+    <ol className="steps">
       {steps.map((label, i) => (
         <li key={label} className={i < done ? 'done' : ''} aria-current={i === done - 1 ? 'step' : undefined}>
           <span aria-hidden="true">{i < done ? '✓' : i + 1}</span>{t(label)}

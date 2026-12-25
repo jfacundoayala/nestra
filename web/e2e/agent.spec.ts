@@ -238,7 +238,7 @@ test('A19: one approval, the agent buys alone, and Stellar stops it at the limit
   // The next one costs more than what is left, and the contract refuses.
   await page.goto('/#/agent')
   await panel.getByRole('button', { name: 'Que intente comprar otro' }).click()
-  await expect(panel).toContainText('Stellar no lo permitió')
+  await expect(panel).toContainText('El tope no lo permitió')
   expect([await left(), await balance(owner)]).toEqual([10_0000000n, 85_3152000n])
 
   await panel.getByRole('button', { name: 'Quitar el permiso' }).click()
