@@ -36,7 +36,7 @@ The sections below are the same steps by hand.
 | Tap **See my order**, then **Close the group order** | The final price is fixed |
 | Tap **Get 5.32 USDC back** | 5.32 USDC return. Emily's piece costs 14.68 |
 | Tap **Play the shop and say it’s ready** | A real shop would do this step. The time to report a problem starts |
-| Tap **I picked it up** | Of the 14.68, 13.56 leave the contract in this transaction. The shop gets 5.99 and the workshop 7.56. In this demo another test program of ours plays the shop. NESTRA's 1.13 is recorded as a fee and stays in the contract until anyone calls `collect_fees`. The page shows what the network charged for your five steps and links under **Check it on Stellar** |
+| Tap **I picked it up** | Of the 14.68, 13.56 leave the contract in this transaction (13.5552 to the last decimal). The shop gets 5.99 and the workshop 7.56. In this demo another test program of ours plays the shop. NESTRA's 1.13 is recorded as a fee and stays in the contract until anyone calls `collect_fees`. The page shows what the network charged for your five steps and links under **Check it on Stellar** |
 
 At any step, open **Where is my money?**. The contract holds it until Emily confirms the pickup or the time to report a problem ends. If she says nothing by then, anyone can have the shop paid.
 
@@ -111,13 +111,13 @@ These commands are for a machine with Node 24. Contract commands also need Rust 
 
 | Command | Expected output |
 |---|---|
-| `node scripts/judge.mjs` (nothing to install) | `25 ok, 0 FAIL, 0 could not be checked, 1 skipped`. After `npm ci` in `web` it also runs the solvency check and says `26 ok` and `0 skipped` |
+| `node scripts/judge.mjs` (nothing to install) | `26 ok, 0 FAIL, 0 could not be checked, 1 skipped`. After `npm ci` in `web` it also runs the solvency check and says `27 ok` and `0 skipped` |
 | `node scripts/solvency.mjs` after `npm ci` in `web` | What the contract on testnet holds and what it owes, with a difference of 0, or more if someone sent it USDC |
-| `python scripts/prices.py` | Printed savings for acrylic, MDF and melamine, from 17.5% to 41.0% for the three board cases. Shared MDF 5.5 mm fee line `NESTRA charges 4,068`. Shared melamine fee line `NESTRA charges 9,087`. Ten melamine sheets fee line `NESTRA charges 69,724`. The script exits 0 |
-| `(cd web && npm ci && npm test)` | `Test Files  50 passed (50)` and `Tests  881 passed (881)` |
+| `python scripts/prices.py` (`python3` on Linux and Mac) | Printed savings for acrylic, MDF and melamine, from 17.5% to 41.0% for the three board cases. Shared MDF 5.5 mm fee line `NESTRA charges 4,068`. Shared melamine fee line `NESTRA charges 9,087`. Ten melamine sheets fee line `NESTRA charges 69,724`. The script exits 0 |
+| `(cd web && npm ci && npm test)` | `Test Files  90 passed (90)` and `Tests  1069 passed (1069)` |
 | `(cd contracts/nestra && cargo test --locked)` from the repository root | `test result: ok. 75 passed; 0 failed; 1 ignored` |
 | `(cd web && npx playwright install chromium)` | Chromium downloads. Only the first time |
-| `(cd web && CI=1 VITE_NETWORK=none npm run e2e)` | `103 passed` and `38 skipped` for the simulated demo. The 38 need a Stellar network. CI runs 26 of them on a network of its own and we run the other 12 by hand on testnet |
+| `(cd web && CI=1 VITE_NETWORK=none npm run e2e)` | `104 passed` and `38 skipped` for the simulated demo. The 38 need a Stellar network. CI runs 26 of them on a network of its own and we run the other 12 by hand on testnet |
 
 The ten refusals of `judge.mjs` run on Stellar's simulator. Nothing is signed or sent. A `??` means that a server did not answer or that the spot was just taken. Run it again.
 

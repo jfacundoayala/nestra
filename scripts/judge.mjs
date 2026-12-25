@@ -1,5 +1,6 @@
 // Are our claims true right now? It asks the live Stellar testnet and the live site.
 // It needs Node 22 or newer and nothing installed. It has no key, so it cannot sign, send or pay.
+// Asking /api/agents may make the live site prepare a test purchase with its own test account.
 //   node scripts/judge.mjs
 // It ends with 0 if everything is ok, 1 if something FAILS and 2 if something could not be checked.
 import { execFile } from 'node:child_process'
@@ -132,6 +133,13 @@ runs('mailbox', 'one for each order of an agent (this is a published one)', asyn
   return MAILBOX
 })
 runs('person', 'an automatic buyer (this is the first one the demo names)', async () => field(await ask(net.demo, 'get_stage'), 'cast').vec[0].address)
+
+check('The demo has test USDC for the next visit', async () => {
+  const has = BigInt(await ask(net.usdc, 'balance', address(net.demo)).then((value) => value.i128))
+  // One visit takes 284.72 and the page buys more below 1,500. Both are in web/src/stellar/visit.ts.
+  must(has >= 2_847_200_000n, `it has ${usdc(has)} and one visit takes 284.72`)
+  return `: ${usdc(has)}${has < 15_000_000_000n ? ', and the next visit buys more' : ''}`
+})
 
 section(`The finished order in the README happened on testnet (order ${ORDER} of the contract)`)
 

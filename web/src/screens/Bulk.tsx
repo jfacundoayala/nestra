@@ -25,6 +25,7 @@ export function Bulk({ which, go }: { which?: string; go: Go }) {
   if (offer?.group) return <Order key={offer.id} offer={offer} group={offer.group} go={go} />
   return (
     <Page title={t('bulkTitle')} back={() => go('home')}>
+      {which && <p className="box lost" role="status">{t('groupGone')}</p>}
       {/* Each way has its heading and what it leads to. */}
       <h2 className="mode">{t('bulkShare')}</h2>
       <p>{t('bulkShareLead')}</p>

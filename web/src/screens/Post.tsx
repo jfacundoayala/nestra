@@ -14,6 +14,8 @@ export function Post({ go }: { go: Go }) {
   const [selling, setSelling] = useState(false)
   const [price, setPrice] = useState(10)
   const [place, setPlace] = useState('')
+  const [missing, setMissing] = useState(false)
+  const noPlace = missing && !place.trim()
   const split = selling ? sale(money(price.toFixed(2))) : HAND_OVER
   const publish = () => {
     const id = `own-${Date.now()}`
@@ -23,7 +25,12 @@ export function Post({ go }: { go: Go }) {
   return (
     <Page title={t('offerOffcut')} back={() => go('explore')}>
       <p>{t('libraryPost')}</p>
-      <form className="panel" onSubmit={(e) => { e.preventDefault(); publish() }}>
+      <form className="panel" noValidate onSubmit={(e) => {
+        e.preventDefault()
+        // The fields say what is missing in the language of the page, and the browser would say it in its own.
+        if (e.currentTarget.checkValidity()) publish()
+        else e.currentTarget.querySelector<HTMLElement>('input:invalid')?.focus()
+      }}>
         <MaterialField value={material} onChange={setMaterial} />
         <div className="line">
           <NumberField label={`${t('width')} (mm)`} value={size.w} onChange={(w) => setSize({ ...size, w })} />
@@ -37,7 +44,8 @@ export function Post({ go }: { go: Go }) {
         </label>
         {selling && <NumberField cents label={t('basePrice')} value={price} min={0.01} onChange={setPrice} />}
         <label>{t('areaAndState')}
-          <input maxLength={48} required pattern=".*\S.*" value={place} placeholder={t('unused')} onChange={(e) => setPlace(e.target.value)} />
+          <input maxLength={48} required pattern=".*\S.*" value={place} placeholder={t('unused')} aria-invalid={noPlace || undefined} aria-describedby={noPlace ? 'post-place' : undefined} onInvalid={() => setMissing(true)} onChange={(e) => setPlace(e.target.value)} />
+          {noPlace && <small className="warn" id="post-place" role="status">{t('areaMissing')}</small>}
         </label>
         <Line label={t(selling ? 'buyerPays' : 'libraryFee')}>{amount(split.pays)}</Line>
         {selling ? (

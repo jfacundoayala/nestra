@@ -53,6 +53,7 @@ function useScreen(): [Screen, Go] {
 }
 
 function Current({ screen, go }: { screen: Screen; go: Go }) {
+  const { t } = useLanguage()
   if (screen.startsWith('offer/')) return <OfferDetail id={screen.slice(6)} go={go} />
   if (screen.startsWith('shop/')) return <ShopDetail id={screen.slice(5)} go={go} />
   if (screen.startsWith('sheet/')) return <SheetDetail id={screen.slice(6)} go={go} />
@@ -79,7 +80,8 @@ function Current({ screen, go }: { screen: Screen; go: Go }) {
     case 'glossary': return <Glossary go={go} />
     case 'compare': return <Compare go={go} />
     case 'happened': return <Happened go={go} />
-    default: return <Home go={go} />
+    case 'home': return <Home go={go} />
+    default: return <><p className="box lost" role="status">{t('noSuchPage')}</p><Home go={go} /></>
   }
 }
 
@@ -125,9 +127,9 @@ export function App() {
   const menu: [Screen, string, string, string?][] = [['home', t('home'), 'icon'], ['cut', 'Cut', 'cut', t('cutMeans')], ['bulk', 'Bulk', 'bulk', t('bulkMeans')], ['explore', 'Explore', 'explore', t('exploreMeans')], ['inspire', 'Inspire', 'inspire', t('inspireMeans')]]
   return (
     <>
-      {/* The address says which screen this is, so the link moves the focus and leaves the address alone. */}
-      <a className="skip" href={location.hash || '#/'} onClick={(event) => { event.preventDefault(); document.querySelector('main')?.focus() }}>{t('skip')}</a>
       <header>
+        {/* The address says which screen this is, so the link moves the focus and leaves the address alone. */}
+        <a className="skip" href={location.hash || '#/'} onClick={(event) => { event.preventDefault(); document.querySelector('main')?.focus() }}>{t('skip')}</a>
         <button className="brand" onClick={() => go('home')}><span className="mark" />NESTRA</button>
         <nav>
           {menu.map(([to, label, icon, means]) => (
@@ -139,13 +141,15 @@ export function App() {
           <button className="small" aria-current={screen === 'project' ? 'page' : undefined} onClick={() => go('project')}>{t('myProject')}</button>
         </div>
       </header>
-      {!network && !told && screen === first.current && (
-        <p className="pretend" role="note" data-testid="pretend">
-          <span>{t('demoOnce')}</span>
-          {realToo && <a href={link(location.hash, false)}>{t('backToNetwork')}</a>}
-        </p>
-      )}
       <main key={screen} tabIndex={-1}>
+        {!network && !told && screen === first.current && (
+          <p className="pretend" role="note" data-testid="pretend">
+            <span>{t('demoOnce')}</span>
+            {realToo && <a href={link(location.hash, false)}>{t('backToNetwork')}</a>}
+          </p>
+        )}
+        {/* On the network it is one quiet line at the top of the first page, with the words of the foot. */}
+        {network && screen === 'home' && <p className="pretend" role="note" data-testid="on-testnet"><span>{t('testnetDemo')}</span></p>}
         <Suspense fallback={<p className="wait" role="status">{t('loading')}</p>}><Current screen={screen} go={go} /><Arrived screen={screen} shown={shown} /></Suspense>
       </main>
       <footer>

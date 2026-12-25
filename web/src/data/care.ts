@@ -18,7 +18,7 @@ export const FAMILIES: { name: Both; of: string[] }[] = [
  * - how acrylic is snapped, drilled and cleaned: https://www.plasticsheetsdirect.co.uk/acrylic-sheets-a-complete-technical-guide/
  * - no gloves near moving parts, and safety glasses: https://www.ccohs.ca/oshanswers/safety_haz/metalworking/general.html
  * - the extractor of a laser cutter: https://ehs.yale.edu/resource/download/1142
- * - PVC is not heated or cut with a laser: https://ehs.stanford.edu/wp-content/uploads/Laser-Cutters-Safety-Guidance.pdf
+ * - PVC is not heated or cut with a laser: https://ehs.mit.edu/laser-cutter-safety
  * - the dust of stone and tile: https://www.osha.gov/dts/hazardalerts/silica_hazard_alert.html
  * - the dust of fiber cement: https://www.osha.gov/Publications/OSHA3927.pdf
  * - the hand away from the blade: https://www.oshaeducationcenter.com/safety-tips-for-box-cutters-and-utility-knives
@@ -77,7 +77,7 @@ export const CARE: Record<string, { like: Both; safe: Tip[]; keep: Tip }> = {
   pvc: {
     like: ['Es un plástico muy liviano. El agua no lo daña.', 'It is a very light plastic. Water does it no harm.'],
     safe: [['Tampoco lo calientes. También puede soltar gases tóxicos.', 'Do not heat it either. It can give off toxic gases too.'], BLADE],
-    // The safety sheet of a maker asks for a cool, shady place: https://www.palram.com/product/palight-pvc-flat-sheets
+    // A seller asks for a cool, shaded place: https://www.hzpluswin.com/pvc--wpc-foam-board-faq
     keep: ['Guardalo en un lugar fresco y a la sombra.', 'Store it somewhere cool and out of the sun.'],
   },
   glass: {

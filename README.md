@@ -1,6 +1,7 @@
 <p align="center"><img src="docs/images/logo.png" width="104" alt="NESTRA"></p>
 <h1 align="center">NESTRA</h1>
 <p align="center"><b>Buy together. Pay only for your part.</b></p>
+<p align="center">One board, several people, a piece of a different size for each. The spot that fills it can lower the price for the whole group.</p>
 <p align="center">
   <a href="https://nestramarket.vercel.app"><img alt="Try the demo" src="https://img.shields.io/badge/Try_the_demo-193A86?style=for-the-badge"></a>&nbsp;
   <a href="https://nestramarket.vercel.app/video/nestra-demo-en.mp4"><img alt="Watch the video" src="https://img.shields.io/badge/Watch_the_video-14473C?style=for-the-badge"></a>&nbsp;
@@ -177,7 +178,7 @@ cd web && npm ci && npm run dev
 (cd contracts/nestra && cargo test --locked)
 ```
 
-The main contract has 75 tests and all the contracts have 108. The web has 881 unit tests and 103 simulated browser tests. CI repeats them on every push. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
+The main contract has 75 tests and all the contracts have 108. The web has 1,069 unit tests and 104 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
 
 ## AI and prior work
 

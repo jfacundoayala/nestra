@@ -44,7 +44,7 @@ input, select { width: 100%; font: inherit; color: inherit; border: 1px solid va
 /* On a small phone a long option ends in dots and not in half a letter. */
 select { text-overflow: ellipsis; }
 input[type='checkbox'], input[type='radio'] { width: auto; margin: 0 6px 0 0; }
-input[type='range'] { padding: 0; accent-color: var(--brand); }
+input[type='range'] { height: 44px; padding: 0; accent-color: var(--brand); }
 label { flex: 1; font-size: 0.875rem; min-width: 0; }
 
 header, nav, .line, footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
@@ -160,6 +160,9 @@ label.which { display: block; }
 .known small { flex: 1 1 200px; margin: 0; }
 .piece-row { margin: 14px 0; flex-wrap: wrap; }
 .piece-row label { flex: 1 1 4rem; }
+.piece-row:has(.warn) > label { align-self: flex-start; }
+label > .warn { display: block; margin-top: 4px; line-height: 1.3; }
+.lost { margin: 14px 0; }
 .sheet-field, .sheet-from { display: block; margin-top: 14px; }
 .sheet-from { margin-top: 7px; color: var(--soft-ink); }
 .sheet-from.wrong { color: var(--ink); font-weight: 600; }
@@ -760,6 +763,7 @@ main { overflow-wrap: anywhere; }
 .gains details[open] summary::before { content: '−'; }
 .gains summary::-webkit-details-marker { display: none; }
 .case .link { justify-self: start; }
+@media (min-width: 851px) { .case .link { min-height: 24px; line-height: 24px; } }
 .case > p, .gains > p { max-width: 900px; }
 .case .lived { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 24px; align-items: start; }
 .case figure { margin: 0; }

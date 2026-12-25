@@ -2760,6 +2760,41 @@ test('The demo says it is one once, on the first screen, and the foot of every s
   await expect(page.getByTestId('pretend')).toHaveCount(0)
 })
 
+test('A broken link and a wrong number are explained in the language of the page', async ({ page }) => {
+  await page.goto('/#/no-such-page')
+  await expect(page.getByText('Esa página no existe. Te dejamos en el inicio.')).toBeVisible()
+  await expect(page.locator('main h1')).toBeVisible()
+  await page.goto('/#/bulk/long-gone')
+  await expect(page.getByText('Esa compra ya no está. Estas son las que siguen abiertas.')).toBeVisible()
+  await page.goto('/#/bulk')
+  await expect(page.locator('main h1')).toBeVisible()
+  await expect(page.locator('.lost')).toHaveCount(0)
+
+  await page.goto('/#/cut')
+  const width = page.getByRole('group', { name: 'Pieza A' }).getByRole('spinbutton', { name: 'Ancho' })
+  await width.fill('99999')
+  await expect(width).toHaveValue('5000')
+  await expect(width).toHaveAccessibleDescription('El máximo es 5000')
+  await width.fill('300')
+  await expect(width).toHaveAccessibleDescription('')
+  await width.fill('')
+  await width.blur()
+  await expect(width).toHaveAccessibleDescription('De 1 a 5000')
+  await expect(width).toHaveAttribute('aria-invalid', 'true')
+
+  await page.goto('/#/post')
+  const wide = page.getByRole('spinbutton', { name: 'Ancho (mm)' })
+  await wide.fill('')
+  await page.getByRole('button', { name: 'Publicar en esta demo' }).click()
+  await expect(wide).toBeFocused()
+  await expect(wide).toHaveAccessibleDescription('De 1 a 5000')
+  await expect(page.getByText('Escribí dónde está y cómo está')).toBeVisible()
+  await wide.fill('400')
+  await page.getByLabel('Zona y estado').fill('Centro. Sin uso')
+  await page.getByRole('button', { name: 'Publicar en esta demo' }).click()
+  await expect(page).toHaveURL(/#\/offer\/own-/)
+})
+
 /** The rows where a name and an amount share a line, with less than 12 px between them, and the amounts cut in two lines. */
 const tight = () => [...document.querySelectorAll('main tr, main .line')].flatMap((row) => {
   const [name, amount] = row.matches('tr') ? [row.querySelector('th'), row.querySelector('td')] : [row.children[0], row.children[1]]

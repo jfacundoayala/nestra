@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { noLaser } from '../data/laser'
@@ -94,9 +94,23 @@ export function NumberField({ label, value, onChange, min = 1, max = 5000, cents
   /** The ids of the texts that explain it, and whether one of them says it is wrong. */
   describedBy?: string; invalid?: boolean
 }) {
+  const { t } = useLanguage()
+  const id = useId()
+  /** What the person wrote was more than the most, or they left the field without a number it takes. */
+  const [over, setOver] = useState(false)
+  const [left, setLeft] = useState(false)
+  const amount = value || 0
+  const bad = invalid === undefined && left && (amount < min || (!cents && amount % 1 !== 0))
+  const told = over ? t('numberMost', { max }) : bad ? t('numberFrom', { min, max }) : ''
   return (
     <label>{label}
-      <input type="number" inputMode={cents ? 'decimal' : 'numeric'} step={cents ? 0.01 : 1} required={min > 0} min={min} max={max} value={value || ''} aria-describedby={describedBy} aria-invalid={invalid || undefined} onChange={(e) => onChange(Math.min(max, +e.target.value))} />
+      <input
+        type="number" aria-label={label} inputMode={cents ? 'decimal' : 'numeric'} step={cents ? 0.01 : 1} required={min > 0} min={min} max={max} value={value || ''}
+        aria-describedby={[describedBy, told && id].filter(Boolean).join(' ') || undefined} aria-invalid={invalid || bad || undefined}
+        onChange={(e) => { const typed = +e.target.value; setOver(typed > max); onChange(Math.min(max, typed)) }}
+        onBlur={() => setLeft(true)} onInvalid={() => setLeft(true)}
+      />
+      {told && <small className="warn" id={id} role="status">{told}</small>}
     </label>
   )
 }
