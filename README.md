@@ -31,8 +31,8 @@
 |---|---|---|
 | **Live demo** | One order on Stellar testnet and your own cutting plan, with no wallet and no install | [nestramarket.vercel.app](https://nestramarket.vercel.app) |
 | **Contract** | Soroban contract that holds the test USDC. No admin key and no upgrade | [`CDPDANCH…TM5RMQ` on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ) |
-| **CI** | Contract and web tests, and the whole demo on a Stellar network of its own | [Passing run 51664198673](https://github.com/jfacundoayala/nestra/actions/runs/51664198673) |
-| **Same code on chain** | GitHub builds the six contracts and compares them with testnet | [Verification run 51503398629](https://github.com/jfacundoayala/nestra/actions/runs/51503398629) |
+| **CI** | Contract and web tests, and the whole demo on a Stellar network of its own | [Passing run 51732581963](https://github.com/jfacundoayala/nestra/actions/runs/51732581963) |
+| **Same code on chain** | GitHub builds the six contracts and compares them with testnet | [Verification run 51732581974](https://github.com/jfacundoayala/nestra/actions/runs/51732581974) |
 
 Test network and test money only. Not audited. No users, no purchases and no shop agreements yet. **Built in Resistencia, Chaco, Argentina** for Stellar Hacks: Full Orbit.
 
@@ -152,7 +152,7 @@ It uses the contracts already on Stellar testnet. For your own contracts on a lo
 
 ## Tests
 
-`contracts/nestra` has 71 tests and the four tested contracts have 104. The web has 388 unit tests and 65 simulated browser tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every push. The browser tests ran against the published site on 24 December 2026 and **19 of 19 passed**. GitHub repeats them [every Monday](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml).
+`contracts/nestra` has 71 tests and the four tested contracts have 104. The web has 388 unit tests and 65 simulated browser tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every push. The browser tests ran against the published site on 25 December 2026 and [**20 of 20 passed**](https://github.com/jfacundoayala/nestra/actions/runs/51732735605). GitHub repeats them [every Monday](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml).
 
 We broke 151 rules on purpose. The tests caught 149 and another check covers the other two. [Each change](docs/audits/broken-rules.md) · [Commands and counts](docs/testing.md) · [Every claim with its test](docs/claims.md).
 

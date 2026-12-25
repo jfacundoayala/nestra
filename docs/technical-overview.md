@@ -52,7 +52,7 @@ Each sheet costs 42 USDC if the group buys 3 or more, and 39 if it buys 5 or mor
 
 **Why the shared sheet waits for everyone.** Half a sheet cannot be bought. The contract counts it only when all of its spots are paid, so nobody can be left paying for an empty one. That is also why the last spot can lower the price for everyone. Here it does, because the full sheet is sheet number 5 and the shop's price step starts at 5. If the group were still at 3 sheets the price would stay the same.
 
-The five published transactions are in [transactions](transactions.md#a-whole-purchase). The test that locks these demo numbers is [`the_last_place_completes_the_sheet_and_lowers_everyones_price`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test.rs#L602).
+The five published transactions are in [transactions](transactions.md#a-whole-purchase). The test that locks these demo numbers is [`the_last_place_completes_the_sheet_and_lowers_everyones_price`](https://github.com/jfacundoayala/nestra/blob/f753403354ea4d4ff278f12bba402d2c6dc030ae/contracts/nestra/src/test.rs#L660).
 
 ```mermaid
 flowchart LR
@@ -151,7 +151,7 @@ flowchart LR
 | Mailbox | Wasm `e3a1fe4883f067176af60f0a04ab98e28a432a196ef8adb3cec400fec44f25a9` | Only on the way, one instance per agent order |
 | Person | Wasm `c7c1d5e36e806f19e0e3cff1a1d8b2b55f84fdbfe12c441233fdb9caae69165a` | Test USDC for demo people |
 
-[Verification run 51503398629](https://github.com/jfacundoayala/nestra/actions/runs/51503398629) built all six from this source and compared them with testnet. None of them can be replaced or upgraded after they are deployed.
+[Verification run 51732581974](https://github.com/jfacundoayala/nestra/actions/runs/51732581974) built all six from this source and compared them with testnet. None of them can be replaced or upgraded after they are deployed.
 
 ## Contract rules
 
@@ -212,7 +212,7 @@ A payment app could work if everybody trusted that company with the money and th
 | We know | How |
 |---|---|
 | A quarter of a full shared sheet would cost 17.5% to 41% less than the same piece cut alone in the three cases we calculated. It is a calculation | [Published shop prices](business-model.md#what-people-really-save), read on 23 December 2026 |
-| One fixed order works from deposit to pickup on Stellar testnet | [Transactions](transactions.md) and [CI run 51551355336](https://github.com/jfacundoayala/nestra/actions/runs/51551355336) |
+| One fixed order works from deposit to pickup on Stellar testnet | [Transactions](transactions.md) and [CI run 51732581963](https://github.com/jfacundoayala/nestra/actions/runs/51732581963) |
 | We have no users, no study and no real purchases yet. On 24 December 2026 Lucía asked three first-year Industrial Design classmates by chat. Those are three short exploratory conversations in one class. The three also told her they would use NESTRA, which is a stated intention and not a purchase | [Field notes](field-notes.md) and [what we know and what we assume](project.md#11-what-we-know-and-what-we-assume) |
 
 ## Known limits
