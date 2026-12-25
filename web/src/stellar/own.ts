@@ -10,6 +10,7 @@ import { sendAs } from './account'
 import { address, buyUsdc, fund, i128, net, read, send, trustUsdc, u32, type Call } from './client'
 import { pay, struct, unitsSold, type Campaign } from './contract'
 import { layoutCall } from './layout'
+import { forgetPending, leavingPending } from './pending'
 import { refused } from './refused'
 import { sendInTurn } from './turn'
 import { buyerOf, payerOf } from './who'
@@ -112,10 +113,33 @@ async function payAndTake(visit: Visit, bank: Keypair, id: number, seat: number,
   say('ownStepMoney')
   await fund(payer.publicKey())
   if (!visit.account) await trustUsdc(payer)
-  tell('money', { hash: (await send(bank, pay(bank.publicKey(), buyer, deposit))).hash, buyer })
+  tell('money', { hash: (await sendKept(bank, pay(bank.publicKey(), buyer, deposit), { purchaseId: id, buyer })).hash, buyer })
   const take = ownCalls.take(id, 0, seat, buyer, deposit)
   if (!visit.account) say('doingDeposit', { deposit })
-  tell('take', { hash: visit.account ? await sendAs(visit.account, visit.secret, take, { money: pay(buyer, net.nestra, deposit), doing: 'doingDeposit', values: { deposit }, say }) : (await send(payer, take)).hash })
+  const leaving = leavingPending({ contract: take.contract, method: take.method, purchaseId: id, buyer })
+  try {
+    const hash = visit.account
+      ? await sendAs(visit.account, visit.secret, take, { money: pay(buyer, net.nestra, deposit), doing: 'doingDeposit', values: { deposit }, say, leaving })
+      : (await send(payer, take, { leaving })).hash
+    forgetPending()
+    tell('take', { hash })
+  } catch (error) {
+    if ((error as Error)?.name !== 'Unsure') forgetPending()
+    throw error
+  }
+}
+
+/** Sends a call and keeps its hash until the network confirms it. */
+async function sendKept(signer: Keypair, call: Call, about: { purchaseId?: number; buyer?: string } = {}) {
+  const leaving = leavingPending({ contract: call.contract, method: call.method, ...about })
+  try {
+    const sent = await send(signer, call, { leaving })
+    forgetPending()
+    return sent
+  } catch (error) {
+    if ((error as Error)?.name !== 'Unsure') forgetPending()
+    throw error
+  }
 }
 
 /** A new test account with test USDC from the network's market. The test network gives each account its XLM only once. */
@@ -138,13 +162,13 @@ export async function openOwn(visit: Visit, { sheet, placed, seats, deposit, min
   const created = await sendInTurn(shop, () => ownCalls.create(me, deadline))
   const id = created.value as number
   tell('create', { hash: created.hash, id, deadline })
-  tell('workshop', { hash: (await send(shop, ownCalls.setWorkshop(id, me))).hash })
+  tell('workshop', { hash: (await sendKept(shop, ownCalls.setWorkshop(id, me), { purchaseId: id })).hash })
   // Sent and not only asked, so the sizes are written in a transaction anyone can open.
-  tell('layout', { hash: (await send(shop, ownCalls.layout(placed, sheet))).hash })
-  tell('open', { hash: (await send(shop, ownCalls.openShared(id, seats))).hash })
+  tell('layout', { hash: (await sendKept(shop, ownCalls.layout(placed, sheet), { purchaseId: id })).hash })
+  tell('open', { hash: (await sendKept(shop, ownCalls.openShared(id, seats), { purchaseId: id })).hash })
 
   const bank = await newBank(deposit + GROUP_DEPOSIT)
-  tell('group', { hash: (await send(bank, ownCalls.join(id, bank.publicKey(), GROUP_DEPOSIT))).hash })
+  tell('group', { hash: (await sendKept(bank, ownCalls.join(id, bank.publicKey(), GROUP_DEPOSIT), { purchaseId: id, buyer: bank.publicKey() })).hash })
   await payAndTake(visit, bank, id, MINE, deposit, tell, say)
 }
 
@@ -170,21 +194,29 @@ export async function closeOwn(visit: Visit, id: number, buyer: string, say = qu
   await fund(payer.publicKey())
   const { status } = (await readOwn(id, buyer)).told
   if (status === 'Open') say('doingClose')
-  const close = status === 'Open' ? (await send(payer, ownCalls.settle(id))).hash : undefined
+  const close = status === 'Open' ? (await sendKept(payer, ownCalls.settle(id), { purchaseId: id, buyer })).hash : undefined
   const waiting = BigInt((await readOwn(id, buyer)).told.waiting)
   if (!waiting) return { close }
   say('doingBack', { amount: waiting })
-  return { close, back: (await send(payer, ownCalls.claim(id, buyer))).hash }
+  return { close, back: (await sendKept(payer, ownCalls.claim(id, buyer), { purchaseId: id, buyer })).hash }
 }
 
 /** The example shop says the pieces are ready. Only the browser that opened the sheet has its key. */
-export const readyOwn = async (shop: string, id: number) => (await send(Keypair.fromSecret(shop), ownCalls.deliver(id))).hash
+export const readyOwn = async (shop: string, id: number) => (await sendKept(Keypair.fromSecret(shop), ownCalls.deliver(id), { purchaseId: id })).hash
 
 /** Only the buyer can say that they picked it up or that something is wrong. */
 export async function sayOwn(visit: Visit, id: number, buyer: string, what: 'confirm' | 'report', say = quiet): Promise<string> {
   const call = what === 'confirm' ? ownCalls.confirm(id, buyer) : ownCalls.dispute(id, buyer)
   const doing = ANSWERS[what]
-  if (visit.account?.address === buyer) return sendAs(visit.account, visit.secret, call, { doing, say })
-  say(doing)
-  return (await send(keyOf(visit), call)).hash
+  const leaving = leavingPending({ contract: call.contract, method: call.method, purchaseId: id, buyer })
+  try {
+    const hash = visit.account?.address === buyer
+      ? await sendAs(visit.account, visit.secret, call, { doing, say, leaving })
+      : (say(doing), (await send(keyOf(visit), call, { leaving })).hash)
+    forgetPending()
+    return hash
+  } catch (error) {
+    if ((error as Error)?.name !== 'Unsure') forgetPending()
+    throw error
+  }
 }

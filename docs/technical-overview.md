@@ -202,7 +202,7 @@ If the agent names its user as the owner, only that person can confirm the picku
 | Your own plan in Cut, shared by link on testnet. Two people deposit from their own accounts and each one pays for their part | The example shop of that sheet and the buyer of the other one. Whoever opens the sheet plays the shop |
 | The web page's check that the pieces fit | The shops with open sheets in Explore, except the last spot at Taller Norte, the offers in Explore and Bulk and the selling or passing on of leftover pieces |
 | The limit that you give an agent. The USDC token's allowance enforces the amount and the date | The practice agent. The web page runs it and it signs with its own key |
-| The sizes, parts and steps of each idea in Inspire | The pictures of the finished objects. They are 3D examples we made and not photos. The samples of the materials, also the ones you can turn, are 3D pictures made by [`scripts/material_samples.py`](../scripts/material_samples.py) and not photos either. For ten surfaces we used photographs of real ones that are free to use (CC0) |
+| The sizes, parts and steps of each idea in Inspire | The pictures of the finished objects. They are 3D examples we made and not photos. The 56 material images are **3D material renders**, also the ones you can turn, made by [`scripts/material_samples.py`](../scripts/material_samples.py). Only VÉRTICE is a real photo. For ten surfaces we used photographs of real ones that are free to use (CC0) |
 
 | We know | How |
 |---|---|
@@ -213,9 +213,10 @@ If the agent names its user as the owner, only that person can confirm the picku
 ## Known limits
 
 - **Testnet.** NESTRA runs on Stellar testnet with test USDC. An external security audit comes before real money.
-- The web page checks that the pieces fit on the sheet. The workshop approves the plan by signing it. The contract can also check a plan with `check_layout`.
+- The web page checks that the pieces fit on the sheet. The workshop approves the plan by signing it. The contract can also check a plan with `check_layout`. A layout can fit and still be impossible to cut with straight side-to-side passes: the contract accepts a rectangular layout, and Cut offers a guillotine one when it finds it. The page now refuses a piece with a side of zero and a plan of more than 40 pieces, the same as the contract.
 - We have tested everything that uses a fingerprint with a simulated one in desktop browsers.
-- A complaint waits for the arbiter. In the demo nobody answers and the deadline is about a month away, so the way out is to tap **Problem solved and I picked it up**. We tried [both decisions](transactions.md#a-buyer-complains-and-the-arbiter-decides) and [an arbiter who never answers](transactions.md#nobody-answers-a-complaint) in other purchases from the command line.
+- A complaint waits for the arbiter. On testnet the arbiter is our team. In the demo nobody answers and the deadline is about a month away, so the way out is to tap **Problem solved and I picked it up**. We tried [both decisions](transactions.md#a-buyer-complains-and-the-arbiter-decides) and [an arbiter who never answers](transactions.md#nobody-answers-a-complaint) in other purchases from the command line. After the arbiter window, `resolve` answers `TooLate`.
+- The deployed Smart Account WASM already exports `add_signer` and `remove_signer`. Version 1 does not use them. A second signer for recovery can come later without a new WASM. The signer record of a fingerprint account currently expires about 28 days after it is written, sooner than the account instance.
 - Today an order is opened by the demo, by the Cut screen with a throwaway account as an example shop, or from the command line.
 - If a buyer picks up and never says so, the shop's payment waits until someone asks the contract for it. Anyone can do it once the time to report a problem is over.
 - You pay in USDC. Opening the account needs no wallet app. Paying in pesos is on the [roadmap](roadmap.md).
@@ -228,4 +229,4 @@ If the agent names its user as the owner, only that person can confirm the picku
 
 ## Tests
 
-75 tests pass in `nestra`. That makes 108 contract tests. The web has 1,069 unit tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every pull request and every push to main. Commands, Safari counts and the claim map are in [Testing](testing.md). Every public claim and its proof is in [claims](claims.md).
+82 tests pass in `nestra`. That makes 115 contract tests. The web has 1,076 unit tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every pull request and every push to main. Commands, Safari counts and the claim map are in [Testing](testing.md). Every public claim and its proof is in [claims](claims.md).

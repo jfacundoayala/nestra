@@ -1436,3 +1436,5 @@ fn a_shop_that_cuts_its_own_sheets_opens_a_plan_by_area_and_a_lone_buyer_gets_al
 // ---------- any step, in any order ----------
 
 mod any_order;
+
+mod solvency;

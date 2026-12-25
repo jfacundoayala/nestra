@@ -172,6 +172,8 @@ You need Node 24 and no keys.
 cd web && npm ci && npm run dev
 ```
 
+The page prints a local address, usually `http://localhost:5173`. It talks to the contracts already on Stellar testnet. Open `#/last-spot` and tap **Try it without an account**, or **Create your Stellar account with your fingerprint or face**. Documented browser tests of the passkey used simulated authentication. To check the live contract without signing anything, run `node scripts/judge.mjs`. To watch one order succeed and one fail, open `#/judge` and tap **Start**.
+
 ## Tests
 
 ```sh
@@ -179,7 +181,7 @@ cd web && npm ci && npm run dev
 (cd contracts/nestra && cargo test --locked)
 ```
 
-The main contract has 75 tests and all the contracts have 108. The web has 1,069 unit tests and 104 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
+The main contract has 82 tests and all the contracts have 115. The web has 1,076 unit tests and 104 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
 
 ## AI and prior work
 

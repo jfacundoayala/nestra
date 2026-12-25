@@ -8,6 +8,7 @@ import { createAccount, findAccount, sendAs } from './account'
 import { address, buyUsdc, chargedFor, fund, i128, net, read, send, u32, variant, type Call } from './client'
 import { pay, type Campaign } from './contract'
 import { findPurchase } from './find'
+import { forgetPending, leavingPending } from './pending'
 import { refused } from './refused'
 import { sendInTurn } from './turn'
 import { buyerOf, payerOf } from './who'
@@ -90,10 +91,22 @@ function callFor(step: keyof typeof EMILY_DOES, id: number, emily: string): Call
 export async function advance(visit: Visit, step: keyof typeof EMILY_DOES, say = quiet): Promise<string> {
   const call = callFor(step, visit.id!, buyerOf(visit))
   const { doing, values, signed } = EMILY_DOES[step]
+  const leaving = leavingPending({ contract: call.contract, method: call.method, purchaseId: visit.id, buyer: buyerOf(visit) })
   // Paying in, reporting and confirming need her approval. Anyone can send the rest.
-  if (visit.account && signed) return sendAs(visit.account, visit.secret, call, { money: step === 'deposited' ? pay(visit.account.address, net.nestra, EMILY_DEPOSIT) : undefined, doing, values, say })
-  say(doing, values)
-  return (await send(Keypair.fromSecret(visit.secret), call)).hash
+  try {
+    let hash: string
+    if (visit.account && signed) hash = await sendAs(visit.account, visit.secret, call, { money: step === 'deposited' ? pay(visit.account.address, net.nestra, EMILY_DEPOSIT) : undefined, doing, values, say, leaving })
+    else {
+      say(doing, values)
+      hash = (await send(Keypair.fromSecret(visit.secret), call, { leaving })).hash
+    }
+    forgetPending()
+    return hash
+  } catch (error) {
+    // Unsure: the hash stays, so a reload can look it up. Anything else never left, or the network refused it.
+    if ((error as Error)?.name !== 'Unsure') forgetPending()
+    throw error
+  }
 }
 
 /** The automatic people finish too. Then their USDC goes back for the next visits, and nobody waits for that. */

@@ -69,11 +69,12 @@ export function Happened({ which, go }: { which?: string; go: Go }) {
   // On this deployment her purchase has a number. Any other number is somebody else's.
   const mine = network && visit?.nestra === network.nestra ? visit.id : undefined
   const asked = which !== undefined && /^\d{1,9}$/.test(which) ? Number(which) : undefined
+  const invalid = which !== undefined && which !== 'reference' && asked === undefined
   const target: number | 'reference' = !network ? 'reference' : which === 'reference' ? 'reference' : asked ?? mine ?? 'reference'
   const [read, setRead] = useState<Read>({ state: 'reading' })
   const [tries, setTries] = useState(0)
   useEffect(() => {
-    if (!network) return
+    if (!network || invalid) return
     let here = true
     setRead({ state: 'reading' })
     void (async () => {
@@ -88,9 +89,17 @@ export function Happened({ which, go }: { which?: string; go: Go }) {
       return { state: 'done' as const, events: await readPurchase(target, known), live: true }
     })().then((done) => { if (here) setRead(done) }, (error) => { console.error(error); if (here) setRead({ state: 'failed' }) })
     return () => { here = false }
-  }, [target, tries])
+  }, [target, tries, invalid])
 
   const leave = () => back(() => go(step === 'none' ? 'project' : 'purchase'))
+  if (invalid) {
+    return (
+      <Page title={t('happenedTitle')} back={leave}>
+        <p className="box lost" role="status">{t('storyBad')}</p>
+        <button className="outline" onClick={() => go('happened/reference')}>{t('storySeeReference')}</button>
+      </Page>
+    )
+  }
   if (!network) {
     const events = simulatedStory(step)
     return (

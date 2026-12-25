@@ -54,6 +54,7 @@ function load(): Data | undefined {
     if (saved.visit && saved.visit.demo !== network?.demo) return { ...saved, step: 'none', visit: { ...saved.visit, demo: network?.demo ?? '', ...NOTHING } }
     return saved
   } catch {
+    kept = false
     return undefined
   }
 }
@@ -111,6 +112,8 @@ function follow(draw: () => void) {
   return () => { screens.delete(draw) }
 }
 export const useStore = () => ({ ...useSyncExternalStore(follow, read), update, restart })
+/** False when this browser does not keep what the page writes, as in some private windows. */
+export const remembers = () => kept
 
 export const toggle = (items: string[], item: string) =>
   items.includes(item) ? items.filter((x) => x !== item) : [...items, item]

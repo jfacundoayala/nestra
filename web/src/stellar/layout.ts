@@ -3,7 +3,7 @@ import { GAP, SHEET, type Placed, type Problem, type Size } from '../layout/pack
 import { net, read, u32, type Call } from './client'
 
 /** Error numbers of the contract. */
-const PROBLEMS: Record<string, Problem> = { 121: 'outside', 122: 'overlap' }
+const PROBLEMS: Record<string, Problem> = { 120: 'mismatch', 121: 'outside', 122: 'overlap' }
 
 /** `check_layout` for these pieces where they are. A turned piece already comes with its sides swapped. */
 export function layoutCall(placed: Placed[], sheet: Size = SHEET): Call {

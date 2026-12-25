@@ -25,7 +25,7 @@ const deposit = (page: Page) => page.getByRole('button', { name: 'Depositar 20,0
 async function withFingerprint(page: Page) {
   const finger = await phone(page)
   await page.goto('/#/last-spot')
-  await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()
+  await page.getByRole('button', { name: 'Creá tu cuenta de Stellar con tu huella o tu cara' }).click()
   await expect(deposit(page)).toBeEnabled()
   return finger
 }

@@ -56,7 +56,7 @@ export function Join({ from, go }: { from: string; go: Go }) {
   if (offer === 'silent') return page(<>{drawing}<p role="alert" ref={place} tabIndex={-1}>{t('joinSilent')}</p><button className="cta" onClick={look}>{t('retry')}</button></>)
   // They finished with it here, or their account is on another device: the contract gives one spot to each person.
   if (typeof offer === 'object' && offer.yours) return page(<>{drawing}<p role="status" ref={place} tabIndex={-1}>{t('joinAlready')}</p>{cut}</>)
-  const wrong = offer === 'none' ? 'joinOther' : offer && joinProblem(link, offer, Date.now())
+  const wrong = offer === 'none' ? 'joinMissing' : offer && joinProblem(link, offer, Date.now())
   if (wrong || !offer || offer === 'none') return page(<><p role={wrong && 'alert'} ref={place} tabIndex={-1}>{t(wrong || 'joinAsking')}</p>{wrong && cut}</>)
 
   const { seats, deadline } = offer

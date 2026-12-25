@@ -16,10 +16,14 @@ const insideSheet = (p: Placed, sheet: Size) =>
 /** True when every piece is inside the sheet and none is on top of another. */
 export const fits = (placed: Placed[], sheet = SHEET): boolean => !problemOf(placed, sheet)
 
-export type Problem = 'outside' | 'overlap'
+export type Problem = 'outside' | 'overlap' | 'mismatch'
+/** Same limit as `MAX_PIECES` in contracts/nestra/src/sheet.rs. */
+const MAX_PIECES = 40
 /** What is wrong with a plan, in the order the contract looks at it (contracts/nestra/src/sheet.rs). */
 export function problemOf(placed: Placed[], sheet = SHEET): Problem | undefined {
+  if (!placed.length || placed.length > MAX_PIECES) return 'mismatch'
   for (const [i, p] of placed.entries()) {
+    if (p.w <= 0 || p.h <= 0) return 'mismatch'
     if (!insideSheet(p, sheet)) return 'outside'
     if (!placed.slice(0, i).every((q) => clear(p, q))) return 'overlap'
   }

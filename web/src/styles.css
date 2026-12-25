@@ -484,6 +484,9 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
   .pretend a { min-height: 44px; line-height: 44px; }
   .pretend { align-items: center; }
   a.small, .proofs a { min-height: 44px; align-content: center; }
+a.account { font-size: 0.8125rem; }
+.last-spot .enter { display: grid; gap: 8px; }
+.last-spot .enter .cta, .last-spot .enter .outline { width: 100%; }
   .proofs { gap: 0; }
   .panel { padding: 16px; }
   .panel.other { --pad: 16px; }
@@ -491,7 +494,7 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
   article { margin: 24px auto; }
   .ideas { grid-template-columns: minmax(0, 1fr); }
   /* What to do next is always at hand, before and after paying. */
-  .last-spot > .side > .cta { position: sticky; bottom: calc(73px + env(safe-area-inset-bottom)); z-index: 1; box-shadow: 0 0 0 9px var(--paper), -33px 0 0 9px var(--paper), 33px 0 0 9px var(--paper); }
+  .last-spot > .side > .cta, .last-spot > .side > .enter { position: sticky; bottom: calc(73px + env(safe-area-inset-bottom)); z-index: 1; box-shadow: 0 0 0 9px var(--paper), -33px 0 0 9px var(--paper), 33px 0 0 9px var(--paper); }
   .last-spot .plan { max-width: 270px; }
   /* Here the button may stay in view along the whole screen, also with big letters. */
   .last-spot > .side { display: contents; }
@@ -545,11 +548,15 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
   .last-spot { max-width: 1040px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-content: start; margin: 32px auto; }
   .last-spot > * { grid-column: 2; min-width: 0; }
   /* The next step stays at the foot of the window while its place is further down. */
-  .last-spot > .side > .cta { position: sticky; bottom: 12px; z-index: 1; box-shadow: 0 0 0 12px var(--paper); }
+  .last-spot > .side > .cta, .last-spot > .side > .enter { position: sticky; bottom: 12px; z-index: 1; box-shadow: 0 0 0 12px var(--paper); }
   .last-spot > .plan { grid-column: 1; grid-row: 1 / span 2; max-width: none; align-self: start; position: sticky; top: 24px; }
   .last-spot h1 { font-size: 2.875rem; }
   .last-spot .back { margin-right: 14px; line-height: 52px; }
   .about { margin: 0; text-align: left; }
+}
+/* A short computer screen: the sticky next step would cover the price of the open spot. */
+@media (min-width: 851px) and (max-height: 760px) {
+  .last-spot > .side > .cta, .last-spot > .side > .enter { position: static; box-shadow: none; }
 }
 /* Showing a wait only after a while is not movement, so it stays. */
 @media (prefers-reduced-motion: reduce) { *:not(.wait, .late), ::before, ::after { animation: none !important; transition: none !important; } }

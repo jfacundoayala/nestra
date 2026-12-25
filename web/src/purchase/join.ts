@@ -1,4 +1,5 @@
 import { allPieces, readPlan } from '../data/plan'
+import { fewest, passes } from '../layout/cuts'
 import { pack, SHEET, type Placed, type Size } from '../layout/pack'
 import { areasOf, DELIVERY_SECS, groupsOf, MINE, MOST_OPEN_MINUTES, OWN_MOST, OWN_STOCK, OWN_TIERS, piecesWrong, THEIRS, tooMuch } from './own'
 import type { Seat, Tier } from './prices'
@@ -15,7 +16,10 @@ export function readJoin(text: string): JoinLink | undefined {
   const read = plan && readPlan(plan)
   if (!read) return
   const sheet = read.sheet ?? SHEET
-  const placed = pack(allPieces(read), read.turn, sheet)
+  const pieces = allPieces(read)
+  let placed = pack(pieces, read.turn, sheet)
+  // Cut offers a layout that can be cut with straight passes when pack() finds one that cannot.
+  if (placed && passes(placed, sheet) === null) placed = fewest(read.pieces, read.turn, sheet)?.placed ?? placed
   const mine = taken!.split('-').map(Number)
   if (!placed || piecesWrong(placed.length) || new Set(mine).size !== mine.length || mine.length === placed.length || mine.some((index) => index >= placed.length)) return
   return { id: Number(number), mine, plan: plan!, material: read.material, sheet, placed }

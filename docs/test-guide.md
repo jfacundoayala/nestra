@@ -25,7 +25,7 @@ The sections below are the same steps by hand.
 | Do this | You should see |
 |---|---|
 | Open [the last spot](https://nestramarket.vercel.app/?lang=en#/last-spot) | One open spot on a sheet that Sarah and Mike already share |
-| Tap **Try it without an account**. If you prefer a passkey, tap **Use your fingerprint or face**. The passkey account is tested in desktop browsers with a simulated fingerprint and not yet on a real phone | After a few seconds, a test account exists on Stellar and **Deposit 20.00 USDC** is available |
+| Tap **Try it without an account**. If you prefer a passkey, tap **Create your Stellar account with your fingerprint or face**. The passkey account is tested in desktop browsers with a simulated fingerprint and not yet on a real phone | After a few seconds, a test account exists on Stellar and **Deposit 20.00 USDC** is available |
 | Look at the sheet | Sarah's and Mike's pieces are there, and the last spot is Emily's size |
 | Tap **Deposit 20.00 USDC** | The group goes from 4 sheets to 5. The price per sheet drops from 43.68 to 40.56 for everyone. The sign shop's two sheets drop from 87.36 to 81.12. They did not have to do anything |
 
@@ -114,8 +114,8 @@ These commands are for a machine with Node 24. Contract commands also need Rust 
 | `node scripts/judge.mjs` (nothing to install) | `26 ok, 0 FAIL, 0 could not be checked, 1 skipped`. After `npm ci` in `web` it also runs the solvency check and says `27 ok` and `0 skipped` |
 | `node scripts/solvency.mjs` after `npm ci` in `web` | What the contract on testnet holds and what it owes, with a difference of 0, or more if someone sent it USDC |
 | `python scripts/prices.py` (`python3` on Linux and Mac) | Printed savings for acrylic, MDF and melamine, from 17.5% to 41.0% for the three board cases. Shared MDF 5.5 mm fee line `NESTRA charges 4,068`. Shared melamine fee line `NESTRA charges 9,087`. Ten melamine sheets fee line `NESTRA charges 69,724`. The script exits 0 |
-| `(cd web && npm ci && npm test)` | `Test Files  90 passed (90)` and `Tests  1069 passed (1069)` |
-| `(cd contracts/nestra && cargo test --locked)` from the repository root | `test result: ok. 75 passed; 0 failed; 1 ignored` |
+| `(cd web && npm ci && npm test)` | `Test Files  91 passed (91)` and `Tests  1076 passed (1076)` |
+| `(cd contracts/nestra && cargo test --locked)` from the repository root | `test result: ok. 82 passed; 0 failed; 1 ignored` |
 | `(cd web && npx playwright install chromium)` | Chromium downloads. Only the first time |
 | `(cd web && CI=1 VITE_NETWORK=none npm run e2e)` | `104 passed` and `38 skipped` for the simulated demo. The 38 need a Stellar network. CI runs 26 of them on a network of its own and we run the other 12 by hand on testnet |
 

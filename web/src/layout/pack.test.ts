@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { PIECES } from '../purchase/demo'
-import { around, asOne, coverage, fits, pack } from './pack'
+import { passes } from './cuts'
+import { around, asOne, coverage, fits, pack, problemOf } from './pack'
 
 const DEMO = [{ w: 690, h: 760, count: 1 }, { w: 460, h: 456, count: 1 }, { w: 460, h: 304, count: 1 }]
 
@@ -21,6 +22,23 @@ test('a piece can fit only when turned', () => {
 test('sizes that make no sense are refused', () => {
   for (const bad of [{ w: 0, h: 5, count: 1 }, { w: 5, h: 1.5, count: 1 }, { w: 5, h: 5, count: 11 }])
     expect(pack([bad], true)).toBeNull()
+})
+test('a piece with a side of zero, or more than 40 pieces, is refused the same way as the contract', () => {
+  expect(problemOf([{ x: 10, y: 10, w: 0, h: 200, piece: 0 }])).toBe('mismatch')
+  expect(problemOf([{ x: 10, y: 10, w: 200, h: 0, piece: 0 }])).toBe('mismatch')
+  expect(problemOf(Array.from({ length: 41 }, (_, piece) => ({ x: 10, y: 10, w: 20, h: 20, piece })))).toBe('mismatch')
+  expect(problemOf([])).toBe('mismatch')
+})
+test('the five-piece pinwheel fits the sheet and cannot be cut with straight side-to-side passes', () => {
+  const pinwheel = [
+    { x: 10, y: 10, w: 390, h: 190, piece: 0 },
+    { x: 410, y: 10, w: 200, h: 390, piece: 1 },
+    { x: 220, y: 410, w: 390, h: 200, piece: 2 },
+    { x: 10, y: 220, w: 200, h: 390, piece: 3 },
+    { x: 220, y: 210, w: 180, h: 190, piece: 4 },
+  ]
+  expect(problemOf(pinwheel, { w: 1200, h: 800 })).toBeUndefined()
+  expect(passes(pinwheel, { w: 1200, h: 800 })).toBeNull()
 })
 test('the pieces of one person are drawn as one place when they fill it', () => {
   const [a, b, c] = PIECES

@@ -6,7 +6,7 @@ import type { Problem } from '../useRun'
 
 const TEXT: Record<Exclude<Problem, 'failed'>, TextKey> = { refused: 'refused', unknown: 'noAccount', cancelled: 'cancelled', elsewhere: 'elsewhere' }
 /** Most steps take less than half of this. */
-const SLOW = 20_000
+const SLOW = 10_000
 
 /**
  * What went wrong, or that the test network is slow. It is not ours and it can

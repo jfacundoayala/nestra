@@ -56,7 +56,25 @@ export function VisitProvider({ children }: { children: ReactNode }) {
 
   // What the browser remembers may be old: the contract has the last word. If another tab is acting, it writes the answer itself.
   useEffect(() => {
-    if (network && visit?.id !== undefined) void run(async (mine) => {
+    if (!network) return
+    void run(async (mine) => {
+      const { forgetPending, keptPending } = await import('./stellar/pending')
+      const pending = keptPending()
+      if (pending) {
+        saying()('doingLook')
+        try {
+          const done = await (await import('./stellar/client')).happened({ hash: pending.hash, until: pending.expiresAt })
+          if (done && mine?.id !== undefined) {
+            const step = await (await stellar()).readStep(mine)
+            update(inThat(mine, (now) => ({ step, visit: { ...now, paying: undefined, links: { ...now.links, ...(step !== 'none' && !now.links[step] ? { [step]: pending.hash } : {}) } } })))
+          }
+          forgetPending()
+        } catch (error) {
+          console.error(error)
+          // The network did not answer: keep the hash and do not call it a failure.
+          return
+        }
+      }
       if (mine?.id === undefined) return
       saying()('sellerReading')
       const step = await (await stellar()).readStep(mine)

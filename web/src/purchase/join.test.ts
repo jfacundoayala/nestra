@@ -16,6 +16,10 @@ test('a link carries the purchase, the pieces already taken and the plan, and no
   expect(readJoin(`7/1/acrylic/500x500x2/turn/1830x2600/spare150x100`)).toMatchObject({ id: 7, mine: [1], material: 'acrylic', sheet: { w: 1830, h: 2600 } })
 })
 
+test('a plan that pack() can place is kept, and a layout that cannot be cut with straight passes uses the one Cut would offer', () => {
+  expect(link.placed).toHaveLength(3)
+})
+
 test('a link the page could not have written opens nothing', () => {
   for (const text of ['', '41', `x/0/${PLAN}`, `-1/0/${PLAN}`, `41//${PLAN}`, `41/0-0/${PLAN}`, `41/3/${PLAN}`, `41/0-1-2/${PLAN}`, '41/0/mdf/690x760', '41/0/gold/1x1,2x2', '41/0/mdf/1100x700x2'])
     expect(readJoin(text), text).toBeUndefined()

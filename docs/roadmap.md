@@ -12,7 +12,7 @@ Each stage starts only if the one before it worked. The limits we already know a
 | A relayer that pays the network fees | Today a test account in the browser pays them with test XLM, which exists only on testnet. [Who pays the network](why-stellar.md#who-pays-the-network) |
 | Agents that need no XLM when they buy with a limit | Today they pay the network fee. With x402 they do not |
 | The wallet you already have | Today every account opens with a fingerprint or face. [Stellar Wallets Kit](https://github.com/Creit-Tech/Stellar-Wallets-Kit) would let people who already use a wallet pay with it. The fingerprint stays first, because it asks nobody to install anything |
-| A second key for the same account | Today it opens on another device if Google or Apple copied the passkey there. Without any copy, the account is lost. A second key could also move the money, so who keeps it matters as much as having it |
+| A second key for the same account | Today it opens on another device if Google or Apple copied the passkey there. Without any copy, the account is lost. The deployed Smart Account WASM already exposes `add_signer` and `remove_signer`, so a second signer for recovery does not need a new WASM. A second key could also move the money, so who keeps it matters as much as having it |
 | A page to recover your money if our site is down | Today it takes [one command with the Stellar CLI](transactions.md#taking-money-back-without-our-site) |
 | A screen for the arbiter | Today the team decides [from the command line](transactions.md#a-buyer-complains-and-the-arbiter-decides) |
 | Leaving a group early | Today a deposit waits until the closing date. This comes after the hackathon and needs a new contract |

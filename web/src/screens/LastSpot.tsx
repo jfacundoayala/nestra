@@ -63,6 +63,15 @@ export function LastSpot({ go }: { go: Go }) {
       />
       {/* Apart from the title and the drawing, so that the next step can stay in view along all of it. */}
       <div className="side">
+        {/* The two ways in sit first, so a judge sees the trial and the Stellar passkey without scrolling. */}
+        {!joined && !(prepared || busy) && (
+          <div className="enter">
+            {!account && <button className="cta wide" onClick={() => enter('trial')}>{t('enterTrial')}</button>}
+            {fingerprint && <button className={account ? 'cta wide' : 'outline wide'} onClick={() => enter('fingerprint')}>{t(account ? 'retry' : 'enterStellarAccount')}</button>}
+            {fingerprint && !account && <small className="notice">{t('fingerprintHelp')}</small>}
+            <OpenKnown join />
+          </div>
+        )}
         <small className="notice about">{t('thisSheet')}</small>
         <SeeMaterial />
         {fit && <FitTold state={fit.state} drawn={mine.length > 0} />}
@@ -121,18 +130,10 @@ export function LastSpot({ go }: { go: Go }) {
             <small className="notice" data-testid="term">{t(network ? 'lastSpotTerm' : 'lastSpotTermSim', { open: OPEN_DAYS, delivery: DELIVERY_DAYS })}</small>
             <Trouble problem={problem} busy={busy} failed={prepared ? 'notSent' : 'notPrepared'} />
             {real && <Progress doing={doing} />}
-            {prepared || busy ? (
+            {(prepared || busy) && (
               <button className="cta wide" disabled={busy} onClick={() => advance('deposited')}>
                 {busy ? t('caseRunning') : t('deposit', { deposit: amount(EMILY_DEPOSIT) })}
               </button>
-            ) : (
-              <>
-                {/* The way that asks for nothing goes first. Whoever already has an account goes on with it. */}
-                {!account && <button className="cta wide" onClick={() => enter('trial')}>{t('enterTrial')}</button>}
-                {fingerprint && <button className={account ? 'cta wide' : 'outline wide'} onClick={() => enter('fingerprint')}>{t(account ? 'retry' : 'enterFingerprint')}</button>}
-                {fingerprint && !account && <small className="notice">{t('fingerprintHelp')}</small>}
-                <OpenKnown join />
-              </>
             )}
           </>
         )}

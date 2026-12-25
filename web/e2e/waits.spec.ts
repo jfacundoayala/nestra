@@ -66,7 +66,7 @@ test('a deposit with a fingerprint says when it checks, when it waits for the pe
   await phone(page)
   await page.goto('/#/last-spot')
   await listen(page)
-  await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()
+  await page.getByRole('button', { name: 'Creá tu cuenta de Stellar con tu huella o tu cara' }).click()
   const pay = page.getByRole('button', { name: 'Depositar 20,00' })
   await expect(pay).toBeEnabled()
   // The test XLM was asked for as the page opened, so that step can be over by the time she taps.

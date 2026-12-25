@@ -4,7 +4,7 @@ import { useLanguage } from './i18n'
 import { late, warm } from './late'
 import { Home } from './screens/Home'
 import { network, realToo } from './stellar/network'
-import { useStore } from './store'
+import { remembers, useStore } from './store'
 import { useVisit } from './visit'
 
 // Only the home comes with the page. The rest of the screens weigh more than it does.
@@ -115,14 +115,28 @@ const rememberTold = () => { try { localStorage.setItem(TOLD, '1') } catch { /* 
 export function App() {
   const { t, english, link, switchLanguage } = useLanguage()
   const { restart } = useStore()
-  const { real, busy } = useVisit()
+  const { real, busy, account } = useVisit()
   const [screen, go] = useScreen()
+  const [rpcSlow, setRpcSlow] = useState(false)
+  const [pending, setPending] = useState<{ hash: string }>()
+  const [copied, setCopied] = useState(false)
+  const kept = remembers()
   const shown = useRef(screen)
   // Said once, on the first screen of the first visit. After that the foot of every page says it.
   const first = useRef(screen)
   const [told, setTold] = useState(wasTold)
   useEffect(() => { if (!network && screen !== first.current) { setTold(true); rememberTold() } }, [screen])
   useEffect(() => { 'requestIdleCallback' in globalThis ? requestIdleCallback(warm) : setTimeout(warm, 1500) }, [])
+  useEffect(() => {
+    if (!network) return
+    let live = true
+    const slow = setTimeout(() => { if (live) setRpcSlow(true) }, 10_000)
+    void import('./stellar/client').then(({ lastLedger }) => lastLedger()).then(() => { if (live) { clearTimeout(slow); setRpcSlow(false) } }, () => { if (live) setRpcSlow(true) })
+    const look = () => void import('./stellar/pending').then(({ keptPending }) => { if (live) setPending(keptPending()) })
+    look()
+    const again = setInterval(look, 2000)
+    return () => { live = false; clearTimeout(slow); clearInterval(again) }
+  }, [])
   // The four sections keep their names in both languages. In Spanish each one also says what it is, without changing its name.
   const menu: [Screen, string, string, string?][] = [['home', t('home'), 'icon'], ['cut', 'Cut', 'cut', t('cutMeans')], ['bulk', 'Bulk', 'bulk', t('bulkMeans')], ['explore', 'Explore', 'explore', t('exploreMeans')], ['inspire', 'Inspire', 'inspire', t('inspireMeans')]]
   return (
@@ -137,6 +151,11 @@ export function App() {
           ))}
         </nav>
         <div className="actions">
+          {account && network?.explorer && (
+            <a className="small account" data-testid="account-badge" href={`${network.explorer}/contract/${account}`} target="_blank" rel="noreferrer">
+              {t('stellarAccount', { short: `${account.slice(0, 1)}…${account.slice(-4)}` })}
+            </a>
+          )}
           <button className="small" lang={english ? 'es' : 'en'} aria-label={t('otherLanguageLabel')} onClick={switchLanguage}>{t('otherLanguage')}</button>
           <button className="small" aria-current={screen === 'project' ? 'page' : undefined} onClick={() => go('project')}>{t('myProject')}</button>
         </div>
@@ -148,8 +167,22 @@ export function App() {
             {realToo && <a href={link(location.hash, false)}>{t('backToNetwork')}</a>}
           </p>
         )}
-        {/* On the network it is one quiet line at the top of the first page, with the words of the foot. */}
-        {network && screen === 'home' && <p className="pretend" role="note" data-testid="on-testnet"><span>{t('testnetDemo')}</span></p>}
+        {/* On the network it is one quiet line at the top of the first page, the last spot and the judge run. */}
+        {network && (screen === 'home' || screen === 'last-spot' || screen === 'judge') && <p className="pretend" role="note" data-testid="on-testnet"><span>{t('testnetDemo')}</span></p>}
+        {!kept && <p className="pretend" role="status" data-testid="no-store"><span>{t('noStore')}</span></p>}
+        {rpcSlow && network && (
+          <p className="pretend" role="status" data-testid="rpc-slow">
+            <span>{t('rpcSlow')}</span>
+            {!realToo && <a href={link(location.hash, true)}>{t('seeSimulation')}</a>}
+          </p>
+        )}
+        {pending && network && (
+          <p className="pretend" role="status" data-testid="pending-tx">
+            <span>{t('pendingUnsure')}</span>
+            <button className="small" onClick={() => { void navigator.clipboard.writeText(pending.hash).then(() => setCopied(true)) }}>{t(copied ? 'copiedHash' : 'copyHash')}</button>
+            {network.explorer && <a href={`${network.explorer}/tx/${pending.hash}`} target="_blank" rel="noreferrer">{t('storySeeTx')} ↗</a>}
+          </p>
+        )}
         <Suspense fallback={<p className="wait" role="status">{t('loading')}</p>}><Current screen={screen} go={go} /><Arrived screen={screen} shown={shown} /></Suspense>
       </main>
       <footer>

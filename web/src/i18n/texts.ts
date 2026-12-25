@@ -17,6 +17,7 @@ export const TEXTS = {
   /** While a screen that does not come with the page arrives. */
   loading: ['Cargando…', 'Loading…'],
   noSuchPage: ['Esa página no existe. Te dejamos en el inicio.', 'That page does not exist. Here is the home page.'],
+  storyBad: ['Eso no es un número de compra ni un código de operación. Abrí una compra terminada o volvé al inicio.', 'That is not an order number or a transaction code. Open a finished order or go back home.'],
   numberFrom: ['De {min} a {max}', 'From {min} to {max}'],
   numberMost: ['El máximo es {max}', 'The most is {max}'],
   localDemo: ['Simulación en tu navegador · Sin dinero real', 'Simulation in your browser · No real money'],
@@ -26,6 +27,12 @@ export const TEXTS = {
   video: ['Video', 'Video'],
   code: ['Código', 'Code'],
   testnetDemo: ['Red de prueba de Stellar · Sin dinero real', 'Stellar test network · No real money'],
+  stellarAccount: ['Cuenta de Stellar {short}', 'Stellar account {short}'],
+  noStore: ['Este navegador no va a recordar tu compra. Pasa en algunas ventanas privadas.', 'This browser will not remember your order. That happens in some private windows.'],
+  rpcSlow: ['La red de prueba de Stellar no responde. Podés esperar o verlo como simulación.', 'The Stellar test network is not answering. You can wait or see it as a simulation.'],
+  pendingUnsure: ['Todavía no sabemos si esta operación entró. Copiá el código o abrilo en Stellar. No la des por fallida.', 'We still do not know whether this transaction got in. Copy the code or open it on Stellar. Do not treat it as a failure.'],
+  copyHash: ['Copiar el código', 'Copy the code'],
+  copiedHash: ['Código copiado', 'Code copied'],
   /** It says what it is for: at an event the next person finds the demo as it was at first. */
   restart: ['Reiniciar demo para otra persona ↻', 'Restart demo for another person ↻'],
   restartHelp: ['Empieza de nuevo para que otra persona la pruebe desde cero.', 'Starts over so another person can try it from zero.'],
@@ -333,9 +340,10 @@ export const TEXTS = {
   notOnStellar: ['Placa de ejemplo en tu navegador. No se cobra nada', 'Example sheet in your browser. Nothing is charged'],
   onStellar: ['Red de prueba de Stellar con USDC de prueba. No es dinero real', 'Stellar test network with test USDC. Not real money'],
   enterFingerprint: ['Entrar con tu huella o tu cara', 'Use your fingerprint or face'],
+  enterStellarAccount: ['Creá tu cuenta de Stellar con tu huella o tu cara', 'Create your Stellar account with your fingerprint or face'],
   fingerprintHelp: [
-    'Así creás tu cuenta de NESTRA sin contraseña. Tu huella no sale de tu dispositivo.',
-    'This creates your NESTRA account with no password. Your fingerprint never leaves your device.',
+    'Así creás tu cuenta de Stellar sin contraseña. Tu huella no sale de tu dispositivo. Las pruebas en el navegador usaron una huella simulada.',
+    'This creates your Stellar account with no password. Your fingerprint never leaves your device. The documented browser tests used simulated authentication.',
   ],
   enterTrial: ['Probar sin crear una cuenta', 'Try it without an account'],
   approveHelp: [
@@ -568,6 +576,7 @@ export const TEXTS = {
   onTopAsk: ['Revisar el plano', 'Check the plan'],
   onTopOverlap: ['Plano rechazado. Dos piezas se pisan o quedan a menos de 10 mm.', 'Plan rejected. Two pieces overlap or are less than 10 mm apart.'],
   onTopOutside: ['Plano rechazado. Una pieza se sale de la placa o no deja 10 mm de borde.', 'Plan rejected. A piece goes off the sheet or is less than 10 mm from the edge.'],
+  onTopMismatch: ['Plano rechazado. Hace falta entre 1 y 40 piezas, cada una con ancho y alto mayores que cero.', 'Plan rejected. It needs from 1 to 40 pieces, each with a width and a height greater than zero.'],
   onTopFits: ['Plano aprobado. Todas entran y ninguna se pisa.', 'Plan approved. All the pieces fit and none overlap.'],
   onTopWho: ['Lo revisa el programa que está en Stellar y no esta página. Es una consulta que no mueve plata.', 'The program on Stellar checks the plan, not this page. It is only a check and no money moves.'],
   onTopLocal: ['En esta simulación lo revisa la página.', 'In this simulation the page checks it.'],
@@ -599,6 +608,10 @@ export const TEXTS = {
   agentRealPractice: [
     'La respuesta 402 del servidor es real y quiere decir que falta pagar. También es real cada operación en la red de prueba de Stellar. Es de práctica el agente que maneja esta página y el dinero, que es USDC de prueba.',
     'The 402 answer of the server is real and it means that payment is needed. Every transaction on the Stellar test network is real too. The agent this page runs and the money, which is test USDC, are practice.',
+  ],
+  agentTwoWays: [
+    'El agente de práctica de esta página usa el tope de gasto que le diste. Un agente de afuera paga con x402 y su propio USDC de prueba en /api/agents.',
+    'The practice agent on this page uses the spending limit you gave it. An outside agent pays with x402 and its own test USDC at /api/agents.',
   ],
   agentOwnWallet: ['¿Tu agente ya tiene su propia plata?', 'Does your agent have its own money?'],
   agentOwnWalletLead: ['Tu agente paga con x402. El pedido queda a tu nombre.', 'Your agent pays with x402. The order is in your name.'],
@@ -1193,6 +1206,7 @@ export const TEXTS = {
   joinAsking: ['Leyendo la compra en Stellar…', 'Reading the purchase from Stellar…'],
   joinSilent: ['La red de prueba no contestó.', 'The test network did not answer.'],
   joinBad: ['Este link está incompleto. Pedile a la otra persona que te lo mande otra vez.', 'This link is incomplete. Ask the other person to send it again.'],
+  joinMissing: ['No encontramos esa compra. Puede que el número no exista o que el link esté viejo.', 'We could not find that order. The number may not exist, or the link may be old.'],
   joinOther: [
     'Lo que dice este link no coincide con lo que guarda el contrato, que es el programa en Stellar. No deposites con él.',
     'What this link says does not match what the contract stores. The contract is the program on Stellar. Do not deposit with it.',
