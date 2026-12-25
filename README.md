@@ -29,7 +29,7 @@
 
 | | What it is | Proof |
 |---|---|---|
-| **Live demo** | One fixed order on Stellar testnet, with no wallet and no install | [nestramarket.vercel.app](https://nestramarket.vercel.app) |
+| **Live demo** | One order on Stellar testnet and your own cutting plan, with no wallet and no install | [nestramarket.vercel.app](https://nestramarket.vercel.app) |
 | **Contract** | Soroban contract that holds the test USDC. No admin key and no upgrade | [`CDPDANCH…TM5RMQ` on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ) |
 | **CI** | Contract and web tests, and the whole demo on a Stellar network of its own | [Passing run 51664198673](https://github.com/jfacundoayala/nestra/actions/runs/51664198673) |
 | **Same code on chain** | GitHub builds the six contracts and compares them with testnet | [Verification run 51503398629](https://github.com/jfacundoayala/nestra/actions/runs/51503398629) |
@@ -48,7 +48,7 @@ Every visitor gets their own group order. The [judge's guide](docs/test-guide.md
 | **Play the shop and say it’s ready**, then **I picked it up** | Who received what, and a public link for each step |
 | **[Make it fail](https://nestramarket.vercel.app/?lang=en#/what-if)** | The shop is late or the group does not fill up. The money comes back |
 
-Only fixed scenarios reach the contract (this order, its failure cases and the practice agent). Cut, Explore and Bulk are previews in the browser. The fingerprint account is tested in desktop browsers with a simulated fingerprint and not yet on a real phone. If it fails tap **Try it without an account**.
+This order, its failure cases and the practice agent reach the contract. So does your own plan in **Cut**, which opens a shared sheet where you take one spot. Nobody else joins it, so you get the deposit back. [One we opened](https://stellar.expert/explorer/testnet/tx/c9a1ad621a5ecbdfdfc7e79a3b129713d337fd5d8bee445fc818c2ea63377e6f). Explore and Bulk are previews in the browser. The fingerprint account is tested in desktop browsers with a simulated fingerprint and not yet on a real phone. If it fails tap **Try it without an account**.
 
 **Then check it** in one finished order. [deposit](https://stellar.expert/explorer/testnet/tx/b04f4d8a5e03266743b22586269ec4779c3607eb1aee66651fd279d32791f2ed) → [close](https://stellar.expert/explorer/testnet/tx/ff8cf1d488b94062d847e31b523f622fbeed15de0fe009513201da5e899ae2c6) → [5.32 back](https://stellar.expert/explorer/testnet/tx/ba01e527bb55b03ec52b644023c1e15a7ca4b898d7c78a78f517a94ad08fe26c) → [shop ready](https://stellar.expert/explorer/testnet/tx/1210d8a9654f432db5bbc48e54ade7722c80db62541ad61094fd54efeb602820) → [pickup](https://stellar.expert/explorer/testnet/tx/2fc084665281401210f15703b0b29978649d3fc827a14edf90a038f061ceeffc). The pickup pays the shop and the workshop. The demo's shop is our own Demo contract. [Other cases and the six contracts](docs/transactions.md).
 
