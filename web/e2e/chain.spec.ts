@@ -25,7 +25,7 @@ const to = (address: string) => (url: URL) => url.href.startsWith(address)
 const savedVisit = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('nestra-demo-1')!).visit)
 
 test('A1 on Stellar: what the screen says is what the contract says', async ({ page }) => {
-  const { demo, nestra, usdc } = net()
+  const { demo, explorer, nestra, usdc } = net()
   await page.goto('/')
   await page.getByRole('button', { name: 'Probá la demo' }).click()
   await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
@@ -50,7 +50,8 @@ test('A1 on Stellar: what the screen says is what the contract says', async ({ p
   await page.getByRole('button', { name: 'Ya lo retiré' }).click()
   await expect(page.getByText('Cómo se repartieron tus 14,68')).toBeVisible()
   expect((await ask(nestra, 'get', id)).shared[0].seats[2].state).toBe(2)
-  await expect(page.locator('.proofs a')).toHaveCount(5)
+  // A network of its own has no public pages to link to.
+  await expect(page.locator('.proofs a')).toHaveCount(explorer ? 5 : 0)
   // They show that it is real, so on a phone each one has room for a finger.
   for (const proof of await page.locator('.proofs a').all()) expect((await proof.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   await expect(page.getByTestId('cost')).toHaveText(/La red cobró 0,0\d\d XLM de prueba por estos 5 pasos/)
@@ -69,7 +70,8 @@ test('the foot of a story comes after the story, so it does not jump when Stella
   // Asked once and not until it is true: the page gives up on its own after a while.
   expect(await foot.count()).toBe(0)
   answer()
-  await expect(page.getByTestId('story-source')).toBeVisible()
+  // The purchase of the reference is only on the public network. Any other one answers that it has no records of it.
+  await expect(page.getByTestId(net().explorer ? 'story-source' : 'story-none')).toBeVisible()
   await expect(foot).toBeVisible()
 })
 
@@ -566,11 +568,15 @@ test('Cut: two people in two browsers share a sheet through its link, and each o
   await expect(second.getByTestId('join')).toContainText(`Si a las ${back}`)
   await expect(second.getByTestId('join')).toContainText('no avisó que las piezas están cortadas desde esa hora recuperás todo tu depósito')
   // The phone drops the page after the test USDC arrive and before the deposit is sent. On coming back it can be tried again.
+  // What is sent once the first step is done is the deposit. It never leaves, however fast the network is.
   let dropped = false
-  await second.route('**/*', (route) => (dropped && route.request().postData()?.includes('"sendTransaction"') ? route.abort() : route.fallback()))
+  await second.route('**/*', async (route) => {
+    if (!route.request().postData()?.includes('"sendTransaction"') || !await second.locator('.own-steps .done').count()) return route.fallback()
+    dropped = true
+    await route.abort()
+  })
   await second.getByRole('button', { name: /^Tomar mi lugar y depositar/ }).click()
-  await expect(second.locator('.own-steps .done')).toHaveCount(1, { timeout: 120_000 })
-  dropped = true
+  await expect.poll(() => dropped, { timeout: 120_000 }).toBe(true)
   await second.reload()
   await second.unrouteAll({ behavior: 'ignoreErrors' })
   await expect(second.getByTestId('own')).toContainText('No sabemos si tu depósito llegó')
