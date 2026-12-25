@@ -57,13 +57,14 @@ export function VisitProvider({ children }: { children: ReactNode }) {
   // What the browser remembers may be old: the contract has the last word. If another tab is acting, it writes the answer itself.
   useEffect(() => {
     if (!network) return
-    void run(async (mine) => {
+    void (async () => {
       const { forgetPending, keptPending } = await import('./stellar/pending')
       const pending = keptPending()
       if (pending) {
-        saying()('doingLook')
         try {
+          // Looking up a hash is a read. It must not hold the lock that Retry needs.
           const done = await (await import('./stellar/client')).happened({ hash: pending.hash, until: pending.expiresAt })
+          const mine = current(latest().visit)
           if (done && mine?.id !== undefined) {
             const step = await (await stellar()).readStep(mine)
             update(inThat(mine, (now) => ({ step, visit: { ...now, paying: undefined, links: { ...now.links, ...(step !== 'none' && !now.links[step] ? { [step]: pending.hash } : {}) } } })))
@@ -72,14 +73,15 @@ export function VisitProvider({ children }: { children: ReactNode }) {
         } catch (error) {
           console.error(error)
           // The network did not answer: keep the hash and do not call it a failure.
-          return
         }
       }
-      if (mine?.id === undefined) return
-      saying()('sellerReading')
-      const step = await (await stellar()).readStep(mine)
-      update(inThat(mine, (now) => ({ step, visit: { ...now, paying: undefined } })))
-    }, false)
+      void run(async (mine) => {
+        if (mine?.id === undefined) return
+        saying()('sellerReading')
+        const step = await (await stellar()).readStep(mine)
+        update(inThat(mine, (now) => ({ step, visit: { ...now, paying: undefined } })))
+      }, false)
+    })()
   }, [])
   // What went wrong belongs to the screen where it happened.
   useEffect(() => onMove(forgive), [])
