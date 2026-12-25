@@ -1,6 +1,6 @@
 # Transactions
 
-Real transactions on Stellar **testnet**, made on the published site on 23 December 2026, except where we say that they came from the command line. The money is Circle's test USDC. Four of the cases below are in the [video](https://nestramarket.vercel.app/video/nestra-demo-en.mp4): the whole purchase, the shop that does not deliver, and the two agents.
+Real transactions on Stellar **testnet**, made on the published site from 23 to 25 December 2026 (UTC), except where we say that they came from the command line. The money is Circle's test USDC. Four of the cases below are in the [video](https://nestramarket.vercel.app/video/nestra-demo-en.mp4): the whole purchase, the shop that does not deliver, and the two agents.
 
 Testnet is reset from time to time. If a link stops working, that is why. Making a new purchase on [nestramarket.vercel.app](https://nestramarket.vercel.app) gives you your own five links, under **Check it on Stellar**.
 
@@ -18,7 +18,7 @@ Testnet is reset from time to time. If a link stops working, that is why. Making
 
 GitHub compared all six NESTRA contracts with this source in [verification run 51503398629](https://github.com/jfacundoayala/nestra/actions/runs/51503398629).
 
-The names of the people in the demo changed on that day, and with them its contract. "The group does not fill up" and "A buyer complains and the arbiter decides" were made with [the one before](https://stellar.expert/explorer/testnet/contract/CAEWCW2FORYCNOZDPLHDELKRZ6LR6BSFDGKJX7ZPMLUJTSK6P73JFR7R). The rest were made with the contracts in this table. The one that holds the money has always been the same.
+The names of the people in the demo changed on 23 December, and with them its contract. "The group does not fill up" and "A buyer complains and the arbiter decides" were made with [the one before](https://stellar.expert/explorer/testnet/contract/CAEWCW2FORYCNOZDPLHDELKRZ6LR6BSFDGKJX7ZPMLUJTSK6P73JFR7R). The rest were made with the contracts in this table. The one that holds the money has always been the same.
 
 ## A whole purchase
 
@@ -33,6 +33,16 @@ The names of the people in the demo changed on that day, and with them its contr
 To the last decimal 13.5552 of the 14.6848 leave and 1.1296 stay, so the rounded parts look one cent apart. In this demo the shop that is paid is our own Demo contract and not a real shop.
 
 Emily's account was opened with a fingerprint, simulated by the browser. We have not yet tested the fingerprint account on a real phone. The account is [`CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX`](https://stellar.expert/explorer/testnet/contract/CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX).
+
+## Your own plan in Cut
+
+The Cut screen opens your pieces as a shared sheet in the same contract, with a throwaway account as the example shop. Nobody else joins it. This one was opened from the page on 25 December 2026. We closed it and sent the refund from the command line with another account, because anyone can do both and the money can only go to its owner.
+
+| Step | Transaction |
+|---|---|
+| 1. A visitor's test account deposits 28.392 USDC for one of three spots | [`c9a1ad62…`](https://stellar.expert/explorer/testnet/tx/c9a1ad621a5ecbdfdfc7e79a3b129713d337fd5d8bee445fc818c2ea63377e6f) |
+| 2. After the 10 minutes, the order closes. It did not reach its minimum | [`3c8b036d…`](https://stellar.expert/explorer/testnet/tx/3c8b036d6ed7182f5e40e57f3f4efd8c1fc698526835c3546f3e452fb7fb47e1) |
+| 3. The whole 28.392 USDC go back to that account | [`5f6dc473…`](https://stellar.expert/explorer/testnet/tx/5f6dc47336b1fae93d629d95dbe2710b45a80e77f72ebf16526097ab868941e0) |
 
 ## The shop does not deliver
 

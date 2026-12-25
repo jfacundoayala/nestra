@@ -38,7 +38,7 @@ export function Savings({ go }: { go: Go }) {
           <span>{t('tookLastSpot')}</span>
           <button className="cta" onClick={() => go('purchase')}>{t('seeMyPurchase')}</button>
           {/* The same reset as in My order, and only when that order is finished. */}
-          {step === 'picked' && <button className="outline" onClick={() => { buyAgain(); go('last-spot') }}>{t('again')}</button>}
+          {(step === 'picked' || step === 'returned') && <button className="outline" onClick={() => { buyAgain(); go('last-spot') }}>{t('again')}</button>}
         </div>
       )}
     </div>

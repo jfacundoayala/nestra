@@ -101,7 +101,7 @@ The `@x402/fetch` client has a default cap of 1 dollar per payment. The deposit 
 |---|---|
 | `402` | The price, and the address to pay. If an earlier payment was smaller than the deposit, it also says that it was returned. Scheme `exact`, network `stellar:testnet`, USDC. You pay no network fee |
 | `200` | You have the spot. The receipt has every transaction and `seeYourOrder`, the link for the person |
-| `202` | The payment was sent, but you do not have the spot yet. Open the same link again. You will not pay twice |
+| `202` | The payment was sent, or may have been, but you do not have the spot yet. Open the same link again. You will not pay twice |
 | `400` | Something in the order is wrong. Nothing was charged |
 | `409` | The spot was taken while you paid. The money went back |
 | `410` | The spot is gone. Nothing was charged |
@@ -146,7 +146,7 @@ console.log(answer.status, await answer.json())
 Three things to know before you run it.
 
 - The cap is yours to raise. Without `spendControls` the client refuses to pay 20 USDC and no money moves.
-- The answer of `/api/agents` on the published site says that clients have a 1 dollar limit but does not yet hand the client this `spendControls` block.
+- The answer of `/api/agents` brings this same `spendControls` block, ready to pass to the client.
 - If someone takes the spot first you get `409` with the money already back, or `410` before paying. Read `/api/agents` again. Our server then prepares the same spot in a new group order.
 
 ### Check the address before you pay

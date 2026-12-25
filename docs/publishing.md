@@ -17,6 +17,9 @@ It builds the contracts, tests the Wasm files of the demo, the gate and the perm
 | Variable | Needed | For |
 |---|---|---|
 | `GEMINI_API_KEY` | No | Ideas made by AI in Inspire. Without it, the page shows the ideas we wrote |
+| `GROQ_API_KEY` | No | The same ideas from Groq instead. With both keys, Gemini answers |
+| `INSPIRE_PROVIDER` | No | `groq` chooses Groq when both keys are set |
+| `INSPIRE_MODEL`, `INSPIRE_GROQ_MODEL`, `INSPIRE_PICTURE_MODEL` | No | Other models for the ideas of Gemini, the ideas of Groq and the pictures |
 | `INSPIRE_PICTURES` | No | `on` allows AI pictures, which Google charges for |
 | `VITE_NETWORK` | No | `testnet` by default. `none` is a simulation that needs no network |
 | `SITE_URL` | No | The address used in link previews. On Vercel it is found automatically |

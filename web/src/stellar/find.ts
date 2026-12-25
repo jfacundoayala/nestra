@@ -34,7 +34,7 @@ export function addressFor(creator: string, credential: string): string {
 /** How that account was created, from Stellar's public history. The library checks it all again before using the account. */
 export async function birthOf(creator: string, credential: string) {
   const history = new Horizon.Server(net.history, { allowHttp: net.history.startsWith('http://localhost') })
-  const { records: sent } = await history.transactions().forAccount(creator).order('asc').limit(50).call()
+  const { records: sent } = await history.transactions().forAccount(creator).order('asc').limit(200).call()
   const salt = hex(hash(bytes(credential)))
   for (const { envelope_xdr, hash: creationTransactionHash, ledger_attr: creationLedger } of sent) {
     const transaction = TransactionBuilder.fromXdr(envelope_xdr, net.passphrase)

@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef, useState, type RefObject } from 'react'
 import { move, onMove } from './address'
-import { useLanguage } from './i18n'
+import { here, useLanguage } from './i18n'
 import { late, warm } from './late'
 import { Home } from './screens/Home'
 import { network, simulated } from './stellar/network'
@@ -108,7 +108,7 @@ export function App() {
         <Suspense fallback={<p className="wait" role="status">{t('loading')}</p>}><Current screen={screen} go={go} /><Arrived screen={screen} shown={shown} /></Suspense>
       </main>
       <footer>
-        <span>{t(real ? 'testnetDemo' : 'localDemo')}{simulated && <> · <a href={`/${location.hash}`}>{t('backToNetwork')}</a></>}</span>
+        <span>{t(real ? 'testnetDemo' : 'localDemo')}{simulated && <> · <a href={here(location.hash)}>{t('backToNetwork')}</a></>}</span>
         <span className="actions">
           <a href="#/glossary">{t('glossary')}</a>
           <a href={`/video/nestra-demo-${english ? 'en' : 'es'}.mp4`} target="_blank" rel="noreferrer">{t('video')} ↗</a>

@@ -15,7 +15,9 @@ esac
 PASS='Test SDF Network ; September 2015'
 export STELLAR_RPC_URL="$RPC" STELLAR_NETWORK_PASSPHRASE="$PASS"
 # The account people make with their fingerprint: OpenZeppelin's code,
-# as published on testnet. We use it untouched and check its hash.
+# as published on testnet. We use it untouched. The local network gets a copy, and
+# its hash is checked before it is published there. On testnet, the Verify contracts
+# workflow checks it.
 ACCOUNT_WASM=c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1
 VERIFIER_WASM=e63a030d0f1a1481e36059a4837c433083b33e704c1f9625b7314795b6d72b76
 VERIFIER=CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F

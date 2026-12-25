@@ -2,6 +2,8 @@ import { beforeEach, expect, test } from 'vitest'
 import { ROWS } from './data/shops'
 import { EMILY_DEAL, EMILY_DEPOSIT } from './purchase/demo'
 import { savedHistory, track } from './purchase/history'
+import { keepOwn, keptOwn, type OwnSheet } from './purchase/own'
+import { network } from './stellar/network'
 import { buyAgain, forget, inThat, latest, restart, update, type Visit } from './store'
 
 const visit = (id?: number): Visit => ({ nestra: 'nestra', demo: 'demo', secret: 'secret', id, links: {} })
@@ -17,12 +19,12 @@ test('W8: what happened in a purchase is not written in another, nor after start
 const kept = new Map<string, string>()
 beforeEach(() => {
   kept.clear()
-  Object.assign(globalThis, { localStorage: { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) } })
+  Object.assign(globalThis, { localStorage: { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value), removeItem: (key: string) => void kept.delete(key) } })
 })
 const keptNow = () => JSON.parse([...kept.values()][0]!)
 const HASH = 'ab'.repeat(32)
 
-test('P1: what somebody saved before there was a history opens with an empty one', () => {
+test('H1: what somebody saved before there was a history opens with an empty one', () => {
   update({ list: ['a cut'] })
   const [key, old] = [...kept.entries()][0]!
   const { history: _, ...before } = JSON.parse(old)
@@ -34,7 +36,7 @@ test('P1: what somebody saved before there was a history opens with an empty one
   expect(savedHistory('nothing')).toEqual([])
 })
 
-test('P2: the demo purchase is written when she joins, when it ends, and again in the next one', () => {
+test('H2: the demo purchase is written when she joins, when it ends, and again in the next one', () => {
   expect(latest().history).toEqual([])
   update({ step: 'deposited' })
   expect(latest().history).toEqual([{ n: 1, material: 'mdf', amount: String(EMILY_DEPOSIT), state: 'open' }])
@@ -47,7 +49,7 @@ test('P2: the demo purchase is written when she joins, when it ends, and again i
   expect(latest().history.map(({ n, state }) => [n, state])).toEqual([[2, 'open'], [1, 'done']])
 })
 
-test('P3: on Stellar each purchase is known by its number and keeps the transaction of its last step', () => {
+test('H3: on Stellar each purchase is known by its number and keeps the transaction of its last step', () => {
   const at = (step: 'none' | 'deposited' | 'undone' | 'returned', links = {}, history = [] as ReturnType<typeof track>) => ({ ...saved({ ...visit(7), links }), step, history })
   const joined = track(at('none'), at('deposited', { deposited: HASH }))
   expect(joined).toEqual([{ n: 1, material: 'mdf', amount: String(EMILY_DEPOSIT), state: 'open', purchase: 7, demo: 'demo', hash: HASH }])
@@ -63,7 +65,7 @@ test('P3: on Stellar each purchase is known by its number and keeps the transact
   expect(track(at('none', {}, back), other).map((one) => one.purchase)).toEqual([8, 7])
 })
 
-test('P3: a demo published again starts its numbers over, and the purchase from before stays in the history', () => {
+test('H3: a demo published again starts its numbers over, and the purchase from before stays in the history', () => {
   const on = (demo: string, step: 'none' | 'deposited' | 'refunded', history: ReturnType<typeof track>) => ({ ...saved({ ...visit(7), demo }), step, history })
   const first = track(on('one', 'none', []), on('one', 'deposited', []))
   // The same number, from another contract: a new line, and the old one is as it was.
@@ -79,7 +81,7 @@ test('P3: a demo published again starts its numbers over, and the purchase from 
   expect(track(on('two', 'none', old), on('two', 'deposited', old)).map((one) => one.n)).toEqual([2, 1])
 })
 
-test('P4: a simulated sheet is written when a spot is taken, when it fills and when the spot is left', () => {
+test('H4: a simulated sheet is written when a spot is taken, when it fills and when the spot is left', () => {
   const row = ROWS.find((one) => one.id === 'mdf-three')! // one person waits, two spots are open
   const take = (spots: number[]) => update(({ taken }) => ({ taken: { ...taken, [row.id]: spots } }))
   take([1])
@@ -95,7 +97,7 @@ test('P4: a simulated sheet is written when a spot is taken, when it fills and w
   expect(latest().history.map((one) => one.state)).toEqual(['done', 'back'])
 })
 
-test('P5: clearing the history leaves the rest, and it stays clear until a purchase moves', () => {
+test('H5: clearing the history leaves the rest, and it stays clear until a purchase moves', () => {
   update({ step: 'deposited', favourites: ['a'] })
   forget()
   expect(latest()).toMatchObject({ step: 'deposited', favourites: ['a'], history: [] })
@@ -105,4 +107,25 @@ test('P5: clearing the history leaves the rest, and it stays clear until a purch
   expect(latest().history).toHaveLength(1)
   restart()
   expect(latest()).toMatchObject({ step: 'none', history: [] })
+})
+
+test('starting over keeps the key a deposit of Cut has to come back to, and only until it is back', () => {
+  const { nestra, demo } = network!
+  const mine: Visit = { nestra, demo, secret: 'the browser key', id: 3, links: {} }
+  const sheet: OwnSheet = { nestra, plan: '', pieces: [], seat: 0, deposit: '5', id: 41, buyer: 'G', deadline: 1000, links: { take: HASH }, done: [] }
+  for (const again of [restart, buyAgain]) {
+    update({ step: 'picked', visit: mine })
+    keepOwn(sheet)
+    again()
+    expect([latest().visit?.secret, latest().visit?.id]).toEqual(['the browser key', undefined])
+    expect(keptOwn(nestra)).toEqual(sheet)
+  }
+  // Starting over in the middle of opening one: the deposit goes out later, from that same key.
+  update({ step: 'picked', visit: mine })
+  keepOwn({ ...sheet, buyer: undefined, links: {}, done: ['shop', 'create'] })
+  restart()
+  expect([latest().visit?.secret, keptOwn(nestra)?.id]).toEqual(['the browser key', 41])
+  keepOwn({ ...sheet, returned: '5' })
+  restart()
+  expect([latest().visit, keptOwn(nestra)]).toEqual([undefined, undefined])
 })

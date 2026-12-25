@@ -3,7 +3,7 @@ import { EMILY, EMILY_DEPOSIT, snapshot } from '../purchase/demo'
 import { withFee } from '../purchase/money'
 import type { Step, Visit } from '../store'
 import { createAccount, findAccount, sendAs } from './account'
-import { address, buyUsdc, chargedFor, fund, i128, net, NoAnswer, read, send, u32, variant, type Call } from './client'
+import { address, buyUsdc, chargedFor, fund, i128, net, NoAnswer, read, send, u32, Unsure, variant, type Call } from './client'
 import { DISPUTED, PAID, pay, type Campaign } from './contract'
 import { findPurchase } from './find'
 
@@ -62,7 +62,8 @@ export async function setUp(visit: Visit, scene: Scene) {
     try {
       return await send(Keypair.fromSecret(visit.secret), call)
     } catch (error) {
-      if (tries === 10) throw error
+      // Without an answer it may be done, and another one would set up a second purchase.
+      if (tries === 10 || error instanceof Unsure) throw error
       await new Promise((done) => setTimeout(done, Math.random() * 3000))
     }
   }

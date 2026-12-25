@@ -380,3 +380,50 @@ test('A18 on Stellar: the contract refuses a plan with a part on top of another'
   }
   await expect(panel).toContainText('Lo revisa el programa que está en Stellar')
 })
+
+test('Cut: their own plan is a shared sheet in the contract, and leaving in the middle or losing an answer never loses the deposit', async ({ page, context }) => {
+  test.setTimeout(480_000)
+  const { nestra, usdc } = net()
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('nestra-own-sheet')!))
+  await page.goto('/#/cut')
+  await page.getByRole('button', { name: 'Abrir esta placa en la red de prueba de Stellar' }).click()
+  const back = page.getByRole('button', { name: /^Cerrar la placa y recuperar/ })
+  const another = page.getByRole('button', { name: 'Probar con otro plano' })
+  // Leaving the screen does not stop it. On coming back, and in another tab, it goes on step by step and cannot be forgotten.
+  await expect(page.locator('.own-steps .done')).not.toHaveCount(0, { timeout: 60_000 })
+  await page.evaluate(() => { location.hash = '#/explore' })
+  await expect(page.getByTestId('own')).toHaveCount(0)
+  await page.evaluate(() => { location.hash = '#/cut' })
+  const tab = await context.newPage()
+  await tab.goto('/#/cut')
+  for (const one of [page, tab]) {
+    await expect(one.locator('.own-steps .done')).not.toHaveCount(0)
+    await expect(one.getByRole('button', { name: 'Probar con otro plano' })).toHaveCount(0)
+  }
+  await expect(back).toBeVisible({ timeout: 200_000 })
+  await expect(tab.getByRole('button', { name: /^Cerrar la placa y recuperar/ })).toBeVisible()
+  await tab.close()
+  const { id, buyer, deposit, pieces, seat } = await kept()
+  const { seats } = (await ask(nestra, 'get', nativeToScVal(id, { type: 'u32' }))).shared[0]
+  expect(seats.map(({ plan }: { plan: { weight: number } }) => plan.weight)).toEqual(pieces.map(({ w, h }: { w: number; h: number }) => w * h))
+  expect([seats[seat].buyer, seats[seat].limit]).toEqual([buyer, BigInt(deposit)])
+
+  // As if the page had been closed before the network answered: the browser does not know of any deposit.
+  await page.evaluate(() => {
+    const { links: { take, ...links }, stored, asked, done, ...rest } = JSON.parse(localStorage.getItem('nestra-own-sheet')!)
+    localStorage.setItem('nestra-own-sheet', JSON.stringify({ ...rest, links, done: done.filter((step: string) => step !== 'take') }))
+  })
+  await page.reload()
+  await expect(back).toBeVisible()
+  await expect(another).toHaveCount(0)
+
+  // The offer closes in 10 minutes, or in what VITE_OPEN_MINUTES says in the local network of CI.
+  if (!process.env.VITE_OPEN_MINUTES) return
+  const balance = () => ask(usdc, 'balance', nativeToScVal(buyer, { type: 'address' }))
+  const before = await balance()
+  await expect(back).toBeEnabled({ timeout: 180_000 })
+  await back.click()
+  await expect(page.getByText('a tu cuenta.')).toBeVisible()
+  expect(await balance() - before).toBe(BigInt(deposit))
+  await expect(another).toBeVisible()
+})

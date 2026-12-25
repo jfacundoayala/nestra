@@ -157,17 +157,29 @@ fn if_the_shop_fails_the_agent_gets_everything_back() {
     assert_eq!(t.bal(&t.agent), 3 * LIMIT);
 }
 
-/// Only the person can complain, and then the shop is not paid.
+/// Only the person can complain. If the arbiter agrees or never answers, the money goes back to who paid.
 #[test]
 fn the_person_can_complain() {
-    let t = setup();
-    t.pay(&t.gate.address_of(&t.order()), LIMIT);
-    t.gate.enter(&t.order());
-    t.close();
-    t.ready();
-    assert!(!t.signed_by(&t.agent, "dispute"));
-    assert!(t.signed_by(&t.person, "dispute"));
-    assert!(t.seat().state == OrderState::Disputed);
+    for answers in [true, false] {
+        let t = setup();
+        let to = t.gate.address_of(&t.order());
+        t.pay(&to, LIMIT);
+        t.gate.enter(&t.order());
+        t.close();
+        t.ready();
+        assert!(!t.signed_by(&t.agent, "dispute"));
+        assert!(t.signed_by(&t.person, "dispute"));
+        assert!(t.seat().state == OrderState::Disputed);
+        if answers {
+            t.env.mock_all_auths();
+            t.nestra.resolve(&0, &to, &false);
+            t.env.set_auths(&[]);
+        } else {
+            t.env.ledger().set_timestamp(START + 1_000 + 300 + 300);
+        }
+        assert_eq!(t.mailbox().collect(), LIMIT);
+        assert_eq!((t.bal(&t.agent), t.bal(&t.shop)), (3 * LIMIT, 0));
+    }
 }
 
 /// Nobody can send a payment back just before it is used.
@@ -179,6 +191,12 @@ fn a_stranger_cannot_get_in_the_way() {
     assert_eq!(t.mailbox().collect(), 0);
     assert!(t.gate.enter(&t.order()));
     assert_eq!(t.bal(&t.workshop), 0);
+    // Anyone can send the change to the mailbox first. It still gets out.
+    t.close();
+    let to = t.mailbox().address.clone();
+    assert_eq!(t.nestra.claim(&0, &to), 8_0000000);
+    assert_eq!(t.mailbox().collect(), 8_0000000);
+    assert_eq!(t.bal(&t.agent), 2 * LIMIT + 8_0000000);
 }
 
 /// An account that opens someone's mailbox in the middle of its own signature.

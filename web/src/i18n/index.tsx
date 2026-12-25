@@ -32,6 +32,13 @@ function choose(language: string) {
 const startsInEnglish = () =>
   !(new URLSearchParams(location.search).get('lang') ?? chosen() ?? navigator.language).toLowerCase().startsWith('es')
 
+/** A link to this same site that keeps the language the visitor came with, if the address says one. */
+export function here(hash: string, simulation = false): string {
+  const lang = new URLSearchParams(location.search).get('lang')
+  const asked = [simulation && 'simulation', lang && `lang=${encodeURIComponent(lang)}`].filter(Boolean).join('&')
+  return `/${asked && `?${asked}`}${hash}`
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [english, setEnglish] = useState(startsInEnglish)
   useEffect(() => { document.documentElement.lang = english ? 'en' : 'es' }, [english])

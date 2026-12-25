@@ -10,7 +10,7 @@ const path = (relative) => decodeURIComponent(new URL(relative, out).pathname).r
 /** Each function, what it answers, and the most seconds it may take. */
 const FUNCTIONS = { agents: ['/api/agents(?:/order)?', 300], inspire: ['/api/inspire', 60], picture: ['/api/picture', 60] }
 
-/** The page talks to this site and to the network of its deployment. Even a script that got in could not talk to anyone else. */
+/** The page talks to this site and to the network of its deployment. A script that got in could not fetch from, or post to, anyone else. It could still open another page. */
 const { rpc, friendbot, history } = JSON.parse(await readFile(new URL(`../deployments/${process.env.VITE_NETWORK ?? 'testnet'}.json`, import.meta.url), 'utf8'))
 const POLICY = [
   "default-src 'self'",

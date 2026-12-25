@@ -147,7 +147,7 @@ function Order({ mailbox, go }: { mailbox: string; go: Go }) {
     await look().catch(console.error)
     setBusy(false)
   }
-  if (!order) return <p>{t('agentLooking')}</p>
+  if (!order) return <><p role="status">{t('agentLooking')}</p><Trouble busy /></>
   if (order === 'failed') return <p role="alert">{t('agentNotFound')}</p>
   const mine = order.owner === account
   return (

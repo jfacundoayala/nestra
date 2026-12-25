@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLanguage } from '../i18n'
+import { here, useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { network } from '../stellar/network'
 import type { Problem } from '../visit'
@@ -27,7 +27,7 @@ export function Trouble({ problem, busy, failed = 'notSent', patience = SLOW }: 
   return (
     <p role="alert">
       {t(!problem ? 'slow' : problem === 'failed' ? failed : TEXT[problem])}
-      {network && (!problem || problem === 'failed') && <> <a href={`/?simulation#/${same}`}>{t('seeSimulation')}</a></>}
+      {network && (!problem || problem === 'failed') && <> <a href={here(`#/${same}`, true)}>{t('seeSimulation')}</a></>}
     </p>
   )
 }

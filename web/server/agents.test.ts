@@ -140,6 +140,25 @@ test('a payment that was sent and is not confirmed yet is told, with its transac
   expect(headers.get('PAYMENT-RESPONSE')).toBeTruthy()
 })
 
+test('a payment whose sending got no answer may have arrived, so nobody is asked to pay again', async () => {
+  chain.settle = { success: false, transaction: '', errorReason: 'unexpected_settle_error' }
+  const lost = await get(true)
+  expect([lost.status, lost.body.payment, lost.headers.get('PAYMENT-REQUIRED')]).toEqual([202, undefined, null])
+  // The network said no: nothing arrived, and the price is told again.
+  chain.settle.errorReason = 'settle_exact_stellar_transaction_submission_failed'
+  const refused = await get(true)
+  expect(refused.status).toBe(402)
+  expect(refused.headers.get('PAYMENT-REQUIRED')).toBeTruthy()
+})
+
+test('a receipt opened twice at once gets the order ready once', async () => {
+  Object.assign(chain, { isIn: true, taken: true, status: 'Settled' })
+  await Promise.all([get(), get()])
+  await Promise.all(chain.after)
+  expect(chain.sent.filter((step) => step === 'ready')).toHaveLength(1)
+  expect(chain.sent.filter((step) => step === 'finish')).toHaveLength(1)
+})
+
 test('G12: the receipt of an order made with a limit never asks for money, whatever the agent paid in', async () => {
   // Not in yet: no price and no x402 door.
   const early = await get(true, `${LINK}&receipt=1`)

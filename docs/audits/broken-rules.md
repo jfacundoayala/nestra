@@ -4,6 +4,8 @@ A test that passes proves little if it would also pass with the rule missing. So
 
 **Of 151 changes, the tests noticed 149. The other two repeat a check that is already somewhere else.** [The run on GitHub](https://github.com/jfacundoayala/nestra/actions/runs/51438605180).
 
+The table of `nestra` is from that run. We ran the 35 changes of `mailbox`, `gate` and `permit` again on 25 December 2026, on our own computer. Until then our program could leave a broken `mailbox` or `gate` compiled for the next contract, so some of those rows named a test that failed for that reason. With the program fixed, the tests noticed 34 and the other one is the second lock of `mailbox`.
+
 They are in the four contracts a purchase uses: `nestra`, `gate`, `mailbox` and `permit`. `demo` and `person` only set up the demo, and we did not break them.
 
 `mailbox` and `person` have no test file of their own. The tests of `gate` and `permit` run the compiled `mailbox` and the tests of `demo` run the compiled `person`, the same Wasm files that get published.
@@ -23,7 +25,7 @@ The first time we ran all of them together, on 23 December 2026, the tests notic
 | A negative refund is accepted | Nothing changes | It is a second lock |
 | A short payment is enough | Nothing changes | It is a second lock |
 
-The three rules without a test were right in the contract. The contract did not change. The 23 of `permit` came later. The table below is the result of the run linked at the top, with all of them.
+The three rules without a test were right in the contract. The contract did not change. The 23 of `permit` came later. The tables below are the latest result of each one.
 
 ## Two checks that repeat another one
 
@@ -165,10 +167,10 @@ The codes, such as P8 or E6, are the numbers of [the rules](../rules.md). Many r
 | Anyone can confirm an agent's order | `an_agent_pays_and_its_person_picks_up` |
 | Anyone can complain about an agent's order | `the_person_can_complain` |
 | A payment can be sent back before it is used | `a_stranger_cannot_get_in_the_way` |
-| G5: the order forgets that it is already in | `a_second_payment_goes_back` and 2 more |
+| G5: the order forgets that it is already in | `a_second_payment_goes_back` and 4 more |
 | G5: a second payment buys again | `a_second_payment_goes_back` |
 | G4: a payment that does not buy stays in the mailbox | `a_payment_for_a_spot_that_is_gone_goes_back` and 2 more |
-| The change is not taken out of the purchase | `an_agent_pays_and_its_person_picks_up` and 1 more |
+| The change is not taken out of the purchase | `an_agent_pays_and_its_person_picks_up` and 2 more |
 | If NESTRA does not answer, a good payment is sent back | `a_stranger_cannot_bounce_a_good_payment` |
 | A refund that fails undoes the whole order | `change_that_cannot_be_delivered_does_not_block_the_order` |
 
@@ -176,7 +178,7 @@ The codes, such as P8 or E6, are the numbers of [the rules](../rules.md). Many r
 
 | What we broke | The test that noticed |
 |---|---|
-| Every order has the same mailbox | `a_payment_for_a_spot_that_is_gone_goes_back` and 1 more |
+| Every order has the same mailbox | `a_payment_for_a_spot_that_is_gone_goes_back` |
 | The mailbox is created twice | `a_second_payment_goes_back` and 2 more |
 
 ### `permit`: 23
@@ -186,25 +188,25 @@ The codes, such as P8 or E6, are the numbers of [the rules](../rules.md). Many r
 | G11: anyone gives a permission in the name of another person | `a_mailbox_that_was_already_open_works` and 15 more |
 | G11: whoever asks can use the permission | `a_new_permission_replaces_the_old_one` and 1 more |
 | G12: the change goes to the agent | `a_mailbox_that_was_already_open_works` and 2 more |
-| G12: the order belongs to the agent | `a_mailbox_that_was_already_open_works` and 2 more |
+| G12: the order belongs to the agent | `a_mailbox_that_was_already_open_works` and 1 more |
 | G13: only the token says that it is over the limit | `the_agent_cannot_go_over_the_limit` |
 | G13: the permission is for more than what was signed | `a_mailbox_that_was_already_open_works` and 15 more |
-| G14: the date is not checked, only the token's | `the_agent_cannot_go_over_the_limit` and 2 more |
-| G14: it ends one ledger early | `a_mailbox_that_was_already_open_works` and 1 more |
-| G14: the network forgets the permission before its date | `if_the_shop_fails_the_person_gets_everything_back` and 3 more |
+| G14: the date is not checked, only the token's | `the_permission_ends_on_its_date` |
+| G14: it ends one ledger early | `the_permission_ends_on_its_date` |
+| G14: the network forgets the permission before its date | `the_permission_ends_on_its_date` |
 | G15: stopping the agent does not remove the allowance | `the_person_can_stop_the_agent` |
 | G15: stopping the agent does not remove it from the permission | `the_person_can_stop_the_agent` |
-| G15: anyone can stop it | `if_the_shop_fails_the_person_gets_everything_back` and 4 more |
+| G15: anyone can stop it | `it_says_what_happened` and 2 more |
 | G16: a spot that is gone does not undo the purchase | `a_spot_that_is_gone_costs_nothing` and 1 more |
 | G16: the same order is paid twice | `the_same_order_is_not_paid_twice` |
-| A mailbox that exists counts as bought | `a_mailbox_that_was_already_open_works` and 2 more |
-| A permission with no limit or no date is accepted | `a_mailbox_that_was_already_open_works` and 1 more |
+| A mailbox that exists counts as bought | `a_mailbox_that_was_already_open_works` |
+| A permission with no limit or no date is accepted | `a_permission_needs_a_limit_and_a_date` |
 | G18: the agent can buy from any shop | `the_agent_cannot_buy_from_itself` |
 | G16: an order that already went through is reported as over the limit | `the_same_order_is_not_paid_twice` |
 | The shared unit and the spot are swapped | `it_takes_the_spot_the_agent_chose` |
-| The shared unit is always the first | `if_the_shop_fails_the_person_gets_everything_back` and 2 more |
+| The shared unit is always the first | `it_takes_the_spot_the_agent_chose` |
 | G19: the order is not recorded for the person | `the_person_finds_what_was_bought` |
-| G19: the network forgets the list before the order ends | `the_agent_buys_and_never_has_the_money` and 1 more |
+| G19: the network forgets the list before the order ends | `the_person_finds_what_was_bought` |
 | The list of orders grows without limit | `the_person_finds_what_was_bought` |
 
 ## How to repeat it

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Go } from '../App'
 import { Page } from '../components/Basics'
 import { SheetPlan } from '../components/SheetPlan'
@@ -35,19 +35,25 @@ function OnTop() {
   const { t } = useLanguage()
   const [placed, setPlaced] = useState(PIECES)
   const [answer, setAnswer] = useState<Problem | 'fits' | 'failed' | 'asking'>()
+  /** An answer about a plan that has changed since is of no use. */
+  const asked = useRef(0)
   const move = (index: number, x: number, y: number) => {
+    asked.current++
     setAnswer(undefined)
     setPlaced((now) => now.map((p, i) => (i === index ? { ...p, x, y } : p)))
   }
   const says = useKeepFocus<HTMLParagraphElement>(answer)
   async function ask() {
+    const mine = ++asked.current
+    let said: typeof answer
     setAnswer('asking')
     try {
-      setAnswer((network ? await (await import('../stellar/layout')).checkLayout(placed) : problemOf(placed)) ?? 'fits')
+      said = (network ? await (await import('../stellar/layout')).checkLayout(placed) : problemOf(placed)) ?? 'fits'
     } catch (error) {
       console.error(error)
-      setAnswer('failed')
+      said = 'failed'
     }
+    if (mine === asked.current) setAnswer(said)
   }
   return (
     <div className="panel" data-testid="OnTop">
@@ -56,7 +62,7 @@ function OnTop() {
       <SheetPlan placed={placed} label={({ piece }) => OWNERS[piece]} onMove={move} />
       <div className="actions">
         <button className="small" onClick={() => move(EMILY, PIECES[1]!.x, PIECES[1]!.y + 200)}>{t('onTopDo')}</button>
-        <button className="small" onClick={() => { setPlaced(PIECES); setAnswer(undefined) }}>{t('onTopUndo')}</button>
+        <button className="small" onClick={() => { asked.current++; setPlaced(PIECES); setAnswer(undefined) }}>{t('onTopUndo')}</button>
       </div>
       <p aria-live="polite" className="say" ref={says} tabIndex={-1} hidden={!answer || answer === 'asking'}>{answer && answer !== 'asking' && t(({ overlap: 'onTopOverlap', outside: 'onTopOutside', fits: 'onTopFits', failed: 'notAnswered' } as const)[answer])}</p>
       <button className="cta wide" disabled={answer === 'asking'} onClick={() => void ask()}>{t(answer === 'asking' ? 'caseRunning' : 'onTopAsk')}</button>

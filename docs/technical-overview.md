@@ -93,7 +93,7 @@ We do not claim that nobody else does this. We did not make a list of other desi
 | A shared sheet counts only when all its spots are paid | [`complete_count` and `demand_at`](https://github.com/jfacundoayala/nestra/blob/4c7ee03a801a5a29156a03cb1aae54a85b3f5298/contracts/nestra/src/lib.rs#L324-L341) in `contracts/nestra/src/lib.rs`, lines 324 to 336 |
 | The group gets the cheapest price step it reaches | [`clearing_price`](https://github.com/jfacundoayala/nestra/blob/4c7ee03a801a5a29156a03cb1aae54a85b3f5298/contracts/nestra/src/lib.rs#L324-L341), lines 339 to 341 |
 | The last spot can lower the price. In the demo it does, 43.68 → 40.56 per sheet | [`the_last_place_completes_the_sheet_and_lowers_everyones_price`](https://github.com/jfacundoayala/nestra/blob/4c7ee03a801a5a29156a03cb1aae54a85b3f5298/contracts/nestra/src/test.rs#L602) |
-| One more buyer never raises the price | [`one_more_buyer_never_raises_the_price`](../contracts/nestra/src/test.rs#L1127) runs 150 random group orders. After every order and every spot taken the price per sheet is the same or lower. Rounding can make the spot listed last in a cutting plan cost up to 0.0000005 USDC more |
+| One more buyer never raises the price | [`one_more_buyer_never_raises_the_price`](../contracts/nestra/src/test.rs#L1187) runs 150 random group orders. After every order and every spot taken the price per sheet is the same or lower. Rounding can make the spot listed last in a cutting plan cost up to 0.0000005 USDC more |
 
 The new part is that the shared sheet counts as one unit of a bigger order. Half a sheet cannot be bought, so the shared sheet joins the group order only when all of its spots are paid. **The person who takes the last spot can lower the price for people they never met.** It happens when the full sheet takes the group past one of the shop's price steps. One pickup pays the shop and the workshop and sets our fee aside. In our calculation with published prices, four people who each take a quarter of a full sheet of melamine would pay 18.6% less than for the same piece cut alone. They would pay 25.5% less when that sheet is one of 10 in a group order. Those 7 extra points exist only because the shared sheet counts as one unit. The group of 10 is made up.
 
@@ -170,9 +170,9 @@ The contract does not know whether the goods really exist. It trusts the shop's 
 | Who | Can | Cannot |
 |---|---|---|
 | Buyer | Deposit, confirm the pickup, report a problem and get back what is theirs | Leave after depositing, before the purchase closes |
-| Shop | Publish, choose the workshop, say the goods are ready | Be paid before the pickup or the end of the time to report a problem |
+| Shop | Publish, choose the workshop, say the goods are ready | Be paid before the buyer confirms, the time to report a problem ends or the arbiter decides in its favor |
 | Workshop | Open shared sheets in purchases where the shop chose it | Change a sheet after opening it |
-| Arbiter | Decide one reported problem by paying the shop or refunding that buyer | Send the money anywhere else, or touch other orders |
+| Arbiter | Decide one reported problem: approve the payment, as in any order, or refund that buyer | Send the money anywhere else, or touch other orders |
 | NESTRA | Receive its fee | Move deposits, change the rules or replace the contract |
 | Anyone | Close a finished purchase, send a refund to its owner, trigger an overdue payment | Choose where the money goes |
 
@@ -196,7 +196,7 @@ A payment app could work if everybody trusted that company with the money and th
 
 [Shops with open sheets](shops.md) are a simulation, except the last spot at Taller Norte. [Inspire](inspire.md) suggests only ideas whose parts fit.
 
-**Why x402 is here.** The last spot can open while the buyer is not looking, and whoever takes it can lower the price for everyone. With x402 a buyer's AI agent can take that spot in the testnet demo and pay the deposit in test USDC. It is not a generic paid-API paywall. The payment goes to a contract made for that order, not to the shop. If the agent names its user as the owner, only that person can confirm the pickup or report a problem. The shop is paid then, or when the time to report a problem ends. Our server is its own x402 facilitator, on testnet only, and it offers one fixed demo spot. A signed spending limit is a second way in that does not use x402. The USDC token's own allowance enforces the amount and the date, and our permit contract checks the shop. NESTRA works fully without any AI. There are [two ways to buy](agents.md).
+**Why x402 is here.** The last spot can open while the buyer is not looking, and whoever takes it can lower the price for everyone. With x402 a buyer's AI agent can take that spot in the testnet demo and pay the deposit in test USDC. It is not a generic paid-API paywall. The payment goes to a contract made for that order, not to the shop. If the agent names its user as the owner, only that person can confirm the pickup or report a problem. The shop is paid then, or when anyone asks for it after the time to report a problem ends. Our server is its own x402 facilitator, on testnet only, and it offers one fixed demo spot. A signed spending limit is a second way in that does not use x402. The USDC token's own allowance enforces the amount and the date, and our permit contract checks the shop. NESTRA works fully without any AI. There are [two ways to buy](agents.md).
 
 ## What is real and what is not
 
@@ -204,6 +204,7 @@ A payment app could work if everybody trusted that company with the money and th
 |---|---|
 | The contract and every deposit, refund and payment on Stellar's public test network | People, shops, workshops and the prices in the demo |
 | The account opened with a fingerprint or face. Tested in desktop browsers with a simulated fingerprint and not yet on a real phone | The shop saying the goods are ready. You tap a button for it |
+| Your own plan in Cut, opened as a shared sheet on testnet with your deposit | The example shop that opens it. Nobody else joins |
 | The web page's check that the pieces fit | The shops with open sheets in Explore, the offers in Explore and Bulk and the selling or passing on of leftover pieces |
 | The limit that you give an agent. The USDC token's allowance enforces the amount and the date | The practice agent. The web page runs it and it signs with its own key |
 | The sizes, parts and steps of each idea in Inspire | The pictures of the finished objects. They are 3D examples we made and not photos |
@@ -222,7 +223,7 @@ A payment app could work if everybody trusted that company with the money and th
 - We have tested everything that uses a fingerprint with a simulated one and not yet on a real phone. We have not confirmed that a published audit covers the exact version of the account we use.
 - If a shop says the goods are ready and they are not, a buyer who does not report it in time loses their money.
 - A complaint waits for the arbiter, who has no screen yet. In the demo nobody answers and the deadline is about a month away, so the way out is to tap **Problem solved and I picked it up**. We tried [both decisions](transactions.md#a-buyer-complains-and-the-arbiter-decides) and [an arbiter who never answers](transactions.md#nobody-answers-a-complaint) in other purchases from the command line.
-- A shop or a workshop cannot publish an order from our page yet. The contract already lets them but the screens do not exist. Today an order is opened by the demo or from the command line.
+- A shop or a workshop cannot publish an order from our page yet. The contract already lets them but the screens do not exist. Today an order is opened by the demo, by the Cut screen with a throwaway account as an example shop, or from the command line.
 - If a buyer picks up and never says so, the shop's payment waits until someone asks the contract for it. Anyone can do it once the time to report a problem is over. Nothing does it automatically yet and our page has no button for it.
 - You can only pay in USDC for now. Opening the account needs no wallet app, but getting the USDC is still up to you. Paying in pesos is on the [roadmap](roadmap.md).
 - Inspire's AI has only been tested with made-up answers and not with a real one yet. The published site shows the 25 ideas we wrote and matches your question by keywords. If it has no idea to suggest, it says so.
@@ -235,4 +236,4 @@ A payment app could work if everybody trusted that company with the money and th
 
 ## Tests
 
-70 tests pass in `nestra` on this commit. That makes 103 contract tests. The web has 377 unit tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every push. Commands, Safari counts, and the claim map are in [Testing](testing.md). Every public claim and its proof is in [claims](claims.md).
+71 tests pass in `nestra`. That makes 104 contract tests. The web has 388 unit tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every push. Commands, Safari counts, and the claim map are in [Testing](testing.md). Every public claim and its proof is in [claims](claims.md).
