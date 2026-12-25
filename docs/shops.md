@@ -6,6 +6,6 @@ The shops, the people and the prices are made up and nothing is sent to Stellar.
 
 ![Three made-up shops with open sheets. Each one shows who is waiting, how many people are missing and what you can make with that material](images/shops.png)
 
-The seven made-up shops on the published site are Taller Norte, Dos Tablas, Cuatro Esquinas, La Veta, Luz Clara, Papel y Punto and Medio Balde. Tests that the plans fit, that the parts add up to the price, and that a shared part costs less than the whole sheet are in [`web/src/data/shops.test.ts`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/web/src/data/shops.test.ts) and test `A22` in [`web/e2e/emily.spec.ts`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/web/e2e/emily.spec.ts#L151).
+The seven made-up shops on the published site are Taller Norte, Dos Tablas, Cuatro Esquinas, La Veta, Luz Clara, Papel y Punto and Medio Balde. Tests that the plans fit, that the parts add up to the price, and that a shared part costs less than the whole sheet are in [`web/src/data/shops.test.ts`](https://github.com/jfacundoayala/nestra/blob/f753403354ea4d4ff278f12bba402d2c6dc030ae/web/src/data/shops.test.ts) and test `A22` in [`web/e2e/emily.spec.ts`](https://github.com/jfacundoayala/nestra/blob/f753403354ea4d4ff278f12bba402d2c6dc030ae/web/e2e/emily.spec.ts#L198).
 
 See also [the project](project.md#6-the-parts-of-the-site), [Inspire](inspire.md) and the [judge's guide](test-guide.md).

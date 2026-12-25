@@ -16,7 +16,7 @@ Testnet is reset from time to time. If a link stops working, that is why. Making
 | Person, the demo's automatic buyers | Uploaded Wasm `c7c1d5e36e806f19e0e3cff1a1d8b2b55f84fdbfe12c441233fdb9caae69165a`. One current demo person: [`CDVB6E6QFT3KKEE4WLI5T3ZXYEWJN3BZNULQUSGRSV3AKOXCZLY4APVH`](https://stellar.expert/explorer/testnet/contract/CDVB6E6QFT3KKEE4WLI5T3ZXYEWJN3BZNULQUSGRSV3AKOXCZLY4APVH) |
 | Circle's test USDC | [`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
 
-GitHub compared all six NESTRA contracts with this source in [verification run 51503398629](https://github.com/jfacundoayala/nestra/actions/runs/51503398629).
+GitHub compared all six NESTRA contracts with this source in [verification run 51732581974](https://github.com/jfacundoayala/nestra/actions/runs/51732581974).
 
 The names of the people in the demo changed on 23 December, and with them its contract. "The group does not fill up" and "A buyer complains and the arbiter decides" were made with [the one before](https://stellar.expert/explorer/testnet/contract/CAEWCW2FORYCNOZDPLHDELKRZ6LR6BSFDGKJX7ZPMLUJTSK6P73JFR7R). The rest were made with the contracts in this table. The one that holds the money has always been the same.
 
