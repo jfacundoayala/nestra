@@ -34,6 +34,8 @@ These amounts are rounded to two decimals and USDC has seven. Stellar Expert wri
 
 Emily's account was opened with a fingerprint, simulated by the browser. We have not yet tested the fingerprint account on a real phone. The account is [`CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX`](https://stellar.expert/explorer/testnet/contract/CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX).
 
+Stellar archives what nobody renews. On 25 December 2026 we renewed the two fingerprint accounts of these examples until about the end of February 2027, [Emily's](https://stellar.expert/explorer/testnet/tx/1b8ae37c19155e6ec2c24866cea121a73b78230b5637380a72dd446558416c77) and [the one of the agent's owner](https://stellar.expert/explorer/testnet/tx/63ce9f4c428cee26de90737628bbc888d18706201dd585a9ac1d56debebb6375).
+
 ## Your own plan in Cut
 
 The Cut screen turns your pieces into a shared sheet in the same contract. One person marks their pieces, deposits and sends a link. Someone else opens it in another browser and takes the rest. The shop and the buyer of the other sheet are example accounts.
