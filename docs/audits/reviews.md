@@ -105,10 +105,10 @@ The whole project, 23 December 2026: the last corrections, the page on a phone a
 
 | # | What was wrong | Level | Now | Test |
 |---|---|---|---|---|
-| 57 | No real price showed the new part: a shared sheet inside a larger order | High | Melamine, with the shop's price for 10 or more sheets: 21% less, and 28% in the group | `scripts/prices.py` and `W1`, in `emily.spec.ts` |
+| 57 | No real price showed the new part: a shared sheet inside a larger order | High | Melamine, with the shop's price for 10 or more sheets. 21% less and 28% in the group with the cutting plan of that day, a sheet for 3 people. 18.6% and 25.5% since 24 December 2026 with the plan for 4 people. The shop prices are the same | `scripts/prices.py` and `W1`, in `emily.spec.ts` |
 | 58 | If the answer to a deposit got lost, making an account hid that purchase without asking | Medium | The page remembers that a payment is on its way, and asks first | `W8`, in `chain.spec.ts` |
 | 59 | On a phone, the main button of the last spot was below the screen, before and after paying | Medium | It is always visible | `A1`, in `emily.spec.ts` |
-| 60 | The comparison left out four projects that group purchases on Stellar | Medium | They are named, with what we found in each | None: it is a document |
+| 60 | The comparison left out four projects that group purchases on Stellar | Medium | They were described by what they do, without names. The comparison is no longer in the documents because a judge could not check it. They now point to the rule in the code and its tests | None: it is a document |
 | 61 | The version of Rust was not pinned, so somebody else could get files different from the published ones | Medium | It is pinned, also on GitHub | [Verify contracts](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml), on each change |
 | 62 | With the keyboard, the focus got lost after the main actions, and the cards hardly showed it | Small | It goes to what changed, and the ring goes around the card | `A12`, in `emily.spec.ts` |
 | 63 | A screen reader was not told about new ideas or an empty search, and several buttons had the same name | Small | It is told, and each one has its own name | `A12`, in `emily.spec.ts`, for the ideas and the search |

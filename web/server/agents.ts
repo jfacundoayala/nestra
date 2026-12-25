@@ -85,6 +85,13 @@ const mayAsk = limit(120, 1200, 60_000)
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body, null, 2), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'PAYMENT-REQUIRED, PAYMENT-RESPONSE', ...headers } })
 const usdc = (value: bigint) => `${show(value, '.')} USDC`
+/**
+ * The official client refuses any payment above 1 dollar until its user raises
+ * the limit, and the deposit is more. This is the smallest setting that lets it
+ * through: this asset, on this network, up to the deposit and not a cent more.
+ */
+const spendControls = { allowedAssets: [{ network: NETWORK, asset: net.usdc, maxAmountPerPayment: String(EMILY_DEPOSIT) }] }
+const ABOVE_DEFAULT = `The deposit is ${usdc(EMILY_DEPOSIT)}, above the default limit of 1 dollar per payment of the official x402 client`
 const proof = (kind: 'tx' | 'contract', id: string) => (net.explorer ? `${net.explorer}/${kind}/${id}` : id)
 
 async function listSpots(origin: string) {
@@ -111,7 +118,13 @@ async function listSpots(origin: string) {
         then: `${origin}/api/agents/order?purchase=${purchase}&owner={address of your user}&refund={address of your user}&receipt=1`,
       },
     }],
-    howToPay: 'With x402: GET the order link with any client (scheme "exact", network stellar:testnet, USDC). You pay no network fee. Clients usually have a limit of 1 dollar per payment: ask your user to allow this deposit.',
+    howToPay: `With x402: GET the order link with any x402 v2 client that supports scheme "exact" on ${NETWORK}, for example @x402/fetch with @x402/stellar. You pay no network fee. ${ABOVE_DEFAULT}: ask your user first, then pass "spendControls" from this answer in the client config.`,
+    spendControls,
+    beforeYouPay: [
+      `A Stellar testnet account with test XLM: ${net.friendbot}?addr={your G… address}`,
+      `A trustline to USDC (classic asset USDC:${net.usdcIssuer}), on the paying account and, if it is another G… address, on the refund address.`,
+      `At least ${usdc(EMILY_DEPOSIT)} of test USDC: https://faucet.circle.com (choose Stellar), or a path payment from test XLM.`,
+    ],
     howToUseALimit: [
       `If your user gave you a spending limit at ${origin}/#/agent, you need no USDC, only a little test XLM for the network fee (${net.friendbot}?addr=your G… address).`,
       'Sign the contract call in withALimitFromYourPerson with the key they allowed and the arguments exactly as given.',
@@ -234,7 +247,7 @@ async function takeSpot(request: Request, url: URL) {
     return json(402, required, { 'PAYMENT-REQUIRED': encodePaymentRequiredHeader(required), ...headers })
   }
   const header = request.headers.get('PAYMENT-SIGNATURE')
-  if (!header) return mustPay(`${before}Payment required`)
+  if (!header) return mustPay(`${before}Payment required. ${ABOVE_DEFAULT}: see howToPay at ${url.origin}/api/agents`)
   let payment: PaymentPayload
   try {
     payment = decodePaymentSignatureHeader(header)

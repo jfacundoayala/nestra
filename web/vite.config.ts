@@ -7,8 +7,11 @@ const API: Record<string, string> = { '/api/agents': '/server/agents.ts', '/api/
 const api: Plugin = {
   name: 'api',
   configureServer(server) {
-    // The key of the AI may be in web/.env.local, which is never published.
+    // The keys of the AI may be in web/.env.local, which is never published.
     process.env.GEMINI_API_KEY ||= loadEnv(server.config.mode, server.config.envDir || '.', 'GEMINI_').GEMINI_API_KEY ?? ''
+    process.env.GROQ_API_KEY ||= loadEnv(server.config.mode, server.config.envDir || '.', 'GROQ_').GROQ_API_KEY ?? ''
+    // So are the choices of Inspire (INSPIRE_PROVIDER, INSPIRE_GROQ_MODEL). What the terminal says wins.
+    for (const [name, value] of Object.entries(loadEnv(server.config.mode, server.config.envDir || '.', 'INSPIRE_'))) process.env[name] ||= value
     server.middlewares.use(async (req, res, next) => {
       const file = Object.entries(API).find(([path]) => req.url?.startsWith(path))?.[1]
       if (!file) return next()
@@ -29,8 +32,19 @@ const preview: Plugin = {
   transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%SITE%', site) },
 }
 
+/**
+ * Stellar's library was one file of 822 kB, most of it its tables of types.
+ * The tables go in a file of their own, so the two arrive at the same time.
+ * `start` keeps what the home needs in the one file the page asks for first.
+ */
+const groups = [
+  { name: 'xdr', test: /stellar-sdk[\\/]lib[\\/]esm[\\/]xdr[\\/](generated|values)[\\/]|@stellar[\\/]js-xdr[\\/]/ },
+  { name: 'start', tags: ['$initial' as const] },
+]
+
 export default defineConfig({
   plugins: [react(), api, preview],
+  build: { rolldownOptions: { output: { codeSplitting: { groups } } } },
   // It is imported late; ready beforehand, the first visit does not reload.
   optimizeDeps: { include: ['@stellar/stellar-sdk'] },
   // deployments/ is one folder up.

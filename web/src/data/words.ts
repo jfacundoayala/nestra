@@ -5,7 +5,7 @@ export const WORDS: readonly { title: Both; words: readonly { word: Both; means:
   {
     title: ['La compra', 'The order'],
     words: [
-      { word: ['Compra en grupo', 'Group order'], means: ['La abre un comercio y se suman varias personas. Cada placa cuesta menos a medida que se venden más.', 'A shop opens it and several people join. Each sheet costs less as more are sold.'] },
+      { word: ['Compra en grupo', 'Group order'], means: ['La abre un comercio y se suman varias personas. Cada placa puede costar menos cuando se venden más.', 'A shop opens it and several people join. Each sheet can cost less when more are sold.'] },
       { word: ['Mi compra', 'My order'], means: ['Tu parte de la compra en grupo desde el depósito hasta el retiro.', 'Your part of the group order from the deposit to the pickup.'] },
       { word: ['Cerrar la compra', 'Close the group order'], means: ['Fijar el precio final. Todos recuperan su dinero si no se llegó al mínimo.', 'Fix the final price. Everyone gets their money back if the group order did not reach the minimum.'] },
       { word: ['Árbitro', 'Arbiter'], means: ['Quien decide cuando avisás un problema. Solo puede pagar al comercio y al taller o devolverte el dinero.', 'Who decides when you report a problem. All they can do is either pay the shop and the workshop or give you your money back.'] },
@@ -14,11 +14,22 @@ export const WORDS: readonly { title: Both; words: readonly { word: Both; means:
   {
     title: ['El material', 'The material'],
     words: [
-      { word: ['Placa compartida', 'Shared sheet'], means: ['Una placa de madera, cartón u otro material que se reparten de 2 a 6 personas.', 'One sheet of wood, cardboard or another material that 2 to 6 people divide.'] },
-      { word: ['Lugar', 'Spot'], means: ['Tu parte de una placa compartida. Está libre hasta que alguien deposita.', 'Your part of a shared sheet. It is open until someone makes the deposit.'] },
+      { word: ['Placa', 'Sheet'], means: ['La tabla grande y plana de MDF, madera o acrílico que los comercios venden entera. Mide hasta 1,83 × 2,75 m y es más grande que una puerta. La placa de la demo (1200 × 800 mm) es un ejemplo chico.', 'The large flat board of MDF, wood or acrylic that shops sell whole. It measures up to 1.83 × 2.75 m and is bigger than a door. The demo sheet (1200 × 800 mm) is a small example.'] },
+      { word: ['Corte', 'Cutting'], means: ['Una placa no entra en un auto y no se puede cortar en casa. Un taller la corta con una sierra grande y te llevás tu pieza lista.', 'A sheet does not fit in a car and you cannot cut it at home. A workshop cuts it on a big saw and you take your piece home ready.'] },
+      { word: ['Placa compartida', 'Shared sheet'], means: ['Una placa de madera, cartón u otro material que se reparten de 2 a 6 personas. Cuenta para el pedido del grupo recién cuando todos sus lugares están pagos.', 'One sheet of wood, cardboard or another material that 2 to 6 people divide. It counts toward the group order only when all its spots are paid.'] },
+      { word: ['Lugar', 'Spot'], means: ['Una pieza de una placa compartida que una persona reserva y paga. Está libre hasta que alguien deposita.', 'One piece of a shared sheet, reserved and paid by one person. It is open until someone makes the deposit.'] },
       { word: ['Pieza', 'Piece'], means: ['El rectángulo de material que te llevás ya cortado.', 'The rectangle of material you take home already cut.'] },
       { word: ['Sobrante', 'Leftover piece'], means: ['Material que quedó de otro trabajo y todavía sirve.', 'Material left over from another job that is still useful.'] },
       { word: ['Comercio y taller', 'Shop and workshop'], means: ['El comercio vende la placa. El taller la corta.', 'The shop sells the sheet. The workshop cuts it.'] },
+    ],
+  },
+  {
+    title: ['Las secciones', 'The sections'],
+    words: [
+      { word: ['Cut', 'Cut'], means: ['Cortar a medida. Calculás cómo entran tus piezas en una placa.', 'Custom cuts. You plan how your pieces fit on a sheet.'] },
+      { word: ['Bulk', 'Bulk'], means: ['Comprar en grupo. Varias personas piden juntas y el precio puede bajar.', 'Group orders. Several people order together and the price can drop.'] },
+      { word: ['Explore', 'Explore'], means: ['Buscar materiales. Ves lugares libres en placas compartidas y sobrantes.', 'Find materials. You see open spots on shared sheets and leftover pieces.'] },
+      { word: ['Inspire', 'Inspire'], means: ['Ideas para crear. Ves qué se puede hacer con un material y cómo cortarlo.', 'Ideas to make. You see what can be made with a material and how to cut it.'] },
     ],
   },
   {
@@ -27,7 +38,7 @@ export const WORDS: readonly { title: Both; words: readonly { word: Both; means:
       { word: ['Depósito', 'Deposit'], means: ['Lo que ponés al sumarte. Es lo máximo que podés pagar.', 'What you put in when you join. It is the most you can pay.'] },
       { word: ['Precio final', 'Final price'], means: ['Lo que pagás en total cuando la compra cierra. Lo que sobra del depósito vuelve a vos.', 'What you pay in total once the group order closes. The rest of your deposit comes back to you.'] },
       { word: ['Servicio', 'Service fee'], means: ['NESTRA gana 4 % de quien compra y 4 % de quien vende o corta. Lo gana solo si la compra se concreta.', 'NESTRA earns 4% from the buyer and 4% from whoever sells or cuts. It earns this only when an order is paid.'] },
-      { word: ['USDC', 'USDC'], means: ['Un dólar digital. Aquí es de prueba y no tiene valor.', 'A digital dollar. Here it is a test version with no value.'] },
+      { word: ['USDC', 'USDC'], means: ['Un dólar digital. Acá es de prueba y no tiene valor.', 'A digital dollar. Here it is a test version with no value.'] },
     ],
   },
   {

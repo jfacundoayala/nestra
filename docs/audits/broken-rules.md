@@ -6,6 +6,8 @@ A test that passes proves little if it would also pass with the rule missing. So
 
 They are in the four contracts a purchase uses: `nestra`, `gate`, `mailbox` and `permit`. `demo` and `person` only set up the demo, and we did not break them.
 
+`mailbox` and `person` have no test file of their own. The tests of `gate` and `permit` run the compiled `mailbox` and the tests of `demo` run the compiled `person`, the same Wasm files that get published.
+
 The list of changes is in [`contracts/mutants.txt`](../../contracts/mutants.txt) and the program that makes them is [`scripts/mutants.py`](../../scripts/mutants.py). It works on copies: the contracts are never touched.
 
 ## What the first full run taught us

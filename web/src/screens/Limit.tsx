@@ -7,6 +7,7 @@ import type { TextKey } from '../i18n/texts'
 import { EMILY_DEPOSIT } from '../purchase/demo'
 import { colorOf } from '../purchase/limit'
 import { UNIT } from '../purchase/money'
+import { keepBuy } from '../purchase/proof'
 import { network } from '../stellar/network'
 import type { Wallet } from '../stellar/permit'
 import { useStore } from '../store'
@@ -59,7 +60,10 @@ export function Limit({ go }: { go: Go }) {
 
   const buy = (who = visit!) => run('limitBuying', async () => {
     try {
-      return { text: 'limitBought', proof: await (await stellar()).practiceBuy(who, (unsure) => update(({ visit: now }) => ({ visit: { ...now!, unsure } }))) }
+      const { hash, purchase } = await (await stellar()).practiceBuy(who, (unsure) => update(({ visit: now }) => ({ visit: { ...now!, unsure } })))
+      // The order screen links its steps to this transaction, and to no other.
+      update(({ visit: now }) => ({ visit: { ...now!, agentBuys: keepBuy(now!.agentBuys, network!.nestra, purchase, hash) } }))
+      return { text: 'limitBought', proof: hash }
     } catch (error) {
       if ((error as Error).name === 'OverLimit') return { text: 'limitOver', refused: true }
       throw error
@@ -135,13 +139,13 @@ export function Limit({ go }: { go: Go }) {
           <Choice label={t('limitCap')} value={limit} onChange={setLimit} options={LIMITS.map((n) => [n, `${n} USDC`])} />
           <Choice label={t('limitLasts')} value={days} onChange={setDays} options={LASTS.map(([n, text]) => [n, t(text)])} />
           <Choice label={t('limitWho')} value={mine} onChange={setMine} options={[[false, t('limitPractice')], [true, t('limitMine')]]} />
-          {mine ? <label>{t('limitAddress')}<input value={agent} spellCheck={false} autoCapitalize="characters" placeholder="G…" aria-invalid={problem === 'limitBadAddress'} onChange={(e) => setAgent(e.target.value)} /></label> : <small>{t('limitPracticeHelp')}</small>}
+          {mine ? <label>{t('limitAddress')}<input value={agent} spellCheck={false} autoCapitalize="characters" placeholder="G…" aria-invalid={problem === 'limitBadAddress'} onChange={(e) => setAgent(e.target.value)} /></label> : <small data-testid="practice-real">{t('practiceReal')}</small>}
           <button className="cta wide" disabled={!!busy || !chosen} onClick={() => void give()}>{t(busy ?? 'limitGive')}</button>
         </>
       ) : (
         <>
           {isPractice
-            ? <button className="cta wide" disabled={!!busy} onClick={() => void buy()}>{t(busy ?? (permit.left < permit.limit ? 'limitBuyAgain' : 'limitBuy'))}</button>
+            ? <><button className="cta wide" disabled={!!busy} onClick={() => void buy()}>{t(busy ?? (permit.left < permit.limit ? 'limitBuyAgain' : 'limitBuy'))}</button><small data-testid="practice-real">{t('practiceReal')}</small></>
             : <CopyRequest text={request} />}
           <button className="outline wide" disabled={!!busy} onClick={() => void stop()}>{t('limitStop')}</button>
         </>

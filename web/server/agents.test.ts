@@ -1,5 +1,6 @@
 import { Keypair, StrKey } from '@stellar/stellar-sdk'
-import { encodePaymentSignatureHeader } from '@x402/core/http'
+import { x402Client, type SpendControls } from '@x402/core/client'
+import { decodePaymentRequiredHeader, encodePaymentSignatureHeader } from '@x402/core/http'
 import { beforeEach, expect, test, vi } from 'vitest'
 
 /**
@@ -56,7 +57,8 @@ vi.mock('../src/stellar/client', () => {
   const same = (value: unknown) => value
   return {
     NoAnswer, address: same, u32: same, fund: async () => {},
-    net: { gate: 'gate', nestra: 'nestra', demo: 'demo', usdc: 'usdc', rpc: '', friendbot: 'https://friendbot.test', explorer: '' },
+    // Circle's test USDC, the asset the live site asks for: the official client knows it as a dollar.
+    net: { gate: 'gate', nestra: 'nestra', demo: 'demo', usdc: 'CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA', usdcIssuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5', rpc: '', friendbot: 'https://friendbot.test', explorer: '' },
     read: async (_: string, { method }: { method: string }) => {
       fails(method)
       if (method === 'address_of') return MAILBOX
@@ -230,4 +232,59 @@ test('an agent in a web page may send its payment, and only GET is answered', as
   expect([asked.status, asked.headers.get('access-control-allow-headers')]).toEqual([204, 'PAYMENT-SIGNATURE'])
   expect((await handle(new Request(LINK, { method: 'POST' }))).status).toBe(405)
   expect((await handle(new Request('https://nestra.test/api/agents', { method: 'HEAD' }))).status).toBe(200)
+})
+
+/**
+ * The spend limits of the official client, the real ones, against the 402 this
+ * server sends. Only the signing is left out: it needs the network.
+ */
+async function officialClient(spendControls?: SpendControls) {
+  const { findDefaultAsset, USDC_TESTNET_ADDRESS } = await vi.importActual<typeof import('@x402/stellar')>('@x402/stellar')
+  const { headers } = await get()
+  const required = decodePaymentRequiredHeader(headers.get('PAYMENT-REQUIRED')!)
+  expect(required.accepts[0]!.asset).toBe(USDC_TESTNET_ADDRESS)
+  const signed: string[] = []
+  const scheme = { scheme: 'exact', findDefaultAsset, createPaymentPayload: async (x402Version: number, { amount }: { amount: string }) => { signed.push(amount); return { x402Version, payload: {} } } }
+  const pay = () => x402Client.fromConfig({ schemes: [{ network: 'stellar:testnet', client: scheme }], spendControls }).createPaymentPayload(required)
+  return { pay, signed }
+}
+
+test('the official x402 client refuses the deposit as it comes, and the list says so and gives the setting that lets it pay', async () => {
+  const asIs = await officialClient()
+  await expect(asIs.pay()).rejects.toThrow('rejected by spendControls.maxAmountPerPayment ($1')
+  expect(asIs.signed).toEqual([])
+
+  const list = await (await handle(new Request('https://nestra.test/api/agents'))).json() as { howToPay: string; spendControls: SpendControls; beforeYouPay: string[] }
+  expect(list.howToPay).not.toContain('any client')
+  expect(list.howToPay).toContain('any x402 v2 client that supports scheme "exact" on stellar:testnet')
+  expect(list.howToPay).toMatch(/20\.00 USDC, above the default limit of 1 dollar.*"spendControls"/)
+  const allowed = await officialClient(list.spendControls)
+  expect((await allowed.pay()).accepted).toMatchObject({ scheme: 'exact', network: 'stellar:testnet', amount: '200000000' })
+  expect(allowed.signed).toEqual(['200000000'])
+  // The same in dollars, as the guide for the judges writes it. One dollar less is not enough.
+  await expect((await officialClient({ maxAmountPerPayment: '$20' })).pay()).resolves.toBeTruthy()
+  await expect((await officialClient({ maxAmountPerPayment: '$19' })).pay()).rejects.toThrow('spendControls.maxAmountPerPayment ($19')
+})
+
+test('the setting the list gives allows this deposit and nothing more', async () => {
+  const { spendControls } = await (await handle(new Request('https://nestra.test/api/agents'))).json() as { spendControls: SpendControls }
+  const { pay, signed } = await officialClient(spendControls)
+  const required = decodePaymentRequiredHeader((await get()).headers.get('PAYMENT-REQUIRED')!)
+  const client = (asset: string, amount: string) => x402Client.fromConfig({ schemes: [{ network: 'stellar:testnet', client: { scheme: 'exact', createPaymentPayload: async (x402Version: number) => ({ x402Version, payload: {} }) } }], spendControls })
+    .createPaymentPayload({ ...required, accepts: [{ ...required.accepts[0]!, asset, amount }] })
+  await expect(client(required.accepts[0]!.asset, '200000001')).rejects.toThrow('spendControls.allowedAssets maxAmountPerPayment')
+  await expect(client(OTHER, '1')).rejects.toThrow('only default assets or entries in spendControls.allowedAssets')
+  await pay()
+  expect(signed).toEqual(['200000000'])
+})
+
+test('the list says what an agent needs before it can pay, and the 402 says why a client may refuse', async () => {
+  const { beforeYouPay } = await (await handle(new Request('https://nestra.test/api/agents'))).json() as { beforeYouPay: string[] }
+  expect(beforeYouPay).toEqual([
+    expect.stringContaining('https://friendbot.test?addr='),
+    expect.stringContaining('trustline to USDC (classic asset USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5)'),
+    expect.stringMatching(/20\.00 USDC of test USDC: https:\/\/faucet\.circle\.com/),
+  ])
+  const { status, body } = await get()
+  expect([status, body.error]).toEqual([402, 'Payment required. The deposit is 20.00 USDC, above the default limit of 1 dollar per payment of the official x402 client: see howToPay at https://nestra.test/api/agents'])
 })

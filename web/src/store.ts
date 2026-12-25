@@ -22,25 +22,33 @@ export interface Visit {
   practice?: string
   /** An order of the practice agent that nobody could tell whether it got in. */
   unsure?: { hash: string; purchase: number }
+  /** The transaction of each purchase the practice agent made from this browser (purchase/proof.ts). */
+  agentBuys?: Record<string, string>
   id?: number
   /** A step was sent and the network has not said yet whether it was done. */
   paying?: boolean
   links: Partial<Record<Step, string>>
+  /** The transaction where the shop of the demo published this purchase. Not one of her steps. */
+  opened?: string
 }
 type Change = Partial<Data>
-interface Data { step: Step; visit?: Visit; list: string[]; favourites: string[]; held: string[]; posts: Post[]; /** The spots taken in each simulated sheet. The person's own is the first. */ taken: Record<string, number[]>; /** The purchases this browser saw happen, the newest first. */ history: Bought[]; draft?: { material: string; w: number; h: number } }
+interface Data { step: Step; visit?: Visit; list: string[]; favourites: string[]; held: string[]; posts: Post[]; /** The spots taken in each simulated sheet. The person's own is the first. */ taken: Record<string, number[]>; /** The purchases this browser saw happen, the newest first. */ history: Bought[]; /** What the person says their own round trip to each shop costs, as they typed it, by shop. */ trips: Record<string, string>; draft?: { material: string; w: number; h: number } }
 
 /** An account without a purchase. */
-export const NOTHING = { id: undefined, paying: undefined, links: {} }
-const EMPTY: Data = { step: 'none', list: [], favourites: [], held: [], posts: [], taken: {}, history: [] }
+export const NOTHING = { id: undefined, paying: undefined, links: {}, opened: undefined }
+const EMPTY: Data = { step: 'none', list: [], favourites: [], held: [], posts: [], taken: {}, history: [], trips: {} }
 /** The simulation never touches the purchase on Stellar. */
 const KEY = network ? 'nestra-demo-1' : 'nestra-simulation'
+
+/** Only texts are kept. What each one says is checked where it is used. */
+const savedTrips = (saved: unknown): Record<string, string> =>
+  Object.fromEntries(Object.entries((saved ?? {}) as Record<string, unknown>).filter((one): one is [string, string] => typeof one[1] === 'string'))
 
 /** What the browser remembers, or nothing if it does not let us, as in some private windows. */
 function load(): Data | undefined {
   try {
     const was = JSON.parse(localStorage.getItem(KEY) ?? '{}')
-    const saved: Data = { ...EMPTY, ...was, taken: savedSpots(was?.taken), history: savedHistory(was?.history) }
+    const saved: Data = { ...EMPTY, ...was, taken: savedSpots(was?.taken), history: savedHistory(was?.history), trips: savedTrips(was?.trips) }
     // The demo was published again: its purchase is of no use, and the account still is.
     if (saved.visit && saved.visit.demo !== network?.demo) return { ...saved, step: 'none', visit: { ...saved.visit, demo: network?.demo ?? '', ...NOTHING } }
     return saved

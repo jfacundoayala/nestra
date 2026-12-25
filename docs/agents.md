@@ -1,28 +1,25 @@
 # Agents
 
-**NESTRA works fully without any AI.** This is an extra for people who already use an agent. It watches for the last spot so that you do not have to. We have no agent of our own and NESTRA works with the one you already use. There are [two ways](#agents) to do it.
-
-| | You give it a limit | It has its own money |
-|---|---|---|
-| Who pays | You. **The agent never holds your money** | The agent pays with [x402](https://x402.org) |
-| What you do | One touch to approve this agent, this shop, the most it can spend and the last date | Give it a request that already names you as the owner |
-| Who enforces the limit | Stellar. Neither the agent nor NESTRA can go over it | The agent's own wallet |
-
-Either way a contract holds the money until the pickup and only you can confirm it. x402 was made for paying a seller right away. Here the shop is paid when you have your piece. If the spot was taken, the money goes back.
-
-**[Try it with the practice agent](https://nestramarket.vercel.app/#/agent)** if you do not have one. Yours can start at [`/api/agents`](https://nestramarket.vercel.app/api/agents) and can [use the contract to check](#check-the-address-before-you-pay) the address we tell it to pay.
-
-NESTRA is about buying without wasting material, money or time. An agent is an extra: it watches for the last spot so that its user does not have to. NESTRA has no agent of its own: it works with the one you already use. There are two ways in:
+**NESTRA works fully without any AI.** This is an extra for people who already use an agent. The last spot can open while you are not looking, so your agent watches for it. We have no agent of our own. There are two ways in.
 
 | | [Its own money](#its-own-money) | [With a limit](#with-a-limit) |
 |---|---|---|
 | Who pays | The agent, with [x402](https://x402.org) | The person. The agent never holds the money |
-| What the person signs | Nothing | One permission: this agent, in this shop, up to this much, until this date |
-| What the agent needs | USDC. It pays no network fee | A Stellar key, and a little XLM for the network fee |
-| Who enforces the limit | The agent's own wallet | Stellar |
-| Where the change (the unspent money) goes | To the address the agent gives | To the person, always |
+| What the person signs | Nothing | One permission for this agent, in this shop, up to this much, until this date |
+| What the agent needs | Test USDC. It pays no network fee | A Stellar key and a little XLM for the network fee |
+| Who enforces the limit | The agent's own wallet | The USDC token's allowance for the amount and the date. Our permit contract for the shop |
+| Where the unspent money goes | To the refund address the agent gives | To the person, always |
 
-In both, the money stays protected until the pickup, and **only the person can confirm it**.
+Either way a contract holds the money until the pickup and **only the person can confirm it**. x402 was made for paying a seller right away. Here the 402 payment goes to a contract made for that order and the shop is paid when the person has the piece. If the spot was taken, the money goes back.
+
+**What exists today**
+
+- **Testnet only.** Our server is its own x402 facilitator. It verifies and settles each payment with `ExactStellarScheme` from `@x402/stellar/exact/facilitator`. The account that pays the network fees is new each time the server starts and gets its test XLM from Friendbot. Friendbot does not exist on the main network, so this setup cannot run there.
+- **One fixed demo spot.** [`/api/agents`](https://nestramarket.vercel.app/api/agents) lists one spot, the 460 × 304 mm piece of the demo with a deposit of 20 test USDC. Our server sets up the group order behind it and prepares a new one when the spot is taken. An agent cannot yet choose a material or a size.
+- **The shop is our Demo contract.** No real shop is behind it.
+- **You have to raise the client's cap.** The `@x402/fetch` client refuses any payment above 1 dollar by default and the deposit is 20 test USDC. [The buyer recipe](#a-buyer-in-twenty-lines) shows the setting.
+
+**[Try it with the practice agent](https://nestramarket.vercel.app/#/agent)** if you do not have one. The practice agent uses a limit and not x402.
 
 ## With a limit
 
@@ -72,7 +69,7 @@ A complete agent of this kind is the test `G11` in [`web/e2e/agent.spec.ts`](../
 
 **What the limit does not do**
 
-- It controls how much and in which shop, not what: the agent still chooses the spot.
+- It controls how much and in which shop. It does not control what. The agent still chooses the spot.
 - Trusting a shop includes trusting the workshops it chooses, and a workshop sets the price of its own shared sheets. An agent secretly working with one of them could make bad purchases, up to the limit. The person can still report a problem with each order.
 - Each person has one permission at a time, and a new one replaces the one before. Removing it does not cancel what was already bought.
 - The contract remembers the last 20 orders of each person. Older ones still work and their events stay on the network, but this list no longer shows them.
@@ -86,7 +83,7 @@ A complete agent of this kind is the test `G11` in [`web/e2e/agent.spec.ts`](../
 3. When the agent finishes, it gives you a link. Open it to see the order.
 4. After picking up the piece, confirm it there. **Only your fingerprint or face can do it.** You can also report a problem.
 
-x402 clients usually have a limit of 1 dollar per payment. The deposit is 20 test USDC, so you have to raise that limit first.
+The `@x402/fetch` client has a default cap of 1 dollar per payment. The deposit is 20 test USDC, so you have to raise that cap first. [How](#a-buyer-in-twenty-lines).
 
 ### For the agent
 
@@ -113,11 +110,48 @@ x402 clients usually have a limit of 1 dollar per payment. The deposit is 20 tes
 
 Any method other than `GET` gets `405`. An agent that runs inside a web page can pay too: the server answers the browser's CORS preflight request.
 
-A complete buyer, written with the official `@x402/fetch` client, is the test `A14` in [`web/e2e/agent.spec.ts`](../web/e2e/agent.spec.ts).
+### A buyer in twenty lines
+
+This is what test `A14` in [`web/e2e/agent.spec.ts`](../web/e2e/agent.spec.ts) does, with `@x402/fetch` and `@x402/stellar` 2.35.0. You need Node 24 and a Stellar testnet account that holds 20 test USDC. Its secret key goes in `AGENT_SECRET` and its public address in `AGENT_ADDRESS`.
+
+```sh
+npm install @x402/fetch@2.35.0 @x402/stellar@2.35.0
+```
+
+```js
+// buyer.mjs
+import { wrapFetchWithPaymentFromConfig } from '@x402/fetch'
+import { createEd25519Signer } from '@x402/stellar'
+import { ExactStellarScheme } from '@x402/stellar/exact/client'
+
+const NETWORK = 'stellar:testnet'
+const USDC = 'CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA' // Circle's test USDC
+const signer = createEd25519Signer(process.env.AGENT_SECRET, NETWORK)
+const rpc = { url: 'https://soroban-testnet.stellar.org', horizonUrl: 'https://horizon-testnet.stellar.org' }
+
+const payingFetch = wrapFetchWithPaymentFromConfig(fetch, {
+  schemes: [{ network: NETWORK, client: new ExactStellarScheme(signer, rpc) }],
+  // Without this the client stops at 1 dollar. 200000000 is 20 USDC in units of 0.0000001.
+  spendControls: { allowedAssets: [{ network: NETWORK, asset: USDC, maxAmountPerPayment: '200000000' }] },
+})
+
+const { spots } = await (await fetch('https://nestramarket.vercel.app/api/agents')).json()
+const order = spots[0].order.replace(/&refund=.*/, `&refund=${process.env.AGENT_ADDRESS}`)
+const answer = await payingFetch(order)
+console.log(answer.status, await answer.json())
+```
+
+`200` means you have the spot. The receipt has every transaction and the change, 5.32 USDC, goes back to `AGENT_ADDRESS`. To buy for a person add `&owner=` and their address to the link. Then only they can confirm the pickup.
+
+Three things to know before you run it.
+
+- The cap is yours to raise. Without `spendControls` the client refuses to pay 20 USDC and no money moves.
+- The answer of `/api/agents` on the published site says that clients have a 1 dollar limit but does not yet hand the client this `spendControls` block.
+- If someone takes the spot first you get `409` with the money already back, or `410` before paying. Read `/api/agents` again. Our server then prepares the same spot in a new group order.
 
 ### Check the address before you pay
 
-Our server tells you where to pay, and x402 clients do not check it. **The contract can tell you the right address**, without us. It sends nothing and costs nothing:
+Our server tells you where to pay and an x402 client does not check it. **The contract can tell you the right address**, without us. It sends nothing and costs nothing:
 
 ```sh
 stellar contract invoke --network testnet --send=no \

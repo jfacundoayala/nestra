@@ -1,9 +1,13 @@
 import type { Go } from '../App'
 import { Line, Page, useMaterialName } from '../components/Basics'
+import { FitTold } from '../components/FitTold'
 import { Queue, RowPlan, usePiece } from '../components/Rows'
 import { Slab } from '../components/Slab'
+import { Trip, useCutPlace } from '../components/Trip'
 import { Uses } from '../components/Uses'
+import { fitFor, letterOf } from '../data/fit'
 import { allOffers } from '../data/offers'
+import { carried } from '../data/plan'
 import { aloneOf, costOf, lessOf, mineOf, openSpots, SHOPS, usedOf } from '../data/shops'
 import { useKeepFocus } from '../focus'
 import { slabOf } from '../data/slab'
@@ -16,6 +20,7 @@ export function SheetDetail({ id, go }: { id: string; go: Go }) {
   const { taken, update } = useStore()
   const name = useMaterialName()
   const piece = usePiece()
+  const cutPlace = useCutPlace()
   const offer = allOffers([]).find((one) => one.id === id)
   const arrived = taken[id] ?? []
   const news = useKeepFocus<HTMLDivElement>(arrived.length)
@@ -27,13 +32,18 @@ export function SheetDetail({ id, go }: { id: string; go: Go }) {
   const joined = arrived.length > 0
   const kind = row.litres ? 'bucket' : row.box ? 'box' : 'sheet'
   const slab = slabOf(offer)
+  // The pieces somebody brought from Cut, drawn where they would go.
+  const plan = carried()
+  const fit = plan && fitFor(plan, offer, arrived)
   const write = (spots: number[]) => update(({ taken }) => ({ taken: { ...taken, [id]: spots } }))
   return (
     <Page title={name(row.material)} back={() => go(`shop/${shop.id}`)}>
       <div className="two">
         <div>
-          <RowPlan row={row} />
-          <small className="notice about">{shop.name} · {t(({ bucket: 'bucketUsed', box: 'boxUsed', sheet: 'sheetUsed' } as const)[kind], { n: usedOf(row) })}</small>
+          <RowPlan row={row} mine={fit?.placed && { placed: fit.placed, letter: (piece) => letterOf(plan!, piece) }} />
+          <small className="notice about">{t('example')} · {shop.name} · {t(({ bucket: 'bucketUsed', box: 'boxUsed', sheet: 'sheetUsed' } as const)[kind], { n: usedOf(row) })}</small>
+          <small className="notice about">{cutPlace(shop)}</small>
+          {fit && <FitTold state={fit.state} drawn={!!fit.placed} />}
         </div>
         <div className="panel">
           <Queue row={row} />
@@ -48,6 +58,7 @@ export function SheetDetail({ id, go }: { id: string; go: Go }) {
           <b className="less">{t('lessPay', { n: lessOf(row, mine) })}</b>
           <small>{t(({ bucket: 'potIncluded', box: 'boxFeeIncluded', sheet: 'sheetCutIncluded' } as const)[kind])}</small>
           <small className="notice">{t('notOnStellar')}.</small>
+          <Trip shop={shop} cost={costOf(row, mine)} missing={open.length} mine={!joined} />
           {!joined ? <button className="cta" onClick={() => write([mine])}>{t('takeSpot')}</button>
             : open.length > 0 ? <button className="cta" onClick={() => write([...arrived, open[0]!])}>{t('someoneElse')}</button>
             : null}

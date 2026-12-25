@@ -17,7 +17,7 @@ const FILTER: Record<Outcome, TextKey> = { open: 'filterOpen', done: 'filterDone
 /** What happened in this browser, the newest first. Nothing here is an example. */
 function Purchases({ go }: { go: Go }) {
   const { t, amount } = useLanguage()
-  const { step, history } = useStore()
+  const { step, history, visit } = useStore()
   const name = useMaterialName()
   const [only, setOnly] = useState<Outcome>()
   const [asking, setAsking] = useState(false)
@@ -41,6 +41,8 @@ function Purchases({ go }: { go: Go }) {
               <Line label={t('historyAmount')}>{amount(BigInt(one.amount))}</Line>
               <small>{t(one.purchase === undefined ? 'historySimulated' : 'onStellar')}{one.purchase !== undefined && '.'}</small>
               {one.hash && network?.explorer && <a href={`${network.explorer}/tx/${one.hash}`} target="_blank" rel="noreferrer">{t('historyTx')} ↗</a>}
+              {/* The purchase of the demo that is still the one in this browser. Its steps can be read again. */}
+              {!one.sheet && one.state === 'done' && step === 'picked' && one.purchase === visit?.id && <button className="outline" onClick={() => go('happened')}>{t('happenedTitle')}</button>}
               {one.sheet && <button className="small" aria-label={`${t('historyOpen')}: ${name(one.material)}`} onClick={() => go(`sheet/${one.sheet!}`)}>{t('historyOpen')}</button>}
             </li>
           ))}

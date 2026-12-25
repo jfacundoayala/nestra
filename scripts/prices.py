@@ -4,11 +4,17 @@
 
 Prices published by Mayorista de Acrílicos and Sodimac (Argentina), read on
 23 December 2026, and by Daria Pinturerías, read on 24 December. In pesos. It stops if the pieces do not fit on the sheet, if
-any buyer saves less than our minimum or if the home page shows another number.
+any buyer saves less than our minimum or if the home page shows another number. It also stops if docs/business-model.md
+does not carry the numbers of the whole sheet bought alone, of what the shop receives and of how often a sheet fills up,
+or if the README does not carry the whole sheet of MDF 5.5 mm bought alone.
+
+The last print is extra. It repeats the three board cases with a cut at 2,500, which one seller quoted by chat.
+That is not a published price, so no headline figure uses it.
 """
 from pathlib import Path
 
-CUT = 2094.03  # one saw pass, tax included: the most expensive of the three rates we found
+CUT = 2094.03  # one saw pass, tax included: the most expensive of the three published rates we found
+CHAT_CUT = 2500  # one saw pass as one seller quoted it by chat. Not published. Used only in the last print
 PASSES = 2     # per piece
 FEE = 0.04     # on each side
 GAP = 10       # mm between pieces, and to the edge
@@ -25,6 +31,16 @@ def used_area(width, height, pieces):
 
 
 PAGE = (Path(__file__).parent.parent / 'web/src/data/savings.ts').read_text(encoding='utf-8')
+DOC = (Path(__file__).parent.parent / 'docs/business-model.md').read_text(encoding='utf-8').splitlines()
+README = (Path(__file__).parent.parent / 'README.md').read_text(encoding='utf-8').splitlines()
+
+
+BOARDS = []  # the three board cases of the README, kept for the last print
+
+
+def written(*numbers, lines=DOC, name='docs/business-model.md'):
+    """Fails unless one line of docs/business-model.md, or of the file given, carries all these numbers."""
+    assert any(all(n in line for n in numbers) for line in lines), f'no line of {name} says {", ".join(numbers)}'
 
 
 def price(sheet_price, share, cut=CUT):
@@ -45,9 +61,23 @@ def shared(name, sheet_price, width, height, pieces, loose):
     *_, w, h = pieces[0]
     ours, alone = price(sheet_price, w * h / 1e6 / used), loose(w, h)
     assert f'alone: {alone:_.0f}, nestra: {ours:_.0f}' in PAGE, f'web/src/data/savings.ts does not say {alone:_.0f} and {ours:_.0f}'
+    if 'Acrylic' not in name:
+        BOARDS.append((name, sheet_price, w * h / 1e6 / used, alone))
     for full in (0.85, 0.75):
         print(f'  the first piece, on a sheet only {full:.0%} full: saves {1 - price(sheet_price, w * h / 1e6 / (sheet * full)) / alone:.1%}')
     print(f'  NESTRA charges {(sheet_price + PASSES * CUT * len(pieces)) * 2 * FEE:,.0f}')
+    # The other choice in a shop that sells only whole sheets: to buy the sheet alone. You pay less because you take less.
+    for w, h in dict.fromkeys((w, h) for *_, w, h in pieces):
+        piece = w * h / 1e6
+        ours = price(sheet_price, piece / used)
+        assert ours < sheet_price, 'this part costs as much as the whole sheet'
+        assert ours / piece > sheet_price / sheet, 'per square metre this part no longer costs more than the whole sheet'
+        print(f'  alone, the whole sheet {sheet_price:,}. Your part, {w / 10:g} x {h / 10:g} cm, {ours:,.0f}: {1 - ours / sheet_price:.1%} less for {piece / sheet:.1%} of the sheet. '
+              f'Each m2: {sheet_price / sheet:,.0f} in the whole sheet, {ours / piece:,.0f} in your part. Bought alone, {sheet - piece:.2f} m2 are more than you need')
+        written(f'{sheet_price:,}', f'{ours:,.0f}', f'{1 - ours / sheet_price:.0%}', f'{piece / sheet:.0%}', f'{sheet_price / sheet:,.0f}', f'{ours / piece:,.0f}')
+        if name == 'MDF 5.5 mm':  # the README and the note under the table repeat this row
+            written(f'{1 - ours / sheet_price:.0%}', f'{sheet - piece:.2f}')
+            written(f'{sheet_price:,}', f'{ours:,.0f}', f'{1 - ours / sheet_price:.0%}', f'{sheet_price / sheet:,.0f}', f'{ours / piece:,.0f}', f'{sheet - piece:.2f}', lines=README, name='README.md')
     return used
 
 
@@ -85,6 +115,16 @@ print(f'\nNot offered, MDF 5.5 mm, 50 x 60 cm: loose {alone:,.0f}, with NESTRA {
 whole = BOARD_FROM_10 * (1 + FEE)
 print(f'\nMelamine board 18 mm, 10 whole sheets in a group: one sheet {BOARD:,}, with NESTRA {whole:,.0f}, saves {1 - whole / BOARD:.1%}')
 print(f'  NESTRA charges {BOARD_FROM_10 * 10 * 2 * FEE:,.0f}')
+shop = BOARD_FROM_10 * (1 - FEE)
+print(f'  the shop receives {shop:,.0f} for each sheet, {1 - shop / BOARD:.1%} less than its price for one: {1 - BOARD_FROM_10 / BOARD:.1%} is the discount it publishes and {(BOARD_FROM_10 - shop) / BOARD:.1%} is our fee')
+written(f'{shop:,.0f}', f'{BOARD:,}', f'{1 - shop / BOARD:.1%}')
+
+# How often a sheet fills up, if each spot has the same chance of being taken whatever happens with the others.
+assert 0.80 ** 4 < 0.5 < 0.85 ** 4 and 0.5 < 0.80 ** 3
+print('\nHow often a sheet fills up, by the chance that each spot is taken:')
+for spots in (3, 4, 6):
+    print(f'  {spots} spots: {0.80 ** spots:.0%} at 80%, {0.85 ** spots:.0%} at 85%. Half of the sheets fill up from {0.5 ** (1 / spots):.0%}')
+written('85%', f'{0.85 ** 4:.0%}', f'{0.80 ** 4:.0%}', f'{0.80 ** 6:.0%}', f'{0.80 ** 3:.0%}')
 
 # An idea to confirm: one bucket of the same white latex paint for four people. The price of the four pots is missing.
 LITRES = {1: 20_184.23, 4: 62_476.81, 20: 213_862.09}
@@ -103,3 +143,15 @@ for name, spent in kinds.items():
     print(f'  {name}: charges {spent * 2 * FEE:,.0f}, keeps {spent * LEFT:,.0f}')
 month = {'10 melamine sheets': 4, 'shared melamine': 8, 'shared MDF 5.5 mm': 15, 'shared acrylic': 4, 'bucket of paint': 3}
 print(f'  for example {month}: keeps {sum(kinds[name] * many for name, many in month.items()) * LEFT:,.0f}')
+
+# EXTRA, NOT A HEADLINE FIGURE. What the three board cases would save if a cut cost what one seller quoted by chat.
+# The quote was for pine boards and we do not know if it includes tax. The README and the tables stay on published prices.
+print(f'\nSENSITIVITY ONLY, not a published price. The three board cases with a cut at {CHAT_CUT:,} (one quote from a seller by chat) and not {CUT:,}. That cut costs {CHAT_CUT / CUT - 1:.0%} more:')
+written(f'{CHAT_CUT:,}', f'{CHAT_CUT / CUT - 1:.0%} more')
+at_chat = []
+for name, sheet_price, share, alone in BOARDS:
+    ours, published = price(sheet_price, share, CHAT_CUT), price(sheet_price, share)
+    at_chat += [f'{1 - ours / alone:.1%}', f'{1 - published / alone:.1%}']
+    rule = 'still over' if ours <= alone * (1 - MINIMUM) else 'UNDER'
+    print(f'  {name}: with NESTRA {ours:,.0f} and not {published:,.0f}, saves {1 - ours / alone:.1%} and not {1 - published / alone:.1%}, {rule} our minimum of {MINIMUM:.0%}')
+written(f'{CHAT_CUT:,}', *at_chat)

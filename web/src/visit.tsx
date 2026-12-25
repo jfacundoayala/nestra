@@ -85,8 +85,8 @@ export function VisitProvider({ children }: { children: ReactNode }) {
 
   /** Puts them in a purchase of the demo. It keeps what other screens added meanwhile. */
   async function join(mine: Visit) {
-    const id = await (await stellar()).prepare(mine)
-    update(({ visit: now }) => ({ step: 'none', visit: { ...now, ...mine, ...NOTHING, id } }))
+    const { value, hash } = await (await stellar()).setUp(mine, 'LastSpot')
+    update(({ visit: now }) => ({ step: 'none', visit: { ...now, ...mine, ...NOTHING, id: value as number, opened: hash } }))
   }
 
   function enter(how: 'fingerprint' | 'trial') {

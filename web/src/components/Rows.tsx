@@ -1,25 +1,29 @@
 import type { Go } from '../App'
 import { examples, goodFor, pictureFile } from '../data/ideas'
+import { FIT_TEXT, type Fit } from '../data/fit'
 import { allOffers, pageOf, pieceOf, type Offer } from '../data/offers'
-import { costOf, mineOf, openSpots, peopleOf, pieceIn, placedOf, SHOPS, type Row } from '../data/shops'
+import { costOf, cutsNear, mineOf, NEAR, openSpots, peopleOf, pieceIn, placedOf, SHOPS, type Row } from '../data/shops'
 import { useLanguage } from '../i18n'
+import type { Placed } from '../layout/pack'
 import { EMILY, PIECES } from '../purchase/demo'
 import { network } from '../stellar/network'
 import { useStore } from '../store'
 import { Heart, sizeText, useMaterialName } from './Basics'
 import { SheetPlan } from './SheetPlan'
+import { useCutPlace } from './Trip'
 
-/** The shop's sheet with the names of who is on it. */
-export function RowPlan({ row, tall }: { row: Row; tall?: number }) {
+/** The shop's sheet with the names of who is on it. `mine` are somebody's own pieces drawn over the open place, each with its letter. */
+export function RowPlan({ row, tall, mine }: { row: Row; tall?: number; mine?: { placed: Placed[]; letter: (piece: number) => string } }) {
   const { t } = useLanguage()
   const people = peopleOf(row, useStore().taken[row.id])
   // On the small ones there is no room for the names: the line of people says them.
   const name = (spot: number) => (people[spot]!.you ? t('you') : tall ? '' : (people[spot]!.who ?? t(row.box ? 'openTile' : 'freeSpot')))
+  const seats = row.spots.length
   return (
     <SheetPlan
-      placed={placedOf(row)} sheet={row.sheet} material={row.material} tall={tall}
-      label={({ piece }) => name(piece)}
-      className={({ piece }) => (people[piece]!.you ? 'arrives' : people[piece]!.who ? '' : 'open')}
+      placed={[...placedOf(row), ...(mine?.placed ?? []).map((one) => ({ ...one, piece: seats + one.piece }))]} sheet={row.sheet} material={row.material} tall={tall}
+      label={({ piece }) => (piece >= seats ? mine!.letter(piece - seats) : mine && !people[piece]!.who && !people[piece]!.you ? '' : name(piece))}
+      className={({ piece }) => (piece >= seats ? 'mine' : people[piece]!.you ? 'arrives' : people[piece]!.who ? '' : 'open')}
     />
   )
 }
@@ -50,12 +54,14 @@ export function usePiece() {
   }
 }
 
-export function RowCard({ offer, row, go }: { offer: Offer; row: Row; go: Go }) {
+export function RowCard({ offer, row, go, fit }: { offer: Offer; row: Row; go: Go; fit?: Fit }) {
   const { t, amount } = useLanguage()
   const { taken } = useStore()
   const name = useMaterialName()(row.material)
   const piece = usePiece()
   const mine = mineOf(row, taken[row.id])
+  const shop = SHOPS.find(({ id }) => id === row.shop)!
+  const cutPlace = useCutPlace()
   return (
     <div className="card" data-testid="row">
       <button onClick={() => go(pageOf(offer))}>
@@ -64,9 +70,11 @@ export function RowCard({ offer, row, go }: { offer: Offer; row: Row; go: Go }) 
           <b className="name">{name}</b>
           <Queue row={row} />
           <span>{t(row.litres ? 'potForYou' : 'pieceForYou')} · {piece(row, mine)}</span>
-          <small>{SHOPS.find(({ id }) => id === row.shop)!.name}</small>
+          {fit && <b className={`fit ${fit}`} data-testid="fits">{t(FIT_TEXT[fit])}</b>}
+          <small>{shop.name}</small>
+          <small>{cutPlace(shop)}</small>
           <Makes offer={offer} />
-          <small className="notice">{t('simulated')}</small>
+          <small className="notice">{t('example')} · {t('simulated')}</small>
         </div>
       </button>
       <div className="details foot">
@@ -93,19 +101,25 @@ export function Shops({ go, short }: { go: Go; short?: boolean }) {
   const { t, pick } = useLanguage()
   const name = useMaterialName()
   const { step } = useStore()
+  const cutPlace = useCutPlace()
   return (
     <div className="shops">
       <div className="band line">
         <h2>{t('shopsTitle')}</h2>
         {short && <button className="small" onClick={() => go('explore')}>{t('seeAll')}</button>}
       </div>
-      <p>{t('shopsLead')} <small>{t('shopsMadeUp')}{network && <> {t('onlyLastSpot')}</>}</small></p>
+      <p>{t('shopsWhole')} {t('shopsLead')} <small>{t('shopsMadeUp')}{network && <> {t('onlyLastSpot')}</>}</small></p>
+      <small className="notice">{t('nearOnly', { m: NEAR })}</small>
+      {/* Explore has this button above, where a search does not take it away. */}
+      {short && <div className="actions"><button className="small" onClick={() => go('compare')}>{t('compareOpen')}</button></div>}
       <div className="gallery">
-        {SHOPS.map((shop) => {
+        {/* A shop whose cutting is done far away is not shown at all. */}
+        {SHOPS.filter(cutsNear).map((shop) => {
           const offers = allOffers([]).filter((offer) => offer.shop === shop.id)
           return (
             <div key={shop.id} className="shop" data-testid="shop">
-              <button className="line" onClick={() => go(`shop/${shop.id}`)}><span><b className="name">{shop.name}</b> <small>{pick(shop.sells)}</small></span><i aria-hidden="true">→</i></button>
+              <button className="line" onClick={() => go(`shop/${shop.id}`)}><span><b className="name">{shop.name}</b> <small>{t('example')} · {pick(shop.sells)}</small></span><i aria-hidden="true">→</i></button>
+              <small>{cutPlace(shop)}</small>
               {offers.slice(0, short ? 1 : undefined).map((offer) => (
                 <button key={offer.id} className="open-row" onClick={() => go(pageOf(offer))}>
                   {offer.row ? <RowPlan row={offer.row} tall={64} /> : <SheetPlan placed={PIECES} tall={64} label={() => ''} className={({ piece }) => (piece !== EMILY ? '' : step === 'none' ? 'open' : 'arrives')} />}

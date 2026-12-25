@@ -1,7 +1,7 @@
 import type { Post } from '../store'
 import type { TextKey } from '../i18n/texts'
 import { afterFee, money, withFee, type Money } from '../purchase/money'
-import { mineOf, PAINT, pieceIn, ROWS, type Row } from './shops'
+import { cutsNear, mineOf, PAINT, pieceIn, ROWS, SHOPS, type Row, type Shop } from './shops'
 
 export const MATERIALS = [
   { id: 'mdf', mm: 3, name: ['MDF · 3 mm', 'MDF · 3 mm'] },
@@ -62,7 +62,9 @@ const fromPost = (post: Post): Offer => ({
 
 /** Paint is not cut into things, so Inspire has no ideas for it. */
 export const hasIdeas = ({ material }: Offer) => material !== PAINT
-export const allOffers = (posts: Post[]): Offer[] => [...EXAMPLES, ...ROWS.map(fromRow), ...posts.map(fromPost)]
+/** Only what a shop with its cutting close by offers. What a person posts has no shop and stays. */
+export const listed = (offers: Offer[], shops: Pick<Shop, 'id' | 'cut'>[] = SHOPS) => offers.filter(({ shop }) => !shop || shops.some((one) => one.id === shop && cutsNear(one)))
+export const allOffers = (posts: Post[]): Offer[] => listed([...EXAMPLES, ...ROWS.map(fromRow), ...posts.map(fromPost)])
 
 /** The piece somebody would work with. */
 export const pieceOf = (offer: Offer) => offer.size ?? A4

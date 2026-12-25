@@ -28,9 +28,11 @@ The names of the people in the demo changed on that day, and with them its contr
 | 2. The purchase closes | The final price is fixed at 40.56 per sheet | [`ff8cf1d4…`](https://stellar.expert/explorer/testnet/tx/ff8cf1d488b94062d847e31b523f622fbeed15de0fe009513201da5e899ae2c6) |
 | 3. Emily gets money back | 5.32 USDC return | [`ba01e527…`](https://stellar.expert/explorer/testnet/tx/ba01e527bb55b03ec52b644023c1e15a7ca4b898d7c78a78f517a94ad08fe26c) |
 | 4. The shop says it is ready | The time to report a problem starts | [`1210d8a9…`](https://stellar.expert/explorer/testnet/tx/1210d8a9654f432db5bbc48e54ade7722c80db62541ad61094fd54efeb602820) |
-| 5. Emily picks up and confirms | 14.68 USDC are paid out: shop 5.99, workshop 7.56, NESTRA 1.13 | [`2fc08466…`](https://stellar.expert/explorer/testnet/tx/2fc084665281401210f15703b0b29978649d3fc827a14edf90a038f061ceeffc) |
+| 5. Emily picks up and confirms | Of her 14.68 USDC, 13.56 leave the contract in this transaction. The shop gets 5.99 and the workshop 7.56. NESTRA's 1.13 is recorded as a fee and stays in the contract until anyone calls `collect_fees` | [`2fc08466…`](https://stellar.expert/explorer/testnet/tx/2fc084665281401210f15703b0b29978649d3fc827a14edf90a038f061ceeffc) |
 
-Emily's account was opened with a fingerprint, simulated by the browser: [`CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX`](https://stellar.expert/explorer/testnet/contract/CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX).
+To the last decimal 13.5552 of the 14.6848 leave and 1.1296 stay, so the rounded parts look one cent apart. In this demo the shop that is paid is our own Demo contract and not a real shop.
+
+Emily's account was opened with a fingerprint, simulated by the browser. We have not yet tested the fingerprint account on a real phone. The account is [`CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX`](https://stellar.expert/explorer/testnet/contract/CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX).
 
 ## The shop does not deliver
 
@@ -94,7 +96,7 @@ It works once the purchase is closed and there is something to give back.
 
 ## An AI agent buys with x402
 
-The agent used the official x402 client and what [`/api/agents`](https://nestramarket.vercel.app/api/agents) says. Nothing else.
+The agent used the `@x402/fetch` client with its cap per payment raised from 1 dollar to 20 USDC, and what [`/api/agents`](https://nestramarket.vercel.app/api/agents) says. Nothing else. Our server was the x402 facilitator. [The same buyer as a recipe](agents.md#a-buyer-in-twenty-lines).
 
 | Step | Transaction |
 |---|---|
@@ -102,7 +104,7 @@ The agent used the official x402 client and what [`/api/agents`](https://nestram
 | 2. It pays 20.00 USDC to a mailbox that belongs to that order | [`9dd33fb3…`](https://stellar.expert/explorer/testnet/tx/9dd33fb3ba63185d971be70151a245931f177156e9b06d97e736baae68ecdeb5) |
 | 3. The gate checks the payment and takes the spot | [`86aabe95…`](https://stellar.expert/explorer/testnet/tx/86aabe95f0b8a6b3f93e1863f6f0d0196bbc02d9356f1e81f897fd15b791ca02) |
 | 4. The change, 5.32 USDC, goes back to the agent | [`a951facd…`](https://stellar.expert/explorer/testnet/tx/a951facd9735ac764353293dcbb3c7adfe902ca6a1943c7dca7b48585118e28c) |
-| 5. The person confirms the pickup with a fingerprint, and the shop is paid | [`e5c7d88d…`](https://stellar.expert/explorer/testnet/tx/e5c7d88d72a36661aee2c82eb1ab95f0b7168f8bc5e39e21cc343ff8335586c4) |
+| 5. The person confirms the pickup with a fingerprint simulated by the browser, and the shop is paid | [`e5c7d88d…`](https://stellar.expert/explorer/testnet/tx/e5c7d88d72a36661aee2c82eb1ab95f0b7168f8bc5e39e21cc343ff8335586c4) |
 
 The order's own contract: [`CB7AWFOHUDH6M2GYQOG77YFRZSOBYN2D7SERDJNGACCDQCAF26LBUK46`](https://stellar.expert/explorer/testnet/contract/CB7AWFOHUDH6M2GYQOG77YFRZSOBYN2D7SERDJNGACCDQCAF26LBUK46).
 
@@ -114,7 +116,7 @@ One fingerprint lets the agent spend up to 30.00 USDC in this shop. After that i
 |---|---|
 | 1. The person gives the permission: 30.00 USDC, 7 days, one shop | [`31ad9b33…`](https://stellar.expert/explorer/testnet/tx/31ad9b33f1a5e1eada9fdd2b32c681dd33dc6d92a1db2151526b8d89cf421b92) |
 | 2. The agent takes the last spot. It sets aside 20.00, so 10.00 are left | [`18345fee…`](https://stellar.expert/explorer/testnet/tx/18345feec05b09938641fc71139d4c4238575e223cf3a190b826f9464980daee) |
-| 3. It tries to buy another one, which needs 20.00 | Stellar refuses it before it is sent, so there is no transaction and no money moves |
+| 3. It tries to buy another one, which needs 20.00 | The permit contract refuses it when the call is simulated, before anything is sent. There is no transaction and no money moves. Under it the USDC allowance is also down to 10.00 |
 | 4. The person confirms the pickup with a fingerprint, and the shop is paid | [`bab07a24…`](https://stellar.expert/explorer/testnet/tx/bab07a24b1a43715186a9b194484576441cfc7359b773f8573648c6f126b54bf) |
 | 5. The person removes the permission | [`0337a463…`](https://stellar.expert/explorer/testnet/tx/0337a463513a46f7a0dfb5ecdb8cfa60bd351b74daeb60df2522da5b7caea9f0) |
 

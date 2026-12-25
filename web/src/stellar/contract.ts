@@ -3,15 +3,21 @@ import { address, i128, net, u32, type Call } from './client'
 
 /** The parts of the contract's data that the page and the server read or send. */
 
-export interface Seat { buyer?: string | null; /** What they put in. */ limit: bigint; returned: bigint; state: number }
+export interface Seat { plan: { weight: number; work: bigint }; buyer?: string | null; /** What they put in. */ limit: bigint; returned: bigint; state: number }
 export interface Campaign {
   supplier: string
+  tiers: { min_qty: number; unit_price: bigint }[]
   status: [string, ...unknown[]]
   stock: number
+  max_per_buyer: number
   deadline: bigint
+  delivery_secs: bigint
+  /** 0 until the purchase closes. */
+  deliver_by: bigint
   /** 0 until the shop says the goods are ready. */
   review_until: bigint
-  orders: { qty: number }[]
+  orders: { buyer: string; qty: number; /** The most they pay for each one. */ max_price: bigint; returned: bigint; state: number }[]
+  workshop?: string | null
   shared: { seats: Seat[] }[]
 }
 /** `OrderState`: held, disputed, paid, refunded. */

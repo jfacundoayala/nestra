@@ -39,13 +39,13 @@ beforeEach(() => {
 })
 
 test('G12: it buys, and asks for the change', async () => {
-  expect(await buy()).toBe('buy-4')
+  expect(await buy()).toEqual({ hash: 'buy-4', purchase: 4 })
   expect(chain.closed).toEqual([4])
 })
 
 test('if someone else took the spot, it goes for the next one', async () => {
   chain.fails = [no(303), new errors.Failed('lost the race')]
-  expect(await buy()).toBe('buy-6')
+  expect(await buy()).toEqual({ hash: 'buy-6', purchase: 6 })
 })
 
 test('G11: over the limit it stops at once, and says so', async () => {
@@ -55,7 +55,7 @@ test('G11: over the limit it stops at once, and says so', async () => {
 })
 
 test('two taps are one order', async () => {
-  expect(await Promise.all([buy(), buy()])).toEqual(['buy-4', 'buy-4'])
+  expect(await Promise.all([buy(), buy()])).toEqual([{ hash: 'buy-4', purchase: 4 }, { hash: 'buy-4', purchase: 4 }])
   expect(chain.sent).toEqual([4])
 })
 
@@ -65,10 +65,10 @@ test('an answer that got lost is looked for before buying again, also after a re
   expect(visit.unsure).toEqual({ hash: 'lost', purchase: 4 })
   // It had got in: that is the order, and there is no second one.
   chain.happened = true
-  expect(await buy()).toBe('lost')
+  expect(await buy()).toEqual({ hash: 'lost', purchase: 4 })
   expect([chain.sent, chain.closed, visit.unsure]).toEqual([[4], [4], undefined])
   // It had not: now it buys.
   visit = { ...visit, unsure: { hash: 'never', purchase: 4 } }
   chain.happened = false
-  expect(await buy()).toBe('buy-5')
+  expect(await buy()).toEqual({ hash: 'buy-5', purchase: 5 })
 })

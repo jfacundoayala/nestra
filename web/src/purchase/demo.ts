@@ -1,13 +1,15 @@
-import { money } from './money'
+import { money, withFee } from './money'
 import { orderDeal, seatDeal, unitPrice, type Order, type Seat, type Tier } from './prices'
 import type { Placed } from '../layout/pack'
 
 /** The official example (docs/project.md, section 4). People and prices are made up. */
 
-const TIERS: Tier[] = [
+export const TIERS: Tier[] = [
   { minUnits: 3, price: money('42') },
   { minUnits: 5, price: money('39') },
 ]
+/** What the shop published with those prices (`prepare` in contracts/demo): sheets, most for one buyer, days open and days to have it ready. */
+export const [STOCK, MOST_EACH, OPEN_DAYS, DELIVERY_DAYS] = [5, 2, 29, 7]
 const ORDERS: Order[] = [
   { who: 'signShop', units: 2 },
   { who: 'maker', units: 2 },
@@ -24,6 +26,9 @@ export const EMILY_ALONE = money('22')
 /** What the automatic people put in (contracts/demo). */
 export const SARAH_DEPOSIT = money('58')
 export const MIKE_DEPOSIT = money('32')
+/** The whole-sheet buyers put in the first price for each sheet, the most they accept. */
+const ORDER_DEPOSIT = withFee(TIERS[0]!.price)
+const SEAT_DEPOSITS = [SARAH_DEPOSIT, MIKE_DEPOSIT, EMILY_DEPOSIT]
 
 export const PIECES: Placed[] = [
   { x: 10, y: 10, w: 690, h: 760, piece: 0 },
@@ -40,8 +45,8 @@ export function snapshot(emilyIsIn: boolean) {
   return {
     units,
     price,
-    orders: ORDERS.map((order) => ({ ...order, deal: orderDeal(price, order.units) })),
-    seats: SEATS.map((seat, index) => ({ ...seat, deal: seatDeal(SEATS, index, price) })),
+    orders: ORDERS.map((order) => ({ ...order, deposit: ORDER_DEPOSIT * BigInt(order.units), deal: orderDeal(price, order.units) })),
+    seats: SEATS.map((seat, index) => ({ ...seat, deposit: SEAT_DEPOSITS[index]!, deal: seatDeal(SEATS, index, price) })),
   }
 }
 

@@ -23,7 +23,7 @@ export function Trouble({ problem, busy, failed = 'notSent', patience = SLOW }: 
   }, [busy])
   if (!problem && !slow) return null
   // The other screens need something from the network that a simulation does not have.
-  const same = location.hash === '#/what-if' ? 'what-if' : 'last-spot'
+  const same = location.hash === '#/what-if' ? 'what-if' : location.hash.startsWith('#/cut') ? 'cut' : 'last-spot'
   return (
     <p role="alert">
       {t(!problem ? 'slow' : problem === 'failed' ? failed : TEXT[problem])}

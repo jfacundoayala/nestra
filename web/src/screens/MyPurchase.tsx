@@ -96,23 +96,28 @@ export function MyPurchase({ go }: { go: Go }) {
         {button && next && <button className="cta wide" disabled={busy} onClick={() => advance(next)}>{busy ? t('sending') : t(button, values)}</button>}
         {step === 'ready' && <button className="outline wide" disabled={busy} onClick={() => { if (confirm(t('agentComplainAsk'))) advance('reported') }}>{t('agentComplain')}</button>}
         {step === 'picked' && (
-          <div className="box">
+          <div className="box split">
             <b>{t('whoGotPaid', values)}</b>
+            {/* As `pay` in the contract moves it: two transfers leave and the fee is booked inside. */}
+            <small>{t('paidLeft')}</small>
             <Line label={t('shop')}>{amount(EMILY_DEAL.shop)}</Line>
             <Line label={t('workshop')}>{amount(EMILY_DEAL.workshop)}</Line>
+            <small>{t('paidStays')}</small>
             <Line label="NESTRA">{amount(EMILY_DEAL.nestra)}</Line>
+            <small data-testid="paid-demo">{t('paidDemo')}</small>
           </div>
         )}
+        {step === 'picked' && <button className="outline wide" onClick={() => go('happened')}>{t('happenedTitle')}</button>}
       </div>
       <WhoHolds />
       {step === 'reported' && <Decisions />}
       <Proofs />
       <div className="actions">
+        <button className="small" onClick={() => go('seller')}>{t('sellerSee')}</button>
         <button className="small" onClick={() => go('what-if')}>{t('whatIfTitle')}</button>
-        {step === 'picked' && <>
-          <button className="small" onClick={() => go('agent')}>{t('agentTitle')}</button>
-          <button className="small" onClick={() => { buyAgain(); go('last-spot') }}>{t('again')}</button>
-        </>}
+        <button className="small" onClick={() => go('agent')}>{t('agentTitle')}</button>
+        {network && <button className="small" onClick={() => go('happened/reference')}>{t('storySeeReference')}</button>}
+        {step === 'picked' && <button className="small" onClick={() => { buyAgain(); go('last-spot') }}>{t('again')}</button>}
       </div>
       <small className="notice">{t(real ? 'onStellar' : 'notOnStellar')}.</small>
     </Page>

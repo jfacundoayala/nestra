@@ -16,10 +16,10 @@ What each NESTRA word means. The page speaks Spanish and English, so each entry 
 
 | Term | In Spanish | In the code | What it is | What it is not |
 |---|---|---|---|---|
-| **Group order** | Compra, compra en grupo | `Campaign`, `create`. In the agent API, `purchase` is its number | What a shop opens and several people join. More units can mean a lower price for everyone. | My order, which is one person's part of it |
+| **Group order** | Compra, compra en grupo | `Campaign`, `create`. In the agent API, `purchase` is its number | What a shop opens and several people join. More units can mean a lower price for everyone. The shop sets price steps, and a shared sheet counts as one unit only when all its spots are paid. | My order, which is one person's part of it |
 | **Order**, my order | Mi compra, pedido | `Order` for whole sheets, `Seat` for one spot | What one person buys inside a group order, from the deposit to the pickup. | The group order |
 | **Join** | Sumarse | `join` for whole units, `take` for one spot | Enter a group order by making a deposit. Each account joins once, and cannot leave before the order closes. | Creating an account |
-| **Spot**, open spot, last spot | Lugar, lugar libre, último lugar | `Seat`, `SeatPlan` | One person's place on a shared sheet, with its own share of the price and its own cutting. It is open until someone deposits for it, unless the workshop keeps it for one account. | The piece, which is the material you take home |
+| **Spot**, open spot, last spot | Lugar, lugar libre, último lugar | `Seat`, `SeatPlan` | One piece of a shared sheet, reserved and paid by one person. It is that person's place on the sheet, with its own share of the price and its own cutting. It is open until someone deposits for it, unless the workshop keeps it for one account. | The piece, which is the material you take home |
 | **Full** | Completa | `complete` | A shared sheet is full when every spot has its deposit. Only then does it count in the group order. | A sheet covered to the edge, or a sold-out group order, which the code calls `Error::Full` |
 | **Price step** | Escalón de precio | `Tier` | A number of units that gives a certain price per unit. In the example, 42 USDC from 3 sheets and 39 from 5, before the service fee. | One of the steps of an order |
 | **Minimum** | Mínimo | `min_qty` of the first `Tier` | The smallest number of units the group order needs. Below it nobody buys, and everyone gets their money back. | The most one buyer can order, `max_per_buyer` |
@@ -35,7 +35,8 @@ What each NESTRA word means. The page speaks Spanish and English, so each entry 
 
 | Term | In Spanish | In the code | What it is | What it is not |
 |---|---|---|---|---|
-| **Sheet** | Placa | One unit of `qty` and `stock` | The large board as the shop sells it. In the example, MDF of 1200 × 800 mm. | A sheet of paper |
+| **Sheet** | Placa | One unit of `qty` and `stock` | The large flat board of MDF, wood or acrylic as the shop sells it, up to 1.83 × 2.75 m, bigger than a door. It does not fit in a car. The sheet of the demo, MDF of 1200 × 800 mm, is a small example. | A sheet of paper, or a spreadsheet |
+| **Cut** | Corte | `work` is its price | What turns a sheet into pieces. You cannot do it at home, so a workshop does it on a big saw. A shop that sells one loose piece charges extra for the cut. | The cutting plan, which is the drawing |
 | **Whole sheet** | Placa entera | `Order.qty` | A sheet that one buyer orders complete and uncut. | A full sheet, which is shared and has all its spots taken |
 | **Shared sheet** | Placa compartida | `Shared`, `open_shared` | One sheet divided among 2 to 6 people. It counts as one unit of the group order once it is full. | A sheet cut by the buyers themselves |
 | **Piece** | Pieza | `Piece` | A rectangle of material cut from a sheet. | The spot, or a part of an object |
@@ -100,7 +101,7 @@ They are an extra. [How they work](agents.md).
 | **AI agent** | Agente de IA | `Permit.agent`, or whoever pays with x402 | A program that a person already uses and that can take a spot for them. NESTRA has none of its own. | A person who works for NESTRA |
 | **Practice agent** | Agente de práctica | `practiceBuy` | An agent that our page runs, with its own key, to show how a permission works. | An AI |
 | **Permission** | Permiso | `Permit`, `allow`, `stop` | What a person signs once so that one agent can buy from one shop, up to a limit and until a date. | The orders already made, which stay valid when it is removed |
-| **Spending limit** | Tope del agente | `Permit.limit`. What remains is `left` | The most the agent can spend in total. The whole deposit of each order counts. Stellar enforces it. | The limit of one order |
+| **Spending limit** | Tope del agente | `Permit.limit`. What remains is `left` | The most the agent can spend in total. The whole deposit of each order counts. The USDC token's allowance enforces it. | The limit of one order |
 | **Allowance** | Autorización de USDC | `approve`, `allowance` | What the USDC contract lets another contract spend for a person. The person gives it to the permit contract. | Something the agent receives |
 | **x402** | x402 | `web/server/agents.ts` | An open standard to pay inside a web request. An agent with its own USDC uses it. | A currency |
 | **Owner** | Persona dueña del pedido | `owner` | The person named to pick up an agent's order. Only they can confirm or report a problem. If nobody is named, it is the refund address. | The person who offers a leftover piece |

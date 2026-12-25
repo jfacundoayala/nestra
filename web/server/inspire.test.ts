@@ -3,7 +3,7 @@ import { readIdeas } from '../src/data/ideas'
 import { pictureOf } from '../src/data/inspire'
 import { answer as shownFor } from '../src/data/wish'
 import { gemini } from './gemini'
-import { askGemini, handle } from './inspire'
+import { askGemini, askGroq, handle, provider } from './inspire'
 import { draw, handle as picture } from './picture'
 
 afterEach(() => { vi.unstubAllEnvs() })
@@ -92,6 +92,70 @@ test('I4: Gemini gets only the material, the size and the wish, does not keep it
   await askGemini({ ...question, purpose: 'gift', question: 'una "caja"' }, ai)
   expect(sent[1]!.body.input).toBe('Material: MDF · 3 mm. Piece: 300 × 200 mm. It is for a gift. What they want: "una \\"caja\\""')
   expect(sent[0]!.body).toMatchObject({ input: 'Material: MDF · 3 mm. Piece: 300 × 200 mm.', store: false, response_format: { mime_type: 'application/json' } })
+})
+
+/** Groq played by us: keeps what we send and answers what we say. */
+function fakeGroq(answer: () => Response) {
+  const sent: { url: string; headers: Headers; body: Record<string, any> }[] = []
+  const send = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    sent.push({ url: String(input), headers: new Headers(init?.headers), body: JSON.parse(String(init?.body)) })
+    return answer()
+  }) as unknown as typeof fetch
+  return { send, sent }
+}
+const groqSays = (content: string, finish_reason = 'stop') => () => Response.json({ choices: [{ index: 0, message: { role: 'assistant', content }, finish_reason }] })
+
+test('I4: Groq gets the same question and the same strict schema, and we read its answer', async () => {
+  vi.stubEnv('GROQ_API_KEY', 'test-groq')
+  const { send, sent } = fakeGroq(groqSays(JSON.stringify({ ideas: [GOOD] })))
+  expect(readIdeas(await askGroq({ ...question, purpose: 'gift', question: 'una "caja"' }, send))).toHaveLength(1)
+  const { url, headers, body } = sent[0]!
+  expect(url).toBe('https://api.groq.com/openai/v1/chat/completions')
+  expect(headers.get('authorization')).toBe('Bearer test-groq')
+  expect(body.messages.map((one: { role: string }) => one.role)).toEqual(['system', 'user'])
+  expect(body.messages[1].content).toBe('Material: MDF · 3 mm. Piece: 300 × 200 mm. It is for a gift. What they want: "una \\"caja\\""')
+  expect(body.response_format).toMatchObject({ type: 'json_schema', json_schema: { strict: true, schema: { required: ['ideas'], additionalProperties: false } } })
+  expect(JSON.stringify(body)).not.toContain('test-groq')
+})
+
+test.each<[string, () => Response]>([
+  ['malformed JSON', groqSays('{"ideas": [')],
+  ['a cut answer', groqSays(JSON.stringify({ ideas: [GOOD] }), 'length')],
+  ['an empty body', () => Response.json({})],
+  ['an HTTP error', () => Response.json({ error: { message: 'Rate limit reached' } }, { status: 429 })],
+])('I3: with Groq, %s is an error, so the web shows the written ideas', async (_, answer) => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  vi.stubEnv('GROQ_API_KEY', 'test-groq')
+  const { send } = fakeGroq(answer)
+  await expect(askGroq(question, send)).rejects.toThrow()
+  const reply = await handle(post({ ...question, h: 233 }, 'groq'), (asked) => askGroq(asked, send))
+  expect([reply.status, await reply.json()]).toEqual([502, { error: 'The AI did not answer' }])
+  // The key is never written down, not even in the log.
+  expect(JSON.stringify(log.mock.calls)).not.toContain('test-groq')
+  log.mockRestore()
+})
+
+test('I3: without the key of Groq nothing is sent, and the page gets no error', async () => {
+  vi.stubEnv('GROQ_API_KEY', '')
+  vi.stubEnv('GEMINI_API_KEY', '')
+  const { send } = fakeGroq(groqSays('{}'))
+  await expect(askGroq(question, send)).rejects.toThrow('no key')
+  expect(send).not.toHaveBeenCalled()
+  expect(provider()).toBeUndefined()
+  const reply = await handle(post({ ...question, h: 234 }, 'groq'))
+  expect([reply.status, await reply.json()]).toEqual([200, []])
+})
+
+test('Groq is a second option: Gemini stays first unless Groq is chosen or is the only key', () => {
+  vi.stubEnv('GEMINI_API_KEY', '')
+  vi.stubEnv('GROQ_API_KEY', 'test-groq')
+  expect(provider()).toBe(askGroq)
+  vi.stubEnv('GEMINI_API_KEY', 'test')
+  expect(provider()).toBe(askGemini)
+  vi.stubEnv('INSPIRE_PROVIDER', 'groq')
+  expect(provider()).toBe(askGroq)
+  vi.stubEnv('GROQ_API_KEY', '')
+  expect(provider()).toBe(askGemini)
 })
 
 test('by default nothing is paid: no idea offers a picture, and asking for one gets none', async () => {

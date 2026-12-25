@@ -14,6 +14,8 @@ Everything in this repository is ours except what is listed here. Exact versions
 | [uqr](https://github.com/unjs/uqr) | 0.1.3 | MIT | The QR code to share a sheet |
 | [React](https://react.dev) | 19.3.1 | MIT | The screens |
 
+**One version we set by hand.** `@stellar/stellar-sdk` 17.5.0 asks for axios 1.20.0. That version has two published security advisories, [one fixed in 1.21.0](https://github.com/advisories/GHSA-6746-99mh-37fc) and [one fixed in 1.22.0](https://github.com/advisories/GHSA-26pv-57r2-4g6r). The `overrides` entry in `web/package.json` sets axios 1.23.0, which has both fixes.
+
 **Two contracts we did not write.** The fingerprint account and the contract that checks its signatures are OpenZeppelin's smart account code, as already deployed on Stellar testnet. We use them untouched, by hash. `scripts/deploy.sh` downloads them for the local network and stops if the hash is not the expected one.
 
 | Contract | Wasm hash |

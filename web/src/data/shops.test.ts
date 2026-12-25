@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { fits } from '../layout/pack'
-import { allOffers, MATERIALS } from './offers'
-import { aloneOf, costOf, lessOf, mineOf, openSpots, PAINT, peopleOf, pieceIn, placedOf, ROWS, savedSpots, SHOPS, usedOf } from './shops'
+import { allOffers, listed, MATERIALS, type Offer } from './offers'
+import { aloneOf, costOf, cutsNear, lessOf, mineOf, NEAR, openSpots, PAINT, peopleOf, pieceIn, placedOf, ROWS, savedSpots, SHOPS, usedOf, type Shop } from './shops'
 
 test('A22: every part is inside its sheet, with room for the saw, and none is on another', () => {
   for (const row of ROWS) expect(fits(placedOf(row), row.sheet), row.id).toBe(true)
@@ -49,4 +49,27 @@ test('the first to arrive is you, and the next ones have a name', () => {
 test('A22: a spot saved wrong is forgotten and the rest stays', () => {
   for (const broken of [undefined, null, 'x', [], { gone: [0] }, { 'mdf-three': 'x' }, { 'mdf-three': [0] }, { 'mdf-three': [9] }, { 'mdf-three': [1, 1] }]) expect(savedSpots(broken)).toEqual({})
   expect(savedSpots({ 'mdf-three': [2, 1], 'mdf-two': [7] })).toEqual({ 'mdf-three': [2, 1] })
+})
+
+test('N6: every shop says where its cutting is done and how far it is, and one that charges for cutting has where to cut', () => {
+  for (const shop of SHOPS) {
+    expect(['same', 'near', 'none'], shop.id).toContain(shop.cut.where)
+    if (shop.cut.where === 'near') expect(shop.cut.metres, shop.id).toBeGreaterThan(0)
+    expect(shop.km, shop.id).toBeGreaterThan(0)
+    expect(cutsNear(shop), shop.id).toBe(true)
+  }
+  for (const row of ROWS) {
+    if (row.cut > 0n && !row.litres) expect(SHOPS.find(({ id }) => id === row.shop)!.cut.where, row.id).not.toBe('none')
+  }
+})
+
+test('N6: an offer whose cutting is far from its shop is not listed, and the ones close by and from people are', () => {
+  const shop = (id: string, cut: Shop['cut']): Shop => ({ id, name: id, sells: ['', ''], cut, km: 1 })
+  const shops = [shop('far', { where: 'near', metres: NEAR + 1 }), shop('edge', { where: 'near', metres: NEAR }), shop('same', { where: 'same' }), shop('none', { where: 'none' })]
+  const offer = (id: string, from?: string): Offer => ({ id, kind: 'offcut', look: 'wood', material: 'mdf', tag: 'forSale', shop: from })
+  const all = [offer('a', 'far'), offer('b', 'edge'), offer('c', 'same'), offer('d', 'none'), offer('e'), offer('f', 'unknown')]
+  expect(listed(all, shops).map(({ id }) => id)).toEqual(['b', 'c', 'd', 'e'])
+  // None of the example shops is far, so everything we had is still there.
+  expect(allOffers([])).toHaveLength(5 + ROWS.length)
+  expect(listed(allOffers([]))).toEqual(allOffers([]))
 })

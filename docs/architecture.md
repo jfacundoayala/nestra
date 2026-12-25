@@ -2,7 +2,7 @@
 
 **The money and the rules live on Stellar. The page shows and helps, but does not decide.** If the page is down, the contract still gives everyone what is theirs.
 
-The page talks straight to Stellar. The server code does only two things. It receives orders from agents without ever deciding about the money. It also runs Inspire.
+The page talks straight to Stellar. The server code has [three functions](#the-server). One lists the open spot for agents and takes their x402 payments. It verifies and settles each payment itself and pays its network fee, but the contract decides where the money goes. The other two run Inspire and its optional pictures.
 
 ```mermaid
 flowchart LR
@@ -25,37 +25,6 @@ flowchart LR
 | [`web`](../web) | The page. The functions for agents and Inspire are in `web/server` |
 | [`scripts`](../scripts) | Publish everything with one command and check our savings and fees again |
 
-
-```mermaid
-flowchart LR
-    subgraph Phone
-        W[NESTRA page]
-        F[Fingerprint or face]
-    end
-    subgraph Server["Server functions"]
-        A[Agent API]
-        I[Inspire]
-    end
-    subgraph Stellar["Stellar testnet"]
-        N[NESTRA contract]
-        G[Gate]
-        M[Mailbox, one per order]
-        D[Demo and its people]
-        U[USDC from Circle]
-    end
-    AI[Anyone's AI agent] -- x402 --> A
-    AI -- with a limit --> L[Permit]
-    W --> F
-    W -- reads and sends --> N
-    W --> D
-    W --> I
-    A --> G
-    L --> G
-    G --> M
-    M --> N
-    D --> N
-    N --> U
-```
 
 There is no database. Open purchases, open spots and balances are read from the contract. The browser remembers which purchase belongs to this visit, and [a new phone can find it](#accounts).
 
@@ -122,7 +91,7 @@ Three functions, each with a single file and no state that matters.
 
 | Function | What it does | If it fails |
 |---|---|---|
-| `/api/agents` | Lists open spots and acts as its own x402 facilitator: it verifies and settles the payments. See [Agents](agents.md) | The money is in the order's mailbox, and anyone can finish the order |
+| `/api/agents` | Lists the open spot and acts as its own x402 facilitator. It verifies and settles the payments with a fee account that Friendbot funds, so it runs on testnet only. It also plays the made-up shop for that order. See [Agents](agents.md) | The money is in the order's mailbox, and anyone can finish the order |
 | `/api/inspire` | Asks Gemini for ideas for that material and that request, and keeps only those whose parts fit | The page shows the ideas we wrote, with a 3D picture of each one finished |
 | `/api/picture` | A concept picture of one idea. Off by default | The idea is shown without it |
 
@@ -137,7 +106,7 @@ Three functions, each with a single file and no state that matters.
 | No database for money or rules | Less to break and less to explain | A server of our own |
 | One mailbox per agent's order | The order cannot be changed after it is paid | One shared address with a memo in each payment |
 | The allowance is for a contract, not for the agent | The agent can only turn it into an order for its user. It cannot send the money anywhere | Allowing the agent directly, or giving it money and trusting it |
-| The USDC contract enforces the amount and the date of a limit | It already does this, and it is not our code | Counting it ourselves |
+| The USDC contract enforces the amount and the date of a limit | Its allowance already does this, and it is not our code | Counting it ourselves |
 
 ## Tools
 

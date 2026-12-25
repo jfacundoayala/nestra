@@ -7,10 +7,12 @@ import { limit } from './limit'
 
 /**
  * NESTRA Inspire: the AI proposes and our code checks that every part fits.
- * The key lives only in this server (GEMINI_API_KEY). Without it, or when the
- * AI does not answer, the web shows the written ideas (rule I3).
+ * The keys live only in this server (GEMINI_API_KEY, GROQ_API_KEY). Without
+ * one, or when the AI does not answer, the web shows the written ideas (rule I3).
  */
 const MODEL = process.env.INSPIRE_MODEL || 'gemini-4-hydrogen'
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
+const GROQ_MODEL = process.env.INSPIRE_GROQ_MODEL || 'openai/gpt-oss-120b'
 
 export interface Question { material: string; w: number; h: number; noCuts: boolean; purpose?: Purpose; question?: string }
 type Ask = (question: Question) => Promise<unknown>
@@ -49,17 +51,54 @@ Only things that are safe to make at home. Nothing that touches food, holds a pe
 
 const FOR: Record<Purpose, string> = { study: 'college work', gift: 'a gift', home: 'the home', sell: 'a small business or a market stall', play: 'play, for ages 3 and up' }
 
-export async function askGemini({ material, w, h, noCuts, purpose, question }: Question, ai = gemini()): Promise<unknown> {
+/** All that any AI gets from a person: the material, the size and the cleaned wish (rule I4). */
+const said = ({ material, w, h, noCuts, purpose, question }: Question) =>
+  `Material: ${nameForAi(material)}. Piece: ${w} × ${h} mm.${noCuts ? ' They cannot cut it: use it whole and leave "pieces" empty.' : ''}${purpose ? ` It is for ${FOR[purpose]}.` : ''}${question ? ` What they want: ${JSON.stringify(question)}` : ''}`
+
+export async function askGemini(question: Question, ai = gemini()): Promise<unknown> {
   const answer = await ai.interactions.create({
     model: MODEL,
     store: false,
     system_instruction: SYSTEM,
-    input: `Material: ${nameForAi(material)}. Piece: ${w} × ${h} mm.${noCuts ? ' They cannot cut it: use it whole and leave "pieces" empty.' : ''}${purpose ? ` It is for ${FOR[purpose]}.` : ''}${question ? ` What they want: ${JSON.stringify(question)}` : ''}`,
+    input: said(question),
     generation_config: { thinking_level: 'low', max_output_tokens: 8000 },
     response_format: { type: 'text', mime_type: 'application/json', schema: SCHEMA },
   }, { timeout_ms: 25_000, retries: { strategy: 'none' } })
   if (answer.status !== 'completed') throw new Error(`the AI stopped: ${answer.status}`)
   return JSON.parse(answer.output_text ?? '')
+}
+
+/**
+ * The second AI: Groq, through its OpenAI-compatible address, with the same strict schema.
+ * Anything but a complete answer throws, and the page shows the written ideas.
+ */
+export async function askGroq(question: Question, send: typeof fetch = fetch): Promise<unknown> {
+  const key = process.env.GROQ_API_KEY
+  if (!key) throw new Error('no key for Groq')
+  const answer = await send(GROQ_URL, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: said(question) }],
+      reasoning_effort: 'low',
+      include_reasoning: false,
+      max_completion_tokens: 4000,
+      response_format: { type: 'json_schema', json_schema: { name: 'ideas', strict: true, schema: SCHEMA } },
+    }),
+    signal: AbortSignal.timeout(25_000),
+  })
+  if (!answer.ok) throw new Error(`Groq answered ${answer.status}`)
+  const choice = (await answer.json())?.choices?.[0]
+  if (choice?.finish_reason !== 'stop') throw new Error(`Groq stopped: ${choice?.finish_reason}`)
+  return JSON.parse(choice.message?.content ?? '')
+}
+
+/** Which AI answers. With both keys it is Gemini, unless INSPIRE_PROVIDER says groq. With none, nobody. */
+export function provider(): Ask | undefined {
+  const groq = !!process.env.GROQ_API_KEY
+  if (groq && (!hasKey() || process.env.INSPIRE_PROVIDER === 'groq')) return askGroq
+  return hasKey() ? askGemini : undefined
 }
 
 function readQuestion(body: string): Question | undefined {
@@ -80,7 +119,7 @@ const mayAsk = limit(10, 200, 3_600_000)
 const known = new Map<string, Idea[]>()
 
 /** POST /api/inspire */
-export async function handle(request: Request, ask: Ask | undefined = hasKey() ? askGemini : undefined): Promise<Response> {
+export async function handle(request: Request, ask: Ask | undefined = provider()): Promise<Response> {
   if (request.method !== 'POST' || !request.headers.get('content-type')?.startsWith('application/json')) return json(405, { error: 'POST with JSON' })
   const question = readQuestion((await request.text()).slice(0, 1000))
   if (!question) return json(400, { error: `material, w, h (20 to 5000 mm) and noCuts. Optional: purpose, and question up to ${LONGEST} characters` })

@@ -9,7 +9,7 @@ If Stellar's test network is down, the page tells you after 20 seconds, or 45 in
 | Do this | You should see |
 |---|---|
 | Open [the last spot](https://nestramarket.vercel.app/?lang=en#/last-spot) | One open spot on a sheet that Sarah and Mike already share |
-| Tap **Try it without an account**. If you prefer a passkey, tap **Use your fingerprint or face** | After a few seconds, a test account exists on Stellar and **Deposit 20.00 USDC** is available |
+| Tap **Try it without an account**. If you prefer a passkey, tap **Use your fingerprint or face**. The passkey account is tested in desktop browsers and not yet on a real phone | After a few seconds, a test account exists on Stellar and **Deposit 20.00 USDC** is available |
 | Look at the sheet | Sarah's and Mike's pieces are there, and the last spot is Emily's size |
 | Tap **Deposit 20.00 USDC** | The group goes from 4 sheets to 5. The price per sheet drops from 43.68 to 40.56 for everyone. The sign shop's two sheets drop from 87.36 to 81.12. They did not have to do anything |
 
@@ -20,7 +20,7 @@ If Stellar's test network is down, the page tells you after 20 seconds, or 45 in
 | Tap **See my order**, then **Close the group order** | The final price is fixed |
 | Tap **Get 5.32 USDC back** | 5.32 USDC return. Emily's piece costs 14.68 |
 | Tap **Play the shop and say it’s ready** | A real shop would do this step. The time to report a problem starts |
-| Tap **I picked it up** | 14.68 is paid out: shop 5.99, workshop 7.56, NESTRA 1.13. The page shows what the network charged and links under **Check it on Stellar** |
+| Tap **I picked it up** | Of the 14.68, 13.56 leave the contract in this transaction. The shop gets 5.99 and the workshop 7.56. In this demo the shop is our Demo contract. NESTRA's 1.13 is recorded as a fee and stays in the contract until anyone calls `collect_fees`. The page shows what the network charged for your five steps and links under **Check it on Stellar** |
 
 At any step, open **Where is my money?**. The contract holds it until pickup.
 
@@ -64,10 +64,12 @@ Open **My project**, then **Buy with your AI agent**, and sign in with your fing
 |---|---|
 | Leave **Practice agent** selected and tap **Give permission** | That is the only time you use your fingerprint. The limit is 30.00 USDC |
 | Tap **Let it buy the last spot** | The agent signs with its own key. The order uses 20 of the limit, so 10 are left. The agent's own account never holds the money |
-| Tap **Let it try to buy another** | Stellar says no: 10 are left and a spot needs 20. No money moves |
+| Tap **Let it try to buy another** | The permit contract says no because 10 are left of the USDC allowance and a spot needs 20. No money moves |
 | Open **See order 1** and confirm the pickup, or tap **Remove permission** | Only the person can confirm. Removing the permission does not undo a purchase already made |
 
 To use your own agent, choose **My own**. The details are in [Agents](agents.md).
+
+This screen needs a passkey. Without one you can still see the x402 door. Open [`/api/agents`](https://nestramarket.vercel.app/api/agents) for the one demo spot. Then run `curl -i` on its `order` link with a Stellar address that can receive USDC as `refund`. A G address needs a USDC trustline first or the answer is `400`. The answer is `402` with the price and the address to pay. [A buyer that pays](agents.md#a-buyer-in-twenty-lines).
 
 ## 6. Optional: run the checks on your computer
 
@@ -75,13 +77,13 @@ These commands are for a machine with Node 24. Contract commands also need Rust 
 
 | Command | Expected output |
 |---|---|
-| `python scripts/prices.py` | Printed savings for acrylic, MDF and melamine. Shared MDF 5.5 mm fee line `NESTRA charges 4,068`. Shared melamine fee line `NESTRA charges 9,087`. Ten melamine sheets fee line `NESTRA charges 69,724`. The script exits 0 |
-| `(cd web && npm ci && npm test)` | `Test Files  20 passed (20)` and `Tests  237 passed (237)` |
-| `(cd contracts/nestra && cargo test --locked)` from the repository root | `test result: ok. 68 passed; 0 failed; 1 ignored` |
+| `python scripts/prices.py` | Printed savings for acrylic, MDF and melamine, from 17.5% to 41.0% for the three board cases. Shared MDF 5.5 mm fee line `NESTRA charges 4,068`. Shared melamine fee line `NESTRA charges 9,087`. Ten melamine sheets fee line `NESTRA charges 69,724`. The script exits 0 |
+| `(cd web && npm ci && npm test)` | `Test Files  37 passed (37)` and `Tests  377 passed (377)` |
+| `(cd contracts/nestra && cargo test --locked)` from the repository root | `test result: ok. 70 passed; 0 failed; 1 ignored` |
 | `(cd web && npx playwright install chromium)` | Chromium downloads. Only the first time |
-| `(cd web && CI=1 VITE_NETWORK=none npm run e2e)` | `37 passed` and `19 skipped` for the simulated demo. The 19 need a Stellar network and run in CI |
+| `(cd web && CI=1 VITE_NETWORK=none npm run e2e)` | `64 passed` and `19 skipped` for the simulated demo. The 19 need a Stellar network and run in CI |
 
-The same counts passed on [CI run 51551355336](https://github.com/jfacundoayala/nestra/actions/runs/51551355336). Full commands are in [Testing](testing.md).
+These counts are for this commit. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every push. Full commands are in [Testing](testing.md).
 
 ## If something does not work
 

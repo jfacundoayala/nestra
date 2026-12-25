@@ -1115,6 +1115,87 @@ fn random_shared_purchases() {
     assert!(done > 30 && failed > 20 && partial > 20);
 }
 
+/// The promise of the product, on random purchases: one more buyer never raises
+/// the price. After every order and every place taken, the price per unit that
+/// `quote` answers is the same or lower. Once there is a price it stays, whoever
+/// is refused changes nothing, and the purchase closes at the last price quoted.
+///
+/// A known limit: the last place of a plan takes the rounding rest
+/// (`a_place_covers_its_cost_at_every_tier`). So at a lower price that place, and
+/// only that one, can cost a few stroops more. Never more than `REST`.
+#[test]
+fn one_more_buyer_never_raises_the_price() {
+    // At most one stroop for each place of the plan but two, with the highest buyer fee on top.
+    const REST: i128 = ((MAX_SEATS as i128 - 2) * (BPS + MAX_FEE_BPS as i128) + BPS - 1) / BPS;
+    let mut seed: u64 = 20261224;
+    let mut r = |n: u64| { seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); (seed >> 33) % n };
+    let (mut came_in, mut refused, mut first, mut lower, mut by_a_place, mut rests) = (0, 0, 0, 0, 0, 0);
+    for _ in 0..150 {
+        let (bf, sf) = (r(2001) as u32, r(2001) as u32);
+        let t = setup_with(None, bf, sf);
+        let up = |x: i128| (x * (10_000 + bf as i128) + 9_999) / 10_000;
+        // 1 to 5 tiers, each one bigger and cheaper. Some are a few stroops apart, so that rounding matters.
+        let (mut min, mut p) = (0, 60*U + r(30*U as u64) as i128);
+        let mut list = std::vec::Vec::new();
+        for _ in 0..1 + r(5) {
+            let apart = if r(3) == 0 { 3 } else { 9*U as u64 };
+            (min, p) = (min + 1 + r(4) as u32, p - 1 - r(apart) as i128);
+            list.push(Tier{min_qty:min,unit_price:p});
+        }
+        let (top, most) = (list[0].unit_price, 1 + r(3) as u32);
+        let id = t.c.create(&t.sup, &Vec::from_slice(&t.env, &list), &(min + most + r(24) as u32), &most, &END, &DELIVERY);
+        t.c.set_workshop(&id, &Address::generate(&t.env));
+        let cfg = t.c.get_config();
+        // The places nobody took yet, as (sheet, place).
+        let mut free: std::vec::Vec<(u32, u32)> = std::vec::Vec::new();
+        for _ in 0..30 {
+            let was = t.c.quote(&id);
+            // 0 the workshop opens a sheet, 1 and 2 an order of whole units, 3 to 7 a place
+            let kind = r(if free.is_empty() { 4 } else { 8 });
+            let ok = match kind {
+                0 => {
+                    let weights = if r(2) == 0 { 3 } else { 997 };
+                    let places: std::vec::Vec<(u32, i128)> = (0..2 + r(5)).map(|_| (1 + r(weights) as u32, r(20*U as u64) as i128)).collect();
+                    let opened = t.c.try_open_shared(&id, &plan(&t.env, &places));
+                    if let Ok(Ok(sheet)) = opened { free.extend((0..places.len() as u32).map(|j| (sheet, j))); }
+                    opened.is_ok()
+                }
+                1 | 2 => t.c.try_join(&id, &t.buyer(), &(1 + r(most as u64) as u32), &(up(p) + r((up(top) - up(p) + 2*U) as u64) as i128)).is_ok(),
+                _ => {
+                    // Mostly the first free place, so that sheets get finished. Now and then one that is taken or is not there.
+                    let (sheet, place) = if free.is_empty() || r(8) == 0 { (r(4) as u32, r(6) as u32) } else { free[0] };
+                    let taken = t.c.try_take(&id, &sheet, &place, &t.buyer(), &up(top + 20*U)).is_ok();
+                    if taken { free.retain(|x| *x != (sheet, place)); }
+                    taken
+                }
+            };
+            let now = t.c.quote(&id);
+            if !ok { assert_eq!(now, was, "a refused step changed the price"); refused += 1; continue; }
+            assert!(was.is_none_or(|a| now.is_some_and(|b| b <= a)), "the price went up or went away, from {was:?} to {now:?}");
+            came_in += (kind > 0) as u32;
+            let (Some(a), Some(b)) = (was, now) else { first += (now != was) as u32; continue };
+            if b == a { continue; }
+            (lower, by_a_place) = (lower + 1, by_a_place + (kind > 2) as u32);
+            // What every place of a finished sheet pays at the price before and at the new one.
+            let price = |quoted: i128| list.iter().find(|x| up(x.unit_price) == quoted).unwrap().unit_price;
+            for sh in t.c.get(&id).shared.iter().filter(complete) {
+                for j in 0..sh.seats.len() {
+                    let more = seat_deal(&cfg, &sh, j, price(b)).cost - seat_deal(&cfg, &sh, j, price(a)).cost;
+                    assert!(more <= if j + 1 == sh.seats.len() { REST } else { 0 }, "a place pays {more} stroops more at the lower price");
+                    rests += (more > 0) as u32;
+                }
+            }
+        }
+        let last = t.c.quote(&id);
+        t.end();
+        let closed = match t.c.settle(&id) { Status::Settled(price) => Some(up(price)), _ => None };
+        assert_eq!(closed, last, "it closed at another price");
+    }
+    println!("one more buyer: {came_in} came in, {refused} steps refused, {first} first prices, {lower} lower prices, {by_a_place} of them by a place, {rests} rounding rests");
+    // A run in which the price hardly moves would prove nothing.
+    assert!(came_in > 2000 && refused > 500 && first > 100 && lower > 100 && by_a_place > 20 && rests > 0);
+}
+
 /// Our error numbers start at 101, so a failure inside the token contract is
 /// never shown as one of ours.
 #[test]
@@ -1157,6 +1238,31 @@ fn small_shops_and_workshops_use_the_same_contract() {
         }
         t.c.collect_fees(); assert_eq!(t.held(), 0);
     }
+}
+
+/// What the Cut screen of the web sends: a shop that cuts its own sheets, one
+/// place per piece weighted by its area in mm², and a single buyer who takes
+/// one. Nobody else comes, so after the date the whole deposit goes back.
+#[test]
+fn a_shop_that_cuts_its_own_sheets_opens_a_plan_by_area_and_a_lone_buyer_gets_all_back() {
+    let t = setup_with(None, 400, 400);
+    let tiers = vec![&t.env, Tier{min_qty:3,unit_price:42*U}, Tier{min_qty:5,unit_price:39*U}];
+    let id = t.c.create(&t.sup, &tiers, &5, &2, &END, &DELIVERY);
+    t.c.set_workshop(&id, &t.sup);
+    // 690 x 760, 460 x 456 and 460 x 304 mm: 60, 24 and 16 % of what is cut.
+    let pieces = vec![&t.env, Piece{w:690,h:760}, Piece{w:460,h:456}, Piece{w:460,h:304}];
+    let at = vec![&t.env, Placement{x:10,y:10,rotated:false}, Placement{x:710,y:10,rotated:false}, Placement{x:710,y:476,rotated:false}];
+    t.c.check_layout(&1200, &800, &10, &pieces, &at);
+    let sh = t.c.open_shared(&id, &plan(&t.env, &[(524_400, 198_000_000), (209_760, 113_200_000), (139_840, 78_800_000)]));
+    let b = t.buyer();
+    // The most this place can cost: 16 % of 42, plus 7.88 of cutting, plus 4 %.
+    fails!(t.c.try_take(&id, &sh, &2, &b, &(151_840_000 - 1)), LimitTooLow);
+    t.c.take(&id, &sh, &2, &b, &151_840_000);
+    let seats = t.c.get(&id).shared.get_unchecked(sh).seats;
+    assert_eq!((seats.get_unchecked(2).plan.weight, seats.get_unchecked(2).limit, seats.get_unchecked(0).buyer), (139_840, 151_840_000, None));
+    fails!(t.c.try_settle(&id), TooEarly);
+    t.end(); assert_eq!(t.c.settle(&id), Status::Failed);
+    assert_eq!((t.c.claim(&id, &b), t.held()), (151_840_000, 0));
 }
 
 // ---------- any step, in any order ----------

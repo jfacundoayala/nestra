@@ -1,4 +1,5 @@
 import { Account, Address, Asset, Config, Contract, Keypair, nativeToScVal, Operation, rpc, scValToNative, TransactionBuilder, xdr, type Transaction } from '@stellar/stellar-sdk'
+import { ledgerOfCursor } from './events'
 import { network } from './network'
 
 /** Sends and reads contract calls. Nothing here knows about the purchase. */
@@ -103,6 +104,15 @@ export async function buyUsdc(signer: Keypair, xlm: string, atLeast: string): Pr
   await submit(signer, transaction, 'buyUsdc')
 }
 
+/** Lets a test account hold test USDC. Asking again changes nothing. */
+export async function trustUsdc(signer: Keypair): Promise<string> {
+  const transaction = new TransactionBuilder(await server.getAccount(signer.publicKey()), { fee: MAX_FEE, networkPassphrase: net.passphrase })
+    .addOperation(Operation.changeTrust({ asset: new Asset('USDC', net.usdcIssuer) }))
+    .setTimeout(60)
+    .build()
+  return (await submit(signer, transaction, 'trustUsdc')).hash
+}
+
 /** The contract itself said no. Any other error is the network, and says nothing about the money. */
 export class NoAnswer extends Error { override name = 'NoAnswer' }
 
@@ -127,6 +137,43 @@ export async function records<K, V>(contract: string, keys: xdr.ScVal[]): Promis
   const owner = new Address(contract).toScAddress()
   const { entries } = await server.getLedgerEntries(...keys.map((key) => xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({ contract: owner, key, durability: xdr.ContractDataDurability.persistent }))))
   return entries.flatMap(({ val }) => (val.type === 'contractData' ? [[scValToNative(val.contractData.key), scValToNative(val.contractData.val)] as [K, V]] : []))
+}
+
+/** The ledger a transaction is written in, or nothing when the network no longer remembers it. */
+export async function ledgerOf(hash: string): Promise<number | undefined> {
+  const result = await server.getTransaction(hash)
+  return result.status === rpc.Api.GetTransactionStatus.NOT_FOUND ? undefined : result.ledger
+}
+
+/** The oldest ledger the network still keeps events for. The public test server keeps about 7 days. */
+export const oldestLedger = async () => (await server.getHealth()).oldestLedger
+
+/** One question looks through 10,000 ledgers at most, so 7 days take 13 of them. */
+const MOST_PAGES = 20
+/**
+ * Every event of a contract with these topics, from a ledger until now. The
+ * network answers in pages, and each one says where the next begins. A busy
+ * network refuses a question now and then, so each one is asked up to three times.
+ */
+export async function eventsSince(contract: string, topics: string[], from: number): Promise<rpc.Api.EventResponse[]> {
+  const filters: rpc.Api.EventFilter[] = [{ type: 'contract', contractIds: [contract], topics: [topics] }]
+  const found: rpc.Api.EventResponse[] = []
+  let request: rpc.Api.GetEventsRequest = { filters, startLedger: from, limit: 200 }
+  for (let page = 0; page < MOST_PAGES; page++) {
+    let answer: rpc.Api.GetEventsResponse | undefined
+    for (let tries = 1; !answer; tries++) {
+      try {
+        answer = await server.getEvents(request)
+      } catch (error) {
+        if (tries === 3) throw error
+        await new Promise((resolve) => setTimeout(resolve, 700))
+      }
+    }
+    found.push(...answer.events)
+    if (ledgerOfCursor(answer.cursor) >= answer.latestLedger || ('cursor' in request && request.cursor === answer.cursor)) break
+    request = { filters, cursor: answer.cursor, limit: 200 }
+  }
+  return found
 }
 
 /** The number of the last ledger. Dates on Stellar are counted in ledgers, one every 5 seconds or so. */

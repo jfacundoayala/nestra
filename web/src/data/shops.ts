@@ -3,16 +3,29 @@ import { money, type Money } from '../purchase/money'
 import { seatDeal, type Seat } from '../purchase/prices'
 
 /** Made-up shops, people and prices, always shown with that notice. Only the sheet of the last spot uses Stellar. The ones for 4 people go first: fewer spots fill up sooner. */
-export interface Shop { id: string; name: string; sells: [string, string] }
+/** Who cuts what the shop sells: the shop itself, a workshop some metres away, or nobody (tiles, paint). Example data. */
+export type CutPlace = { where: 'same' } | { where: 'near'; metres: number } | { where: 'none' }
+export interface Shop {
+  id: string
+  name: string
+  sells: [string, string]
+  cut: CutPlace
+  /** Example distance from the city centre. */
+  km: number
+}
 export const SHOPS: Shop[] = [
-  { id: 'taller-norte', name: 'Taller Norte', sells: ['Maderas y corte', 'Wood and cutting'] },
-  { id: 'dos-tablas', name: 'Dos Tablas', sells: ['Maderas', 'Wood'] },
-  { id: 'cuatro-esquinas', name: 'Cuatro Esquinas', sells: ['Cerámicos', 'Ceramic tiles'] },
-  { id: 'la-veta', name: 'La Veta', sells: ['Mármol', 'Marble'] },
-  { id: 'luz-clara', name: 'Luz Clara', sells: ['Acrílicos', 'Acrylic'] },
-  { id: 'papel-y-punto', name: 'Papel y Punto', sells: ['Cartón para maquetas', 'Cardboard for models'] },
-  { id: 'medio-balde', name: 'Medio Balde', sells: ['Pinturas', 'Paint'] },
+  { id: 'taller-norte', name: 'Taller Norte', sells: ['Maderas y corte', 'Wood and cutting'], cut: { where: 'same' }, km: 2 },
+  { id: 'dos-tablas', name: 'Dos Tablas', sells: ['Maderas', 'Wood'], cut: { where: 'near', metres: 200 }, km: 4 },
+  { id: 'cuatro-esquinas', name: 'Cuatro Esquinas', sells: ['Cerámicos', 'Ceramic tiles'], cut: { where: 'none' }, km: 3 },
+  { id: 'la-veta', name: 'La Veta', sells: ['Mármol', 'Marble'], cut: { where: 'same' }, km: 6 },
+  { id: 'luz-clara', name: 'Luz Clara', sells: ['Acrílicos', 'Acrylic'], cut: { where: 'near', metres: 350 }, km: 5 },
+  { id: 'papel-y-punto', name: 'Papel y Punto', sells: ['Cartón para maquetas', 'Cardboard for models'], cut: { where: 'same' }, km: 1 },
+  { id: 'medio-balde', name: 'Medio Balde', sells: ['Pinturas', 'Paint'], cut: { where: 'none' }, km: 3 },
 ]
+/** The farthest a workshop may be from the shop, in metres, for its offers to be listed. */
+export const NEAR = 500
+/** The sheet barely travels: the shop cuts it, or a workshop close by does, or nothing is cut. */
+export const cutsNear = ({ cut }: Pick<Shop, 'cut'>) => cut.where !== 'near' || cut.metres <= NEAR
 
 type Part = Omit<Placed, 'piece'>
 /** One person's part. Without a name, the spot is open. */

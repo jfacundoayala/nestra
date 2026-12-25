@@ -84,7 +84,9 @@ export class OverLimit extends Error { override name = 'OverLimit' }
 /** The numbers of the errors, in contracts/permit. */
 const saysNo = (error: unknown, code: 302 | 303) => error instanceof NoAnswer && String(error.cause).includes(`Error(Contract, #${code})`)
 
-let buying: Promise<string> | undefined
+/** The transaction of a purchase the practice agent made. It pays and takes the spot at once. */
+export interface PracticeBuy { hash: string; purchase: number }
+let buying: Promise<PracticeBuy> | undefined
 /** The practice agent is in the middle of a purchase, maybe from before the person left this screen. */
 export const isBuying = () => !!buying
 /** The page keeps an order that nobody could tell whether it got in, so not even a reload buys twice. */
@@ -93,7 +95,7 @@ type Remember = (unsure: Visit['unsure']) => void
 export const practiceBuy = (visit: Visit, remember: Remember) => (buying ??= buy(visit, remember).finally(() => { buying = undefined }))
 
 /** It does what a real agent would, with its own key: looks at the public list, buys with the permission, and asks for the receipt. */
-async function buy(visit: Visit, remember: Remember): Promise<string> {
+async function buy(visit: Visit, remember: Remember): Promise<PracticeBuy> {
   const agent = Keypair.fromSecret(visit.practice!)
   const owner = visit.account!.address
   const order = (purchase: number) => ({ purchase, owner, refund: owner })
@@ -101,7 +103,7 @@ async function buy(visit: Visit, remember: Remember): Promise<string> {
     const { hash, purchase } = visit.unsure
     const done = await happened(hash)
     remember(undefined)
-    if (done) { void closeOrder(order(purchase)); return hash }
+    if (done) { void closeOrder(order(purchase)); return { hash, purchase } }
   }
   await Promise.all([fund(agent.publicKey()), moneyOf(visit).then((money) => (money < EMILY_DEPOSIT ? fillPocket(visit) : undefined))])
   for (let tries = 1; ; tries++) {
@@ -109,7 +111,7 @@ async function buy(visit: Visit, remember: Remember): Promise<string> {
     try {
       const { hash } = await send(agent, { contract: net.permit, method: 'buy', args: [address(owner), u32(spot!.purchase), u32(0), u32(EMILY), i128(EMILY_DEPOSIT)] })
       void closeOrder(order(spot!.purchase)) // the order is in, whatever happens here
-      return hash
+      return { hash, purchase: spot!.purchase }
     } catch (error) {
       if (saysNo(error, 302)) throw new OverLimit()
       if (error instanceof Unsure) remember({ hash: error.hash, purchase: spot!.purchase })
