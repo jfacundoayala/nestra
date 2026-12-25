@@ -22,7 +22,7 @@ With a database each of these would be a promise of ours. Here anyone can check 
 | What you get | Check it yourself |
 |---|---|
 | Nobody has a key to take the money | The contract has [no administrator](contract.md#functions). `node scripts/judge.mjs` tries ten forbidden calls on the live contract and all ten are refused |
-| The rules cannot change after you pay | GitHub [compares the code on testnet with this source](https://github.com/jfacundoayala/nestra/actions/runs/51732581974) and looks for any call that could replace it |
+| The rules cannot change after you pay | GitHub [compares the code on testnet with this source](https://github.com/jfacundoayala/nestra/actions/runs/51842942854) and looks for any call that could replace it |
 | Once an order closes you can get back what is yours, even if our site is gone | [A refund](transactions.md#taking-money-back-without-our-site) sent by an account with no role in that order. The money still went to its buyer |
 | The contract holds what it owes | `node scripts/solvency.mjs` adds up every purchase and compares the sum with the balance |
 | One confirmation pays the shop and the workshop | [One transaction](https://stellar.expert/explorer/testnet/tx/2fc084665281401210f15703b0b29978649d3fc827a14edf90a038f061ceeffc) that pays 5.99 and 7.56 |

@@ -16,6 +16,6 @@ Obra Seca also sells aluminium sheet of 1 mm, in sheets of 1000 × 2000 mm. The 
 
 ![Three made-up shops with open sheets. Each one shows who is waiting, how many people are missing and which spot is open](images/shops.webp)
 
-The seven made-up shops on the published site are Taller Norte, Dos Tablas, Cuatro Esquinas, La Veta, Luz Clara, Papel y Punto and Obra Seca. Tests that the plans fit, that the parts add up to the price, and that a shared part costs less than the whole sheet are in [`web/src/data/shops.test.ts`](https://github.com/jfacundoayala/nestra/blob/f753403354ea4d4ff278f12bba402d2c6dc030ae/web/src/data/shops.test.ts) and test `A22` in [`web/e2e/emily.spec.ts`](https://github.com/jfacundoayala/nestra/blob/f753403354ea4d4ff278f12bba402d2c6dc030ae/web/e2e/emily.spec.ts#L198).
+The seven made-up shops on the published site are Taller Norte, Dos Tablas, Cuatro Esquinas, La Veta, Luz Clara, Papel y Punto and Obra Seca. Tests that the plans fit, that the parts add up to the price, and that a shared part costs less than the whole sheet are in [`web/src/data/shops.test.ts`](https://github.com/jfacundoayala/nestra/blob/2ee64066d3eed6ad43cc60bc37c0d8807ae2093b/web/src/data/shops.test.ts) and test `A22` in [`web/e2e/emily.spec.ts`](https://github.com/jfacundoayala/nestra/blob/2ee64066d3eed6ad43cc60bc37c0d8807ae2093b/web/e2e/emily.spec.ts#L249).
 
 See also [the project](project.md#6-the-parts-of-the-site), [Inspire](inspire.md) and the [judge's guide](test-guide.md).

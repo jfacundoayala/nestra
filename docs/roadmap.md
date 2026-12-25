@@ -6,15 +6,16 @@ Each stage starts only if the one before it worked. The limits we already know a
 
 | What | What is missing |
 |---|---|
-| Fingerprint account on real phones | Tested so far with a fingerprint simulated by the browser |
+| Fingerprint account on real phones | Tested so far with a fingerprint simulated by the browser. A real Android phone and an iPhone come first, and then getting the account back on a new one |
 | Inspire with real AI answers | An API key on the server. Until then it shows the ideas we wrote |
 | A limit that also says what to buy | Today it says how much, in which shop and until when. The agent chooses the spot |
 | A relayer that pays the network fees | Today a test account in the browser pays them with test XLM, which exists only on testnet. [Who pays the network](why-stellar.md#who-pays-the-network) |
 | Agents that need no XLM when they buy with a limit | Today they pay the network fee. With x402 they do not |
 | The wallet you already have | Today every account opens with a fingerprint or face. [Stellar Wallets Kit](https://github.com/Creit-Tech/Stellar-Wallets-Kit) would let people who already use a wallet pay with it. The fingerprint stays first, because it asks nobody to install anything |
 | A second key for the same account | Today it opens on another device if Google or Apple copied the passkey there. Without any copy, the account is lost. A second key could also move the money, so who keeps it matters as much as having it |
+| A purchase tied to its cutting plan | Today `check_layout` proves that the pieces fit and `open_shared` opens the spots, in two separate calls. The next contract would keep a hash of the plan it checked. It needs a new contract |
 | A page to recover your money if our site is down | Today it takes [one command with the Stellar CLI](transactions.md#taking-money-back-without-our-site) |
-| A screen for the arbiter | Today the team decides [from the command line](transactions.md#a-buyer-complains-and-the-arbiter-decides) |
+| An arbiter from outside, with a screen | On testnet the arbiter is our own team and decides [from the command line](transactions.md#a-buyer-complains-and-the-arbiter-decides) |
 | Leaving a group early | Today a deposit waits until the closing date. This comes after the hackathon and needs a new contract |
 | A pickup code | Today a shop can say it is ready when it is not, and a buyer who says nothing loses the money. This comes after the hackathon and needs a new contract |
 | Small orders that [fill a purchase](security.md#known-risks) | The next version of the contract limits whole-unit orders by quantity and not by count, or asks a minimum per order |

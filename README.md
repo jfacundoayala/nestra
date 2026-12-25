@@ -58,7 +58,7 @@ With more time ([full guide](docs/test-guide.md)):
 | Deposits, refunds and payments in the last spot, **Cut**, **Watch it run by itself** and **What if something goes wrong?** | People, shops, workshops, demo prices and the notice that the goods are ready |
 | The limit you give an agent | **Bulk** and **Explore**, except the last spot at Taller Norte |
 
-All the money is test money. No shop has agreed to anything yet. **Inspire** is a specialised assistant that picks from the 33 ideas we wrote for your material. [Known limits](docs/technical-overview.md#known-limits).
+All the money is test money. No shop has agreed to anything yet. **Inspire** is a specialised assistant that picks from the 33 ideas we wrote for your material. Its pictures of materials and finished objects are 3D renders. The photo of VÉRTICE below is real. [Known limits](docs/technical-overview.md#known-limits).
 
 ## Verify the evidence
 
@@ -81,10 +81,10 @@ After `npm ci` in `web` it also compares what the contract holds with what it ow
 
 | Criterion | More proof |
 |---|---|
-| **Working product** (30) | [CI](https://github.com/jfacundoayala/nestra/actions/runs/51732581963) played the demo on its own Stellar network at commit `f753403` |
+| **Working product** (30) | [CI](https://github.com/jfacundoayala/nestra/actions/runs/51842942887) played the demo on its own Stellar network at commit `2ee6406` |
 | **Innovation** (25) | [The only one we found](#what-is-new) after searching 1,067 other entries. [The rule](contracts/nestra/src/lib.rs#L324-L341) and [its test](contracts/nestra/src/test.rs#L768) |
 | **Real market** (25) | A calculated [17.5% to 41% less](#does-it-save-with-real-prices) than the same piece cut alone, at published prices. [Our cofounder lived the problem](#the-problem) |
-| **Code quality** (20) | The tests caught 149 of the [151 faults we put in the contracts](docs/audits/broken-rules.md) and another check covers the other two. GitHub [matched the six contracts on testnet with this code](https://github.com/jfacundoayala/nestra/actions/runs/51732581974) |
+| **Code quality** (20) | The tests caught 149 of the [151 faults we put in the contracts](docs/audits/broken-rules.md) and another check covers the other two. GitHub [matched the six contracts on testnet with this code](https://github.com/jfacundoayala/nestra/actions/runs/51842942854) |
 
 ## The problem
 
@@ -152,7 +152,7 @@ On the test network our team is the arbiter. Before mainnet the arbiter has to b
 
 - **Low cost.** The five steps of the finished order above cost [0.035 XLM in fees](docs/business-model.md#what-it-costs-to-run), less than one US cent. This is what that run cost and not a fixed price. Another run cost 0.015. Opening the account is extra. [The full answer, with the costs and who pays them](docs/why-stellar.md).
 - **A stable amount.** Circle issues USDC [on Stellar itself](https://developers.stellar.org/docs/tokens/cross-chain-transfers), so a deposit can wait for days in dollars.
-- **No secret words.** The account opens with a fingerprint or face. We tested it in desktop browsers with a simulated fingerprint.
+- **No secret words.** The account opens with a fingerprint or face. We tested it in desktop browsers with a simulated fingerprint. Real phones are [still to be tested](docs/roadmap.md#finish-what-is-open).
 
 **A small extra.** Your own AI agent can take the last spot while you sleep, with a budget you sign or with x402 from its own test USDC. NESTRA has no agent of its own. The demo's practice agent is a program and not an AI. [Agents](docs/agents.md).
 
@@ -179,7 +179,7 @@ cd web && npm ci && npm run dev
 (cd contracts/nestra && cargo test --locked)
 ```
 
-The main contract has 75 tests and all the contracts have 108. The web has 1,069 unit tests and 104 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
+The main contract has 81 tests and all the contracts have 114. The web has 1,084 unit tests and 105 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
 
 ## AI and prior work
 

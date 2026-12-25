@@ -20,7 +20,7 @@ The hard part is not the discount. It is finding people who need the same materi
 
 ## One purchase, step by step
 
-In the demo the shop charges 42 USDC per sheet from 3 sheets and 39 from 5. The people, the shop and the prices are made up. The transactions are real, on the Stellar test network.
+In the demo the shop charges 42.00 USDC per sheet from 3 sheets and 39.00 from 5. With our 4% on top the buyers pay 43.68 and 40.56, which are the prices the page shows. The people, the shop and the prices are made up. The transactions are real, on the Stellar test network.
 
 | Moment | Sheets that count | Price per sheet with our fee |
 |---|---:|---:|
@@ -33,7 +33,7 @@ The price drops for all five buyers. Emily's piece costs 14.68 and she gets 5.32
 
 **Why the shared sheet waits for everyone.** The group order buys whole sheets from the shop. The contract counts it only when all of its spots are paid, so nobody can be left paying for an empty one. Here the full sheet is number 5, where the cheaper price step starts. If the group were still at 3 sheets the price would stay the same.
 
-The five published transactions are in [Transactions](transactions.md#a-whole-purchase). The test that locks these demo numbers is [`the_last_place_completes_the_sheet_and_lowers_everyones_price`](https://github.com/jfacundoayala/nestra/blob/f753403354ea4d4ff278f12bba402d2c6dc030ae/contracts/nestra/src/test.rs#L660).
+The five published transactions are in [Transactions](transactions.md#a-whole-purchase). The test that locks these demo numbers is [`the_last_place_completes_the_sheet_and_lowers_everyones_price`](https://github.com/jfacundoayala/nestra/blob/2ee64066d3eed6ad43cc60bc37c0d8807ae2093b/contracts/nestra/src/test.rs#L768).
 
 ```mermaid
 flowchart LR
@@ -141,7 +141,7 @@ flowchart LR
 | Mailbox | Wasm `e3a1fe4883f067176af60f0a04ab98e28a432a196ef8adb3cec400fec44f25a9` | Only on the way, one instance per agent order |
 | Person | Wasm `c7c1d5e36e806f19e0e3cff1a1d8b2b55f84fdbfe12c441233fdb9caae69165a` | Test USDC for demo people |
 
-[Verification run 51732581974](https://github.com/jfacundoayala/nestra/actions/runs/51732581974) built all six from this source and compared them with testnet. None of them can be replaced or upgraded after they are deployed.
+[Verification run 51842942854](https://github.com/jfacundoayala/nestra/actions/runs/51842942854) built all six from this source and compared them with testnet. None of them can be replaced or upgraded after they are deployed.
 
 ## Contract rules
 
@@ -151,7 +151,7 @@ Life of a purchase: `create` opens it. Buyers `join` or `take`. Anyone can `sett
 
 All amounts are integers in the smallest unit of USDC, which has 7 decimal places. NESTRA's part is a subtraction, so the parts always add up to exactly what the buyer paid. A full shared unit counts as one. The cheapest price step applies only among buyers whose limit covers it.
 
-The contract does not know whether the goods really exist. It trusts the shop's "ready" message, and gives buyers time to report a problem. It does not require a cutting plan. `check_layout` checks one when asked. It does not check that a purchase saves the buyer money.
+The contract does not know whether the goods really exist. It trusts the shop's "ready" message, and gives buyers time to report a problem. `open_shared` receives the area of each spot and its share of the cutting. It never sees where the pieces go, so by itself it does not prove that they fit. `check_layout` proves it when asked and stores nothing. When you open your own sheet the page sends the plan to `check_layout` first and calls `open_shared` only if it passes. Nothing in the contract ties the two calls together. The contract does not check that a purchase saves the buyer money.
 
 ## Security model
 
@@ -168,7 +168,7 @@ The contract does not know whether the goods really exist. It trusts the shop's 
 
 What must never break: what comes in equals what goes out plus what is still held. Nobody pays more than their limit. An order is paid or refunded, never both. Every deposit has a date by which it can leave, unless the account that must receive it can never hold USDC again. The money can only reach the buyer, the shop, the workshop or NESTRA's fee account.
 
-On testnet the NESTRA team holds the arbiter key. Before mainnet the arbiter has to be someone independent, in a new contract. Neither exists yet. The full threat notes are in [Security](security.md). Reviews found three serious problems, all fixed before or at publish time. They do not replace an external audit. [What we found](audits/reviews.md).
+On testnet the NESTRA team holds the arbiter key, so whoever uses the demo trusts us in a dispute. The arbiter can only choose between the buyer and the shop. It cannot take the money. Before mainnet the arbiter has to be someone independent, in a new contract. Neither exists yet. The full threat notes are in [Security](security.md). Reviews found three serious problems, all fixed before or at publish time. They do not replace an external audit. [What we found](audits/reviews.md).
 
 ## Why Stellar
 
@@ -202,20 +202,22 @@ If the agent names its user as the owner, only that person can confirm the picku
 | Your own plan in Cut, shared by link on testnet. Two people deposit from their own accounts and each one pays for their part | The example shop of that sheet and the buyer of the other one. Whoever opens the sheet plays the shop |
 | The web page's check that the pieces fit | The shops with open sheets in Explore, except the last spot at Taller Norte, the offers in Explore and Bulk and the selling or passing on of leftover pieces |
 | The limit that you give an agent. The USDC token's allowance enforces the amount and the date | The practice agent. The web page runs it and it signs with its own key |
-| The sizes, parts and steps of each idea in Inspire | The pictures of the finished objects. They are 3D examples we made and not photos. The samples of the materials, also the ones you can turn, are 3D pictures made by [`scripts/material_samples.py`](../scripts/material_samples.py) and not photos either. For ten surfaces we used photographs of real ones that are free to use (CC0) |
+| The sizes, parts and steps of each idea in Inspire | The pictures of the finished objects. They are 3D examples we made and not photos. The samples of the materials, also the ones you can turn, are 3D material renders made by [`scripts/material_samples.py`](../scripts/material_samples.py) and not photos either. For ten surfaces the render uses photographs of real ones that are free to use (CC0). The only photo of a real object is VÉRTICE, the table Lucía's team built |
 
 | We know | How |
 |---|---|
 | A quarter of a full shared sheet would cost 17.5% to 41% less than the same piece cut alone in the three cases we calculated. It is a calculation | [Published shop prices](business-model.md#what-people-really-save), read on 23 December 2026 |
-| One fixed order works from deposit to pickup on Stellar testnet | [Transactions](transactions.md) and [CI run 51732581963](https://github.com/jfacundoayala/nestra/actions/runs/51732581963) |
+| One fixed order works from deposit to pickup on Stellar testnet | [Transactions](transactions.md) and [CI run 51842942887](https://github.com/jfacundoayala/nestra/actions/runs/51842942887) |
 | On 24 December 2026 Lucía talked with her three teammates and one person outside the team. The four told her they would use NESTRA. The pilot starts after the hackathon | [Field notes](field-notes.md) and [what we know and what we assume](project.md#11-what-we-know-and-what-we-assume) |
 
 ## Known limits
 
 - **Testnet.** NESTRA runs on Stellar testnet with test USDC. An external security audit comes before real money.
-- The web page checks that the pieces fit on the sheet. The workshop approves the plan by signing it. The contract can also check a plan with `check_layout`.
-- We have tested everything that uses a fingerprint with a simulated one in desktop browsers.
-- A complaint waits for the arbiter. In the demo nobody answers and the deadline is about a month away, so the way out is to tap **Problem solved and I picked it up**. We tried [both decisions](transactions.md#a-buyer-complains-and-the-arbiter-decides) and [an arbiter who never answers](transactions.md#nobody-answers-a-complaint) in other purchases from the command line.
+- The web page checks that the pieces fit on the sheet, and the contract checks the same plan with `check_layout` when you open your own sheet. The workshop approves the spots by signing `open_shared`, which has their areas and not the plan. Tying the plan to the purchase needs a new contract. It is on the [roadmap](roadmap.md#finish-what-is-open).
+- We have tested everything that uses a fingerprint with a simulated one in desktop browsers. We have not tested a real Android phone or iPhone, nor getting an account back on a new one. An account has one key. There is no second key and no way to change it.
+- If the answer to a payment gets lost, the page keeps the public number of that transaction in the browser and asks for it before it sends anything else, also after a reload. A browser that does not keep data forgets it when the page closes. The steps that prepare a demo purchase are not kept, because they move no money of yours.
+- `/api/agents` prepares one purchase at a time in each server and writes how long each part took. Two servers that start together can still prepare one each.
+- A complaint waits for the arbiter, who on testnet is our own team. In the demo nobody answers and the deadline is about a month away, so the way out is to tap **Problem solved and I picked it up**. We tried [both decisions](transactions.md#a-buyer-complains-and-the-arbiter-decides) and [an arbiter who never answers](transactions.md#nobody-answers-a-complaint) in other purchases from the command line.
 - Today an order is opened by the demo, by the Cut screen with a throwaway account as an example shop, or from the command line.
 - If a buyer picks up and never says so, the shop's payment waits until someone asks the contract for it. Anyone can do it once the time to report a problem is over.
 - You pay in USDC. Opening the account needs no wallet app. Paying in pesos is on the [roadmap](roadmap.md).
@@ -228,4 +230,4 @@ If the agent names its user as the owner, only that person can confirm the picku
 
 ## Tests
 
-75 tests pass in `nestra`. That makes 108 contract tests. The web has 1,069 unit tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every pull request and every push to main. Commands, Safari counts and the claim map are in [Testing](testing.md). Every public claim and its proof is in [claims](claims.md).
+81 tests pass in `nestra`. That makes 114 contract tests. The web has 1,084 unit tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every pull request and every push to main. Commands, Safari counts and the claim map are in [Testing](testing.md). Every public claim and its proof is in [claims](claims.md).

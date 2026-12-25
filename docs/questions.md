@@ -16,7 +16,7 @@ There is no admin key. The arbiter can only act on an order with a reported prob
 
 The arbiter is [fixed](../contracts/nestra/src/lib.rs#L78) in this testnet contract. Before mainnet that has to change. It needs a new contract with an independent arbiter and longer dispute windows. It does not exist yet.
 
-**Proof.** [`resolve`](../contracts/nestra/src/lib.rs#L778) and [its test](../contracts/nestra/src/test.rs#L191). GitHub [checks that the code cannot be replaced](https://github.com/jfacundoayala/nestra/actions/runs/51732581974).
+**Proof.** [`resolve`](../contracts/nestra/src/lib.rs#L778) and [its test](../contracts/nestra/src/test.rs#L191). GitHub [checks that the code cannot be replaced](https://github.com/jfacundoayala/nestra/actions/runs/51842942854).
 
 ## 3. How is it proved that the shop delivered?
 
