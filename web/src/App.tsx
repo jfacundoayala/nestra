@@ -131,7 +131,9 @@ export function App() {
     if (!network) return
     let live = true
     const slow = setTimeout(() => { if (live) setRpcSlow(true) }, 10_000)
-    void import('./stellar/client').then(({ lastLedger }) => lastLedger()).then(() => { if (live) { clearTimeout(slow); setRpcSlow(false) } }, () => { if (live) setRpcSlow(true) })
+    void fetch(network.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getHealth' }), signal: AbortSignal.timeout(15_000) })
+      .then((answer) => { if (!answer.ok) throw new Error('rpc') })
+      .then(() => { if (live) { clearTimeout(slow); setRpcSlow(false) } }, () => { if (live) setRpcSlow(true) })
     const look = () => void import('./stellar/pending').then(({ keptPending }) => { if (live) setPending(keptPending()) })
     look()
     const again = setInterval(look, 2000)
@@ -173,7 +175,7 @@ export function App() {
         {rpcSlow && network && (
           <p className="pretend" role="status" data-testid="rpc-slow">
             <span>{t('rpcSlow')}</span>
-            {!realToo && <a href={link(location.hash, true)}>{t('seeSimulation')}</a>}
+            {!realToo && <a href={link(location.hash, true)}>{t('rpcSlowSee')}</a>}
           </p>
         )}
         {pending && network && (

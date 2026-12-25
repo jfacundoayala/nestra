@@ -30,6 +30,7 @@ export const TEXTS = {
   stellarAccount: ['Cuenta de Stellar {short}', 'Stellar account {short}'],
   noStore: ['Este navegador no va a recordar tu compra. Pasa en algunas ventanas privadas.', 'This browser will not remember your order. That happens in some private windows.'],
   rpcSlow: ['La red de prueba de Stellar no responde. Podés esperar o verlo como simulación.', 'The Stellar test network is not answering. You can wait or see it as a simulation.'],
+  rpcSlowSee: ['Ver la misma demo sin Stellar', 'See the same demo without Stellar'],
   pendingUnsure: ['Todavía no sabemos si esta operación entró. Copiá el código o abrilo en Stellar. No la des por fallida.', 'We still do not know whether this transaction got in. Copy the code or open it on Stellar. Do not treat it as a failure.'],
   copyHash: ['Copiar el código', 'Copy the code'],
   copiedHash: ['Código copiado', 'Code copied'],
