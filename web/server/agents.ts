@@ -160,10 +160,14 @@ const enter = (order: Order) => act({ contract: net.gate, method: 'enter', args:
  * owner could not confirm, so opening the order again also tries it again.
  */
 const getReady = (purchase: number) => waitUntil(inLine(async () => {
+  let ours = false
   for (let tries = 1; ; tries++) {
     try {
       await fund(payer.publicKey())
-      if ((await campaignOf(purchase))?.review_until === 0n) await send(payer, { contract: net.demo, method: 'ready', args: [u32(purchase)] })
+      if ((await campaignOf(purchase))?.review_until === 0n) {
+        ours = true
+        await send(payer, { contract: net.demo, method: 'ready', args: [u32(purchase)] })
+      } else if (!ours) return // another visit to the same order did it while this one waited
       return await finish({ id: purchase, nestra: net.nestra, demo: net.demo, secret, links: {} })
     } catch (error) {
       if (tries === 3) throw error
@@ -263,8 +267,10 @@ async function takeSpot(request: Request, url: URL) {
   })
   const paid = { 'PAYMENT-RESPONSE': encodePaymentResponseHeader(settled) }
   if (!settled.success) {
-    if (!settled.transaction) return mustPay(settled.errorReason ?? 'The payment did not go through', paid)
-    return json(202, { error: 'We could not confirm your payment yet. Open this same link again: if it arrived it will be used, and you will not pay twice.', payment: proof('tx', settled.transaction) }, paid)
+    // The library gives no hash when the answer to its sending got lost, and then the payment may have arrived.
+    const lost = !settled.transaction && settled.errorReason === 'unexpected_settle_error'
+    if (!settled.transaction && !lost) return mustPay(settled.errorReason ?? 'The payment did not go through', paid)
+    return json(202, { error: 'We could not confirm your payment yet. Open this same link again: if it arrived it will be used, and you will not pay twice.', ...(settled.transaction && { payment: proof('tx', settled.transaction) }) }, paid)
   }
   const links = { payment: proof('tx', settled.transaction) }
   try {

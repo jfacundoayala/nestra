@@ -13,6 +13,8 @@ stateDiagram-v2
     Bought --> Ready: deliver
     Bought --> Undone: delivery time runs out
     Ready --> Paid: confirm, or release after the time to report a problem
+    Ready --> Paid: claim, 30 days after the time to report a problem
+    Ready --> Undone: the same claim, if the shop cannot receive
     Ready --> Disputed: dispute
     Disputed --> Paid: resolve, or confirm
     Disputed --> Undone: resolve, or the arbiter does not answer
@@ -38,7 +40,7 @@ From *Ready* on, each order is separate: a complaint freezes that order and no o
 | `deliver` | Shop | Says the goods are ready |
 | `confirm` | Buyer | "I picked it up": pays the shop and the workshop for that part |
 | `dispute` | Buyer | Reports a problem and freezes that part |
-| `resolve` | Arbiter | Pays or refunds one complaint |
+| `resolve` | Arbiter | Pays the shop and the workshop for that part, or refunds the buyer |
 | `release` | Anyone | After the time to report a problem, pays the shop and the workshop for the orders of buyers who said nothing |
 | `collect_fees`, `collect_owed` | Anyone | Sends NESTRA its fee, or a workshop the money it could not receive |
 | `quote`, `get`, `get_config`, `check_layout` | Nobody | Read-only calls. They change nothing |
@@ -70,13 +72,17 @@ NESTRA's part is a subtraction, so the parts always add up to exactly what the b
 | What | Limit | Why |
 |---|---|---|
 | Orders of whole units per purchase | 20 | Keeps every step small |
-| Orders + 2 × spots | 50 | One order makes one payment, and one spot makes two |
+| Orders + 2 × spots | 50 | Keeps the stored purchase and the work of `release` small. A spot counts twice because it pays the shop and the workshop |
 | Unfinished shared units at once | 3 | |
 | Shared units ever opened in a purchase | 12 | So a workshop cannot make the purchase too large to close |
 | Time open, and time to deliver | 30 days each | |
 | Fee per side | 20% at most, 4% here | Fixed when the contract is deployed |
 
-The largest purchase it accepts takes 9.1 KB of the 64 KB the network allows. Its heaviest step uses 12 million of the 400 million CPU instructions allowed. These are our own measurements.
+We measured the two fullest shapes the limits allow: 20 orders with 15 spots, and 14 orders with 18 spots, both with 5 price steps and 12 shared units. The stored purchase takes about 9 KB of the 64 KB the network allows. The heaviest step, `release`, uses 11 million of the 400 million CPU instructions allowed. To repeat it, after `sh contracts/build.sh`:
+
+```sh
+(cd contracts/nestra && NESTRA_WASM=../wasm/nestra.wasm cargo test --locked measure_wasm -- --ignored --nocapture)
+```
 
 ## Deadlines
 

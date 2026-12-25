@@ -2,35 +2,35 @@
 
 How to run the tests, how many there are, and where each public claim is proved.
 
-The counts on this page are for this commit. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every push. This commit adds two contract tests, `one_more_buyer_never_raises_the_price` and `a_shop_that_cuts_its_own_sheets_opens_a_plan_by_area_and_a_lone_buyer_gets_all_back`.
+The counts on this page are for the current code. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every push.
 
 ## Counts
 
 | Suite | Count | Where it ran |
 |---|---:|---|
-| `contracts/nestra` | 70 passed, 1 ignored | CI job **Contracts (Rust tests and Clippy)** |
+| `contracts/nestra` | 71 passed, 1 ignored | CI job **Contracts (Rust tests and Clippy)** |
 | `contracts/demo` | 8 passed | CI job **Whole demo on a Stellar network of its own**, inside `scripts/deploy.sh local` |
 | `contracts/gate` | 9 passed | Same deploy step |
 | `contracts/permit` | 16 passed | Same deploy step |
-| **Contract tests** | **103** | 70 + 8 + 9 + 16 |
-| Web unit tests (`npm test`) | 377 passed | CI job **Web (types, tests, build and simulated demo)** |
-| Simulated browser demo, Chromium | 64 passed | Same web job, `VITE_NETWORK=none` |
-| Simulated browser demo, WebKit | 63 passed | Same web job, Safari's engine |
-| Chain and agent browser tests | 19 passed | CI job **Whole demo on a Stellar network of its own** |
+| **Contract tests** | **104** | 71 + 8 + 9 + 16 |
+| Web unit tests (`npm test`) | 388 passed | CI job **Web (types, tests, build and simulated demo)** |
+| Simulated browser demo, Chromium | 65 passed | Same web job, `VITE_NETWORK=none` |
+| Simulated browser demo, WebKit | 64 passed | Same web job, Safari's engine |
+| Chain and agent browser tests | 20 passed | CI job **Whole demo on a Stellar network of its own** |
 
-`mailbox` and `person` have no unit tests of their own. Clippy still checks them. The tests of `gate` and `permit` run the compiled `mailbox` and the tests of `demo` run the compiled `person`. The published-site workflow is separate: [Published site](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml). It makes real purchases on testnet against the published site every Monday and when we publish. 19 of 19 passed on 24 December 2026.
+`mailbox` and `person` have no unit tests of their own. Clippy still checks them. The tests of `gate` and `permit` run the compiled `mailbox` and the tests of `demo` run the compiled `person`. The published-site workflow is separate: [Published site](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml). It makes real purchases on testnet against the published site every Monday and when we publish. On 24 December 2026 it had 19 tests and all of them passed.
 
 ## Commands
 
 ```sh
 sh contracts/build.sh                             # Rust 1.99.1, wasm32v1-none and Stellar CLI 30.0.1
-(cd contracts/nestra && cargo test --locked)      # 70 pass
+(cd contracts/nestra && cargo test --locked)      # 71 pass
 (cd contracts/demo && cargo test --locked)        # 8 pass
 (cd contracts/gate && cargo test --locked)        # 9 pass
 (cd contracts/permit && cargo test --locked)      # 16 pass
-(cd web && npm test)                              # 377 pass
+(cd web && npm test)                              # 388 pass
 (cd web && npx playwright install chromium)       # the first time
-(cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 37 pass, the simulated demo in a browser
+(cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 65 pass, the simulated demo in a browser
 ```
 
 Published site, real purchases on testnet:
@@ -62,7 +62,7 @@ On every push [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.
 | We say | You can check |
 |---|---|
 | The last spot can lower the price for everyone. In the demo it does, 43.68 → 40.56 per sheet | [`the_last_place_completes_the_sheet_and_lowers_everyones_price`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test.rs#L602) |
-| One more buyer never raises the price | [`one_more_buyer_never_raises_the_price`](../contracts/nestra/src/test.rs#L1127) makes 150 random purchases and checks the price per sheet after every step. It is new on this commit |
+| One more buyer never raises the price | [`one_more_buyer_never_raises_the_price`](../contracts/nestra/src/test.rs#L1187) makes 150 random purchases and checks the price per sheet after every step. |
 | No money is lost or left over | [`any_step_in_any_order_1` to `4`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/contracts/nestra/src/test/any_order.rs#L135) try random steps by anyone in any order and check the money after each one |
 | Someone else's fingerprint cannot move your money and what you sign is what you tapped | Tests [`A16`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/web/e2e/chain.spec.ts#L107) and [`W3`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/web/e2e/chain.spec.ts#L319) in `web/e2e/chain.spec.ts`. They also try a Stellar RPC server that lies |
 | Two tabs, a lost answer or a network that is down does not confuse the page | Tests [`W8`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/web/e2e/chain.spec.ts#L240) and [`W9`](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/web/e2e/chain.spec.ts#L89) in `web/e2e/chain.spec.ts` |

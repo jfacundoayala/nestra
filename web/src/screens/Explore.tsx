@@ -81,7 +81,7 @@ export function Explore({ go }: { go: Go }) {
         <summary>{t('bySize')}</summary>
         <div className="line">
           <NumberField label={t('minWidth')} value={min.w} min={0} onChange={(w) => setMin({ ...min, w })} />
-          <NumberField label={t('minLength')} value={min.h} min={0} onChange={(h) => setMin({ ...min, h })} />
+          <NumberField label={t('minHeight')} value={min.h} min={0} onChange={(h) => setMin({ ...min, h })} />
         </div>
         <label><input type="checkbox" checked={turn} onChange={(e) => setTurn(e.target.checked)} /> {t('allowTurn')}</label>
       </details>

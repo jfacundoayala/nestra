@@ -851,7 +851,7 @@ test('the drawing says when its thickness is drawn bigger, and paint or tiles ha
   }
 })
 
-test('P1: my project is at hand on the phone and starts with an empty history', async ({ page }) => {
+test('H1: my project is at hand on the phone and starts with an empty history', async ({ page }) => {
   await page.goto('/')
   const entry = page.getByRole('button', { name: 'Mi proyecto' })
   await expect(entry).toBeInViewport({ ratio: 1 })
@@ -868,7 +868,7 @@ test('P1: my project is at hand on the phone and starts with an empty history', 
   await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeVisible()
 })
 
-test('P2: the history tells what happened here, can be seen by state and cleared with a question in the page', async ({ page }) => {
+test('H2: the history tells what happened here, can be seen by state and cleared with a question in the page', async ({ page }) => {
   const press = async (name: string) => { await page.getByRole('button', { name }).focus(); await page.keyboard.press('Enter') }
   await page.goto('/#/last-spot')
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
@@ -916,7 +916,7 @@ test('P2: the history tells what happened here, can be seen by state and cleared
   await expect(page.getByText('Todavía no hay compras acá.')).toHaveCount(0)
 })
 
-test('P2: without a purchase under way, clearing the history does not speak of one', async ({ page }) => {
+test('H2: without a purchase under way, clearing the history does not speak of one', async ({ page }) => {
   await page.goto('/#/sheet/mdf-three')
   await page.getByRole('button', { name: 'Tomar este lugar' }).click()
   await page.goto('/#/project')
@@ -930,7 +930,7 @@ test('P2: without a purchase under way, clearing the history does not speak of o
   await expect(page.getByRole('button', { name: 'Probá la demo' })).toBeVisible()
 })
 
-test('G1: somebody who does not know which material answers four questions and gets one or two of ours', async ({ page }) => {
+test('M1: somebody who does not know which material answers four questions and gets one or two of ours', async ({ page }) => {
   await page.goto('/#/explore')
   const guide = page.getByTestId('guide')
   const answer = async (...names: string[]) => { for (const name of names) await page.getByRole('button', { name, exact: true }).click() }
@@ -978,7 +978,7 @@ test('G1: somebody who does not know which material answers four questions and g
   for (const card of await page.locator('.gallery > *').all()) await expect(card).toContainText('Acrílico')
 })
 
-test('G2: from Cut the guide puts the material in the plan or looks for it in Explore, in both languages', async ({ page }) => {
+test('M2: from Cut the guide puts the material in the plan or looks for it in Explore, in both languages', async ({ page }) => {
   await page.goto('/#/cut')
   const guide = page.getByTestId('guide')
   await page.getByText('No sé qué material necesito').click()
@@ -1036,7 +1036,8 @@ test('A12: a screen that arrives late says it is loading, and then the keyboard 
   let arrive = () => {}
   const held = new Promise<void>((done) => { arrive = done })
   await page.route(/screens\/Cut\.tsx|assets\/Cut-/, async (route) => { await held; await route.continue() })
-  await page.goto('/')
+  // The home asks for every screen when it is idle, so waiting for all of its files would wait for this one.
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
   await page.getByRole('navigation').getByRole('button', { name: 'Cut' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Cargando…' })).toBeVisible()
   // The rest of the page is still there, and nothing got wider.
@@ -1963,7 +1964,7 @@ test('Audit: the plan of Cut becomes a shared sheet with one spot per piece, and
   // The biggest piece: 60 % of 42, plus 60 % of the 3.50 of cutting, plus 4 %.
   const deposit = own.locator('.line b')
   await expect(deposit).toHaveText('28,39 USDC')
-  await expect(own.getByText('Es lo máximo que puede costar ese lugar. Incluye su parte del corte, al precio por pasada de arriba, y el 4 % de servicio.')).toBeVisible()
+  await expect(own.getByText('Es lo máximo que puede costar ese lugar. Incluye su parte del corte, con los precios de corte de arriba, y el 4 % de servicio.')).toBeVisible()
   await own.getByLabel('Tu lugar').selectOption({ label: 'C · 460 × 304 mm' })
   await expect(deposit).toHaveText('7,57 USDC')
   // Without a price per pass there is no cutting in the deposit, and the note does not say there is.
@@ -2017,4 +2018,14 @@ test('Audit: the plan of Cut becomes a shared sheet with one spot per piece, and
   await expect(own.getByLabel('Tu lugar').locator('option')).toHaveText(['A1 · 150 × 100 mm', 'A2 · 150 × 100 mm', 'B · 300 × 200 mm'])
   expect(asked).toEqual([])
   expect(errors).toEqual([])
+})
+
+test('W2: once an order that came undone gave everything back, another one can start', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => localStorage.setItem('nestra-simulation', JSON.stringify({ step: 'returned' })))
+  await page.goto('/#/purchase')
+  await page.reload()
+  await page.getByRole('button', { name: 'Empezar otra compra' }).click()
+  await expect(page).toHaveURL(/#\/last-spot$/)
+  await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeVisible()
 })

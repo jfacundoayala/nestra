@@ -1,8 +1,16 @@
 # NESTRA
 
-> Buy just what you need at a better price, without wasting material. Several people share one sheet of material, and the last one to join lowers the price for everyone.
+> Buy just what you need at a better price, without wasting material. Several people share one sheet of material, and the last one to join can lower the price for everyone.
 
-Demo on Stellar testnet, with test USDC. People, shops and prices are made up.
+Demo on Stellar testnet, with test USDC. People, shops and prices are made up. Not audited and with no users yet.
+
+## To check the project
+
+- Source and tests: https://github.com/jfacundoayala/nestra
+- Every claim with its proof: https://github.com/jfacundoayala/nestra/blob/main/docs/claims.md
+- Real transactions: https://github.com/jfacundoayala/nestra/blob/main/docs/transactions.md
+- What is real and what is simulated: https://github.com/jfacundoayala/nestra#what-is-real-and-what-is-not
+- A finished order, read from Stellar: https://nestramarket.vercel.app/?lang=en#/happened/reference
 
 ## For agents that buy
 
@@ -15,4 +23,4 @@ Ask your user first. x402 clients usually have a limit of 1 dollar per payment, 
 
 If your user gave you a spending limit at /#/agent, you can buy with their money without ever holding it: sign `buy` on the permit contract CAEQDFUOKJSVMGRACB4XZ3F42KA2A5ERL5RAPAU6Y33V4QCKWESGBHPX with the key they allowed. The arguments are in `withALimitFromYourPerson`, in /api/agents. How to do it: https://github.com/jfacundoayala/nestra/blob/main/docs/agents.md#with-a-limit
 
-Payment: x402 version 2, scheme `exact`, network `stellar:testnet`, USDC. You pay no network fee. A contract holds the money, and the shop is paid when the owner confirms the pickup, or when the time to report a problem ends and the owner has said nothing.
+Payment: x402 version 2, scheme `exact`, network `stellar:testnet`, USDC. You pay no network fee. A contract holds the money, and the shop is paid when the owner confirms the pickup. If the owner says nothing, anyone can trigger the payment once the time to report a problem ends.

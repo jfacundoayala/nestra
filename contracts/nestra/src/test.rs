@@ -131,7 +131,7 @@ fn failed_campaign_refunds_everything() {
     assert_eq!((t.bal(&a), t.bal(&t.sup), t.held()), (10_000*U, 0, 0));
 }
 
-// ---------- the two flaws found in the audit ----------
+// ---------- the two flaws our own review found ----------
 
 #[test]
 fn stock_cannot_be_blocked_for_almost_nothing() {
@@ -374,6 +374,32 @@ fn forgetting_the_payment_does_not_give_the_goods_away() {
     assert_eq!((t.bal(&t.treasury), t.held()), (240*U*8/100, 0));
 }
 
+/// The same for a place of a shared sheet: the workshop gets its part too, or it waits for it.
+#[test]
+fn a_late_payment_of_a_place_pays_the_workshop_too() {
+    use soroban_sdk::{testutils::Events as _, Event};
+    let s = shared_with(400, 400, 10); let (t, id) = (&s.t, s.id); let (e, me) = (&t.env, &t.c.address);
+    let (sh, all) = before_emily(&s); let (sarah, mike) = (&all[2], &all[3]);
+    t.c.take(&id, &sh, &2, &all[4], &(20*U));
+    t.end(); t.c.settle(&id); t.c.deliver(&id);
+    t.at(END + REVIEW + UNPAID_SECS);
+    assert_eq!(t.c.claim(&id, sarah), 60*U - 449_280_000);
+    assert!(e.events().all().filter_by_contract(me) == std::vec![
+        Paid { id, buyer: sarah.clone(), supplier: 224_640_000, workshop: 190_080_000, fee: 34_560_000 }.to_xdr(e, me),
+        Returned { id, buyer: sarah.clone(), amount: 150_720_000 }.to_xdr(e, me)]);
+    assert_eq!((t.bal(&t.sup), t.bal(&s.w)), (224_640_000, 190_080_000));
+    let sac = StellarAssetClient::new(e, &t.tok);
+    sac.set_authorized(&s.w, &false);
+    assert_eq!(t.c.claim(&id, mike), 34*U - 215_072_000);
+    assert!(e.events().all().filter_by_contract(me) == std::vec![
+        Paid { id, buyer: mike.clone(), supplier: 89_856_000, workshop: 108_672_000, fee: 16_544_000 }.to_xdr(e, me),
+        Owed { id, workshop: s.w.clone(), amount: 108_672_000 }.to_xdr(e, me),
+        Returned { id, buyer: mike.clone(), amount: 124_928_000 }.to_xdr(e, me)]);
+    sac.set_authorized(&s.w, &true);
+    assert_eq!(t.c.collect_owed(&s.w), 108_672_000);
+    assert_eq!(t.c.collect_fees(), 34_560_000 + 16_544_000);
+}
+
 #[test]
 fn stored_data_outlives_every_deadline() {
     let t = setup(); let id = t.offer();
@@ -504,12 +530,44 @@ fn report(e: &Env, what: &str) {
     println!("{what}: {:.2}M instr, {} KB mem, {} write entries, {} write bytes", r.instructions as f64/1e6, r.mem_bytes/1024, r.write_entries, r.write_bytes);
 }
 
+/// The largest purchases the limits allow: every price step, every sheet that can be opened and
+/// withdrawn, and 50 payments between whole orders (one each) and spots (two each).
+fn measure_largest(w: &[u8], orders: u32, sheets: &[u32]) {
+    use soroban_sdk::xdr::ToXdr;
+    let t = setup_with(Some(w.to_vec()), 400, 400); let e = &t.env;
+    let shop = t.buyer(); let workshop = t.buyer();
+    let steps = Vec::from_array(e, [1, 2, 3, 4, 5].map(|n| Tier { min_qty: n, unit_price: (11 - n as i128) * U }));
+    let id = t.c.create(&shop, &steps, &100, &5, &END, &DELIVERY);
+    t.c.set_workshop(&id, &workshop);
+    let plan = |places: u32| { let mut v = Vec::new(e); for _ in 0..places { v.push_back(SeatPlan { weight: 100, work: U, reserved: None }); } v };
+    for _ in 0..MAX_SHARED - sheets.len() as u32 { let dropped = t.c.open_shared(&id, &plan(MAX_SEATS)); t.c.drop_shared(&id, &dropped); }
+    println!("\n{orders} orders and {} spots", sheets.iter().sum::<u32>());
+    let mut last = shop.clone();
+    for _ in 0..orders { last = t.buyer(); t.c.join(&id, &last, &1, &(11*U)); }
+    report(e, "join (the last one)");
+    for places in sheets {
+        let sheet = t.c.open_shared(&id, &plan(*places)); report(e, "open_shared");
+        for place in 0..*places { last = t.buyer(); t.c.take(&id, &sheet, &place, &last, &(12*U)); }
+    }
+    report(e, "take (the last one)");
+    println!("the stored purchase: {} bytes", t.c.get(&id).to_xdr(e).len());
+    t.end(); t.c.settle(&id); report(e, "settle");
+    t.c.claim(&id, &last); report(e, "claim");
+    t.c.deliver(&id); report(e, "deliver");
+    t.c.confirm(&id, &last); report(e, "confirm");
+    t.at(END + REVIEW); t.c.release(&id); report(e, "release");
+    println!("the stored purchase at the end: {} bytes", t.c.get(&id).to_xdr(e).len());
+}
+
 /// Uses the compiled Wasm, so numbers are close to what the network would meter.
 #[test]
 #[ignore]
 fn measure_wasm() {
     let w = std::fs::read(std::env::var("NESTRA_WASM").unwrap()).unwrap();
     println!("wasm: {} bytes", w.len());
+    measure_largest(&w, 20, &[6, 6, 3]);
+    measure_largest(&w, 14, &[6, 6, 6]);
+    println!("\n20 whole orders");
     let t = setup_with(Some(w), 400, 400); let id = t.offer();
     let buyers: std::vec::Vec<_> = (0..MAX_BUYERS).map(|_| t.buyer()).collect();
     for b in &buyers { t.c.join(&id, b, &5, &(11*U)); }
@@ -522,7 +580,7 @@ fn measure_wasm() {
     t.c.collect_fees(); report(&t.env, "collect_fees");
 }
 
-/// Audit 22/12: nobody is paid before the supplier says the goods are ready.
+/// Our own review, 22/12: nobody is paid before the supplier says the goods are ready.
 #[test]
 fn confirming_before_delivery_pays_nobody() {
     let t = setup(); let (id, a, _) = t.settled();
@@ -532,7 +590,7 @@ fn confirming_before_delivery_pays_nobody() {
     assert_eq!(t.bal(&t.sup), 160*U);
 }
 
-/// Audit 22/12: closing late does not move the delivery date.
+/// Our own review, 22/12: closing late does not move the delivery date.
 #[test]
 fn closing_late_gives_the_supplier_no_extra_time() {
     let t = setup(); let id = t.offer(); let a = t.join(id, 20, 10);
@@ -544,7 +602,7 @@ fn closing_late_gives_the_supplier_no_extra_time() {
     assert_eq!((t.bal(&a), t.held()), (10_000*U, 0));
 }
 
-/// Audit 22/12: the steps meant for anyone really need no signature.
+/// Our own review, 22/12: the steps meant for anyone really need no signature.
 #[test]
 fn open_steps_need_no_signature() {
     let t = setup_with(None, 400, 400); let id = t.offer();
@@ -741,6 +799,7 @@ fn a_workshop_that_cannot_receive_does_not_stop_the_supplier() {
     sac.set_authorized(&s.w, &false);
     t.c.confirm(&id, emily); t.c.confirm(&id, &all[2]);   // two payments wait, one on top of the other
     assert_eq!((t.bal(&t.sup), t.bal(&s.w)), (59_904_000 + 224_640_000, 0));
+    t.env.as_contract(&t.c.address, || assert!(t.env.storage().persistent().get_ttl(&Key::Owed(s.w.clone())) >= 110 * DAY));
     fails!(t.c.try_collect_owed(emily), NothingToClaim);
     assert!(t.c.try_collect_owed(&s.w).is_err());
     sac.set_authorized(&s.w, &true);
@@ -941,7 +1000,8 @@ fn the_workshop_can_withdraw_a_unit_nobody_deposited_in() {
     fails!(t.c.try_drop_shared(&id, &c), Closed);
 }
 
-/// C10: one payment per receiver has to fit in a single escrow.
+/// C10: at most 50, counting each order once and each spot twice (shop and workshop).
+/// It keeps the stored purchase and the work of `release` small.
 #[test]
 fn orders_and_places_fit_in_fifty_payments() {
     let offer = || {

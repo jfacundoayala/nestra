@@ -97,7 +97,7 @@ export function LastSpot({ go }: { go: Go }) {
       {joined ? (
         <>
           <button className="cta wide" onClick={() => go('purchase')}>{t('seeMyPurchase')}</button>
-          {step === 'picked' && <button className="outline wide" onClick={() => { buyAgain(); scrollTo(0, 0) }}>{t('again')}</button>}
+          {(step === 'picked' || step === 'returned') && <button className="outline wide" onClick={() => { buyAgain(); scrollTo(0, 0) }}>{t('again')}</button>}
         </>
       ) : (
         <>

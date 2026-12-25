@@ -106,7 +106,7 @@ The price difference is only one of six costs. Someone who buys a whole sheet to
 
 | | Amount | What it includes | Where to check |
 |---|---:|---|---|
-| Emily's spot on the shared sheet | 14.68 | 16% of a sheet at 39.00, which is 6.24, plus 7.88 of preparation and cutting, plus our 4%. To the last decimal 14.6848 | [`the_last_place_completes_the_sheet_and_lowers_everyones_price`](../contracts/nestra/src/test.rs#L602) |
+| Emily's spot on the shared sheet | 14.68 | 16% of a sheet at 39.00, which is 6.24, plus 7.88 of preparation and cutting, plus our 4%. To the last decimal 14.6848 | [`the_last_place_completes_the_sheet_and_lowers_everyones_price`](../contracts/nestra/src/test.rs#L660) |
 | One whole sheet | 43.68 | One uncut sheet at 42.00 plus our 4%. It is the price per sheet of the group order before the shared sheet fills. The demo has no price for one sheet bought outside a group | The same test |
 | The same piece cut on its own | 22.00 | A made-up shop price for the cut piece. It is in the page and not in the contract | `EMILY_ALONE` in [`web/src/purchase/demo.ts`](../web/src/purchase/demo.ts) |
 
@@ -142,7 +142,6 @@ Cutting a small piece costs almost as much as cutting a large one, so for small 
 |---|---|
 | MDF 5.5 mm, a small piece of 50 × 60 cm from the same kind of sheet | Costs 14% more than bought alone |
 | Reams of paper | Below our minimum in our first calculations. The Bulk screen uses them only as a made-up example |
-
 | Friends who organize themselves, near a shop that cuts at no charge | They can pay less without us. One large store in Resistencia lists [a sheet of MDF 5.5 mm at ARS 33,900](https://www.easy.com.ar/1-placa-fibrofacil-crudo-5-5mm--m-/p), about the same as the sheet in our table. If the cutting cost nothing, that is ARS 8,475 for each of four people, against 13,221 with us. But somebody has to find the other three, pay first and bring home a sheet of 2.60 × 1.83 m. We still have to ask whether that store cuts, and how much it charges |
 
 That last row is our strongest competitor: a group chat and a cheap sheet. NESTRA makes sense when the people do not know each other, when nobody wants to be the one who pays first, or when the material is expensive or hard to cut.
@@ -248,13 +247,7 @@ Someone who needs 5 liters pays ARS 82,661 alone for a 4-liter can and a 1-liter
 
 **What we do not know.** Whether a shop is allowed to sell paint from a bucket it has opened, what a pot costs, and whether paint with a custom color can be shared. In the demo this is one made-up shop. We would ask a paint shop before offering it.
 
-## Our fee, compared
-
-| Who | Charges | For |
-|---|---:|---|
-| A service for protected payments in Brazil | 4.5%, or R$ 197 a month + 2.5% | Holding the money until delivery |
-| A group-buying project on Stellar | 1.5% from the supplier | Grouping orders for whole units |
-| **NESTRA** | **4% + 4%** | Finding the people, planning the sheet, protecting the payment and organizing the pickup |
+The 4% + 4% pays for finding the people, planning the sheet, protecting the payment and organizing the pickup.
 
 ## The weak points
 

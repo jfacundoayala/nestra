@@ -13,11 +13,11 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 +.sum::<u32>()
 +}
 
-# P8, P10: an unfinished shared unit buys all the same
+# P8, P10: an unfinished shared unit buys anyway
 -complete(&sh).then(|| seat_deal(cfg, &sh, j, p))
 +true.then(|| seat_deal(cfg, &sh, j, p))
 
-# A spot kept for one person can be taken by another
+# A spot reserved for one person can be taken by another
 -x.buyer.is_some() || x.plan.reserved.as_ref().is_some_and(|r| *r != buyer)
 +x.buyer.is_some()
 
@@ -31,7 +31,7 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 -if j + 1 < sh.seats.len() {
 +if true {
 
-# E9: what the workshop could not receive is not written down
+# E9: what the workshop could not receive is not recorded
 -env.storage().persistent().set(&key, &(owed + workshop));
 
 # More than 3 unfinished shared units at once
@@ -66,7 +66,7 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 -!c.shared.is_empty() || workshop == cfg.arbiter
 +workshop == cfg.arbiter
 
-# What was returned is not written down, so it can be taken twice
+# What was returned is not recorded, so it can be taken twice
 -update(&mut c, at, sl.returned + back, sl.state);
 +update(&mut c, at, sl.returned, sl.state);
 
@@ -84,11 +84,11 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 # No event when the workshop could not receive
 -            Owed { id, workshop: w, amount: workshop }.publish(env);
 
-# A spot can be kept for someone who is already in
+# A spot can be reserved for someone who has already joined
 -                || find(&c, a).is_ok() || kept_for(&c, a);
 +                || kept_for(&c, a);
 
-# Two spots can be kept for the same person in two units
+# Two spots can be reserved for the same person in two units
 -                || find(&c, a).is_ok() || kept_for(&c, a);
 +                || find(&c, a).is_ok();
 
@@ -122,10 +122,10 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 +        }
 +        if !c.shared.is_empty()
 
-# C10: no limit of payments when a unit is opened
+# C10: no limit on payments when a unit is opened
 - || c.orders.len() + 2 * (seat_count(&c) + seats.len()) > MAX_PAYMENTS
 
-# C10: no limit of payments when someone joins
+# C10: no limit on payments when someone joins
 - || c.orders.len() + 1 + 2 * seat_count(&c) > MAX_PAYMENTS
 
 # C12: a sold out purchase cannot close before its date
@@ -210,17 +210,17 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 -c.deliver_by = c.deadline + c.delivery_secs;
 +c.deliver_by = c.deadline.min(now(&env)) + c.delivery_secs;
 
-# P13: taking another spot does not free the one that was kept
+# P13: taking another spot does not release the one that was reserved
 -        free_kept(&mut c, &buyer);
 -        let mut sh = c.shared.get(shared)
 +        let mut sh = c.shared.get(shared)
 
-# P13: buying whole units does not free the spot that was kept
+# P13: buying whole units does not release the spot that was reserved
 -        free_kept(&mut c, &buyer);
 -        let taken: u32
 +        let taken: u32
 
-# P13: freeing a kept spot also frees the ones of other people
+# P13: releasing a reserved spot also releases other people's
 -if x.buyer.is_none() && x.plan.reserved.as_ref() == Some(who) {
 -                x.plan.reserved = None;
 +if x.buyer.is_none() {
@@ -256,10 +256,10 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 -Paid { id, buyer: owner(&c, at), supplier: d.supplier, workshop: d.workshop, fee: d.fee }
 +Paid { id, buyer: owner(&c, at), supplier: d.supplier, workshop: 0, fee: d.fee }
 
-# Two spots of one unit can be kept for the same person
+# Two spots in one unit can be reserved for the same person
 -                || seats.iter().take(j).any(|q| q.reserved.as_ref() == Some(a))
 
-# A spot can be kept for the shop, the workshop or the arbiter
+# A spot can be reserved for the shop, the workshop or the arbiter
 -let taken = |a: &Address| *a == c.supplier || *a == workshop || *a == cfg.arbiter
 -                || seats
 +let taken = |a: &Address| seats
@@ -318,7 +318,7 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 -        // An unfinished shared unit holds no stock.
 +        // An unfinished shared unit holds no stock.
 
-# P15: no limit of units per purchase
+# P15: no limit on units per purchase
 -if sold_out(&c) || c.shared.len() >= MAX_SHARED || open >= MAX_OPEN_SHARED
 +if sold_out(&c) || open >= MAX_OPEN_SHARED
 
@@ -443,7 +443,7 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 -c.tiers.iter().rev().find
 +c.tiers.iter().find
 
-# C7: a buyer whose limit is too low buys all the same
+# C7: a buyer whose limit is too low buys anyway
 -(o.max_price >= buyer_price(cfg, p)).then
 +(true).then
 
@@ -596,7 +596,7 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 -&env.current_contract_address(), &limit, &until);
 +&env.current_contract_address(), &(limit * 2), &until);
 
-# G14: the date is not looked at, only the token's
+# G14: the date is not checked, only the token's
 -permit.filter(|p| p.until >= env.ledger().sequence())
 +permit
 
@@ -607,10 +607,10 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 # G14: the network forgets the permission before its date
 -        saved.extend_ttl(&key, until - now, until - now);
 
-# G15: stopping leaves the allowance
+# G15: stopping the agent does not remove the allowance
 -        TokenClient::new(&env, &setup(&env).token).approve(&owner, &env.current_contract_address(), &0, &0);
 
-# G15: stopping leaves the agent
+# G15: stopping the agent does not remove it from the permission
 -        env.storage().temporary().remove(&Key::Permit(owner.clone()));
 
 # G15: anyone can stop it
@@ -638,7 +638,7 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 -if seller != shop =>
 +if seller != shop && false =>
 
-# G16: an order that is in is told as over the limit
+# G16: an order that already went through is reported as over the limit
 -        // Asked first,
 +        if limit > Self::left(env.clone(), owner.clone()) { panic_with_error!(&env, Error::OverLimit) }
 +        // Asked first,
@@ -651,12 +651,12 @@ whether they noticed. The results are in docs/audits/broken-rules.md.
 -Order { purchase, shared, seat,
 +Order { purchase, shared: shared * 0, seat,
 
-# G19: the order is not written down for the person
+# G19: the order is not recorded for the person
 -        orders.push_back(mailbox.clone());
 
 # G19: the network forgets the list before the order ends
 -        saved.extend_ttl(&key, 110 * DAY, 120 * DAY);
 
-# The list of orders grows without end
+# The list of orders grows without limit
 -if orders.len() == REMEMBERED {
 +if false {

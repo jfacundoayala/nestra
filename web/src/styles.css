@@ -66,7 +66,6 @@ footer { flex-wrap: wrap; font: 0.8125rem var(--text); color: var(--soft-ink); p
 /* Light buttons have to stand out from the panel behind them. */
 .panel .small:not(.chosen) { background: var(--box); }
 .big { font: clamp(1.125rem, 9vw, 2rem) var(--title); }
-.eyebrow { font: 0.8125rem var(--text); }
 
 .hero { display: grid; grid-template-columns: 47% 53%; align-items: center; padding: 32px 0; }
 

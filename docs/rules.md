@@ -1,6 +1,6 @@
 # Rules and acceptance tests
 
-Tests and comments in the code mention rules such as `W3` or `A18`. These are the ones they mention, with what they mean and where each one is checked.
+Tests and comments in the code mention rules such as `W3` or `A18`. This page says what each one means. A few are written only here.
 
 ## Purchase
 
@@ -84,6 +84,20 @@ Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`contr
 | W9 | If the network does not answer, the page says so and offers a simulation that does not use the network |
 | W10 | A cutting plan travels in its link, and an invalid link is refused |
 | W11 | The page explains its own words, in both languages |
+| H1 | **My project** is at hand on the phone and starts with an empty history. What was saved before there was a history still opens |
+| H2 | The history says what happened in each group order, can be filtered by state and is cleared only after asking |
+| H3 | On Stellar each group order is known by its number and keeps the transaction of its last step |
+| H4 | A simulated sheet is written in the history when a spot is taken, when it fills up and when the spot is left |
+| H5 | Clearing the history leaves the rest of what is saved |
+| M1 | Somebody who does not know which material to use answers four questions and gets one or two of ours |
+| M2 | That guide can be opened from Cut, and takes the material to the plan or to Explore |
+| N1 | With a budget, only what the guide admits for that use is offered, never another material to reach the price |
+| N2 | A spare piece is added only when somebody asks for it |
+| N3 | The page says whether the pieces of Cut go in an open place, and says so when it cannot be sure |
+| N4 | A cutting plan says how many passes it takes and what they cost at the price somebody types |
+| N5 | The options show price, wait and distance, and the trip is added apart from what NESTRA charges |
+| N6 | Each shop says where its cutting is done and how far it is |
+| S1 | The shop sees its side of the same purchase, and says from there that it is ready |
 | B1 | Everything the page lists saves the buyer at least 4%, fee included |
 | I1 | An idea is shown only if its parts really fit in the material |
 | I3 | If the AI does not answer, the ideas we wrote are shown |

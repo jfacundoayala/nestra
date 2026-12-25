@@ -84,6 +84,8 @@ def worker(number, base, jobs, results, files):
             path.write_text(right.replace(before, after), encoding='utf-8', newline='\n')
             code, said = check(file, work, target)
             path.write_text(right, encoding='utf-8', newline='\n')
+            if not file.startswith('nestra/'):
+                build(file.split('/')[0], work, target)  # the tests of the next contract read this compiled file
             failed = failures(said)
             if failed:
                 verdict, detail = 'caught', f'`{failed[0]}`' + (f' and {len(failed) - 1} more' if len(failed) > 1 else '')

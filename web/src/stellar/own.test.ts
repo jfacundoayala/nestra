@@ -7,7 +7,7 @@ import type { Visit } from '../store'
 
 const contract = (n: number) => StrKey.encodeContract(Buffer.alloc(32, n))
 const [nestra, usdc, person] = [contract(1), contract(2), contract(3)]
-const sent = vi.hoisted(() => ({ list: [] as { by: string; what: string; args?: unknown[] }[], balance: 0n }))
+const sent = vi.hoisted(() => ({ list: [] as { by: string; what: string; args?: unknown[] }[], balance: 0n, campaign: undefined as unknown }))
 
 vi.mock('./network', () => ({ network: { rpc: 'https://rpc.test', passphrase: Networks.TESTNET, nestra, usdc, usdcIssuer: Keypair.random().publicKey() } }))
 vi.mock('./account', () => ({
@@ -21,14 +21,14 @@ vi.mock('./client', async (original) => ({
   fund: async (who: string) => { sent.list.push({ by: who, what: 'fund' }) },
   trustUsdc: async (signer: Keypair) => { sent.list.push({ by: signer.publicKey(), what: 'trust' }); return 'hash-trust' },
   buyUsdc: async (signer: Keypair, xlm: string, atLeast: string) => { sent.list.push({ by: signer.publicKey(), what: 'buy', args: [xlm, atLeast] }) },
-  read: async (_: string, { method }: { method: string }) => (method === 'balance' ? sent.balance : undefined),
+  read: async (_: string, { method }: { method: string }) => (method === 'balance' ? sent.balance : method === 'get' ? sent.campaign : undefined),
   send: async (signer: Keypair, { method, args }: { method: string; args: xdr.ScVal[] }) => {
     sent.list.push({ by: signer.publicKey(), what: method, args: args.map((arg) => scValToNative(arg)) })
-    return { hash: `hash-${method}`, value: method === 'create' ? 41 : method === 'open_shared' ? 0 : undefined }
+    return { hash: `hash-${method}`, value: method === 'create' ? 41 : method === 'open_shared' ? 0 : method === 'claim' ? 75n : undefined }
   },
 }))
 
-const { decimal, openOwn, ownCalls, seatsArg, tiersArg } = await import('./own')
+const { closeOwn, decimal, openOwn, ownCalls, readOwn, seatsArg, tiersArg } = await import('./own')
 const { TIERS } = await import('../purchase/demo')
 
 const SHEET = { w: 1200, h: 800 }
@@ -132,4 +132,32 @@ test('with a NESTRA account the fingerprint approves the spot and exactly its de
   // An account that is a contract needs no trustline, so only the shop asks for one.
   expect(sent.list.filter(({ what }) => what === 'trust')).toHaveLength(1)
   expect(sent.list.find(({ what }) => what === 'transfer')!.args![1]).toBe(person)
+})
+
+const kept = (status: string, returned = 0n) => ({
+  deadline: 1_800n, status: [status],
+  shared: [{ seats: [{ plan: { weight: 60, work: 2n }, buyer: null, limit: 0n, returned: 0n, state: 0 }, { plan: { weight: 40, work: 1n }, buyer: person, limit: 75n, returned, state: 0 }] }],
+})
+
+test('what the contract keeps says which spot is theirs and what it already gave back', async () => {
+  sent.campaign = kept('Open')
+  expect(await readOwn(41, person)).toEqual({
+    deadline: 1800, open: true, returned: 0n,
+    stored: [{ weight: '60', work: '2', mine: false }, { weight: '40', work: '1', mine: true, limit: '75' }],
+  })
+  sent.campaign = kept('Failed', 75n)
+  expect(await readOwn(41, person)).toMatchObject({ open: false, returned: 75n })
+  // Somebody who is not in it has nothing there.
+  expect(await readOwn(41, contract(8))).toMatchObject({ returned: 0n, stored: [{ mine: false }, { mine: false, limit: '75' }] })
+})
+
+test('getting the deposit back closes the offer once, and then only asks for the money', async () => {
+  const visit: Visit = { nestra, demo: contract(9), secret: Keypair.random().secret(), links: {} }
+  sent.campaign = kept('Open')
+  expect(await closeOwn(visit, 41, person)).toEqual({ close: 'hash-settle', back: 'hash-claim', amount: 75n })
+  expect(sent.list.map(({ what }) => what)).toEqual(['fund', 'settle', 'claim'])
+  sent.list = []
+  sent.campaign = kept('Failed') // somebody closed it before
+  expect(await closeOwn(visit, 41, person)).toEqual({ close: undefined, back: 'hash-claim', amount: 75n })
+  expect(sent.list.map(({ what }) => what)).toEqual(['fund', 'claim'])
 })

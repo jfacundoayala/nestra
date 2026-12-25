@@ -7,9 +7,9 @@
 | Who | Can | Cannot |
 |---|---|---|
 | Buyer | Deposit, confirm the pickup, report a problem and get back what is theirs | Leave after depositing, before the purchase closes |
-| Shop | Publish, choose the workshop, say the goods are ready | Be paid before the pickup or the end of the time to report a problem |
+| Shop | Publish, choose the workshop, say the goods are ready | Be paid before the buyer confirms, the time to report a problem ends or the arbiter decides in its favor |
 | Workshop | Open shared sheets in purchases where the shop chose it | Change a sheet after opening it |
-| Arbiter | Decide one complaint: pay the shop or refund that buyer | Send the money anywhere else, or touch other orders |
+| Arbiter | Decide one complaint: approve the payment (shop, workshop and fee, as in any order) or refund that buyer | Send the money anywhere else, or touch other orders |
 | NESTRA | Receive its fee | Move deposits, change the rules or replace the contract |
 | An agent with a limit | Take spots for the person who gave it, in the shop they chose, up to that limit and until that date | Hold the money, buy from another shop, keep the change, confirm the pickup or report a problem |
 | Anyone | Close a finished purchase, send a refund to its owner, trigger an overdue payment | Choose where the money goes |
@@ -42,7 +42,7 @@ Accounts that cannot receive USDC have their own tests: `a_workshop_that_cannot_
 ## In the server
 
 - It decides nothing about the money. It verifies and settles x402 payments (it is its own facilitator) and asks the AI for ideas. It does say where to pay, and [the contract lets anyone check it](agents.md#check-the-address-before-you-pay).
-- `GEMINI_API_KEY` lives only there. Everything else is generated when it starts, and holds only test money.
+- `GEMINI_API_KEY` and `GROQ_API_KEY`, both optional, live only there. If one is set, what someone writes in Inspire goes to that provider. Everything else is generated when it starts, and holds only test money.
 - What someone writes in Inspire is the only free text that reaches the server. It is cut to 120 characters. Emails, links and long numbers are taken out, and the AI is told to treat it as a description and not as an instruction. Whatever it answers, only ideas whose parts fit are shown.
 - Limits on the use of the AI are kept in memory, per server. They slow abuse down but do not stop someone determined.
 - The agent API accepts 120 requests a minute from each IP address. Each server counts its own, so someone determined could still keep it busy. Anyone can also use up the demo's test USDC by calling the demo contract directly. The page buys more when it runs low, and the purchase contract depends on neither.
@@ -59,7 +59,7 @@ They found three serious problems, all fixed:
 
 | To see | Read |
 |---|---|
-| The 56 problems we found and how each was fixed, and the seven small ones we decided to leave | [What we found](audits/reviews.md) |
+| Every problem we found and how each was fixed, and the small ones we decided to leave | [What we found](audits/reviews.md) |
 | Each threat, what stops it and what is still open | [What someone could try](audits/threat-model.md) |
 | The rules of the contracts, broken on purpose one at a time | [Rules broken on purpose](audits/broken-rules.md) |
 | What Clippy and Scout say | [Static analysis](audits/static-analysis.md) |
@@ -69,7 +69,7 @@ They found three serious problems, all fixed:
 - If the shop says the goods are ready and they are not, a buyer who does not report it in time loses the money.
 - If a buyer complains without a reason and the arbiter does not answer in time, that buyer gets the money back and may already have the goods. The others keep the lower price that order helped to reach. A real service needs an arbiter who answers.
 - An agent with a limit chooses what to buy. A bad one can spend the whole limit on spots its user did not want, but only in the shop they chose. Trusting a shop includes trusting its workshops, which set the price of their shared sheets. Those orders follow the same rules as any other: the person finds them in their list and can report a problem.
-- If the issuer of USDC freezes an account, that account cannot be paid. For a frozen shop, 30 days after the time to report a problem ends, the buyer gets everything back.
+- If the issuer of USDC freezes an account, that account cannot be paid. For a frozen shop, 30 days after the time to report a problem ends, the buyer gets everything back. When a shop publishes or chooses a workshop, the contract only checks that the account can hold USDC. It does not detect one that is already frozen or has reached its own USDC limit.
 - Someone with several accounts and enough money can fill a purchase. They get their money back, but they get in everyone's way.
 - Sizes and account addresses are public on Stellar. Names, phone numbers and postal addresses are never stored there.
 - Testnet is reset from time to time. `scripts/deploy.sh testnet` deploys everything again.

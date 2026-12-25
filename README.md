@@ -47,8 +47,10 @@ Every visitor gets their own group order. The [judge's guide](docs/test-guide.md
 | **See my order**, **Close the group order**, **Get 5.32 USDC back** | You get back what you did not spend |
 | **Play the shop and say it’s ready**, then **I picked it up** | Who received what, and a public link for each step |
 | **[Make it fail](https://nestramarket.vercel.app/?lang=en#/what-if)** | The shop is late or the group does not fill up. The money comes back |
+| **[Read a finished order](https://nestramarket.vercel.app/?lang=en#/happened/reference)** | Its story read from the contract's events on Stellar, with a link for each step |
+| **[See the real 402](https://nestramarket.vercel.app/?lang=en#/agent)** | The price and the address our server asks an AI agent to pay with x402. Tap **See what the server answers** first. It charges nothing |
 
-This order, its failure cases and the practice agent reach the contract. So does your own plan in **Cut**, which opens a shared sheet where you take one spot. Nobody else joins it, so you get the deposit back. [One we opened](https://stellar.expert/explorer/testnet/tx/c9a1ad621a5ecbdfdfc7e79a3b129713d337fd5d8bee445fc818c2ea63377e6f). Explore and Bulk are previews in the browser. The fingerprint account is tested in desktop browsers with a simulated fingerprint and not yet on a real phone. If it fails tap **Try it without an account**.
+This order, its failure cases and the practice agent reach the contract. So does your own plan in **Cut**, which opens a shared sheet where you take one spot. Nobody else joins it. After 10 minutes you close it there and the contract returns the whole deposit. One of ours: [deposit](https://stellar.expert/explorer/testnet/tx/c9a1ad621a5ecbdfdfc7e79a3b129713d337fd5d8bee445fc818c2ea63377e6f) → [refund](https://stellar.expert/explorer/testnet/tx/5f6dc47336b1fae93d629d95dbe2710b45a80e77f72ebf16526097ab868941e0). Explore and Bulk are previews in the browser. The fingerprint account is tested in desktop browsers with a simulated fingerprint and not yet on a real phone. If it fails tap **Try it without an account**.
 
 **Then check it** in one finished order. [deposit](https://stellar.expert/explorer/testnet/tx/b04f4d8a5e03266743b22586269ec4779c3607eb1aee66651fd279d32791f2ed) → [close](https://stellar.expert/explorer/testnet/tx/ff8cf1d488b94062d847e31b523f622fbeed15de0fe009513201da5e899ae2c6) → [5.32 back](https://stellar.expert/explorer/testnet/tx/ba01e527bb55b03ec52b644023c1e15a7ca4b898d7c78a78f517a94ad08fe26c) → [shop ready](https://stellar.expert/explorer/testnet/tx/1210d8a9654f432db5bbc48e54ade7722c80db62541ad61094fd54efeb602820) → [pickup](https://stellar.expert/explorer/testnet/tx/2fc084665281401210f15703b0b29978649d3fc827a14edf90a038f061ceeffc). The pickup pays the shop and the workshop. The demo's shop is our own Demo contract. [Other cases and the six contracts](docs/transactions.md).
 
@@ -96,11 +98,11 @@ A quarter of a full shared sheet would cost 17.5% to 41% less than the same piec
 
 1. A shop publishes a material with a price for each quantity (`create`).
 2. People join with whole sheets (`join`) or one spot on a shared sheet (`take`).
-3. The price drops when a full shared sheet takes the group past one of the shop's price steps.
+3. The price drops when whole sheets and full shared sheets together reach one of the shop's price steps.
 4. The group order closes (`settle`). Everyone gets back what was not spent (`claim`).
 5. The shop marks the goods ready (`deliver`). Pickup confirmation (`confirm`) pays the shop and the workshop. NESTRA's fee stays in the contract until anyone calls `collect_fees`.
 
-If the group fails or the shop is late, everyone is refunded. A reported problem freezes only that order and an arbiter can only pay the shop or refund the buyer. Today the arbiter is our team, a conflict of interest because NESTRA earns its fee only if the shop is paid. If the arbiter does not answer in time, [the buyer is refunded](docs/transactions.md#nobody-answers-a-complaint). [Full failure rules](docs/technical-overview.md#when-something-goes-wrong).
+If the group fails or the shop is late, everyone is refunded. A reported problem freezes only that order and an arbiter can only approve the payment or refund the buyer. Today the arbiter is our team, a conflict of interest because NESTRA earns its fee only if the shop is paid. If the arbiter does not answer in time, [the buyer is refunded](docs/transactions.md#nobody-answers-a-complaint). [Full failure rules](docs/technical-overview.md#when-something-goes-wrong).
 
 ## What is new
 
@@ -109,14 +111,14 @@ If the group fails or the shop is late, everyone is refunded. A reported problem
 We do not claim that nobody else does this. We show that our contract does it.
 
 - **The rule.** [`complete_count`, `demand_at` and `clearing_price`](contracts/nestra/src/lib.rs#L324-L341) count a shared sheet only when it is full and pick the cheapest price step the group reaches.
-- **The demo numbers.** [`the_last_place_completes_the_sheet_and_lowers_everyones_price`](contracts/nestra/src/test.rs#L602) takes the last spot and checks 43.68 → 40.56 to the last decimal.
-- **Never the other way.** [`one_more_buyer_never_raises_the_price`](contracts/nestra/src/test.rs#L1127) runs 150 random group orders. After every order and every spot taken the price per sheet is the same or lower.
+- **The demo numbers.** [`the_last_place_completes_the_sheet_and_lowers_everyones_price`](contracts/nestra/src/test.rs#L660) takes the last spot and checks 43.68 → 40.56 to the last decimal.
+- **Never the other way.** [`one_more_buyer_never_raises_the_price`](contracts/nestra/src/test.rs#L1187) runs 150 random group orders. After every order and every spot taken the price per sheet is the same or lower.
 
 [The longer explanation](docs/technical-overview.md#what-is-new).
 
 ## Why Stellar
 
-Buyers do not know each other, so nobody should hold the others' money. The contract does. It has no admin key. Prices, dates and the fee cannot change after a group order is published. The shop is paid when the buyer confirms or when the time to report a problem ends. [Refund without our site](docs/transactions.md#taking-money-back-without-our-site).
+Buyers do not know each other, so nobody should hold the others' money. The contract does. It has no admin key. Prices, dates and the fee cannot change after a group order is published. The shop is paid when the buyer confirms. If the buyer says nothing, anyone can trigger the payment once the time to report a problem ends. [Refund without our site](docs/transactions.md#taking-money-back-without-our-site).
 
 The five published steps cost 0.035 XLM in network fees, not counting account opening. [What it costs to run](docs/business-model.md#what-it-costs-to-run).
 
@@ -150,7 +152,7 @@ It uses the contracts already on Stellar testnet. For your own contracts on a lo
 
 ## Tests
 
-`contracts/nestra` has 70 tests and the four tested contracts have 103. The web has 377 unit tests and 64 simulated browser tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every push. The browser tests ran against the published site on 24 December 2026 and **19 of 19 passed**. GitHub repeats them [every Monday](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml).
+`contracts/nestra` has 71 tests and the four tested contracts have 104. The web has 388 unit tests and 65 simulated browser tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every push. The browser tests ran against the published site on 24 December 2026 and **19 of 19 passed**. GitHub repeats them [every Monday](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml).
 
 We broke 151 rules on purpose. The tests caught 149 and another check covers the other two. [Each change](docs/audits/broken-rules.md) · [Commands and counts](docs/testing.md) · [Every claim with its test](docs/claims.md).
 
@@ -159,6 +161,7 @@ We broke 151 rules on purpose. The tests caught 149 and another check covers the
 | Real | Simulated |
 |---|---|
 | Contract deposits, refunds and payments on Stellar testnet | Demo people, shops, workshops and prices |
+| Your own plan in Cut, opened as a shared sheet with your deposit | The example shop that opens it. Nobody else joins |
 | Fingerprint or face account, tested in desktop browsers and not yet on a real phone | The shop saying the goods are ready |
 | Page check that pieces fit | Explore shops, Bulk, leftover pieces (Sobrantes) |
 | Agent limit enforced by the USDC token's allowance | The practice agent |
@@ -169,7 +172,7 @@ Nothing here is audited or used by real buyers yet. From people we have three ex
 
 All the code in this repository was written during the hackathon. We started on 21 December 2026 in a folder on our own computer, which we cannot show with a link. Public history starts on 23 December 2026 with [commit `4e8ac20`](https://github.com/jfacundoayala/nestra/commit/4e8ac200951416666ab59fedb2218f57ae2f0a0b). It follows a web prototype Lucía made. That prototype's code is not here.
 
-We used AI coding tools, mainly Claude Code and Codex, to write and review code and documents. Lucía designed the logo, colors, type and screens. She prepared the latest version with Codex and we adopted it on 24 December 2026. Inspire can call Google Gemini if a key is set. The decisions are ours. The logo files are in [docs/brand](docs/brand). [THIRD_PARTY.md](THIRD_PARTY.md) · [LICENSE](LICENSE) · [CONTRIBUTING.md](CONTRIBUTING.md).
+We used AI coding tools, mainly Claude Code and Codex, to write and review code and documents. Lucía designed the logo, colors, type and screens. She prepared the latest version with Codex and we adopted it on 24 December 2026. Inspire can call Google Gemini or Groq if a key is set. The decisions are ours. The logo files are in [docs/brand](docs/brand). [THIRD_PARTY.md](THIRD_PARTY.md) · [LICENSE](LICENSE) · [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Team
 

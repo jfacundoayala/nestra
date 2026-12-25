@@ -52,13 +52,14 @@ const payerOf = (visit: Visit) => Keypair.fromSecret(visit.secret)
 /** Who the person is in the contract: their NESTRA account or, without one, the browser's key. */
 const buyerOf = (visit: Visit) => visit.account?.address ?? payerOf(visit).publicKey()
 
-/** What the contract keeps of a purchase opened here. */
-export async function readOwn(id: number, buyer: string): Promise<{ deadline: number; stored: StoredSpot[]; open: boolean }> {
+/** What the contract keeps of a purchase opened here, and what it already gave back to that buyer. */
+export async function readOwn(id: number, buyer: string): Promise<{ deadline: number; stored: StoredSpot[]; open: boolean; returned: bigint }> {
   const campaign = await read<Campaign>(Keypair.random().publicKey(), ownCalls.get(id))
-  const stored = (campaign.shared[0]?.seats ?? []).map(({ plan, buyer: who, limit }): StoredSpot => ({
+  const seats = campaign.shared[0]?.seats ?? []
+  const stored = seats.map(({ plan, buyer: who, limit }): StoredSpot => ({
     weight: String(plan.weight), work: String(plan.work), mine: who === buyer, ...(who && { limit: String(limit) }),
   }))
-  return { deadline: Number(campaign.deadline), stored, open: campaign.status[0] === 'Open' }
+  return { deadline: Number(campaign.deadline), stored, open: campaign.status[0] === 'Open', returned: seats.find(({ buyer: who }) => who === buyer)?.returned ?? 0n }
 }
 
 /**

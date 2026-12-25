@@ -70,7 +70,7 @@ Eight read what the constructor always saves, so it cannot be missing. The other
 
 ### Changes without an event: 19, suggestions
 
-The 15 of `nestra` do publish an event: `Created`, `Joined`, `Closed`, `Ready`, `Paid`, `Returned` and the rest. So do the 3 of `permit`: `Allowed`, `Stopped` and `Bought`. Scout does not see it. In the mailbox, the event is the transfer itself.
+The 15 of `nestra` do publish an event: `Created`, `Joined`, `Closed`, `Ready`, `Paid`, `Returned` and the rest. So do the 3 of `permit`: `Allowed`, `Stopped` and `Bought`. The mailbox publishes `Entered` when the spot is taken and `Returned` when money goes back. Scout does not see them.
 
 ### List changed without permission: 2, medium
 

@@ -117,7 +117,7 @@ export function MyPurchase({ go }: { go: Go }) {
         <button className="small" onClick={() => go('what-if')}>{t('whatIfTitle')}</button>
         <button className="small" onClick={() => go('agent')}>{t('agentTitle')}</button>
         {network && <button className="small" onClick={() => go('happened/reference')}>{t('storySeeReference')}</button>}
-        {step === 'picked' && <button className="small" onClick={() => { buyAgain(); go('last-spot') }}>{t('again')}</button>}
+        {(step === 'picked' || step === 'returned') && <button className="small" onClick={() => { buyAgain(); go('last-spot') }}>{t('again')}</button>}
       </div>
       <small className="notice">{t(real ? 'onStellar' : 'notOnStellar')}.</small>
     </Page>

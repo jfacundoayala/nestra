@@ -89,7 +89,10 @@ export interface PracticeBuy { hash: string; purchase: number }
 let buying: Promise<PracticeBuy> | undefined
 /** The practice agent is in the middle of a purchase, maybe from before the person left this screen. */
 export const isBuying = () => !!buying
-/** The page keeps an order that nobody could tell whether it got in, so not even a reload buys twice. */
+/**
+ * Once we stop waiting for an answer the page keeps that order, so trying again looks for it first, also after a reload.
+ * A reload before that keeps nothing: a new tap may take a second spot, always within the limit the person signed.
+ */
 type Remember = (unsure: Visit['unsure']) => void
 /** Sends the practice agent to buy, and answers with the operation. While it is on its way there is no second one. */
 export const practiceBuy = (visit: Visit, remember: Remember) => (buying ??= buy(visit, remember).finally(() => { buying = undefined }))

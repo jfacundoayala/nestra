@@ -4,19 +4,27 @@ import { withFee } from '../purchase/money'
 import type { Step } from '../store'
 
 /** What the contract answers. The real one is in e2e/chain.spec.ts. */
-const contract = vi.hoisted(() => ({ campaign: {} as object, quote: 0n as bigint | undefined, claim: 0n, down: '' }))
+const contract = vi.hoisted(() => ({ campaign: {} as object, quote: 0n as bigint | undefined, claim: 0n, down: '', /** What goes wrong each time something is sent. */ fails: [] as Error[], sent: 0 }))
 class NoAnswer extends Error {}
+class Unsure extends Error {}
 vi.mock('./account', () => ({}))
 vi.mock('./find', () => ({}))
 vi.mock('./client', () => ({
-  address: (value: string) => value, u32: (value: number) => value, net: { nestra: 'nestra' }, NoAnswer,
+  address: (value: string) => value, u32: (value: number) => value, net: { nestra: 'nestra' }, NoAnswer, Unsure, variant: (value: string) => value, fund: async () => {},
+  send: async () => {
+    contract.sent++
+    const error = contract.fails.shift()
+    if (error) throw error
+    return { hash: 'hash', value: 7 }
+  },
   read: async (_: string, { method }: { method: string }) => {
     if (contract.down === method) throw new Error('the network did not answer')
+    if (method === 'balance') return 9_000_0000000n // the demo has plenty
     if (method === 'claim' && !contract.claim) throw new NoAnswer('nothing to claim')
     return { get: contract.campaign, quote: contract.quote, claim: contract.claim }[method]
   },
 }))
-const { newKey, readStep } = await import('./visit')
+const { newKey, prepare, readStep } = await import('./visit')
 
 const visit = { nestra: 'nestra', demo: 'demo', secret: newKey(), account: { address: 'emily', credential: '' }, id: 7, links: {} }
 const [HELD, DISPUTED, PAID, REFUNDED] = [0, 1, 2, 3]
@@ -73,4 +81,13 @@ test('a network that does not answer is not an answer', async () => {
 test('if the contract ever gave another price, the page would stop', async () => {
   contract.quote = 1n
   await expect(step()).rejects.toThrow('the contract says 1')
+})
+
+test('two visits that collide are tried again, and one without an answer is not sent twice', async () => {
+  Object.assign(contract, { sent: 0, fails: [new Error('somebody took that number')] })
+  expect(await prepare(visit)).toBe(7)
+  expect(contract.sent).toBe(2)
+  Object.assign(contract, { sent: 0, fails: [new Unsure('no answer')] })
+  await expect(prepare(visit)).rejects.toThrow('no answer')
+  expect(contract.sent).toBe(1)
 })

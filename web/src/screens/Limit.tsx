@@ -37,7 +37,13 @@ export function Limit({ go }: { go: Go }) {
   const [told, setTold] = useState<Told>()
   const message = useRef<HTMLDivElement>(null)
 
-  const look = async () => setWallet(await (await stellar()).readWallet(visit!))
+  const asked = useRef(0)
+  /** A slow answer never covers a newer one. */
+  const look = async () => {
+    const mine = ++asked.current
+    const now = await (await stellar()).readWallet(visit!)
+    if (mine === asked.current) setWallet(now)
+  }
   async function run(what: TextKey, work: () => Promise<Told | undefined>) {
     setBusy(what)
     setProblem(undefined)

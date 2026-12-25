@@ -1,8 +1,8 @@
-# Judge's Guide (5 minutes)
+# Judge's Guide (5 minutes for sections 1 to 3)
 
 No wallet, no registration and no real money. Every visitor gets their own purchase, and the other buyers are automated. Each action below has the result you should see next to it.
 
-If Stellar's test network is down, the page tells you after 20 seconds, or 45 in **Make it fail**. You can also go straight to [the same demo as a simulation](https://nestramarket.vercel.app/?simulation&lang=en#/last-spot).
+If Stellar's test network is down, the page tells you after 20 seconds, or 45 in **What if something goes wrong?**. You can also go straight to [the same demo as a simulation](https://nestramarket.vercel.app/?simulation&lang=en#/last-spot).
 
 ## 1. Take the last spot
 
@@ -41,7 +41,19 @@ Open **[What if something goes wrong?](https://nestramarket.vercel.app/?lang=en#
 
 This is the same failure path as test [`W5` on Stellar](https://github.com/jfacundoayala/nestra/blob/ca1a7b2db1ba084695d10526eb819134a9cf387c/web/e2e/chain.spec.ts#L356): the shop does not deliver, or the group does not fill up, and the money comes back. Published examples: [the shop does not deliver](transactions.md#the-shop-does-not-deliver) and [the group does not fill up](transactions.md#the-group-does-not-fill-up).
 
-## 4. Get ideas
+## 4. Open your own plan on Stellar
+
+Open **[Cut](https://nestramarket.vercel.app/?lang=en#/cut)** and enter from 2 to 6 pieces.
+
+| Do this | You should see |
+|---|---|
+| Tap **Open this sheet on Stellar testnet** | Seven steps, each with its transaction. An example shop opens your plan as a shared sheet, the contract checks that the pieces do not overlap and you take one spot |
+| Look at **What the contract stored, read back from Stellar** | Your pieces as spots, with your deposit in one of them |
+| Wait 10 minutes and tap **Close the sheet and get … back** | The whole deposit returns, because nobody else joined. [One of ours](transactions.md#your-own-plan-in-cut) |
+
+If the network does not answer in the middle, the page keeps the order and offers **Ask the contract** before anything is sent again.
+
+## 5. Get ideas
 
 In **Explore**, open a sheet at any shop and tap **Take this spot**. The shops are a simulation. **Let someone else join** fills the sheet.
 
@@ -56,32 +68,32 @@ In **Explore**, open a sheet at any shop and tap **Take this spot**. The shops a
 
 The pictures are 3D examples we made. They show the idea, not a photo of the result. More in [Inspire](inspire.md) and [Shops](shops.md).
 
-## 5. An extra: let an agent buy for you
+## 6. An extra: let an agent buy for you
 
 Open **My project**, then **Buy with your AI agent**, and sign in with your fingerprint or face. The account gets test money automatically.
 
 | Do this | You should see |
 |---|---|
-| Leave **Practice agent** selected and tap **Give permission** | That is the only time you use your fingerprint. The limit is 30.00 USDC |
+| Leave **Practice agent** selected and tap **Give permission** | You approve the limit once, with your fingerprint or face. The agent does not ask for it again when it buys. The limit is 30.00 USDC |
 | Tap **Let it buy the last spot** | The agent signs with its own key. The order uses 20 of the limit, so 10 are left. The agent's own account never holds the money |
 | Tap **Let it try to buy another** | The permit contract says no because 10 are left of the USDC allowance and a spot needs 20. No money moves |
 | Open **See order 1** and confirm the pickup, or tap **Remove permission** | Only the person can confirm. Removing the permission does not undo a purchase already made |
 
 To use your own agent, choose **My own**. The details are in [Agents](agents.md).
 
-This screen needs a passkey. Without one you can still see the x402 door. Open [`/api/agents`](https://nestramarket.vercel.app/api/agents) for the one demo spot. Then run `curl -i` on its `order` link with a Stellar address that can receive USDC as `refund`. A G address needs a USDC trustline first or the answer is `400`. The answer is `402` with the price and the address to pay. [A buyer that pays](agents.md#a-buyer-in-twenty-lines).
+Giving a limit needs a passkey. Without one, tap **See what the server answers** and then **See the real 402** on that same screen. The page asks our server for the open spot without paying and shows its answer: the price and the address to pay. An agent reads the same thing at [`/api/agents`](https://nestramarket.vercel.app/api/agents). [A buyer that pays](agents.md#a-buyer-in-twenty-lines).
 
-## 6. Optional: run the checks on your computer
+## 7. Optional: run the checks on your computer
 
 These commands are for a machine with Node 24. Contract commands also need Rust 1.99.1.
 
 | Command | Expected output |
 |---|---|
 | `python scripts/prices.py` | Printed savings for acrylic, MDF and melamine, from 17.5% to 41.0% for the three board cases. Shared MDF 5.5 mm fee line `NESTRA charges 4,068`. Shared melamine fee line `NESTRA charges 9,087`. Ten melamine sheets fee line `NESTRA charges 69,724`. The script exits 0 |
-| `(cd web && npm ci && npm test)` | `Test Files  37 passed (37)` and `Tests  377 passed (377)` |
-| `(cd contracts/nestra && cargo test --locked)` from the repository root | `test result: ok. 70 passed; 0 failed; 1 ignored` |
+| `(cd web && npm ci && npm test)` | `Test Files  37 passed (37)` and `Tests  388 passed (388)` |
+| `(cd contracts/nestra && cargo test --locked)` from the repository root | `test result: ok. 71 passed; 0 failed; 1 ignored` |
 | `(cd web && npx playwright install chromium)` | Chromium downloads. Only the first time |
-| `(cd web && CI=1 VITE_NETWORK=none npm run e2e)` | `64 passed` and `19 skipped` for the simulated demo. The 19 need a Stellar network and run in CI |
+| `(cd web && CI=1 VITE_NETWORK=none npm run e2e)` | `65 passed` and `20 skipped` for the simulated demo. The 20 need a Stellar network and run in CI |
 
 These counts are for this commit. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every push. Full commands are in [Testing](testing.md).
 

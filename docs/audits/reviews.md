@@ -16,7 +16,7 @@ How we reviewed: AI agents read the code from different angles (money, permissio
 | 4 | The delivery time counted from whenever someone closed the purchase | Medium | It counts from the published date | `closing_late_gives_the_supplier_no_extra_time` |
 | 5 | A buyer could confirm, and pay the shop, before the goods were ready | Medium | Only after the shop says the goods are ready | `confirming_before_delivery_pays_nobody` |
 | 6 | The same account could decide complaints and collect the fee | Medium | It is refused when the contract is published | `the_arbiter_cannot_be_the_treasury` |
-| 7 | A spot could be reserved for someone who could never take it. The others deposited in a sheet that would never be complete | Medium | It is refused, and a reserved spot is opened again if its holder joins another way | `a_kept_place_cannot_leave_a_unit_dead` |
+| 7 | A spot could be reserved for someone who could never take it. The others deposited in a sheet that would never be complete | Medium | The shop, the workshop, the arbiter, a repeated account and someone who already ordered are refused, and a reserved spot is opened again if its holder joins another way | `a_kept_place_cannot_leave_a_unit_dead` |
 | 8 | The payment after a buyer's silence left no event, and nothing said that the workshop's money was waiting | Medium | One event for each order paid, and a new one, `Owed` | `every_step_leaves_an_event` |
 | 9 | If everything sold out early, the time to report a problem could end before the published closing date | Medium | It is never counted from before that date | `an_early_close_does_not_shorten_the_time_to_complain` |
 | 10 | Closing early also shortened the shop's time to deliver | Small | It counts from the published date | `a_sold_out_purchase_can_close_before_the_date` |
@@ -75,7 +75,7 @@ The reviews also found rules that were right but had no test. That is where the 
 | 40 | If the test network was down, the visit waited forever and there was nothing else to see | Medium | After 20 seconds the page says so and offers the same visit as a simulation | `W9`, in `chain.spec.ts` |
 | 41 | In a browser that saves nothing, or if a screen broke, the page stayed blank | Small | The visit works without keeping anything, and there is a way out of a broken screen | `W8`, in `emily.spec.ts` |
 | 42 | The agent API accepted any number of requests | Small | 120 a minute for each address, and 1,200 in total, on each server | `somebody who asks without end is told to wait, and the others are not` |
-| 43 | A script that got into the page could have sent data anywhere | Small | The page can talk only to this site and to Stellar | None: seen in the published site |
+| 43 | A script that got into the page could have sent data anywhere | Small | The page can only fetch from, and post to, this site and Stellar | None: seen in the published site |
 | 44 | Closing the fingerprint window looked like a failure of the network | Small | It says that it was canceled and that no money moved | `A16`, in `chain.spec.ts` |
 | 45 | Nothing checked the savings that the page and these documents publish | Small | GitHub repeats the calculations on every change | `B1`, in `savings.test.ts`, and `scripts/prices.py` |
 
@@ -105,11 +105,11 @@ The whole project, 23 December 2026: the last corrections, the page on a phone a
 
 | # | What was wrong | Level | Now | Test |
 |---|---|---|---|---|
-| 57 | No real price showed the new part: a shared sheet inside a larger order | High | Melamine, with the shop's price for 10 or more sheets. 21% less and 28% in the group with the cutting plan of that day, a sheet for 3 people. 18.6% and 25.5% since 24 December 2026 with the plan for 4 people. The shop prices are the same | `scripts/prices.py` and `W1`, in `emily.spec.ts` |
+| 57 | No real price showed the new part: a shared sheet inside a larger order | Small | Melamine, with the shop's price for 10 or more sheets. 21% less and 28% in the group with the cutting plan of that day, a sheet for 3 people. 18.6% and 25.5% since 24 December 2026 with the plan for 4 people. The shop prices are the same | `scripts/prices.py` and `W1`, in `emily.spec.ts` |
 | 58 | If the answer to a deposit got lost, making an account hid that purchase without asking | Medium | The page remembers that a payment is on its way, and asks first | `W8`, in `chain.spec.ts` |
 | 59 | On a phone, the main button of the last spot was below the screen, before and after paying | Medium | It is always visible | `A1`, in `emily.spec.ts` |
 | 60 | The comparison left out four projects that group purchases on Stellar | Medium | They were described by what they do, without names. The comparison is no longer in the documents because a judge could not check it. They now point to the rule in the code and its tests | None: it is a document |
-| 61 | The version of Rust was not pinned, so somebody else could get files different from the published ones | Medium | It is pinned, also on GitHub | [Verify contracts](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml), on each change |
+| 61 | The version of Rust was not pinned, so somebody else could get files different from the published ones | Medium | It is pinned, also on GitHub | [Verify contracts](https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml), each time a change to the contracts reaches `main` |
 | 62 | With the keyboard, the focus got lost after the main actions, and the cards hardly showed it | Small | It goes to what changed, and the ring goes around the card | `A12`, in `emily.spec.ts` |
 | 63 | A screen reader was not told about new ideas or an empty search, and several buttons had the same name | Small | It is told, and each one has its own name | `A12`, in `emily.spec.ts`, for the ideas and the search |
 | 64 | With the text at twice the size, two screens were wider than the phone | Small | They fit | `A12`, in `emily.spec.ts` |
@@ -127,6 +127,20 @@ The whole project, 23 December 2026: the last corrections, the page on a phone a
 | 69 | *Offcut*, *greyboard* and "pay in" were words that most buyers do not know or would not use | Small | **Leftover piece**, **gray cardboard** and **deposit** | None: it was read |
 | 70 | Nobody could look up what a word means | Small | The page has a [glossary](https://nestramarket.vercel.app/#/glossary), linked at the bottom of every screen | `W11`, in `emily.spec.ts` |
 
+## The whole project once more
+
+25 December 2026. Five AI agents read the contracts, the tests, the server, the page and these documents, one area each. Another five tried to refute what they found. In the code of the purchase contract they found nothing to fix. No contract changed.
+
+| # | What was wrong | Level | Now | Test |
+|---|---|---|---|---|
+| 71 | In **Cut**, if the answer to a deposit or to its refund got lost, or if somebody left the screen, opened another tab or started over while the sheet was being opened, the page could stop knowing about that money. The contract still held it or had already returned it | Medium | The page keeps the order, asks the contract and lets nobody start another plan until it knows | The test that starts with `Cut:`, in `chain.spec.ts`, and `own.test.ts` |
+| 72 | An agent whose payment got no clear answer was told `402`, as if nothing had been sent | Medium | It is told `202` and to open the same link again | `agents.test.ts` |
+| 73 | After an order that came undone gave everything back, there was no button to start another one | Small | There is one | `W2`, in `emily.spec.ts` |
+| 74 | If preparing a visit got no answer, the page could prepare a second group order | Small | It does not send it again | `visit.test.ts` |
+| 75 | Our program that breaks rules on purpose could leave a broken `gate` or `mailbox` compiled for the next contract, so some rows named the wrong test | Medium | It compiles them again after each change, and we repeated those rows | [Rules broken on purpose](broken-rules.md) |
+| 76 | No test followed the workshop's money in a forgotten payment, nor took the money out of a mailbox after a complaint | Small | They do. The contracts were right | `a_late_payment_of_a_place_pays_the_workshop_too`, `the_person_can_complain` |
+| 77 | These documents said several things more broadly than the code does: who triggers a forgotten payment, how long the network keeps the data, which AI providers Inspire can use and what the arbiter pays | Small | Corrected, each in its page | None: they are documents |
+
 ## What we decided to leave
 
 None of these lets anyone take somebody else's money.
@@ -134,6 +148,7 @@ None of these lets anyone take somebody else's money.
 | What can happen | Why it stays |
 |---|---|
 | A workshop with bad intentions can use up the 12 sheets of a purchase, and the shop cannot replace it | The shop chooses its workshop. Nobody's money is touched: it goes back when the purchase closes |
+| A spot can be reserved for an account that never comes or cannot hold USDC, and that sheet is never complete | The workshop chooses who it reserves for. The others get their deposits back when the purchase closes |
 | Three open sheets of 6 spots lower the orders of whole units a purchase accepts from 20 to 14 | It comes from the limit that keeps every step small |
 | A payment fails if the workshop stops being able to receive USDC at that very moment | It is sent again, and the workshop's part is set aside |
 | Money owed to a workshop whose account never works again has no other way out | It belongs to the workshop, and nobody else should be able to move it |

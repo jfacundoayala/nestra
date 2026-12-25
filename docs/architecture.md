@@ -58,7 +58,7 @@ None of them can be replaced or upgraded after they are deployed. If one has a m
 
 React and TypeScript, built with Vite.
 
-| Folder | What is inside | Knows about Stellar |
+| Folder | What is inside | Talks to the network |
 |---|---|---|
 | `web/src/screens` | One file per screen | No |
 | `web/src/components` | Pieces used by several screens | No |
@@ -69,6 +69,8 @@ React and TypeScript, built with Vite.
 | `web/src/stellar` | Reads, signs and sends | **Only here** |
 | `web/server` | The three server functions | Yes |
 | `web/e2e` | The demo, tested in a real browser | |
+
+Screens and components call the functions of `web/src/stellar`. `Limit.tsx` also creates the practice agent's key in the browser.
 
 Money is never a floating-point number in the code. It is a `bigint` counted in the smallest unit of USDC.
 
@@ -92,7 +94,7 @@ Three functions, each with a single file and no state that matters.
 | Function | What it does | If it fails |
 |---|---|---|
 | `/api/agents` | Lists the open spot and acts as its own x402 facilitator. It verifies and settles the payments with a fee account that Friendbot funds, so it runs on testnet only. It also plays the made-up shop for that order. See [Agents](agents.md) | The money is in the order's mailbox, and anyone can finish the order |
-| `/api/inspire` | Asks Gemini for ideas for that material and that request, and keeps only those whose parts fit | The page shows the ideas we wrote, with a 3D picture of each one finished |
+| `/api/inspire` | Asks Gemini or Groq, whichever key is set, for ideas for that material and that request, and keeps only those whose parts fit | The page shows the ideas we wrote, with a 3D picture of each one finished |
 | `/api/picture` | A concept picture of one idea. Off by default | The idea is shown without it |
 
 ## What we decided, and what we left out

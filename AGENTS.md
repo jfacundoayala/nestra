@@ -2,6 +2,19 @@
 
 Instructions for coding agents, and for judges who want the short version.
 
+## What this is
+
+People who never met share one sheet of material, and each pays only for their piece. A Soroban contract holds the test USDC until each person confirms the pickup, and returns it if the group or the shop fails. Testnet only, not audited, no users yet.
+
+| To check | Open |
+|---|---|
+| The new rule: a shared sheet counts as one unit only when every spot is paid | `complete_count`, `demand_at` and `clearing_price` in [`contracts/nestra/src/lib.rs`](contracts/nestra/src/lib.rs) |
+| Each claim and the test or transaction that proves it | [`docs/claims.md`](docs/claims.md) |
+| Real transactions, failures and refunds included | [`docs/transactions.md`](docs/transactions.md) |
+| That the contracts on Stellar are this code | `sh contracts/build.sh`, then compare with the hashes in [`deployments/testnet.json`](deployments/testnet.json) |
+| What is real, what is simulated and the known limits | [`docs/technical-overview.md`](docs/technical-overview.md#what-is-real-and-what-is-not) |
+| What our own reviews found wrong | [`docs/audits/reviews.md`](docs/audits/reviews.md) |
+
 ## Run it
 
 ```sh
@@ -37,5 +50,5 @@ On Windows, use Git Bash and a short `CARGO_TARGET_DIR`, such as `C:/t/nestra`.
 - Every deposit needs a deadline and a way out. New code that holds money comes with a test of its way out.
 - To trust a test, break the rule on purpose and see it fail.
 - Build contracts with `stellar contract build`. A plain `cargo build` for Wasm fails.
-- Every visible text exists in Spanish and English, in `web/src/i18n/texts.ts`, without blockchain words.
+- Every visible text exists in Spanish and English, in `web/src/i18n/texts.ts`. Use plain words, and name Stellar, the contract or x402 only where the reader can check something there.
 - Testnet only. No keys in the repository, not even test ones.

@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { EMILY, EMILY_DEAL, PIECES, TIERS } from './demo'
 import { money } from './money'
-import { depositFor, keepOwn, keptOwn, spotsOf, spotsWrong, type OwnSheet } from './own'
+import { closesAt, depositFor, forgetOwn, holds, keepOwn, keptOwn, MARGIN, mayForget, spotsOf, spotsWrong, watchOwn, type OwnSheet } from './own'
 import { seatDeal } from './prices'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -47,4 +47,59 @@ test('what the browser remembers is only used for the contract it was opened in'
   expect(keptOwn('here')).toBeUndefined()
   keepOwn(undefined)
   expect(kept.size).toBe(0)
+})
+
+const sent: OwnSheet = { nestra: 'here', plan: '', pieces: [], seat: 0, deposit: '1', links: {}, done: ['shop', 'create', 'workshop', 'layout', 'open', 'money'], id: 41, buyer: 'G', deadline: 1000 }
+const spot = (mine: boolean) => ({ weight: '1', work: '0', mine, ...(mine && { limit: '1' }) })
+
+test('forgetting looks at what is kept now, and who watches hears of each change', () => {
+  const kept = new Map<string, string>()
+  vi.stubGlobal('localStorage', { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value), removeItem: (key: string) => kept.delete(key) })
+  vi.stubGlobal('addEventListener', () => {})
+  vi.stubGlobal('removeEventListener', () => {})
+  let heard = 0
+  const stop = watchOwn(() => { heard++ })
+  keepOwn(sent) // another tab, or the screen the person left, got to the deposit
+  forgetOwn('here')
+  expect([keptOwn('here'), heard]).toEqual([sent, 1])
+  keepOwn({ ...sent, returned: '1' })
+  forgetOwn('here')
+  expect([keptOwn('here'), heard]).toEqual([undefined, 3])
+  stop()
+  keepOwn(sent)
+  expect(heard).toBe(3)
+})
+
+test('a browser that saves nothing keeps the sheet as long as the page', () => {
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => { throw new Error('full') }, removeItem: () => {} })
+  keepOwn(sent)
+  expect(keptOwn('here')).toEqual(sent)
+  keepOwn(undefined)
+  expect(keptOwn('here')).toBeUndefined()
+})
+
+test('a deposit whose answer got lost is still theirs once the contract shows it', () => {
+  expect(holds(sent)).toBe(false)
+  const found = { ...sent, stored: [spot(false), spot(true)], asked: 5 }
+  expect([holds(found), mayForget(found)]).toEqual([true, false])
+  expect(holds({ ...sent, stored: [{ ...spot(false), limit: '1' }] })).toBe(false) // somebody else's
+  const back = { ...found, returned: '1' }
+  expect([holds(back), mayForget(back)]).toEqual([false, true])
+})
+
+test('while a deposit can still arrive the browser does not forget the sheet, not even if the spot looks empty', () => {
+  const closes = closesAt(sent)!
+  expect(closes).toBe(1_000_000 + MARGIN)
+  expect(mayForget(sent)).toBe(false)
+  expect(mayForget({ ...sent, stored: [spot(false)], asked: closes - 1 })).toBe(false)
+  expect(mayForget({ ...sent, stored: [spot(false)], asked: closes })).toBe(true)
+})
+
+test('a sheet that is being opened is not forgotten, and one that ended before the deposit moved is', () => {
+  const opening: OwnSheet = { ...sent, id: undefined, buyer: undefined, deadline: undefined, done: ['shop'] }
+  expect(mayForget(opening)).toBe(false)
+  expect(mayForget({ ...opening, unsent: true })).toBe(true)
+  expect(mayForget({ ...sent, unsent: true })).toBe(true)
+  // The network has the last word: if it is there after all, it stays.
+  expect(mayForget({ ...sent, unsent: true, stored: [spot(true)] })).toBe(false)
 })

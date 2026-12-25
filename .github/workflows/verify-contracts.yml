@@ -49,4 +49,10 @@ jobs:
             [ "$here" = "$there" ] && result=Verified || { result=DIFFERENT; failed=1; }
             echo "- **$name**: $result. Source \`$here\`, testnet \`$there\`" | tee -a "$GITHUB_STEP_SUMMARY"
           done
+          # Not ours: the contract that checks the fingerprint signatures.
+          stellar contract fetch --network testnet --id "$(jq -r .fingerprintVerifier deployments/testnet.json)" --out-file verifier.wasm
+          expected=$(sed -n 's/^VERIFIER_WASM=//p' scripts/deploy.sh)
+          there=$(sha256sum verifier.wasm | cut -d' ' -f1)
+          [ "$expected" = "$there" ] && result=Verified || { result=DIFFERENT; failed=1; }
+          echo "- **fingerprint verifier**: $result. Expected \`$expected\`, testnet \`$there\`" | tee -a "$GITHUB_STEP_SUMMARY"
           exit $failed

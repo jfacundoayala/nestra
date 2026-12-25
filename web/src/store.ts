@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { savedSpots } from './data/shops'
 import { savedHistory, track, type Bought } from './purchase/history'
+import { forgetOwn, ownPending } from './purchase/own'
 import { network } from './stellar/network'
 
 /** Where Emily is in the purchase. With a deployment, the contract answers this. */
@@ -86,13 +87,16 @@ export function update(change: Change | ((now: Data) => Change)) {
 /** What happened in a purchase is only written in that one: another tab may have started over. */
 export const inThat = (visit: Visit, change: (now: Visit) => Change) => ({ visit: now }: Data): Change => (!now || now.id !== visit.id ? {} : change(now))
 
-/** The account is theirs, and it stays. */
-const noPurchase = ({ visit }: Data): Change => ({ step: 'none', visit: visit?.account && { ...visit, ...NOTHING } })
+/** The account is theirs, and it stays. So does the browser's key while the deposit of a sheet opened from Cut has to come back to it. */
+const noPurchase = ({ visit }: Data): Change => ({ step: 'none', visit: visit && (visit.account || ownPending(visit.nestra)) ? { ...visit, ...NOTHING } : undefined })
 export const buyAgain = () => update(noPurchase)
-/** Everything goes but the account. */
 /** Only the history goes. The purchase under way is not touched. */
 export const forget = () => update({ history: [] })
-export const restart = () => update((now) => ({ ...EMPTY, draft: undefined, ...noPurchase(now) }))
+/** Everything goes but the account and a sheet of Cut that still keeps a deposit. */
+export const restart = () => {
+  if (network) forgetOwn(network.nestra)
+  update((now) => ({ ...EMPTY, draft: undefined, ...noPurchase(now) }))
+}
 
 if (typeof window !== 'undefined') {
   addEventListener('storage', ({ key }) => {

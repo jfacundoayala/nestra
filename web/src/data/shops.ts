@@ -2,7 +2,6 @@ import { GAP, type Placed, type Size } from '../layout/pack'
 import { money, type Money } from '../purchase/money'
 import { seatDeal, type Seat } from '../purchase/prices'
 
-/** Made-up shops, people and prices, always shown with that notice. Only the sheet of the last spot uses Stellar. The ones for 4 people go first: fewer spots fill up sooner. */
 /** Who cuts what the shop sells: the shop itself, a workshop some metres away, or nobody (tiles, paint). Example data. */
 export type CutPlace = { where: 'same' } | { where: 'near'; metres: number } | { where: 'none' }
 export interface Shop {
@@ -13,6 +12,7 @@ export interface Shop {
   /** Example distance from the city centre. */
   km: number
 }
+/** Made-up shops, people and prices, always shown with that notice. Only the sheet of the last spot uses Stellar. */
 export const SHOPS: Shop[] = [
   { id: 'taller-norte', name: 'Taller Norte', sells: ['Maderas y corte', 'Wood and cutting'], cut: { where: 'same' }, km: 2 },
   { id: 'dos-tablas', name: 'Dos Tablas', sells: ['Maderas', 'Wood'], cut: { where: 'near', metres: 200 }, km: 4 },
@@ -75,6 +75,7 @@ const tiles = (...columns: number[]) => columns.map((many, i) => {
   return Array.from({ length: many * 3 }, (_, n) => cells(TILES, 4, 3)(from + Math.floor(n / 3), n % 3))
 })
 
+/** The ones for 4 people go first: fewer spots fill up sooner. */
 export const ROWS: Row[] = [
   { id: 'mdf-three', shop: 'taller-norte', material: 'mdf', sheet: BOARD, price: money('42'), cut: money('4'), spots: shared(['Olivia'], thirds(BOARD)) },
   { id: 'wood-four', shop: 'dos-tablas', material: 'eucalyptus', sheet: BOARD, price: money('68'), cut: money('4'), spots: shared(['Noah', 'Grace', 'Ben'], quarters(BOARD)) },
