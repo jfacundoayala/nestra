@@ -115,6 +115,19 @@ test('nothing jumps while a screen arrives', async ({ page, browserName }) => {
   }
 })
 
+test('on a low window the price of the last spot is seen whole above the button that stays at the foot', async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1366, 768], [1440, 900]] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto('about:blank')
+    await page.goto('/#/last-spot')
+    const [price, button] = [page.getByTestId('emily'), page.getByRole('button', { name: 'Depositar 20,00' })]
+    await expect(price).toBeVisible()
+    const [row, foot] = [(await price.boundingBox())!, (await button.boundingBox())!]
+    expect(row.y + row.height, `${width} × ${height}`).toBeLessThanOrEqual(foot.y - 12)
+    expect(foot.y + foot.height).toBeLessThanOrEqual(height)
+  }
+})
+
 test('the tab says which screen it shows, also when its title changes and at an address nobody knows', async ({ page }) => {
   await page.goto('/#/cut')
   await expect(page).toHaveTitle('Calculá tus cortes · NESTRA')

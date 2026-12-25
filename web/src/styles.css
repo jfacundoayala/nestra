@@ -496,6 +496,8 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
   /* Here the button may stay in view along the whole screen, also with big letters. */
   .last-spot > .side { display: contents; }
   article.last-spot { margin-top: 8px; }
+  /* After the drop its room is for the new prices, and the foot goes on saying it. */
+  main:has(> .last-spot.complete) > .pretend:not(:has(a)) { display: none; }
   /* With the letters at twice the size. */
   .small { white-space: normal; }
   nav, .counter { flex-wrap: wrap; }
@@ -550,6 +552,16 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
   .last-spot h1 { font-size: 2.875rem; }
   .last-spot .back { margin-right: 14px; line-height: 52px; }
   .about { margin: 0; text-align: left; }
+}
+/* On a low window what she pays is seen whole above the button that stays at the foot. */
+@media (min-width: 851px) and (max-height: 790px) {
+  article.last-spot { margin-top: 10px; }
+  .last-spot h1 { font-size: 2.25rem; }
+  .last-spot .back { line-height: 40px; }
+  .last-spot .see { margin-top: 2px; }
+  .last-spot .counter { margin: 6px 0; }
+  .last-spot .counter > b { font-size: 2.625rem; }
+  .last-spot td small { display: inline; margin-right: 8px; }
 }
 /* Showing a wait only after a while is not movement, so it stays. */
 @media (prefers-reduced-motion: reduce) { *:not(.wait, .late), ::before, ::after { animation: none !important; transition: none !important; } }

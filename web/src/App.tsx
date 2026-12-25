@@ -148,8 +148,8 @@ export function App() {
             {realToo && <a href={link(location.hash, false)}>{t('backToNetwork')}</a>}
           </p>
         )}
-        {/* On the network it is one quiet line at the top of the first page, with the words of the foot. */}
-        {network && screen === 'home' && <p className="pretend" role="note" data-testid="on-testnet"><span>{t('testnetDemo')}</span></p>}
+        {/* On the network it is one quiet line at the top of the two pages where people arrive, with the words of the foot. */}
+        {network && ['home', 'last-spot'].includes(screen) && <p className="pretend" role="note" data-testid="on-testnet"><span>{t('testnetDemo')}</span></p>}
         <Suspense fallback={<p className="wait" role="status">{t('loading')}</p>}><Current screen={screen} go={go} /><Arrived screen={screen} shown={shown} /></Suspense>
       </main>
       <footer>

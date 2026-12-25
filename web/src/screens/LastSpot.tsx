@@ -9,6 +9,7 @@ import { Share } from '../components/Share'
 import { SheetPlan } from '../components/SheetPlan'
 import { Trip, useCutPlace } from '../components/Trip'
 import { Trouble } from '../components/Trouble'
+import { Unanswered } from '../components/Unanswered'
 import { Uses } from '../components/Uses'
 import { SeeMaterial, Tell, Viewer } from '../components/Viewer'
 import { WhoHolds } from '../components/WhoHolds'
@@ -38,7 +39,7 @@ export function LastSpot({ go }: { go: Go }) {
   const { t, amount } = useLanguage()
   const { step, visit } = useStore()
   const cutPlace = useCutPlace()
-  const { real, prepared, busy, doing, problem, account, fingerprint, arrive, enter, advance } = useVisit()
+  const { real, prepared, busy, doing, problem, account, fingerprint, arrive, enter, advance, ask } = useVisit()
   // Also when another order starts on this same screen.
   useEffect(arrive, [step === 'none'])
   useEffect(() => { if (step === 'deposited') scrollTo(0, 0) }, [step])
@@ -120,6 +121,7 @@ export function LastSpot({ go }: { go: Go }) {
             <p className="terms">{t('beforeDeposit', { deposit: amount(EMILY_DEPOSIT), cost: amount(EMILY_DEAL.cost), refund: amount(EMILY_REFUND) })}</p>
             <small className="notice" data-testid="term">{t(network ? 'lastSpotTerm' : 'lastSpotTermSim', { open: OPEN_DAYS, delivery: DELIVERY_DAYS })}</small>
             <Trouble problem={problem} busy={busy} failed={prepared ? 'notSent' : 'notPrepared'} />
+            <Unanswered purchase={visit?.id} busy={busy} ask={ask} />
             {real && <Progress doing={doing} />}
             {prepared || busy ? (
               <button className="cta wide" disabled={busy} onClick={() => advance('deposited')}>

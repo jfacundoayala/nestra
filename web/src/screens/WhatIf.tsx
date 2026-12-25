@@ -78,7 +78,7 @@ function OnTop() {
         <button className="small" onClick={() => move(EMILY, PIECES[1]!.x, PIECES[1]!.y + 200)}>{t('onTopDo')}</button>
         <button className="small" onClick={() => { asked.current++; setPlaced(PIECES); setAnswer(undefined) }}>{t('onTopUndo')}</button>
       </div>
-      <p aria-live="polite" className="say" ref={says} tabIndex={-1} hidden={!answer || answer === 'asking'}>{answer && answer !== 'asking' && t(({ overlap: 'onTopOverlap', outside: 'onTopOutside', fits: 'onTopFits', failed: 'notAnswered' } as const)[answer])}</p>
+      <p aria-live="polite" className="say" ref={says} tabIndex={-1} hidden={!answer || answer === 'asking'}>{answer && answer !== 'asking' && t(({ mismatch: 'onTopMismatch', overlap: 'onTopOverlap', outside: 'onTopOutside', fits: 'onTopFits', failed: 'notAnswered' } as const)[answer])}</p>
       <button className="cta wide" disabled={answer === 'asking'} onClick={() => void ask()}>{t(answer === 'asking' ? 'caseRunning' : 'onTopAsk')}</button>
       <small>{t(network ? 'onTopWho' : 'onTopLocal')}</small>
     </div>

@@ -4,6 +4,7 @@ import { Line, Page, Steps } from '../components/Basics'
 import { OpenKnown } from '../components/OpenKnown'
 import { useProgress } from '../components/Progress'
 import { Trouble } from '../components/Trouble'
+import { Unanswered } from '../components/Unanswered'
 import { WhoHolds } from '../components/WhoHolds'
 import { TxLink } from '../components/TxLink'
 import { useKeepFocus } from '../focus'
@@ -73,8 +74,8 @@ function Proofs() {
 
 export function MyPurchase({ go }: { go: Go }) {
   const { t, amount } = useLanguage()
-  const { step } = useStore()
-  const { real, busy, doing, problem, advance } = useVisit()
+  const { step, visit } = useStore()
+  const { real, busy, doing, problem, advance, ask } = useVisit()
   const progress = useProgress()
   const say = useKeepFocus<HTMLParagraphElement>(busy ? 'busy' : `${step} ${problem}`)
   if (step === 'none') {
@@ -97,6 +98,7 @@ export function MyPurchase({ go }: { go: Go }) {
         {step === 'ready' && <small>{t('silentPays')}</small>}
         {step === 'closed' && <small>{t('whyTwo')}</small>}
         <Trouble problem={problem} busy={busy} />
+        <Unanswered purchase={visit?.id} busy={busy} ask={ask} />
         {button && next && <button className="cta wide" disabled={busy} onClick={() => advance(next)}>{busy ? progress(doing) : t(button, values)}</button>}
         {step === 'ready' && <button className="outline wide" disabled={busy} onClick={() => { if (confirm(t('agentComplainAsk'))) advance('reported') }}>{t('agentComplain')}</button>}
         {step === 'picked' && (

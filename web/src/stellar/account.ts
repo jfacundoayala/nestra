@@ -4,7 +4,7 @@ import { IndexedDBStorage, SmartAccountKit } from 'smart-account-kit'
 import { quiet, type Say, type Values } from '../purchase/doing'
 import type { TextKey } from '../i18n/texts'
 import type { Account } from '../store'
-import { net, NoAnswer, send, server, type Call } from './client'
+import { net, NoAnswer, send, server, type Call, type Sent } from './client'
 import { addressFor, birthOf, creatorIn, markOf } from './find'
 import { assertIsWhatWasTapped } from './guard'
 import { patience } from './patience'
@@ -141,14 +141,14 @@ export async function findAccount(payer: string, say: Say = quiet): Promise<Acco
 const saidNo = (error: unknown, method: string) =>
   error instanceof contract.AssembledTransaction.Errors.SimulationFailed ? new NoAnswer(`${method}: no answer`, { cause: error }) : error
 
-/** `money`: what the screen said this does with their USDC. `doing`: how the screen calls it while the network confirms it. */
-interface Told { money?: Call; doing: TextKey; values?: Values; say?: Say }
+/** `money`: what the screen said this does with their USDC. `doing`: how the screen calls it while the network confirms it. `leaving`: hears of it before it is sent. */
+interface Told { money?: Call; doing: TextKey; values?: Values; say?: Say; leaving?: (sent: Sent) => void }
 
 /**
  * The person approves with their fingerprint and the payer key covers the network. The library only signs. Sending is ours,
  * as with any other transaction: one whose answer got lost is looked for, and nobody is told that it failed while it can get in.
  */
-export async function sendAs(account: Account, payer: string, asked: Call, { money, doing, values, say = quiet }: Told): Promise<string> {
+export async function sendAs(account: Account, payer: string, asked: Call, { money, doing, values, say = quiet, leaving }: Told): Promise<string> {
   const { contract: contractId, method, args } = asked
   const kit = kitFor(payer)
   say('doingCheck')
@@ -167,5 +167,5 @@ export async function sendAs(account: Account, payer: string, asked: Call, { mon
   say('doingApprove')
   await inTime(() => kit.sign(call), { payer })
   say(doing, values)
-  return (await send(Keypair.fromSecret(payer), asked, { approved: auth })).hash
+  return (await send(Keypair.fromSecret(payer), asked, { approved: auth, leaving })).hash
 }

@@ -579,7 +579,8 @@ test('Cut: two people in two browsers share a sheet through its link, and each o
   await expect.poll(() => dropped, { timeout: 120_000 }).toBe(true)
   await second.reload()
   await second.unrouteAll({ behavior: 'ignoreErrors' })
-  await expect(second.getByTestId('own')).toContainText('No sabemos si tu depósito llegó')
+  // First it asks for that deposit by its number, for as long as the network could still take it: about a minute.
+  await expect(second.getByTestId('own')).toContainText('No sabemos si tu depósito llegó', { timeout: 120_000 })
   await second.getByRole('button', { name: 'Reintentar' }).click()
   const theirs = second.getByTestId('own-now')
   // Neither of them reloads: each page asks the contract what the other person did.
@@ -623,10 +624,10 @@ test('Cut: two people in two browsers share a sheet through its link, and each o
 
 test('Cut: a link that was cut short, that has no purchase behind it or that arrives without network says so and asks for no deposit', async ({ page }) => {
   const take = page.getByRole('button', { name: /^(Tomar mi lugar|Take my spot)/ })
-  // Cut short on the way, or with a piece that is not in its plan.
-  for (const short of ['xx', '12', '12/0', '12/0/mdf', '12/9/mdf/690x760,460x456', '12/0-1/mdf/690x760,460x456']) {
+  // Cut short on the way, with a piece that is not in its plan or with no piece left for anybody else.
+  for (const short of ['xx', '12', '12/0', '12/0/mdf', '12/9/mdf/690x760,460x456', '12/0-1/mdf/690x760,460x456', '999999999/0/mdf/690x760']) {
     await page.goto(`/#/join/${short}`)
-    await expect(page.getByText('Este link está incompleto. Pedile a la otra persona que te lo mande otra vez.'), short).toBeVisible()
+    await expect(page.getByText('Este link está incompleto o no lleva a ningún lugar libre.'), short).toBeVisible()
     await expect(take).toHaveCount(0)
   }
   // The network does not answer: it says so, and trying again asks again. What answers then is that there is no such purchase.
@@ -638,9 +639,9 @@ test('Cut: a link that was cut short, that has no purchase behind it or that arr
   await expect(take).toHaveCount(0)
   await page.unroute(blocked)
   await page.getByRole('button', { name: 'Reintentar' }).click()
-  await expect(page.getByRole('alert')).toContainText('no coincide con lo que guarda el contrato')
+  await expect(page.getByRole('alert')).toContainText('No encontramos esa compra en Stellar')
   await page.getByRole('button', { name: 'View in English' }).click()
-  await expect(page.getByRole('alert')).toContainText('Do not deposit with it.')
+  await expect(page.getByRole('alert')).toContainText('We did not find that order on Stellar.')
   await expect(take).toHaveCount(0)
   // And there is a way to go on: a sheet of their own.
   await page.getByRole('button', { name: 'Open a sheet of your own' }).click()

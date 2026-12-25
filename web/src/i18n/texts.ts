@@ -358,6 +358,14 @@ export const TEXTS = {
   elsewhere: ['Algo cambió o está en camino en otra parte de NESTRA o en otra pestaña. Mirá cómo quedó y probá otra vez.', 'Something changed or is still in progress in another part of NESTRA or in another tab. Check how it ended and try again.'],
   slow: ['La red de prueba de Stellar está tardando más de lo normal. Podés esperar.', 'The Stellar test network is slower than usual. You can keep waiting.'],
   seeSimulation: ['O verlo como simulación sin la red', 'Or see it as a simulation without Stellar'],
+  sentUnsure: [
+    'Stellar todavía no nos dijo cómo terminó el último paso. Puede haber entrado. Antes de mandar otro le preguntamos por este.',
+    'Stellar has not told us yet how the last step ended. It may have gone through. Before sending another one we ask about this one.',
+  ],
+  sentUnkept: ['Este navegador no guarda datos. Copiá el número antes de cerrar la página.', 'This browser does not keep data. Copy the number before you close the page.'],
+  sentAsk: ['Preguntar otra vez', 'Ask again'],
+  sentCopy: ['Copiar el número de la transacción', 'Copy the transaction number'],
+  sentCopied: ['Número copiado ✓', 'Number copied ✓'],
   retry: ['Reintentar', 'Try again'],
   proof: ['Comprobalo en Stellar', 'Check it on Stellar'],
   proofDeposited: ['Depósito', 'Deposit'],
@@ -540,6 +548,7 @@ export const TEXTS = {
   doingStop: ['Quitando el permiso en Stellar…', 'Removing the permission on Stellar…'],
   doingSpot: ['Tu agente busca un lugar libre…', 'Your agent is looking for an open spot…'],
   doingBuy: ['Tu agente toma el lugar y deposita {deposit} en Stellar…', 'Your agent is taking the spot and depositing {deposit} on Stellar…'],
+  doingAsk: ['Preguntándole a Stellar cómo terminó el último paso…', 'Asking Stellar how the last step ended…'],
   doingLook: ['Buscando en Stellar la compra que tu agente ya mandó…', 'Looking on Stellar for the purchase your agent already sent…'],
   // The judge mode: one tap plays a whole order and one that fails
   judgeLink: ['Para el jurado', 'For judges'],
@@ -566,6 +575,7 @@ export const TEXTS = {
   onTopDo: ['Encimar tu pieza con la de Mike', 'Put your piece over Mike’s'],
   onTopUndo: ['Volver al plano original', 'Back to the original plan'],
   onTopAsk: ['Revisar el plano', 'Check the plan'],
+  onTopMismatch: ['El contrato lo rechazó: hay una pieza sin medida o más piezas de las que acepta.', 'The contract refused it: a piece has no size or there are more pieces than it accepts.'],
   onTopOverlap: ['Plano rechazado. Dos piezas se pisan o quedan a menos de 10 mm.', 'Plan rejected. Two pieces overlap or are less than 10 mm apart.'],
   onTopOutside: ['Plano rechazado. Una pieza se sale de la placa o no deja 10 mm de borde.', 'Plan rejected. A piece goes off the sheet or is less than 10 mm from the edge.'],
   onTopFits: ['Plano aprobado. Todas entran y ninguna se pisa.', 'Plan approved. All the pieces fit and none overlap.'],
@@ -1192,7 +1202,8 @@ export const TEXTS = {
   ],
   joinAsking: ['Leyendo la compra en Stellar…', 'Reading the purchase from Stellar…'],
   joinSilent: ['La red de prueba no contestó.', 'The test network did not answer.'],
-  joinBad: ['Este link está incompleto. Pedile a la otra persona que te lo mande otra vez.', 'This link is incomplete. Ask the other person to send it again.'],
+  joinBad: ['Este link está incompleto o no lleva a ningún lugar libre. Pedile a la otra persona que te lo mande otra vez.', 'This link is incomplete or does not lead to an open spot. Ask the other person to send it again.'],
+  joinNone: ['No encontramos esa compra en Stellar. Pedile a la otra persona que te mande el link otra vez.', 'We did not find that order on Stellar. Ask the other person to send the link again.'],
   joinOther: [
     'Lo que dice este link no coincide con lo que guarda el contrato, que es el programa en Stellar. No deposites con él.',
     'What this link says does not match what the contract stores. The contract is the program on Stellar. Do not deposit with it.',
@@ -1259,6 +1270,7 @@ export const TEXTS = {
     'Esto no es la compra de prueba terminada que hizo el equipo. Esa quedó en la red de prueba de Stellar y la simulación no la lee.',
     'This is not the finished test order the team made. That one is on the Stellar test network and the simulation does not read it.',
   ],
+  storyNoNumber: ['Lo que sigue a la barra en esta dirección no es un número de compra.', 'What follows the slash in this address is not an order number.'],
   storyOther: ['Esta es la compra número {n} de la red de prueba.', 'This is order number {n} on the test network.'],
   storyReference: [
     'Esta es una compra de prueba terminada que hizo el equipo en el sitio publicado. No es la tuya. Emily es la compradora de ejemplo y sus pasos los dimos nosotros.',

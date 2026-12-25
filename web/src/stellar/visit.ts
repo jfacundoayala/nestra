@@ -1,4 +1,5 @@
 import { Keypair } from '@stellar/stellar-sdk'
+import { unnoted } from '../pending'
 import { EMILY, EMILY_DEPOSIT, snapshot } from '../purchase/demo'
 import { EMILY_DOES, quiet, type Say } from '../purchase/doing'
 import { withFee } from '../purchase/money'
@@ -12,6 +13,7 @@ import { refused } from './refused'
 import { sendInTurn } from './turn'
 import { buyerOf, payerOf } from './who'
 
+export { happened } from './client'
 export { newKey } from './who'
 
 /** Emily's visit: her test account, her own purchase and each step she takes. */
@@ -86,14 +88,15 @@ function callFor(step: keyof typeof EMILY_DOES, id: number, emily: string): Call
   }
 }
 
-/** Does the step on the network and returns its transaction. */
-export async function advance(visit: Visit, step: keyof typeof EMILY_DOES, say = quiet): Promise<string> {
+/** Does the step on the network and returns its transaction. `note` writes it down before it leaves. */
+export async function advance(visit: Visit, step: keyof typeof EMILY_DOES, say = quiet, note = unnoted): Promise<string> {
   const call = callFor(step, visit.id!, buyerOf(visit))
+  const leaving = note(call, step, visit.id!, buyerOf(visit))
   const { doing, values, signed } = EMILY_DOES[step]
   // Paying in, reporting and confirming need her approval. Anyone can send the rest.
-  if (visit.account && signed) return sendAs(visit.account, visit.secret, call, { money: step === 'deposited' ? pay(visit.account.address, net.nestra, EMILY_DEPOSIT) : undefined, doing, values, say })
+  if (visit.account && signed) return sendAs(visit.account, visit.secret, call, { money: step === 'deposited' ? pay(visit.account.address, net.nestra, EMILY_DEPOSIT) : undefined, doing, values, say, leaving })
   say(doing, values)
-  return (await send(Keypair.fromSecret(visit.secret), call)).hash
+  return (await send(Keypair.fromSecret(visit.secret), call, { leaving })).hash
 }
 
 /** The automatic people finish too. Then their USDC goes back for the next visits, and nobody waits for that. */

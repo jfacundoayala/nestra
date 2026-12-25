@@ -40,7 +40,7 @@ export function OwnSheet({ plan, material, sheet, placed, labels, cutting }: { p
   function open() {
     if (!placed || !seats || deposit === undefined) return
     const about = { plan, pieces, mine, seat: MINE, deposit: String(deposit) }
-    if (network) return void begin(about, async (visit, tell, say) => (await import('../stellar/own')).openOwn(visit, { sheet, placed, seats, deposit, minutes }, tell, say))
+    if (network) return void begin(about, async (visit, tell, say, note) => (await import('../stellar/own')).openOwn(visit, { sheet, placed, seats, deposit, minutes }, tell, say, note))
     write(() => ({
       nestra: '', links: {}, done: [], ...about,
       stored: seats.map(({ weight, work }, index) => ({ weight: String(weight), work: String(work), mine: index === MINE, ...(index === MINE && { limit: String(deposit) }) })),

@@ -57,6 +57,37 @@ test('with a fingerprint and a network that stops answering, the button comes ba
   expect(touches.count).toBe(0)
 })
 
+test('a deposit whose page closed before the answer came is asked for by its number, and nobody pays twice', async ({ page }) => {
+  await page.goto('/#/last-spot')
+  await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
+  await expect(deposit(page)).toBeEnabled()
+  const journal = () => page.evaluate(() => JSON.parse(localStorage.getItem('nestra-pending') ?? '[]') as { hash: string; step: string }[])
+  let [sent, taken] = [0, false]
+  // The network takes the deposit, and from then on nothing gets in or out.
+  await page.route(toNetwork, async (route) => {
+    if (sent) return route.abort()
+    if (asks(route) !== 'sendTransaction') return route.continue()
+    sent++
+    await route.fetch()
+    taken = true
+    return route.abort()
+  })
+  await deposit(page).click()
+  await expect.poll(() => taken).toBe(true)
+  const [written] = await journal()
+  expect(written).toMatchObject({ step: 'deposited', hash: expect.stringMatching(/^[0-9a-f]{64}$/) })
+  await page.reload()
+  const unanswered = page.getByTestId('unanswered')
+  await expect(unanswered).toBeVisible({ timeout: 90_000 })
+  await expect(unanswered.getByRole('link')).toHaveAttribute('href', new RegExp(`/tx/${written!.hash}$`))
+  await page.unroute(toNetwork)
+  await unanswered.getByRole('button', { name: 'Preguntar otra vez' }).click()
+  await expect(page.getByTestId('units')).toHaveText('5')
+  await expect(unanswered).toHaveCount(0)
+  await expect.poll(async () => (await savedVisit(page)).links.deposited).toBe(written!.hash)
+  await expect.poll(journal).toEqual([])
+})
+
 test('an account whose creation has no answer is looked up, and nobody is asked for a second fingerprint', async ({ page }) => {
   const { kept } = await phone(page)
   let lost = 0

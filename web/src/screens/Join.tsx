@@ -56,7 +56,7 @@ export function Join({ from, go }: { from: string; go: Go }) {
   if (offer === 'silent') return page(<>{drawing}<p role="alert" ref={place} tabIndex={-1}>{t('joinSilent')}</p><button className="cta" onClick={look}>{t('retry')}</button></>)
   // They finished with it here, or their account is on another device: the contract gives one spot to each person.
   if (typeof offer === 'object' && offer.yours) return page(<>{drawing}<p role="status" ref={place} tabIndex={-1}>{t('joinAlready')}</p>{cut}</>)
-  const wrong = offer === 'none' ? 'joinOther' : offer && joinProblem(link, offer, Date.now())
+  const wrong = offer === 'none' ? 'joinNone' : offer && joinProblem(link, offer, Date.now())
   if (wrong || !offer || offer === 'none') return page(<><p role={wrong && 'alert'} ref={place} tabIndex={-1}>{t(wrong || 'joinAsking')}</p>{wrong && cut}</>)
 
   const { seats, deadline } = offer
@@ -64,7 +64,7 @@ export function Join({ from, go }: { from: string; go: Go }) {
   const whole = amount(withFee(OWN_TIERS[0]!.price))
   const join = () => begin(
     { id: link.id, deadline, plan: link.plan, pieces, mine: link.mine, seat: THEIRS, joined: true, deposit: String(deposit) },
-    async (visit, tell, say) => (await import('../stellar/own')).joinOwn(visit, link.id, deposit, tell, say),
+    async (visit, tell, say, note) => (await import('../stellar/own')).joinOwn(visit, link.id, deposit, tell, say, note),
   )
   return page(
     <>
