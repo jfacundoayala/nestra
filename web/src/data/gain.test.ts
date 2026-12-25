@@ -26,8 +26,8 @@ test('what she pays less is recomputed from those prices', () => {
   // Without our own service on the whole sheet, which a person alone at a shop does not pay.
   expect([said(WHOLE_BARE), said(LESS_THAN_BARE.amount), LESS_THAN_BARE.percent]).toEqual(['42.00', '27.32', 65])
   // The note says where each of the three prices comes from, in both languages.
-  for (const text of TEXTS.problemNote) for (const part of ['{loose}', '{whole}', '{bare}', '{lessBare}', '{percentBare}']) expect(text).toContain(part)
-  expect(TEXTS.problemNote[1]).toContain('is an example price we set and it does not come from a shop')
+  for (const text of TEXTS.problemNoteMore) for (const part of ['{loose}', '{whole}', '{bare}', '{lessBare}', '{percentBare}']) expect(text).toContain(part)
+  expect(TEXTS.problemNoteMore[1]).toContain('is an example price we set and it does not come from a shop')
 })
 
 test('her piece is about 15% of the sheet, so alone about 85% stays unused', () => {
@@ -43,25 +43,29 @@ test('the step per sheet is the reason and not the saving of the person', () => 
 })
 
 test('the real case says what the field notes say', () => {
-  expect(CASE).toEqual({ wood: 70_000, transport: 20_000, extra: 29 })
-  for (const text of TEXTS.caseText) expect(text).toMatch(/0[.,]90 × 2[.,]40 m/)
-  // Three conversations in one class, told as that.
-  expect(TEXTS.caseLimits[1]).toContain('three conversations in one class and not a study')
-  expect(TEXTS.caseLimits[0]).toContain('tres conversaciones en una clase y no un estudio')
+  expect(CASE).toEqual({ wood: 70_000, transport: 50_000, extra: 71 })
+  for (const text of TEXTS.caseWoodText) expect(text).toMatch(/0[.,]90 × 2[.,]40 m/)
+  // Three of the four are her own team, and it says so. What it does not show is in the field notes, one link away.
+  expect(TEXTS.caseMates[0]).toContain('sus tres compañeros de equipo y con una persona de afuera')
+  expect(TEXTS.caseMates[1]).toContain('her three teammates and with one person outside the team')
 })
 
 test('delivery is a possibility and the gains nobody measured are told as that', () => {
   expect(TEXTS.gainCarryText[0]).toMatch(/podría/)
   expect(TEXTS.gainCarryText[1]).toMatch(/could/)
-  expect(TEXTS.gainCarryText[1]).toContain('no delivery and no agreement with any shop')
-  expect(TEXTS.gainsChecked[1]).toContain('Nobody has saved them with NESTRA yet')
+  expect(TEXTS.gainsChecked[0]).toContain('lo que buscamos evitar')
+  expect(TEXTS.gainsChecked[1]).toContain('what we want to avoid')
 })
 
-test('the description of the page, which cannot read the code, says the same figures', () => {
+test('what is read without running the page says the same figures, and says them in English', () => {
   const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
-  for (const amount of [SHARED, WHOLE, ...STEP]) {
-    expect(page).toContain(show(amount, ','))
-    expect(page).toContain(show(amount, '.'))
-  }
+  const [head, body] = page.split('</head>') as [string, string]
+  // The card of a link and what a program reads each tell both comparisons. The price per board only fits in the page.
+  for (const part of [head, body]) for (const amount of [...[SHARED, WHOLE, LOOSE].map(said), `${LESS_THAN_WHOLE.percent}% less`, `${LESS_THAN_LOOSE.percent}% less`]) expect(part).toContain(amount)
+  for (const amount of STEP.map(said)) expect(body).toContain(amount)
+  expect(page).toContain('<html lang="en">')
+  // One line is in Spanish, for a person whose page did not load, and it says so.
+  const spanish = page.split('\n').filter((line) => /[áéíóúñ¿¡]|\bplaca\b/i.test(line))
+  expect(spanish.map((line) => line.trim())).toEqual(['<p lang="es">NESTRA no terminó de cargar. Volvé a cargar la página.</p>'])
 })
 

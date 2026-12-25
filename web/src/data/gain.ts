@@ -24,6 +24,9 @@ export const LESS_THAN_WHOLE = less(WHOLE)
 export const LESS_THAN_LOOSE = less(LOOSE)
 /** Against a whole sheet without our service, which is what a person alone at a shop would compare with. */
 export const LESS_THAN_BARE = less(WHOLE_BARE)
+/** Against the price a whole sheet would have if she joined this same group with one: it would be the fifth, so the price would drop for her too. */
+export const WHOLE_FIFTH = withFee(TIERS[1]!.price)
+export const LESS_THAN_FIFTH = less(WHOLE_FIFTH)
 
 const piece = PIECES[EMILY]!
 /** The part of the sheet her piece takes, in whole percent, and the part she would keep unused if she bought it all. */
@@ -36,9 +39,9 @@ export const SHEET_CM = `${SHEET.w / 10} × ${SHEET.h / 10} cm`
 export const STEP = [withFee(snapshot(false).price), withFee(snapshot(true).price)] as const
 
 /**
- * The purchase NESTRA started from, as Lucía Paz recalls it (docs/field-notes.md).
+ * The purchase NESTRA started from, as Lucía Paz and Juan Facundo Ayala recall it (docs/field-notes.md).
  * Pesos. There are no receipts and the leftover was not measured.
  */
-const [WOOD, TRANSPORT] = [70_000, 20_000]
+const [WOOD, TRANSPORT] = [70_000, 50_000]
 export const CASE = { wood: WOOD, transport: TRANSPORT, extra: Math.round((TRANSPORT / WOOD) * 100) }
 export const FIELD_NOTES = 'https://github.com/jfacundoayala/nestra/blob/main/docs/field-notes.md'

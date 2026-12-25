@@ -10,7 +10,7 @@ test('while a line of the story has not arrived, the page has a step to name', (
 })
 
 test('the first step is always the setting up, and each case names its own wait', () => {
-  expect(CASES.NoDelivery.doing).toEqual(['caseSetUp', 'caseDeadline', 'caseDeadline'])
+  expect(CASES.NoDelivery.doing).toEqual(['caseSetUp', 'caseDeadline', 'caseBack'])
   expect(CASES.NobodyCame.doing).toEqual(['caseSetUp', 'caseClosing', 'caseSarah', 'caseMike'])
 })
 

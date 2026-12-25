@@ -1,24 +1,26 @@
 import { Keypair, nativeToScVal, xdr } from '@stellar/stellar-sdk'
 import type { Placed, Size } from '../layout/pack'
-import { DELIVERY_DAYS, MOST_EACH, STOCK, TIERS } from '../purchase/demo'
-import { UNIT, type Money } from '../purchase/money'
-import { OPEN_MINUTES, type OwnStep, type StoredSpot } from '../purchase/own'
-import type { Seat, Tier } from '../purchase/prices'
+import type { Offered } from '../purchase/join'
+import { ANSWERS, quiet, type Say } from '../purchase/doing'
+import { UNIT, withFee, type Money } from '../purchase/money'
+import { DELIVERY_SECS, GROUP_DEPOSIT, MINE, OWN_MOST, OWN_STOCK, OWN_TIERS, THEIRS, type OwnStep, type StoredSpot, type PurchaseState } from '../purchase/own'
+import { unitPrice, type Seat, type Tier } from '../purchase/prices'
 import type { Visit } from '../store'
 import { sendAs } from './account'
-import { address, buyUsdc, fund, i128, net, read, send, symbol, trustUsdc, u32, type Call } from './client'
-import { pay, type Campaign } from './contract'
+import { address, buyUsdc, fund, i128, net, read, send, trustUsdc, u32, type Call } from './client'
+import { pay, struct, unitsSold, type Campaign } from './contract'
 import { layoutCall } from './layout'
+import { refused } from './refused'
+import { sendInTurn } from './turn'
+import { buyerOf, payerOf } from './who'
 
 /**
  * Somebody's own cut plan, opened in the contract as a shared sheet (the button of Cut).
- * A throwaway test account plays an example shop that cuts its own sheets, and the
- * person takes one spot with the account they already use in the demo.
+ * A throwaway test account plays an example shop that cuts its own sheets, another one
+ * plays a buyer of a whole sheet, and the person takes one spot with the account they
+ * already use in the demo. The other spot is for whoever opens the link they send.
  */
 
-/** A contract struct is a map with its fields in alphabetical order. */
-const struct = (fields: Record<string, xdr.ScVal>) =>
-  xdr.ScVal.scvMap(Object.keys(fields).sort().map((key) => new xdr.ScMapEntry({ key: symbol(key), val: fields[key]! })))
 const u64 = (value: number) => nativeToScVal(BigInt(value), { type: 'u64' })
 
 /** `Vec<SeatPlan>`: no spot is kept for anybody, so the first deposit takes it. */
@@ -31,79 +33,158 @@ export const tiersArg = (tiers: Tier[]) =>
 const nestra = (method: string, ...args: xdr.ScVal[]): Call => ({ contract: net.nestra, method, args })
 /** What is asked of the contract, each with the arguments it expects (contracts/nestra/src/lib.rs). */
 export const ownCalls = {
-  /** The offer of the demo: its prices, its stock and its delivery time. Only the closing date is another. */
-  create: (shop: string, deadline: number) => nestra('create', address(shop), tiersArg(TIERS), u32(STOCK), u32(MOST_EACH), u64(deadline), u64(DELIVERY_DAYS * 86_400)),
+  create: (shop: string, deadline: number) => nestra('create', address(shop), tiersArg(OWN_TIERS), u32(OWN_STOCK), u32(OWN_MOST), u64(deadline), u64(DELIVERY_SECS)),
   setWorkshop: (id: number, workshop: string) => nestra('set_workshop', u32(id), address(workshop)),
   layout: layoutCall,
   openShared: (id: number, seats: Seat[]) => nestra('open_shared', u32(id), seatsArg(seats)),
   take: (id: number, shared: number, seat: number, buyer: string, limit: Money) => nestra('take', u32(id), u32(shared), u32(seat), address(buyer), i128(limit)),
+  /** One whole sheet. */
+  join: (id: number, buyer: string, limit: Money) => nestra('join', u32(id), address(buyer), u32(1), i128(limit)),
   get: (id: number) => nestra('get', u32(id)),
   settle: (id: number) => nestra('settle', u32(id)),
   claim: (id: number, buyer: string) => nestra('claim', u32(id), address(buyer)),
+  deliver: (id: number) => nestra('deliver', u32(id)),
+  confirm: (id: number, buyer: string) => nestra('confirm', u32(id), address(buyer)),
+  dispute: (id: number, buyer: string) => nestra('dispute', u32(id), address(buyer)),
 }
 
 /** 12.5 USDC as the network's market reads it. */
 export const decimal = (amount: Money) => `${amount / UNIT}.${String(amount % UNIT).padStart(7, '0')}`
 
-export interface OwnPlan { sheet: Size; placed: Placed[]; seats: Seat[]; seat: number; deposit: Money }
-export interface Told { hash?: string; id?: number; buyer?: string }
+/** `minutes`: how long the offer stays open, as whoever opens it chose. */
+export interface OwnPlan { sheet: Size; placed: Placed[]; seats: Seat[]; deposit: Money; minutes: number }
+/** What each step says when the network confirms it. `shop` is the key of the example shop and `deadline` the closing date sent with the purchase, in seconds. */
+export interface StepResult { hash?: string; id?: number; deadline?: number; buyer?: string; shop?: string }
+type Tell = (step: OwnStep, told: StepResult) => void
 
-const payerOf = (visit: Visit) => Keypair.fromSecret(visit.secret)
-/** Who the person is in the contract: their NESTRA account or, without one, the browser's key. */
-const buyerOf = (visit: Visit) => visit.account?.address ?? payerOf(visit).publicKey()
+const keyOf = (visit: Visit) => Keypair.fromSecret(visit.secret)
+/** Reading needs an account to ask from. Any will do, and it does not have to exist. */
+const ask = <T>(call: Call) => read<T>(Keypair.random().publicKey(), call)
 
-/** What the contract keeps of a purchase opened here, and what it already gave back to that buyer. */
-export async function readOwn(id: number, buyer: string): Promise<{ deadline: number; stored: StoredSpot[]; open: boolean; returned: bigint }> {
-  const campaign = await read<Campaign>(Keypair.random().publicKey(), ownCalls.get(id))
+/** What the contract keeps of a purchase opened from Cut, seen by one of its buyers. */
+export async function readOwn(id: number, buyer: string): Promise<{ deadline: number; stored: StoredSpot[]; told: PurchaseState; returned?: bigint }> {
+  const campaign = await ask<Campaign>(ownCalls.get(id))
   const seats = campaign.shared[0]?.seats ?? []
-  const stored = seats.map(({ plan, buyer: who, limit }): StoredSpot => ({
-    weight: String(plan.weight), work: String(plan.work), mine: who === buyer, ...(who && { limit: String(limit) }),
-  }))
-  return { deadline: Number(campaign.deadline), stored, open: campaign.status[0] === 'Open', returned: seats.find(({ buyer: who }) => who === buyer)?.returned ?? 0n }
+  const mine = seats.find(({ buyer: who }) => who === buyer)
+  const status = campaign.status[0] as PurchaseState['status']
+  const waiting = mine && status !== 'Open' ? await ask<bigint>(ownCalls.claim(id, buyer)).catch(refused(0n)) : 0n
+  const units = unitsSold(campaign)
+  const price = unitPrice(campaign.tiers.map(({ min_qty, unit_price }) => ({ minUnits: min_qty, price: unit_price })), units)
+  return {
+    deadline: Number(campaign.deadline),
+    stored: seats.map(({ plan, buyer: who, limit }): StoredSpot => ({
+      weight: String(plan.weight), work: String(plan.work), mine: who === buyer, ...(who && { limit: String(limit) }),
+    })),
+    told: {
+      status,
+      ...(price !== null && { quote: String(withFee(price)) }),
+      sold: units >= campaign.stock,
+      full: seats.length > 0 && seats.every(({ buyer: who }) => who),
+      waiting: String(waiting), back: String(mine?.returned ?? 0n), state: mine?.state ?? 0,
+      deliverBy: Number(campaign.deliver_by), reviewUntil: Number(campaign.review_until),
+    },
+    ...(mine && mine.returned > 0n && mine.returned === mine.limit && { returned: mine.returned }),
+  }
+}
+
+/** The offer behind a link, for somebody who has no deposit in it that this browser knows of. Nothing when there is no such purchase. */
+export async function readOffer(id: number, visit?: Visit): Promise<Offered | undefined> {
+  const campaign = await ask<Campaign>(ownCalls.get(id)).catch(refused(undefined))
+  if (!campaign) return
+  const me = visit && [payerOf(visit), visit.account?.address]
+  return {
+    ...(me && { yours: !!campaign.shared[0]?.seats.some(({ buyer }) => buyer && me.includes(buyer)) }),
+    open: campaign.status[0] === 'Open', sold: unitsSold(campaign) >= campaign.stock, deadline: Number(campaign.deadline),
+    tiers: campaign.tiers.map(({ min_qty, unit_price }) => ({ minUnits: min_qty, price: unit_price })),
+    stock: campaign.stock, most: campaign.max_per_buyer, deliverySecs: Number(campaign.delivery_secs),
+    whole: campaign.orders.reduce((sum, { qty }) => sum + qty, 0), sheets: campaign.shared.length,
+    seats: (campaign.shared[0]?.seats ?? []).map(({ plan, buyer }, index) => ({ who: String(index), weight: BigInt(plan.weight), work: plan.work, reserved: !!plan.reserved, ...(buyer && { buyer }) })),
+  }
 }
 
 /**
- * Seven steps, one after another, and `tell` hears of each as the network confirms it.
- * Only the last one moves the person's USDC, and it is the only one they approve.
+ * The person's test USDC and then their spot, the only step they approve. The whole deposit is
+ * brought each time. What the account already holds may be the 20 USDC the demo of the last spot
+ * gave it, and spending them here would leave that deposit without money.
  */
-export async function openOwn(visit: Visit, { sheet, placed, seats, seat, deposit }: OwnPlan, tell: (step: OwnStep, told: Told) => void): Promise<void> {
+async function payAndTake(visit: Visit, bank: Keypair, id: number, seat: number, deposit: Money, tell: Tell, say: Say) {
+  const [payer, buyer] = [keyOf(visit), buyerOf(visit)]
+  say('ownStepMoney')
+  await fund(payer.publicKey())
+  if (!visit.account) await trustUsdc(payer)
+  tell('money', { hash: (await send(bank, pay(bank.publicKey(), buyer, deposit))).hash, buyer })
+  const take = ownCalls.take(id, 0, seat, buyer, deposit)
+  if (!visit.account) say('doingDeposit', { deposit })
+  tell('take', { hash: visit.account ? await sendAs(visit.account, visit.secret, take, { money: pay(buyer, net.nestra, deposit), doing: 'doingDeposit', values: { deposit }, say }) : (await send(payer, take)).hash })
+}
+
+/** A new test account with test USDC from the network's market. The test network gives each account its XLM only once. */
+async function newBank(atLeast: Money): Promise<Keypair> {
+  const bank = Keypair.random()
+  await fund(bank.publicKey())
+  await buyUsdc(bank, '5000', decimal(atLeast))
+  return bank
+}
+
+/** One step after another, and `tell` hears of each as the network confirms it. Only the last one moves the person's USDC. */
+export async function openOwn(visit: Visit, { sheet, placed, seats, deposit, minutes }: OwnPlan, tell: Tell, say = quiet): Promise<void> {
   const shop = Keypair.random()
   const me = shop.publicKey()
   await fund(me)
   // The contract only publishes for a shop that can receive the token.
-  tell('shop', { hash: await trustUsdc(shop) })
+  tell('shop', { hash: await trustUsdc(shop), shop: shop.secret() })
 
-  const created = await send(shop, ownCalls.create(me, Math.floor(Date.now() / 1000) + OPEN_MINUTES * 60))
+  const deadline = Math.floor(Date.now() / 1000) + minutes * 60
+  const created = await sendInTurn(shop, () => ownCalls.create(me, deadline))
   const id = created.value as number
-  tell('create', { hash: created.hash, id })
+  tell('create', { hash: created.hash, id, deadline })
   tell('workshop', { hash: (await send(shop, ownCalls.setWorkshop(id, me))).hash })
   // Sent and not only asked, so the sizes are written in a transaction anyone can open.
   tell('layout', { hash: (await send(shop, ownCalls.layout(placed, sheet))).hash })
-  const opened = await send(shop, ownCalls.openShared(id, seats))
-  tell('open', { hash: opened.hash })
+  tell('open', { hash: (await send(shop, ownCalls.openShared(id, seats))).hash })
 
-  const [payer, buyer] = [payerOf(visit), buyerOf(visit)]
-  await fund(payer.publicKey())
-  if (!visit.account) await trustUsdc(payer)
-  // The whole deposit is brought each time. What the account already holds may be the 20 USDC
-  // the demo of the last spot gave it, and spending them here would leave that deposit without money.
-  const seller = Keypair.random() // the test network gives each account its XLM only once
-  await fund(seller.publicKey())
-  await buyUsdc(seller, '5000', decimal(deposit))
-  const given = (await send(seller, pay(seller.publicKey(), buyer, deposit))).hash
-  tell('money', { hash: given, buyer })
-
-  const take = ownCalls.take(id, opened.value as number, seat, buyer, deposit)
-  const hash = visit.account ? await sendAs(visit.account, visit.secret, take, pay(buyer, net.nestra, deposit)) : (await send(payer, take)).hash
-  tell('take', { hash })
+  const bank = await newBank(deposit + GROUP_DEPOSIT)
+  tell('group', { hash: (await send(bank, ownCalls.join(id, bank.publicKey(), GROUP_DEPOSIT))).hash })
+  await payAndTake(visit, bank, id, MINE, deposit, tell, say)
 }
 
-/** After the date anyone can close it. Nobody else came, so the contract gives the whole deposit back. */
-export async function closeOwn(visit: Visit, id: number, buyer: string): Promise<{ close?: string; back: string; amount: bigint }> {
-  const payer = payerOf(visit)
+/** The second person takes the spot that was left. */
+export async function joinOwn(visit: Visit, id: number, deposit: Money, tell: Tell, say = quiet): Promise<void> {
+  await payAndTake(visit, await newBank(deposit), id, THEIRS, deposit, tell, say)
+}
+
+/**
+ * Once more, when the page was closed before the deposit was sent or its answer got lost.
+ * If the first one did arrive, the contract refuses the second: the spot has an owner.
+ */
+export async function takeAgain(visit: Visit, { id, seat, buyer, deposit }: { id: number; seat: number; buyer: string; deposit: Money }, tell: Tell, say = quiet): Promise<void> {
+  // They may have opened a NESTRA account after it. The browser still has the key that paid.
+  const same = visit.account?.address === buyer ? visit : { ...visit, account: undefined }
+  if (buyerOf(same) !== buyer) throw new Error('that deposit was from another account')
+  await payAndTake(same, await newBank(deposit), id, seat, deposit, tell, say)
+}
+
+/** Closes the purchase if nobody did and gives the person what is theirs: the change, or everything if the sheet did not fill. */
+export async function closeOwn(visit: Visit, id: number, buyer: string, say = quiet): Promise<{ close?: string; back?: string }> {
+  const payer = keyOf(visit)
   await fund(payer.publicKey())
-  const { open } = await readOwn(id, buyer)
-  const close = open ? (await send(payer, ownCalls.settle(id))).hash : undefined
-  const { hash, value } = await send(payer, ownCalls.claim(id, buyer))
-  return { close, back: hash, amount: value as bigint }
+  const { status } = (await readOwn(id, buyer)).told
+  if (status === 'Open') say('doingClose')
+  const close = status === 'Open' ? (await send(payer, ownCalls.settle(id))).hash : undefined
+  const waiting = BigInt((await readOwn(id, buyer)).told.waiting)
+  if (!waiting) return { close }
+  say('doingBack', { amount: waiting })
+  return { close, back: (await send(payer, ownCalls.claim(id, buyer))).hash }
+}
+
+/** The example shop says the pieces are ready. Only the browser that opened the sheet has its key. */
+export const readyOwn = async (shop: string, id: number) => (await send(Keypair.fromSecret(shop), ownCalls.deliver(id))).hash
+
+/** Only the buyer can say that they picked it up or that something is wrong. */
+export async function sayOwn(visit: Visit, id: number, buyer: string, what: 'confirm' | 'report', say = quiet): Promise<string> {
+  const call = what === 'confirm' ? ownCalls.confirm(id, buyer) : ownCalls.dispute(id, buyer)
+  const doing = ANSWERS[what]
+  if (visit.account?.address === buyer) return sendAs(visit.account, visit.secret, call, { doing, say })
+  say(doing)
+  return (await send(keyOf(visit), call)).hash
 }

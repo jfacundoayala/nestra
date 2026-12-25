@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "build:vercel": "tsc --noEmit && node vercel.mjs",
     "test": "vitest run src server",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "judge": "node ../scripts/judge.mjs"
   },
   "dependencies": {
     "@google/genai": "3.12.0",

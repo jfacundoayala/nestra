@@ -17,12 +17,13 @@ const TEXTS: Record<Route, [TextKey, TextKey, TextKey]> = {
 }
 /** What Stellar calls a transaction: 64 letters and numbers. Anything else is not shown as one. */
 const isHash = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value)
+/** Where anyone can read a transaction, if there is one to read. */
+export const txLink = (explorer: string | undefined, hash: unknown) => (explorer && isHash(hash) ? `${explorer}/tx/${hash}` : undefined)
 const isAddress = (value: unknown): value is string => typeof value === 'string' && /^[GC][A-Z2-7]{55}$/.test(value)
 
 export function paidSteps(route: Route, explorer?: string, { paid, took }: Hashes = {}): PaidStep[] {
-  const link = (hash?: string) => (explorer && isHash(hash) ? `${explorer}/tx/${hash}` : undefined)
   const [asked, paying, taking] = TEXTS[route]
-  return [{ text: asked }, { text: paying, link: link(paid) }, { text: taking, link: link(took) }]
+  return [{ text: asked }, { text: paying, link: txLink(explorer, paid) }, { text: taking, link: txLink(explorer, took) }]
 }
 
 /**

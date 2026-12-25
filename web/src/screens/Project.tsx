@@ -3,12 +3,12 @@ import type { Go } from '../App'
 import { Line, Page, useMaterialName } from '../components/Basics'
 import { OfferCard } from '../components/OfferCard'
 import { OpenKnown } from '../components/OpenKnown'
+import { TxLink } from '../components/TxLink'
 import { allOffers } from '../data/offers'
 import { useKeepFocus } from '../focus'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { OUTCOMES, type Outcome } from '../purchase/history'
-import { network } from '../stellar/network'
 import { forget, useStore } from '../store'
 
 const STATE: Record<Outcome, TextKey> = { open: 'stateOpen', done: 'stateDone', back: 'stateBack' }
@@ -40,7 +40,7 @@ function Purchases({ go }: { go: Go }) {
               <div className="line"><b>{name(one.material)}</b><span className="state">{t(STATE[one.state])}</span></div>
               <Line label={t('historyAmount')}>{amount(BigInt(one.amount))}</Line>
               <small>{t(one.purchase === undefined ? 'historySimulated' : 'onStellar')}{one.purchase !== undefined && '.'}</small>
-              {one.hash && network?.explorer && <a href={`${network.explorer}/tx/${one.hash}`} target="_blank" rel="noreferrer">{t('historyTx')} ↗</a>}
+              <TxLink hash={one.hash}>{t('historyTx')}</TxLink>
               {/* The purchase of the demo that is still the one in this browser. Its steps can be read again. */}
               {!one.sheet && one.state === 'done' && step === 'picked' && one.purchase === visit?.id && <button className="outline" onClick={() => go('happened')}>{t('happenedTitle')}</button>}
               {one.sheet && <button className="small" aria-label={`${t('historyOpen')}: ${name(one.material)}`} onClick={() => go(`sheet/${one.sheet!}`)}>{t('historyOpen')}</button>}

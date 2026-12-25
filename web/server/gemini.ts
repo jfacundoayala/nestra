@@ -9,8 +9,8 @@ export const hasKey = () => !!process.env.GEMINI_API_KEY
 export const hasPictures = () => hasKey() && process.env.INSPIRE_PICTURES === 'on'
 export const gemini = (options: GoogleGenAIOptions = {}) => new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, ...options })
 
-export const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
+export const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } })
 
 /** Proves that an idea came out of this server, so nobody can ask for a picture of anything else (rule I4). */
 export const seal = (material: string, title: string, how: string) =>

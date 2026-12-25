@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
-import { MATERIALS, type Look, type Offer } from '../data/offers'
+import { noLaser } from '../data/laser'
+import { MATERIALS, sampleOf, type Offer } from '../data/offers'
 import { toggle, useStore } from '../store'
 
 export const Line = ({ label, children }: { label: ReactNode; children: ReactNode }) => (
@@ -64,14 +65,15 @@ export function CopyRequest({ text }: { text: string }) {
   )
 }
 
-export const Picture = ({ look, tag }: { look: Look; tag: string }) => (
-  <div className={`picture ${look}`}><i /><span className="tag">{tag}</span></div>
+/** What is for sale: a real sample of its material. Its name is always next to it, so the picture says nothing to who cannot see it. */
+export const Sample = ({ material, tag }: { material: string; tag: string }) => (
+  <div className="picture sample-of"><img src={sampleOf(material)} alt="" width={480} height={320} loading="lazy" /><span className="tag">{tag}</span></div>
 )
 
 export function useMaterialName() {
-  const { t, english } = useLanguage()
+  const { english } = useLanguage()
   return (id: string) =>
-    id === 'reams' ? t('reams') : id === 'paint' ? t('paint') : (MATERIALS.find((m) => m.id === id)?.name[english ? 1 : 0] ?? id)
+    MATERIALS.find((m) => m.id === id)?.name[english ? 1 : 0] ?? id
 }
 
 export const sizeText = ({ w, h }: { w: number; h: number }) => `${w} × ${h} mm`
@@ -92,9 +94,23 @@ export function NumberField({ label, value, onChange, min = 1, max = 5000, cents
   /** The ids of the texts that explain it, and whether one of them says it is wrong. */
   describedBy?: string; invalid?: boolean
 }) {
+  const { t } = useLanguage()
+  const id = useId()
+  /** What the person wrote was more than the most, or they left the field without a number it takes. */
+  const [over, setOver] = useState(false)
+  const [left, setLeft] = useState(false)
+  const amount = value || 0
+  const bad = invalid === undefined && left && (amount < min || (!cents && amount % 1 !== 0))
+  const told = over ? t('numberMost', { max }) : bad ? t('numberFrom', { min, max }) : ''
   return (
     <label>{label}
-      <input type="number" inputMode={cents ? 'decimal' : 'numeric'} step={cents ? 0.01 : 1} required={min > 0} min={min} max={max} value={value || ''} aria-describedby={describedBy} aria-invalid={invalid || undefined} onChange={(e) => onChange(Math.min(max, +e.target.value))} />
+      <input
+        type="number" aria-label={label} inputMode={cents ? 'decimal' : 'numeric'} step={cents ? 0.01 : 1} required={min > 0} min={min} max={max} value={value || ''}
+        aria-describedby={[describedBy, told && id].filter(Boolean).join(' ') || undefined} aria-invalid={invalid || bad || undefined}
+        onChange={(e) => { const typed = +e.target.value; setOver(typed > max); onChange(Math.min(max, typed)) }}
+        onBlur={() => setLeft(true)} onInvalid={() => setLeft(true)}
+      />
+      {told && <small className="warn" id={id} role="status">{told}</small>}
     </label>
   )
 }
@@ -109,6 +125,17 @@ export function MaterialField({ value, onChange }: { value: string; onChange: (i
       </select>
     </label>
   )
+}
+
+/**
+ * PVC gives off toxic gases under a laser, so it is said wherever the page speaks of cutting it (rule I9).
+ * `short` is for a card or a list. Nothing for any other material.
+ */
+export function NoLaser({ material, short }: { material: string; short?: boolean }) {
+  const { t } = useLanguage()
+  if (!noLaser(material)) return null
+  if (short) return <small className="warn" data-testid="no-laser">{t('noLaserShort')}</small>
+  return <p className="box no-laser" data-testid="no-laser"><b>{t('noLaserTitle')}</b> {t('noLaser')}</p>
 }
 
 export const offerPlace = (offer: Offer, t: ReturnType<typeof useLanguage>['t']) =>

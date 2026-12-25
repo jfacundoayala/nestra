@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const port = process.env.PORT ?? '4180'
+const baseURL = process.env.SITE ?? `http://localhost:${port}`
 
 // The smallest phone we support. Locally it uses the Edge already installed.
 // BROWSER=webkit runs the same journeys in Safari's engine, as an iPhone would.
@@ -12,8 +13,10 @@ export default defineConfig({
   timeout: process.env.VITE_NETWORK === 'testnet' ? 240_000 : 90_000,
   expect: { timeout: process.env.VITE_NETWORK === 'testnet' ? 60_000 : 30_000 },
   use: {
-    baseURL: process.env.SITE ?? `http://localhost:${port}`,
+    baseURL,
     locale: 'es-AR',
+    // The site opens in English for everybody. Most journeys are written in Spanish, as someone who already chose it.
+    storageState: { cookies: [], origins: [{ origin: new URL(baseURL).origin, localStorage: [{ name: 'nestra-language', value: 'es' }] }] },
     viewport: { width: 360, height: 740 },
     channel: process.env.CI || safari ? undefined : 'msedge',
     ...(safari && { browserName: 'webkit' as const, userAgent, hasTouch, isMobile, deviceScaleFactor }),

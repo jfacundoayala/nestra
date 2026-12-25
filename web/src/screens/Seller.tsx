@@ -3,14 +3,17 @@ import { back } from '../address'
 import type { Go } from '../App'
 import { Line, Page, sizeText, Steps } from '../components/Basics'
 import { useCutPlace } from '../components/Trip'
+import { useProgress } from '../components/Progress'
 import { Trouble } from '../components/Trouble'
+import { TxLink } from '../components/TxLink'
 import { SHOPS } from '../data/shops'
 import { useKeepFocus } from '../focus'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { DELIVERY_DAYS, MOST_EACH, OPEN_DAYS, PIECES, STOCK, TIERS } from '../purchase/demo'
 import { SELLER_FEE_BPS, type Money } from '../purchase/money'
-import { DISPUTED, EMILY_AT, emilyUndone, heard, PAID, REFUNDED, sellerSide, simulatedSeen, whole, type Asked, type Moment, type Position } from '../purchase/seller'
+import { EMILY_AT, emilyUndone, heard, sellerSide, simulatedSeen, whole, type Asked, type Moment, type Position } from '../purchase/seller'
+import { DISPUTED, PAID, REFUNDED } from '../purchase/states'
 import { network } from '../stellar/network'
 import type { Chain } from '../stellar/seller'
 import { useStore, type Step } from '../store'
@@ -23,6 +26,8 @@ const MOMENTS: Record<Moment, { done: number; text: TextKey }> = {
   ready: { done: 3, text: 'sellerSayReady' }, reported: { done: 3, text: 'sellerSayReported' }, part: { done: 3, text: 'sellerSayPart' },
   paid: { done: 4, text: 'done' }, undone: { done: 0, text: 'sellerSayUndone' },
 }
+/** In the simulation no money is on Stellar, so it says what the program would hold. */
+const WOULD: Partial<Record<Moment, TextKey>> = { open: 'sellerWouldOpen', full: 'sellerWouldFull', closed: 'sellerWouldClosed', ready: 'sellerWouldReady' }
 const PARTS = [['shop', 'shop'], ['workshop', 'workshop'], ['nestra', 'sellerService']] as const
 const NAMES = ['Sarah', 'Mike']
 const PROOFS: [Step, TextKey][] = [['deposited', 'proofDeposited'], ['closed', 'proofClosed'], ['ready', 'proofReady'], ['reported', 'proofReported'], ['picked', 'proofPicked']]
@@ -59,7 +64,8 @@ export function Seller({ go }: { go: Go }) {
   const { t, amount, english } = useLanguage()
   const { step, visit } = useStore()
   const cutPlace = useCutPlace()
-  const { real, busy, problem, advance } = useVisit()
+  const { real, busy, doing, problem, advance } = useVisit()
+  const progress = useProgress()
   const purchase = network && visit?.nestra === network.nestra ? visit.id : undefined
   const { chain, reading, trouble, again } = useChain(step, purchase)
   const say = useKeepFocus<HTMLParagraphElement>(busy ? 'busy' : `${step} ${problem}`)
@@ -84,10 +90,10 @@ export function Seller({ go }: { go: Go }) {
     <Page title={t('sellerTitle')} back={() => back(toPurchase)}>
       <div className="seller">
         <p>{t('sellerLead')}</p>
-        <small className="notice">{t('sellerMadeUp')}. {t(real ? 'onStellar' : 'notOnStellar')}.</small>
+        <small className="notice">{t('sellerMadeUp')}.{real && ` ${t('onStellar')}.`}</small>
         {side && MOMENTS[side.moment].done > 0 && <Steps steps={STEPS} done={MOMENTS[side.moment].done} />}
         <div className="panel" aria-live="polite">
-          {side && <p className="say" ref={say} tabIndex={-1}>{t(MOMENTS[side.moment].text, { n: side.units, held: amount(side.held) })}</p>}
+          {side && <p className="say" ref={say} tabIndex={-1}>{t((!network && WOULD[side.moment]) || MOMENTS[side.moment].text, { n: side.units, held: amount(side.held) })}</p>}
           {(reading || (!side && !trouble)) && <p>{t('sellerReading')}</p>}
           {side?.moment === 'open' && <small>{t('sellerIfFull', { now: amount(whole(side.shop)), full: amount(FULL) })}</small>}
           {side && ['full', 'closed', 'ready', 'part'].includes(side.moment) && side.change > 0n && <small>{t('sellerHeldSplit', { sale: amount(side.held - side.change), change: amount(side.change) })}</small>}
@@ -97,7 +103,7 @@ export function Seller({ go }: { go: Go }) {
           <Trouble problem={problem} busy={busy} />
           {step === 'refunded' && !undone ? (
             <>
-              <button className="cta wide" disabled={busy} onClick={() => advance('ready')}>{busy ? t('sending') : t('simulateReady')}</button>
+              <button className="cta wide" disabled={busy} onClick={() => advance('ready')}>{busy ? progress(doing) : t('simulateReady')}</button>
               <small>{t('sellerPlays')}</small>
             </>
           ) : (
@@ -175,8 +181,8 @@ export function Seller({ go }: { go: Go }) {
         {network?.explorer && purchase !== undefined && (
           <div className="proofs">
             <b>{t('proof')}</b>
-            {visit!.opened && <a href={link(`tx/${visit!.opened}`)} target="_blank" rel="noreferrer">{t('proofOpened')} ↗</a>}
-            {PROOFS.filter(([step]) => visit!.links[step]).map(([step, name]) => <a key={step} href={link(`tx/${visit!.links[step]}`)} target="_blank" rel="noreferrer">{t(name)} ↗</a>)}
+            <TxLink hash={visit!.opened}>{t('proofOpened')}</TxLink>
+            {PROOFS.filter(([step]) => visit!.links[step]).map(([step, name]) => <TxLink key={step} hash={visit!.links[step]}>{t(name)}</TxLink>)}
             {chain && [['shop', chain.shop] as const, ['workshop', chain.workshop] as const].map(([name, address]) => <a key={name} href={link(`contract/${address}`)} target="_blank" rel="noreferrer">{t(name)} {short(address)} ↗</a>)}
           </div>
         )}

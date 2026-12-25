@@ -1,14 +1,14 @@
 import { expect, test } from 'vitest'
 import { coverage, pack, SHEET } from '../layout/pack'
 import { MATERIALS } from './offers'
-import { formatOf, FORMATS, LONGEST, OTHER, sheetRight, sheetWrong } from './sheets'
+import { formatFor, formatOf, FORMATS, LONGEST, OTHER, sheetRight, sheetWrong } from './sheets'
 
 test('the first sheet is the one of the demo and every sheet can be planned on', () => {
   expect(FORMATS[0]!.size).toEqual(SHEET)
   expect(FORMATS[0]!.shop).toBeUndefined()
-  for (const { size, shop, id } of FORMATS) {
+  for (const { size, shop, id, materials } of FORMATS) {
     expect(sheetRight(size)).toBe(true)
-    expect(formatOf(size)).toBe(id)
+    expect(formatOf(size, materials?.[0])).toBe(id)
     if (id !== 'demo') expect(shop).toBeTruthy()
   }
   expect(formatOf({ w: 2000, h: 1000 })).toBe(OTHER)
@@ -29,8 +29,17 @@ test('a sheet too long for its width is refused, because its plan could not be r
 })
 
 test('a format names a material only when the list has that very one', () => {
-  for (const { material } of FORMATS) if (material) expect(MATERIALS.map((m) => m.id)).toContain(material)
-  expect(FORMATS.filter((f) => f.material).map((f) => f.id)).toEqual(['acrylic'])
+  for (const { materials } of FORMATS) for (const material of materials ?? []) expect(MATERIALS.map((m) => m.id)).toContain(material)
+  // The list has melamine of 18 mm, but its MDF is 3 mm.
+  expect(FORMATS.filter((f) => f.materials).map((f) => [f.id, f.materials])).toEqual([['board-18', ['melamine']], ['acrylic', ['acrylic']], ['aluminium', ['aluminium']], ['pvc', ['pvc']]])
+})
+
+test('acrylic and PVC measure the same, and the material says which shop publishes it', () => {
+  const both = { w: 1220, h: 2440 }
+  expect(FORMATS.filter(({ size }) => size.w === both.w && size.h === both.h).map(({ id }) => id)).toEqual(['acrylic', 'pvc'])
+  expect([formatOf(both, 'pvc'), formatOf(both, 'acrylic'), formatOf(both, 'mdf'), formatOf(both)]).toEqual(['pvc', 'acrylic', 'acrylic', 'acrylic'])
+  expect([formatFor(both, 'pvc')?.shop, formatFor(both, 'mdf')]).toEqual(['Polgraf', undefined])
+  expect([formatOf({ w: 1000, h: 2000 }), formatFor({ w: 1000, h: 2000 }, 'aluminium')?.shop]).toEqual(['aluminium', 'Alumina Argentina'])
 })
 
 // The four pieces of scripts/prices.py for MDF 5.5 mm: (1830 - 30) / 2 by (2600 - 30) / 2.

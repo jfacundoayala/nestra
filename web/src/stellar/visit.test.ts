@@ -4,13 +4,14 @@ import { withFee } from '../purchase/money'
 import type { Step } from '../store'
 
 /** What the contract answers. The real one is in e2e/chain.spec.ts. */
-const contract = vi.hoisted(() => ({ campaign: {} as object, quote: 0n as bigint | undefined, claim: 0n, down: '', /** What goes wrong each time something is sent. */ fails: [] as Error[], sent: 0 }))
+const contract = vi.hoisted(() => ({ campaign: {} as object, quote: 0n as bigint | undefined, claim: 0n, down: '', /** What goes wrong each time something is sent. */ fails: [] as Error[], sent: 0, /** The USDC of the demo and whether the exchange sells more. */ pot: 9_000_0000000n, noExchange: false }))
 class NoAnswer extends Error {}
 class Unsure extends Error {}
 vi.mock('./account', () => ({}))
 vi.mock('./find', () => ({}))
 vi.mock('./client', () => ({
-  address: (value: string) => value, u32: (value: number) => value, net: { nestra: 'nestra' }, NoAnswer, Unsure, variant: (value: string) => value, fund: async () => {},
+  address: (value: string) => value, u32: (value: number) => value, i128: (value: bigint) => value, net: { nestra: 'nestra' }, NoAnswer, Unsure, variant: (value: string) => value, fund: async () => {},
+  buyUsdc: async () => { if (contract.noExchange) throw new Error('the exchange sold nothing') },
   send: async () => {
     contract.sent++
     const error = contract.fails.shift()
@@ -19,7 +20,7 @@ vi.mock('./client', () => ({
   },
   read: async (_: string, { method }: { method: string }) => {
     if (contract.down === method) throw new Error('the network did not answer')
-    if (method === 'balance') return 9_000_0000000n // the demo has plenty
+    if (method === 'balance') return contract.pot
     if (method === 'claim' && !contract.claim) throw new NoAnswer('nothing to claim')
     return { get: contract.campaign, quote: contract.quote, claim: contract.claim }[method]
   },
@@ -90,4 +91,14 @@ test('two visits that collide are tried again, and one without an answer is not 
   Object.assign(contract, { sent: 0, fails: [new Unsure('no answer')] })
   await expect(prepare(visit)).rejects.toThrow('no answer')
   expect(contract.sent).toBe(1)
+})
+
+test('a top-up that fails stops only a visit that the demo cannot pay for', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  Object.assign(contract, { noExchange: true, fails: [], pot: 284_7200000n })
+  expect(await prepare(visit)).toBe(7)
+  Object.assign(contract, { sent: 0, pot: 284_7199999n })
+  await expect(prepare(visit)).rejects.toThrow('the exchange sold nothing')
+  expect(contract.sent).toBe(0)
+  vi.restoreAllMocks()
 })

@@ -25,7 +25,7 @@ const to = (address: string) => (url: URL) => url.href.startsWith(address)
 const savedVisit = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('nestra-demo-1')!).visit)
 
 test('A1 on Stellar: what the screen says is what the contract says', async ({ page }) => {
-  const { demo, nestra, usdc } = net()
+  const { demo, explorer, nestra, usdc } = net()
   await page.goto('/')
   await page.getByRole('button', { name: 'Probá la demo' }).click()
   await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
@@ -50,11 +50,29 @@ test('A1 on Stellar: what the screen says is what the contract says', async ({ p
   await page.getByRole('button', { name: 'Ya lo retiré' }).click()
   await expect(page.getByText('Cómo se repartieron tus 14,68')).toBeVisible()
   expect((await ask(nestra, 'get', id)).shared[0].seats[2].state).toBe(2)
-  await expect(page.locator('.proofs a')).toHaveCount(5)
+  // A network of its own has no public pages to link to.
+  await expect(page.locator('.proofs a')).toHaveCount(explorer ? 5 : 0)
+  // They show that it is real, so on a phone each one has room for a finger.
+  for (const proof of await page.locator('.proofs a').all()) expect((await proof.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   await expect(page.getByTestId('cost')).toHaveText(/La red cobró 0,0\d\d XLM de prueba por estos 5 pasos/)
   // The automatic people give back what they have left, for the next visits.
   const { cast } = await ask(demo, 'get_stage')
   for (const person of cast) await expect.poll(() => ask(usdc, 'balance', nativeToScVal(person, { type: 'address' }))).toBe(0n)
+})
+
+test('the foot of a story comes after the story, so it does not jump when Stellar answers', async ({ page }) => {
+  let answer = () => {}
+  const held = new Promise<void>((done) => { answer = done })
+  await page.route(to(net().rpc), async (route) => { await held; await route.continue() })
+  await page.goto('/#/happened/reference')
+  await expect(page.getByText('Leyendo los registros en Stellar…')).toBeVisible()
+  const foot = page.locator('article > .notice')
+  // Asked once and not until it is true: the page gives up on its own after a while.
+  expect(await foot.count()).toBe(0)
+  answer()
+  // The purchase of the reference is only on the public network. Any other one answers that it has no records of it.
+  await expect(page.getByTestId(net().explorer ? 'story-source' : 'story-none')).toBeVisible()
+  await expect(foot).toBeVisible()
 })
 
 test('six people at the same moment get a purchase each', async ({ browser }) => {
@@ -76,7 +94,7 @@ test('if Stellar does not answer she can try again, and nothing is shown as done
   await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
   await expect(page.getByText('No pudimos preparar tu cuenta de prueba.')).toBeVisible()
   // W9: and there is a way to see it all without the network.
-  await expect(page.getByRole('link', { name: 'O verlo como simulación' })).toHaveAttribute('href', '/?simulation#/last-spot')
+  await expect(page.getByRole('link', { name: 'O verlo como simulación' })).toHaveAttribute('href', /\/\?simulation&lang=es#\/last-spot$/)
   await page.unroute(blocked)
   await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
   await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeEnabled()
@@ -94,13 +112,13 @@ test('W9: with a network that never answers, the page says so and the simulation
   await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
   await expect(page.getByRole('alert')).toContainText('tardando más de lo normal', { timeout: 30_000 })
   await page.getByRole('link', { name: 'O verlo como simulación' }).click()
-  await expect(page.getByText('Esto es una simulación y no pasa por Stellar')).toBeVisible()
+  await expect(page.getByTestId('pretend')).toContainText('Estás en una demo. No se cobra nada de verdad.')
   const before = asked
   for (const name of ['Depositar 20,00', 'Ver mi compra', 'Cerrar la compra', 'Recuperar 5,32', 'Simular aviso del comercio', 'Ya lo retiré']) await page.getByRole('button', { name, exact: name === 'Ya lo retiré' }).click()
   await expect(page.getByText('Cómo se repartieron tus 14,68')).toBeVisible()
   expect(asked).toBe(before)
   await expect(page.locator('.proofs')).toHaveCount(0)
-  await page.getByRole('link', { name: 'Volver a Stellar' }).click()
+  await page.getByRole('link', { name: 'Ir a la versión que usa Stellar' }).click()
   await expect(page.getByText('Todavía no te sumaste a ninguna compra.')).toBeVisible()
 })
 
@@ -147,7 +165,7 @@ test('A16: with a fingerprint she makes her account, pays in and picks up', asyn
   await page.getByRole('button', { name: 'Hay un problema' }).click()
   await expect(page.getByText('Avisaste un problema.')).toBeVisible()
   expect((await ask(nestra, 'get', id)).shared[0].seats[2].state).toBe(1)
-  if (net().network === 'testnet') await expect(page.getByRole('link', { name: 'Devolvió la plata' })).toHaveAttribute('href', /\/testnet\/tx\/e0952cf6/)
+  if (net().network === 'testnet') await expect(page.getByRole('link', { name: 'Devolvió la plata' })).toHaveAttribute('href', /\/testnet\/tx\/e88ea9b0/)
   await page.reload()
   await page.getByRole('button', { name: 'Se resolvió y ya lo retiré' }).click()
   await expect(page.getByText('Cómo se repartieron tus 14,68')).toBeVisible()
@@ -357,23 +375,130 @@ test('W5 on Stellar: the shop does not deliver, or the group does not fill up, a
   const { demo, usdc } = net()
   await page.goto('/#/what-if')
   // A case at its normal speed never says that the network is slow.
-  await page.evaluate(() => new MutationObserver(() => { if (document.querySelector('[role=alert]')) document.body.dataset.alarm = 'yes' }).observe(document.body, { childList: true, subtree: true }))
-  const start = Date.now()
+  await page.evaluate(() => new MutationObserver(() => { const alert = document.querySelector('[role=alert]'); if (alert) document.body.dataset.alarm ??= alert.textContent ?? '' }).observe(document.body, { childList: true, subtree: true }))
   await page.getByRole('button', { name: 'Que el comercio no entregue' }).click()
   await expect(page.getByText('Volvieron a vos 20,00 USDC. El comercio no cobró.')).toBeVisible({ timeout: 60_000 })
   await page.getByRole('button', { name: 'Que no se complete el grupo' }).click()
   await expect(page.getByText('Volvieron a Sarah 58,00 USDC.')).toBeVisible({ timeout: 60_000 })
   await expect(page.getByText('Volvieron a Mike 32,00 USDC.')).toBeVisible()
-  if (Date.now() - start < 120_000) expect(await page.evaluate(() => document.body.dataset.alarm)).toBeUndefined()
+  // Checked in every run: the only alert there may be is the note that a step is taking longer than usual. A failure is never forgiven.
+  const alarm = await page.evaluate(() => document.body.dataset.alarm)
+  expect(alarm === undefined || alarm.startsWith('La red de prueba de Stellar está tardando'), `an alert that should not be there: ${alarm}`).toBe(true)
   // Everything the demo lent goes back to it.
   const { cast } = await ask(demo, 'get_stage')
   for (const person of cast) await expect.poll(() => ask(usdc, 'balance', nativeToScVal(person, { type: 'address' })), { timeout: 60_000 }).toBe(0n)
 })
 
+test('W12 on Stellar: one tap makes a whole purchase and one that fails, and the contract says the same as the page', async ({ page }) => {
+  test.setTimeout(240_000)
+  const { explorer, nestra, rpc: url } = net()
+  // A purchase of the visitor's own, which the run must not touch.
+  await page.goto('/#/last-spot')
+  await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
+  await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeEnabled()
+  const saved = () => page.evaluate(() => localStorage.getItem('nestra-demo-1'))
+  const before = await saved()
+
+  await page.getByRole('link', { name: 'Para el jurado' }).click()
+  await expect(page.getByText('Tarda más o menos un minuto.')).toBeVisible()
+  await expect(page.locator('main')).toContainText('Red de prueba de Stellar con USDC de prueba. No es dinero real.')
+  await page.evaluate(() => new MutationObserver(() => { const alert = document.querySelector('main [role=alert]'); if (alert) document.body.dataset.alarm ??= alert.textContent ?? '' }).observe(document.body, { childList: true, subtree: true }))
+  const from = Date.now()
+  await page.getByRole('button', { name: 'Empezar' }).click()
+  const lines = page.getByTestId('run').locator('li')
+  await expect(lines).toHaveCount(10, { timeout: 150_000 })
+  test.info().annotations.push({ type: 'seconds', description: ((Date.now() - from) / 1000).toFixed(1) })
+  await expect(lines).toContainText([/con 20,00\sUSDC/, /depositó 20,00\sUSDC/, /de 43,68\sUSDC a 40,56\sUSDC/, /cerró a 40,56\sUSDC/, /Volvieron a Emily 5,32\sUSDC\. Su pieza cuesta 14,68\sUSDC/, /todavía no cobró/, /cobraron 13,56\sUSDC/, /depositó 20,00\sUSDC en otra compra/, /Venció el plazo/, /Volvieron a Emily 20,00\sUSDC, todo lo que puso/])
+  const alarm = await page.evaluate(() => document.body.dataset.alarm)
+  expect(alarm === undefined || alarm.startsWith('La red de prueba de Stellar está tardando'), `an alert that should not be there: ${alarm}`).toBe(true)
+  expect(await saved()).toBe(before)
+
+  // Nine links and eight transactions: the deposit is what lowers the price. The network says that each one was done.
+  const links = await page.getByTestId('run').getByRole('link').evaluateAll((all) => all.map((one) => (one as HTMLAnchorElement).href))
+  if (explorer) {
+    expect(links.map((link) => link.replace(/[0-9a-f]{64}$/, ''))).toEqual(Array(9).fill(`${explorer}/tx/`))
+    expect(links[1]).toBe(links[2])
+    const hashes = [...new Set(links.map((link) => link.slice(-64)))]
+    expect(hashes).toHaveLength(8)
+    const server = new rpc.Server(url, { allowHttp: true })
+    for (const hash of hashes) expect((await server.getTransaction(hash)).status, hash).toBe('SUCCESS')
+  }
+  // The contract, asked without the page: her spot is paid, at the lower price, and she got her change.
+  await page.getByRole('button', { name: 'Ver el registro de la compra entera' }).click()
+  await expect(page).toHaveURL(/#\/happened\/\d+$/)
+  const id = Number(page.url().split('/').pop())
+  expect(id).not.toBe(JSON.parse(before!).visit.id)
+  expect(await ask(nestra, 'quote', nativeToScVal(id, { type: 'u32' }))).toBe(405_600_000n)
+  expect((await purchase(id)).shared[0].seats[2]).toMatchObject({ limit: 200_000_000n, returned: 53_152_000n, state: 2 })
+  // The record is offered when the other buyers finished too, so it says that the sums add up and nothing is held.
+  await expect(page.getByTestId('story-totals')).toContainText('Las cuentas cierran.')
+  const { orders, shared } = await purchase(id)
+  expect([...orders, ...shared[0].seats].map(({ state }) => state)).toEqual([2, 2, 2, 2, 2])
+  // The last buyer is the one of the lines, and the way back leads to them.
+  await expect(page.getByTestId('story')).toContainText('Emily')
+  await expect(page.getByTestId('story')).not.toContainText(/la última persona/i)
+  await page.getByRole('button', { name: '← Volver' }).click()
+  await expect(page).toHaveURL(/#\/judge$/)
+  await expect(lines).toHaveCount(10)
+})
+
+test('W12: if the network goes away in the middle, what happened stays, nothing else is told and it can start again', async ({ page }) => {
+  test.setTimeout(240_000)
+  const { rpc: url } = net()
+  await page.goto('/#/judge')
+  await page.getByRole('button', { name: 'Empezar' }).click()
+  const lines = page.getByTestId('run').locator('li')
+  await expect(lines).toHaveCount(3, { timeout: 90_000 })
+  const opened = () => lines.first().getByRole('link').getAttribute('href')
+  const first = net().explorer && await opened()
+  await page.route(to(url), (route) => route.abort())
+  await expect(page.getByRole('alert')).toContainText('No pudimos confirmarlo en Stellar', { timeout: 100_000 })
+  const landed = await lines.allInnerTexts()
+  expect(landed.length).toBeGreaterThanOrEqual(3)
+  expect(landed.length).toBeLessThan(7)
+  await expect(page.getByTestId('doing')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'O verlo como simulación' })).toHaveAttribute('href', /\/\?simulation&lang=es#\/judge$/)
+  await expect(page.getByRole('button', { name: 'Ver una compra de prueba terminada' })).toHaveCount(net().network === 'testnet' ? 1 : 0)
+  if (net().network === 'testnet') {
+    // The deposit and the refund of the one that failed before are those of docs/transactions.md.
+    const rows = readFileSync('../docs/transactions.md', 'utf8').split('\n')
+    const [paid, back] = await page.locator('.run .proofs a').evaluateAll((all) => all.map((one) => (one as HTMLAnchorElement).href))
+    expect(rows.find((row) => row.includes('Emily deposits 20.00 and the purchase closes'))).toContain(paid)
+    expect(rows.find((row) => row.includes('the 20.00 go back'))).toContain(back)
+  }
+  await page.waitForTimeout(3000)
+  expect(await lines.allInnerTexts()).toEqual(landed)
+  // With the network back, it starts over with another account.
+  await page.unrouteAll({ behavior: 'wait' })
+  await page.getByRole('button', { name: 'Reintentar' }).click()
+  await expect(lines).toHaveCount(0)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(lines.first()).toContainText('Emily tiene una cuenta de prueba con 20,00', { timeout: 90_000 })
+  if (net().explorer) expect(await opened()).not.toBe(first)
+})
+
+test('W12: with a network that never answers, the judge mode says so and its simulation needs nothing from it', async ({ page }) => {
+  const { friendbot, rpc: url } = net()
+  let asked = 0
+  for (const address of [friendbot, url]) await page.route(to(address), () => { asked++ })
+  await page.goto('/#/judge')
+  await page.getByRole('button', { name: 'Empezar' }).click()
+  await expect(page.getByRole('alert')).toContainText('tardando más de lo normal', { timeout: 60_000 })
+  await expect(page.getByTestId('run').locator('li')).toHaveCount(0)
+  await page.getByRole('link', { name: 'O verlo como simulación' }).click()
+  await expect(page.getByTestId('pretend')).toContainText('Estás en una demo. No se cobra nada de verdad.')
+  await expect(page).toHaveURL(/simulation.*#\/judge$/)
+  const before = asked
+  await page.getByRole('button', { name: 'Empezar' }).click()
+  await expect(page.getByTestId('run').locator('li')).toHaveCount(10)
+  await expect(page.getByTestId('run').getByRole('link')).toHaveCount(0)
+  expect(asked).toBe(before)
+})
+
 test('A18 on Stellar: the contract refuses a plan with a part on top of another', async ({ page }) => {
   await page.goto('/#/what-if')
   const panel = page.getByTestId('OnTop')
-  for (const [button, says] of [[undefined, 'Plano aprobado'], ['Encimar a Emily con Mike', 'Plano rechazado. Dos piezas se pisan'], ['Volver al plano original', 'Plano aprobado']] as const) {
+  for (const [button, says] of [[undefined, 'Plano aprobado'], ['Encimar tu pieza con la de Mike', 'Plano rechazado. Dos piezas se pisan'], ['Volver al plano original', 'Plano aprobado']] as const) {
     if (button) await panel.getByRole('button', { name: button }).click()
     await panel.getByRole('button', { name: 'Revisar el plano' }).click()
     await expect(panel).toContainText(says)
@@ -381,13 +506,15 @@ test('A18 on Stellar: the contract refuses a plan with a part on top of another'
   await expect(panel).toContainText('Lo revisa el programa que está en Stellar')
 })
 
-test('Cut: their own plan is a shared sheet in the contract, and leaving in the middle or losing an answer never loses the deposit', async ({ page, context }) => {
+/** The sheet a browser remembers, and one of the spots of that purchase as the contract keeps it. */
+const keptSheet = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('nestra-own-sheet')!))
+const purchase = (id: number) => ask(net().nestra, 'get', nativeToScVal(id, { type: 'u32' }))
+const usdcOf = (who: string): Promise<bigint> => ask(net().usdc, 'balance', nativeToScVal(who, { type: 'address' }))
+
+test('Cut: two people in two browsers share a sheet through its link, and each one pays only their part', async ({ page, context, browser, baseURL }) => {
   test.setTimeout(480_000)
-  const { nestra, usdc } = net()
-  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('nestra-own-sheet')!))
   await page.goto('/#/cut')
   await page.getByRole('button', { name: 'Abrir esta placa en la red de prueba de Stellar' }).click()
-  const back = page.getByRole('button', { name: /^Cerrar la placa y recuperar/ })
   const another = page.getByRole('button', { name: 'Probar con otro plano' })
   // Leaving the screen does not stop it. On coming back, and in another tab, it goes on step by step and cannot be forgotten.
   await expect(page.locator('.own-steps .done')).not.toHaveCount(0, { timeout: 60_000 })
@@ -400,30 +527,138 @@ test('Cut: their own plan is a shared sheet in the contract, and leaving in the 
     await expect(one.locator('.own-steps .done')).not.toHaveCount(0)
     await expect(one.getByRole('button', { name: 'Probar con otro plano' })).toHaveCount(0)
   }
-  await expect(back).toBeVisible({ timeout: 200_000 })
-  await expect(tab.getByRole('button', { name: /^Cerrar la placa y recuperar/ })).toBeVisible()
+  const says = page.getByTestId('own-now')
+  await expect(says).toContainText('Falta que la otra persona tome su lugar', { timeout: 200_000 })
+  await expect(tab.getByTestId('own-now')).toContainText('Falta que la otra persona')
   await tab.close()
-  const { id, buyer, deposit, pieces, seat } = await kept()
-  const { seats } = (await ask(nestra, 'get', nativeToScVal(id, { type: 'u32' }))).shared[0]
-  expect(seats.map(({ plan }: { plan: { weight: number } }) => plan.weight)).toEqual(pieces.map(({ w, h }: { w: number; h: number }) => w * h))
-  expect([seats[seat].buyer, seats[seat].limit]).toEqual([buyer, BigInt(deposit)])
+
+  const first = await keptSheet(page)
+  const opened = await purchase(first.id)
+  const area = (pieces: { w: number; h: number }[]) => pieces.reduce((sum, { w, h }) => sum + w * h, 0)
+  expect(opened.shared[0].seats.map(({ plan }: { plan: { weight: number } }) => plan.weight)).toEqual([area(first.pieces.slice(0, 1)), area(first.pieces.slice(1))])
+  expect([opened.shared[0].seats[0].buyer, opened.shared[0].seats[0].limit, opened.shared[0].seats[1].buyer ?? null]).toEqual([first.buyer, BigInt(first.deposit), null])
 
   // As if the page had been closed before the network answered: the browser does not know of any deposit.
   await page.evaluate(() => {
-    const { links: { take, ...links }, stored, asked, done, ...rest } = JSON.parse(localStorage.getItem('nestra-own-sheet')!)
+    const { links: { take, ...links }, stored, told, asked, done, ...rest } = JSON.parse(localStorage.getItem('nestra-own-sheet')!)
     localStorage.setItem('nestra-own-sheet', JSON.stringify({ ...rest, links, done: done.filter((step: string) => step !== 'take') }))
   })
   await page.reload()
-  await expect(back).toBeVisible()
+  await expect(says).toContainText('Falta que la otra persona')
   await expect(another).toHaveCount(0)
 
-  // The offer closes in 10 minutes, or in what VITE_OPEN_MINUTES says in the local network of CI.
-  if (!process.env.VITE_OPEN_MINUTES) return
-  const balance = () => ask(usdc, 'balance', nativeToScVal(buyer, { type: 'address' }))
-  const before = await balance()
-  await expect(back).toBeEnabled({ timeout: 180_000 })
-  await back.click()
+  // Somebody else, in a browser that knows nothing. A link with another size is refused before anybody pays.
+  const link = `/#/join/${first.id}/${first.mine.join('-')}/${first.plan}`
+  const second = await (await browser.newContext({ baseURL, locale: 'es-AR', viewport: { width: 360, height: 740 } })).newPage()
+  await second.goto(link.replace('460x456', '460x455'))
+  await expect(second.getByRole('alert')).toContainText('no coincide con lo que guarda el contrato')
+  // On a phone whose clock is past the closing date it is closed, and with one that is a month behind the date makes no sense.
+  for (const [clock, says] of [[first.deadline + 1, 'Esta placa ya cerró'], [first.deadline - 30 * 86_400, 'La hora de cierre no coincide con el reloj de este dispositivo']] as const) {
+    const other = await (await browser.newContext({ baseURL, locale: 'es-AR' })).newPage()
+    await other.clock.setFixedTime(clock * 1000)
+    await other.goto(link)
+    await expect(other.getByRole('alert')).toContainText(says)
+    await expect(other.getByRole('button', { name: /^Tomar mi lugar/ })).toHaveCount(0)
+    await other.context().close()
+  }
+  await second.goto(link)
+  await expect(second.getByTestId('join')).toContainText('las áreas coinciden')
+  // Before the deposit they read from when a silent shop means the money can be taken back: one hour after the closing date.
+  const back = await second.evaluate((at) => new Date(at * 1000).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }), first.deadline + 3600)
+  await expect(second.getByTestId('join')).toContainText(`Si a las ${back}`)
+  await expect(second.getByTestId('join')).toContainText('no avisó que las piezas están cortadas desde esa hora recuperás todo tu depósito')
+  // The phone drops the page after the test USDC arrive and before the deposit is sent. On coming back it can be tried again.
+  // What is sent once the first step is done is the deposit. It never leaves, however fast the network is.
+  let dropped = false
+  await second.route('**/*', async (route) => {
+    if (!route.request().postData()?.includes('"sendTransaction"') || !await second.locator('.own-steps .done').count()) return route.fallback()
+    dropped = true
+    await route.abort()
+  })
+  await second.getByRole('button', { name: /^Tomar mi lugar y depositar/ }).click()
+  await expect.poll(() => dropped, { timeout: 120_000 }).toBe(true)
+  await second.reload()
+  await second.unrouteAll({ behavior: 'ignoreErrors' })
+  await expect(second.getByTestId('own')).toContainText('No sabemos si tu depósito llegó')
+  await second.getByRole('button', { name: 'Reintentar' }).click()
+  const theirs = second.getByTestId('own-now')
+  // Neither of them reloads: each page asks the contract what the other person did.
+  for (const one of [theirs, says]) await expect(one).toContainText('El precio bajó de 43,68 USDC a 40,56 USDC por placa para todos', { timeout: 120_000 })
+
+  const joined = await keptSheet(second)
+  expect(joined.buyer).not.toBe(first.buyer)
+  const before = await usdcOf(joined.buyer)
+  await theirs.getByRole('button', { name: 'Cerrar la compra' }).click()
+  await expect(theirs).toContainText('Quien abrió la placa hace de comercio', { timeout: 60_000 })
+  const change = await usdcOf(joined.buyer) - before
+  expect(change).toBeGreaterThan(0n)
+  await says.getByRole('button', { name: /^Recuperar/ }).click()
+  await says.getByRole('button', { name: 'Avisar que está listo' }).click()
+  for (const one of [theirs, says]) {
+    await one.getByRole('button', { name: 'Ya lo retiré' }).click()
+    await expect(one).toContainText('Listo. Pagaste')
+  }
+
+  // Two different people paid, and between them exactly the sheet at the lower price, the cutting and the service.
+  const { status, shared: [{ seats }] } = await purchase(first.id)
+  expect(status).toEqual(['Settled', 390_000_000n])
+  expect(seats.map(({ buyer, state }: { buyer: string; state: number }) => [buyer, state])).toEqual([[first.buyer, 2], [joined.buyer, 2]])
+  expect(seats[1].returned).toBe(change)
+  const paid = seats.reduce((sum: bigint, { limit, returned }: { limit: bigint; returned: bigint }) => sum + limit - returned, 0n)
+  const cutting = seats.reduce((sum: bigint, { plan }: { plan: { work: bigint } }) => sum + plan.work, 0n)
+  expect(paid - (390_000_000n + cutting) * 104n / 100n).toBeLessThanOrEqual(2n)
+  // Whoever has a spot is not told that somebody else took it, and whoever comes late is.
+  await second.getByRole('button', { name: 'Terminar con esta placa' }).click()
+  await expect(second.getByText('¿Cuáles son tuyas?')).toBeVisible()
+  await second.goto(link)
+  await expect(second.getByText('Ya tenés un lugar en esta placa')).toBeVisible()
+  const third = await (await browser.newContext({ baseURL, locale: 'es-AR' })).newPage()
+  await third.goto(link)
+  await expect(third.getByRole('alert')).toContainText('Otra persona ya tomó este lugar')
+  await third.context().close()
+  await another.click()
+  await expect(page.getByText('¿Cuáles son tuyas?')).toBeVisible()
+  await second.context().close()
+})
+
+test('Cut: a link that was cut short, that has no purchase behind it or that arrives without network says so and asks for no deposit', async ({ page }) => {
+  const take = page.getByRole('button', { name: /^(Tomar mi lugar|Take my spot)/ })
+  // Cut short on the way, or with a piece that is not in its plan.
+  for (const short of ['xx', '12', '12/0', '12/0/mdf', '12/9/mdf/690x760,460x456', '12/0-1/mdf/690x760,460x456']) {
+    await page.goto(`/#/join/${short}`)
+    await expect(page.getByText('Este link está incompleto. Pedile a la otra persona que te lo mande otra vez.'), short).toBeVisible()
+    await expect(take).toHaveCount(0)
+  }
+  // The network does not answer: it says so, and trying again asks again. What answers then is that there is no such purchase.
+  const { rpc: url } = net()
+  const blocked = to(url)
+  await page.route(blocked, (route) => route.abort())
+  await page.goto('/#/join/999999999/0/mdf/690x760,460x456')
+  await expect(page.getByRole('alert')).toContainText('La red de prueba no contestó')
+  await expect(take).toHaveCount(0)
+  await page.unroute(blocked)
+  await page.getByRole('button', { name: 'Reintentar' }).click()
+  await expect(page.getByRole('alert')).toContainText('no coincide con lo que guarda el contrato')
+  await page.getByRole('button', { name: 'View in English' }).click()
+  await expect(page.getByRole('alert')).toContainText('Do not deposit with it.')
+  await expect(take).toHaveCount(0)
+  // And there is a way to go on: a sheet of their own.
+  await page.getByRole('button', { name: 'Open a sheet of your own' }).click()
+  await expect(page).toHaveURL(/#\/cut$/)
+})
+
+test('Cut: if nobody opens the link, the whole deposit comes back', async ({ page }) => {
+  // The offer closes when the person chose, 24 hours unless they say otherwise. VITE_OPEN_MINUTES makes it minutes, as CI does in its local network.
+  test.skip(!process.env.VITE_OPEN_MINUTES, 'it waits for the closing date')
+  test.setTimeout(480_000)
+  await page.goto('/#/cut')
+  await page.getByRole('button', { name: 'Abrir esta placa en la red de prueba de Stellar' }).click()
+  const says = page.getByTestId('own-now')
+  await expect(says).toContainText('Falta que la otra persona', { timeout: 200_000 })
+  const { buyer, deposit } = await keptSheet(page)
+  const before = await usdcOf(buyer)
+  await says.getByRole('button', { name: /^Cerrar la placa y recuperar/ }).click({ timeout: 240_000 })
   await expect(page.getByText('a tu cuenta.')).toBeVisible()
-  expect(await balance() - before).toBe(BigInt(deposit))
-  await expect(another).toBeVisible()
+  expect(await usdcOf(buyer) - before).toBe(BigInt(deposit))
+  await expect(page.getByRole('button', { name: 'Probar con otro plano' })).toBeVisible()
 })

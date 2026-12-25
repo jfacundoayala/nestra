@@ -35,7 +35,7 @@ export function Home({ go }: { go: Go }) {
       <section className="services">
         {TILES.map(([to, name, text]) => (
           <button key={to} className={`tile ${to}`} onClick={() => go(to)}>
-            <span className="line"><img src={`/${to}.svg`} width="40" height="40" alt="" /><i aria-hidden="true">→</i></span>
+            <span className="line"><img src={`/${to}.svg`} width="72" height="72" alt="" /><i aria-hidden="true">→</i></span>
             <b>{name}</b>
             <span>{t(text)}</span>
           </button>

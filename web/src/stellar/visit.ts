@@ -1,30 +1,32 @@
 import { Keypair } from '@stellar/stellar-sdk'
 import { EMILY, EMILY_DEPOSIT, snapshot } from '../purchase/demo'
+import { EMILY_DOES, quiet, type Say } from '../purchase/doing'
 import { withFee } from '../purchase/money'
+import { DISPUTED, PAID } from '../purchase/states'
 import type { Step, Visit } from '../store'
 import { createAccount, findAccount, sendAs } from './account'
-import { address, buyUsdc, chargedFor, fund, i128, net, NoAnswer, read, send, u32, Unsure, variant, type Call } from './client'
-import { DISPUTED, PAID, pay, type Campaign } from './contract'
+import { address, buyUsdc, chargedFor, fund, i128, net, read, send, u32, variant, type Call } from './client'
+import { pay, type Campaign } from './contract'
 import { findPurchase } from './find'
+import { refused } from './refused'
+import { sendInTurn } from './turn'
+import { buyerOf, payerOf } from './who'
+
+export { newKey } from './who'
 
 /** Emily's visit: her test account, her own purchase and each step she takes. */
 
-export const newKey = () => Keypair.random().secret()
-const payerOf = (visit: Visit) => Keypair.fromSecret(visit.secret).publicKey()
-/** Who Emily is in the contract: her NESTRA account or, without one, the browser's key. */
-export const emilyOf = (visit: Visit) => visit.account?.address ?? payerOf(visit)
-
 /** Asks for the test XLM early, so nobody waits for it later. */
-export const warmUp = (visit: Visit) => fund(payerOf(visit))
+export const warmUp = (visit: Visit, say = quiet) => fund(payerOf(visit), () => say('doingXlm'))
 
-export async function makeAccount(visit: Visit) {
-  await fund(payerOf(visit))
-  return createAccount(visit.secret)
+export async function makeAccount(visit: Visit, say: Say) {
+  await warmUp(visit, say)
+  return createAccount(visit.secret, say)
 }
 
 /** The account they already have, and the purchase it is in. */
-export async function openKnown(visit: Visit) {
-  const [account] = await Promise.all([findAccount(visit.secret), fund(payerOf(visit))])
+export async function openKnown(visit: Visit, say: Say) {
+  const [account] = await Promise.all([findAccount(visit.secret, say), warmUp(visit)])
   const known: Visit = { ...visit, account, id: await findPurchase(account.address), links: {} }
   return { visit: known, step: known.id === undefined ? 'none' as const : await readStep(known) }
 }
@@ -35,14 +37,27 @@ export const networkCost = async (visit: Visit) => (await Promise.all(Object.val
 /** Below this the demo contract could run out: about five visits, with 7 decimals. */
 const LOW_POT = 1_500_0000000n
 
-/** The demo contract gives each visit its USDC. If it is running out, a new test account buys more. */
-async function fillPot(visit: Visit) {
+/** What `prepare` of the demo hands out in one visit: 284.72. */
+const VISIT_USDC = 284_7200000n
+
+/**
+ * The demo contract gives each visit its USDC. If it is running out, a new test
+ * account buys more. If that fails, the visit goes on while there is enough.
+ */
+async function fillPot(visit: Visit, say: Say) {
   const balance = (who: string) => read<bigint>(payerOf(visit), { contract: net.usdc, method: 'balance', args: [address(who)] })
-  if ((await balance(net.demo)) >= LOW_POT) return
-  const payer = Keypair.random() // the test network gives each account its XLM only once
-  await fund(payer.publicKey())
-  await buyUsdc(payer, '9000', '500')
-  await send(payer, pay(payer.publicKey(), net.demo, await balance(payer.publicKey())))
+  const pot = await balance(net.demo)
+  if (pot >= LOW_POT) return
+  say('doingMoreUsdc')
+  try {
+    const payer = Keypair.random() // the test network gives each account its XLM only once
+    await fund(payer.publicKey())
+    await buyUsdc(payer, '9000', '500')
+    await send(payer, pay(payer.publicKey(), net.demo, await balance(payer.publicKey())))
+  } catch (error) {
+    if (pot < VISIT_USDC) throw error
+    console.error(error)
+  }
 }
 
 /** What happens in a purchase of the demo (`Scene` in contracts/demo). */
@@ -51,25 +66,15 @@ export type Scene = 'LastSpot' | 'NoDelivery' | 'NobodyCame'
 /** Test XLM first. Then one transaction gives Emily her USDC and sets up her purchase. */
 export const prepare = async (visit: Visit): Promise<number> => (await setUp(visit, 'LastSpot')).value as number
 
-export async function setUp(visit: Visit, scene: Scene) {
-  await warmUp(visit)
-  await fillPot(visit)
-  const call = { contract: net.demo, method: 'prepare', args: [address(emilyOf(visit)), variant(scene)] }
-  // Two visits at the same moment can aim at the same purchase number. The
-  // network then rejects the second one, and trying again gives it the next.
-  // Waiting a different time each keeps a crowd from colliding again and again.
-  for (let tries = 1; ; tries++) {
-    try {
-      return await send(Keypair.fromSecret(visit.secret), call)
-    } catch (error) {
-      // Without an answer it may be done, and another one would set up a second purchase.
-      if (tries === 10 || error instanceof Unsure) throw error
-      await new Promise((done) => setTimeout(done, Math.random() * 3000))
-    }
-  }
+export async function setUp(visit: Visit, scene: Scene, say = quiet) {
+  await warmUp(visit, say)
+  await fillPot(visit, say)
+  say('doingOrder')
+  const call = { contract: net.demo, method: 'prepare', args: [address(buyerOf(visit)), variant(scene)] }
+  return sendInTurn(Keypair.fromSecret(visit.secret), () => call)
 }
 
-function callFor(step: Step, id: number, emily: string): Call {
+function callFor(step: keyof typeof EMILY_DOES, id: number, emily: string): Call {
   const nestra = (method: string, ...args: Call['args']) => ({ contract: net.nestra, method, args: [u32(id), ...args] })
   switch (step) {
     case 'deposited': return nestra('take', u32(0), u32(EMILY), address(emily), i128(EMILY_DEPOSIT))
@@ -78,34 +83,35 @@ function callFor(step: Step, id: number, emily: string): Call {
     case 'ready': return { contract: net.demo, method: 'ready', args: [u32(id)] }
     case 'reported': return nestra('dispute', address(emily))
     case 'picked': return nestra('confirm', address(emily))
-    case 'none': case 'undone': throw new Error('nothing to send')
   }
 }
 
 /** Does the step on the network and returns its transaction. */
-export async function advance(visit: Visit, step: Step): Promise<string> {
-  const call = callFor(step, visit.id!, emilyOf(visit))
+export async function advance(visit: Visit, step: keyof typeof EMILY_DOES, say = quiet): Promise<string> {
+  const call = callFor(step, visit.id!, buyerOf(visit))
+  const { doing, values, signed } = EMILY_DOES[step]
   // Paying in, reporting and confirming need her approval. Anyone can send the rest.
-  if (visit.account && ['deposited', 'reported', 'picked'].includes(step)) return sendAs(visit.account, visit.secret, call, step === 'deposited' ? pay(visit.account.address, net.nestra, EMILY_DEPOSIT) : undefined)
+  if (visit.account && signed) return sendAs(visit.account, visit.secret, call, { money: step === 'deposited' ? pay(visit.account.address, net.nestra, EMILY_DEPOSIT) : undefined, doing, values, say })
+  say(doing, values)
   return (await send(Keypair.fromSecret(visit.secret), call)).hash
 }
 
-/** The automatic people finish too, and their USDC goes back for the next visits. */
+/** The automatic people finish too. Then their USDC goes back for the next visits, and nobody waits for that. */
 export async function finish(visit: Visit) {
   const payer = Keypair.fromSecret(visit.secret)
   await send(payer, { contract: net.demo, method: 'finish', args: [u32(visit.id!)] })
-  await send(payer, { contract: net.demo, method: 'tidy', args: [] })
+  void send(payer, { contract: net.demo, method: 'tidy', args: [] }).catch(console.error)
 }
 
 /** Where Emily stands, as the contract tells it. */
 export async function readStep(visit: Visit): Promise<Step> {
-  const emily = emilyOf(visit)
+  const emily = buyerOf(visit)
   const ask = <T>(method: string, ...args: Call['args']) => read<T>(payerOf(visit), { contract: net.nestra, method, args: [u32(visit.id!), ...args] })
   const [campaign, quote, waiting] = await Promise.all([
     ask<Campaign>('get'),
     ask<bigint>('quote'),
     // What she would get back right now. The contract says no when it is nothing.
-    ask<bigint>('claim', address(emily)).catch((error) => { if (error instanceof NoAnswer) return 0n; throw error }),
+    ask<bigint>('claim', address(emily)).catch(refused(0n)),
   ])
   const seat = campaign.shared[0]!.seats[EMILY]!
   const joined = seat.buyer === emily

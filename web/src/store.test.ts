@@ -2,7 +2,8 @@ import { beforeEach, expect, test } from 'vitest'
 import { ROWS } from './data/shops'
 import { EMILY_DEAL, EMILY_DEPOSIT } from './purchase/demo'
 import { savedHistory, track } from './purchase/history'
-import { keepOwn, keptOwn, type OwnSheet } from './purchase/own'
+import { keepOwn, keptOwn } from './ownStore'
+import type { KeptSheet } from './purchase/own'
 import { network } from './stellar/network'
 import { buyAgain, forget, inThat, latest, restart, update, type Visit } from './store'
 
@@ -112,7 +113,7 @@ test('H5: clearing the history leaves the rest, and it stays clear until a purch
 test('starting over keeps the key a deposit of Cut has to come back to, and only until it is back', () => {
   const { nestra, demo } = network!
   const mine: Visit = { nestra, demo, secret: 'the browser key', id: 3, links: {} }
-  const sheet: OwnSheet = { nestra, plan: '', pieces: [], seat: 0, deposit: '5', id: 41, buyer: 'G', deadline: 1000, links: { take: HASH }, done: [] }
+  const sheet: KeptSheet = { nestra, plan: '', pieces: [], seat: 0, deposit: '5', id: 41, buyer: 'G', deadline: 1000, links: { take: HASH }, done: [] }
   for (const again of [restart, buyAgain]) {
     update({ step: 'picked', visit: mine })
     keepOwn(sheet)

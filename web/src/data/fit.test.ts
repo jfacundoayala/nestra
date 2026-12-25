@@ -43,8 +43,8 @@ test('N3: when our search finds no layout and nothing proves there is none, it n
   expect(state(one(250, 250, 2), 'mdf-three')).toBe('fits')
 })
 
-test('N3: only a flat free place is looked at: not paint, tiles, reams, a full sheet or a spot already taken', () => {
-  for (const id of ['paint-four', 'tiles-four', 'tiles-three', 'reams']) expect(spotOf(offer(id)), id).toBeUndefined()
+test('N3: only a flat free place is looked at: not tiles, a group order, a full sheet or a spot already taken', () => {
+  for (const id of ['tiles-four', 'tiles-three', 'tile-mural', 'theater-set']) expect(spotOf(offer(id)), id).toBeUndefined()
   expect(spotOf(offer('last-spot'), [], 'deposited')).toBeUndefined()
   expect(fitOf(one(100, 100), offer('last-spot'), [], 'deposited')).toBeUndefined()
   // Both open thirds taken: there is no place left.

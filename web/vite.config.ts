@@ -25,8 +25,8 @@ const api: Plugin = {
   },
 }
 
-/** WhatsApp and others only accept a full address for the picture of a link. */
-const site = process.env.SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
+/** WhatsApp and others only accept a full address for the picture of a link. A build that is made here and only uploaded to Vercel is not told the address. */
+const site = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://nestramarket.vercel.app')
 const preview: Plugin = {
   name: 'preview',
   transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%SITE%', site) },

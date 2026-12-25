@@ -2,7 +2,8 @@ import { expect, test } from 'vitest'
 import type { Step } from '../store'
 import { EMILY_DEAL } from './demo'
 import { money, type Money } from './money'
-import { DISPUTED, EMILY_AT, emilyUndone, heard, NOT_DEMO, PAID, sellerSide, simulatedSeen, whole, type Seen, type Side } from './seller'
+import { EMILY_AT, emilyUndone, heard, NOT_DEMO, sellerSide, simulatedSeen, whole, type Seen, type Side } from './seller'
+import { DISPUTED, PAID } from './states'
 
 const at = (step: Step) => sellerSide(simulatedSeen(step))
 const VISIT: Step[] = ['none', 'deposited', 'closed', 'refunded', 'ready', 'reported', 'picked']

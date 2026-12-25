@@ -196,10 +196,6 @@ export function dayText(day: string, english: boolean): string {
   return english ? `${date} ${name} ${year}` : `${date} de ${name} de ${year}`
 }
 
-/** What Stellar calls a transaction: 64 letters and numbers. Anything else gets no link. */
-export const txLink = (explorer: string | undefined, hash: string | undefined) =>
-  explorer && hash && /^[0-9a-f]{64}$/.test(hash) ? `${explorer}/tx/${hash}` : undefined
-
 /** In the simulation the people are their own addresses. */
 export const SIMULATED_CAST = new Map<string, Role>((['sarah', 'mike', 'emily', 'signShop', 'maker'] as const).map((role) => [role, role]))
 

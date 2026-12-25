@@ -6,7 +6,7 @@ const [mailbox, other, person] = [contract(1), contract(2), contract(3)]
 const answers = vi.hoisted(() => ({ gateSays: '', buyer: '', state: 0, reviewUntil: 0n, returned: 0n, waiting: 0n, withLimit: [] as string[] | undefined }))
 
 vi.mock('./account', () => ({ sendAs: async () => '' }))
-vi.mock('./contract', () => ({ HELD: 0, orderArg: (value: unknown) => value }))
+vi.mock('./contract', () => ({ orderArg: (value: unknown) => value }))
 vi.mock('./client', () => {
   const same = (value: unknown) => value
   class NoAnswer extends Error {}

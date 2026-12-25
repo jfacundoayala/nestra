@@ -8,6 +8,9 @@ const NOW: Record<Step, TextKey> = {
   none: 'holdsYou', deposited: 'holdsDeposit', closed: 'holdsClosed', refunded: 'holdsCost', ready: 'holdsCost', reported: 'holdsReported', picked: 'holdsPaid', undone: 'holdsUndone', returned: 'holdsReturned',
 }
 
+/** In the simulation no money is on Stellar, so it says what the program would hold. */
+const WOULD: Partial<Record<Step, TextKey>> = { deposited: 'wouldDeposit', closed: 'wouldClosed', refunded: 'wouldCost', ready: 'wouldCost', reported: 'wouldReported', picked: 'wouldPaid', undone: 'wouldUndone' }
+
 /** Where the person's money is right now, and who could move it (rule W2). */
 export function WhoHolds() {
   const { t, amount } = useLanguage()
@@ -16,9 +19,10 @@ export function WhoHolds() {
   return (
     <div className="box holds" data-testid="holds">
       <b>{t('whoHolds')}</b>
-      <span aria-live="polite">{t(NOW[step], values)}</span>
+      <span aria-live="polite">{t((!network && WOULD[step]) || NOW[step], values)}</span>
       <details>
         <summary>{t('whoCanMove')}</summary>
+        {!network && <p>{t('wouldRules')}</p>}
         <ul>
           <li>{t('moveExits')}</li>
           <li>{t('moveNobody')}</li>

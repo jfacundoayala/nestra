@@ -18,7 +18,7 @@ test('every answer is one or two of our materials, each with a sentence the page
     expect(picks.length, JSON.stringify(answers)).toBeLessThanOrEqual(2)
     expect(new Set(picks.map(({ material }) => material)).size).toBe(picks.length)
     for (const { material, why } of picks) {
-      // Never paint or paper: they are not in the list of materials to cut.
+      // Never paper: it is not in the list of materials to cut.
       expect(ids).toContain(material)
       const { good, care } = USES[material]!
       for (const n of [0, 1] as const) {

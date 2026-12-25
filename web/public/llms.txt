@@ -1,15 +1,20 @@
 # NESTRA
 
-> Buy just what you need at a better price, without wasting material. Several people share one sheet of material, and the last one to join can lower the price for everyone.
+> Buy together. Pay only for your part. NESTRA organizes a purchase that several people make together, where each person takes a part of a different size. It is made to save money, time and space. When the last person joins the price can drop for everyone. A contract on Stellar holds the money until the pickup.
+
+Example: you need a piece of wood the size of a tray and the shop sells boards bigger than a door. In the demo the whole board costs 43.68 and your piece costs 14.68, which is 66% less. We found no other project that does this.
 
 Demo on Stellar testnet, with test USDC. People, shops and prices are made up. Not audited and with no users yet.
 
 ## To check the project
 
 - Source and tests: https://github.com/jfacundoayala/nestra
+- One command that reads testnet and tries to break the contract, with Node 22 or newer, no keys and nothing to install: `node scripts/judge.mjs`
+- Technical overview: https://github.com/jfacundoayala/nestra/blob/main/docs/technical-overview.md
+- Why a blockchain, why Stellar and who pays the fees: https://github.com/jfacundoayala/nestra/blob/main/docs/why-stellar.md
 - Every claim with its proof: https://github.com/jfacundoayala/nestra/blob/main/docs/claims.md
 - Real transactions: https://github.com/jfacundoayala/nestra/blob/main/docs/transactions.md
-- What is real and what is simulated: https://github.com/jfacundoayala/nestra#what-is-real-and-what-is-not
+- What is real and what is simulated: https://github.com/jfacundoayala/nestra/blob/main/docs/technical-overview.md#what-is-real-and-what-is-not
 - A finished order, read from Stellar: https://nestramarket.vercel.app/?lang=en#/happened/reference
 
 ## For agents that buy
@@ -23,4 +28,4 @@ Ask your user first. x402 clients usually have a limit of 1 dollar per payment, 
 
 If your user gave you a spending limit at /#/agent, you can buy with their money without ever holding it: sign `buy` on the permit contract CAEQDFUOKJSVMGRACB4XZ3F42KA2A5ERL5RAPAU6Y33V4QCKWESGBHPX with the key they allowed. The arguments are in `withALimitFromYourPerson`, in /api/agents. How to do it: https://github.com/jfacundoayala/nestra/blob/main/docs/agents.md#with-a-limit
 
-Payment: x402 version 2, scheme `exact`, network `stellar:testnet`, USDC. You pay no network fee. A contract holds the money, and the shop is paid when the owner confirms the pickup. If the owner says nothing, anyone can trigger the payment once the time to report a problem ends.
+Payment: x402 version 2, scheme `exact`, network `stellar:testnet`, USDC. With x402 you pay no network fee. With a spending limit you need a little test XLM for it. A contract holds the money, and the shop is paid when the owner confirms the pickup. If the owner says nothing, anyone can trigger the payment once the time to report a problem ends.

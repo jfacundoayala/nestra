@@ -4,7 +4,8 @@ import { decodeRaw } from '../stellar/events'
 import { REFERENCE } from '../stellar/reference'
 import { TIERS } from './demo'
 import { money } from './money'
-import { dayText, demoCast, finished, fromTheStart, sheetsOf, SIMULATED_CAST, simulatedStory, storyLines, storyTotals, txLink, whenText, type Told } from './story'
+import { dayText, demoCast, finished, fromTheStart, sheetsOf, SIMULATED_CAST, simulatedStory, storyLines, storyTotals, whenText, type Told } from './story'
+import { txLink } from './proof'
 
 /** The finished purchase the test network recorded (stellar/reference.ts). */
 const real = REFERENCE.events.map((one) => decodeRaw(one)!)

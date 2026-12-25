@@ -1,20 +1,19 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import type { Go } from '../App'
-import { list, pictureFile, PURPOSES, TOOLS, type Proposal, type Purpose } from '../data/ideas'
+import { cutByShop, list, noLaser, pictureFile, PURPOSES, TOOLS, type Proposal, type Purpose } from '../data/ideas'
 import { askIdeas, pictureOf } from '../data/inspire'
-import { PAPER } from '../data/offers'
 import { answer as written, LONGEST, type Answer, type Note } from '../data/wish'
 import { useKeepFocus } from '../focus'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import type { Size } from '../layout/pack'
 import { useStore } from '../store'
-import { sizeText, useMaterialName } from './Basics'
+import { NoLaser, sizeText, useMaterialName } from './Basics'
 import { SheetPlan } from './SheetPlan'
 
 const FOR: Record<Purpose, TextKey> = { study: 'forStudy', gift: 'forGift', home: 'forHome', sell: 'forSell', play: 'forPlay' }
 const WHY: Record<Note['why'], TextKey> = {
-  small: 'wishSmall', material: 'wishMaterial', cuts: 'wishCuts', weight: 'wishWeight', food: 'wishFood', heat: 'wishHeat', baby: 'wishBaby', price: 'wishPrice', unknown: 'wishUnknown',
+  small: 'wishSmall', material: 'wishMaterial', cuts: 'wishCuts', weight: 'wishWeight', laser: 'wishLaser', hot: 'wishHot', crack: 'wishCrack', food: 'wishFood', heat: 'wishHeat', baby: 'wishBaby', price: 'wishPrice', tools: 'wishTools', unknown: 'wishUnknown',
 }
 
 /** One question and its answer. `about` is the piece it was asked for: after changing it, the old ideas may not fit. */
@@ -22,17 +21,19 @@ interface Turn { about: string; said?: string; answer: Answer }
 
 /** NESTRA Inspire, as a chat: what to make with one material, how it looks finished, and the step that follows. */
 export function Ideas({ material: id, size, title = 'inspireTitle', open, next, go }: {
-  /** `open` shows the ideas we wrote without asking for them. */
+  /** `open` shows all the ideas we wrote without asking for them: the button that leads here says how many there are. */
   material: string; size: Size; title?: TextKey; open?: boolean; next?: { text: TextKey; go: () => void }; go: Go
 }) {
   const { t, pick } = useLanguage()
   const name = useMaterialName()
   const [asking, setAsking] = useState<string>()
   const [question, setQuestion] = useState('')
-  const [all, setAll] = useState(false)
+  const [all, setAll] = useState(!!open)
   const about = `${id} ${sizeText(size)}`
-  const [chat, setChat] = useState<Turn[]>(open ? [{ about, answer: written(id, size, false) }] : [])
-  const turns = chat.filter((turn) => turn.about === about)
+  // The ideas we wrote are there from the start, without asking for them.
+  const opening = useMemo<Turn>(() => ({ about, answer: written(id, size, false) }), [about])
+  const [chat, setChat] = useState<Turn[]>([])
+  const turns = [opening, ...chat.filter((turn) => turn.about === about)]
   const busy = asking !== undefined
   async function ask(noCuts: boolean, purpose?: Purpose) {
     const said = [question.trim(), purpose && t(FOR[purpose]), noCuts && t('noCuts')].filter(Boolean).join(' · ') || t('inspireAsk')
@@ -49,12 +50,16 @@ export function Ideas({ material: id, size, title = 'inspireTitle', open, next, 
   const last = turns.at(-1)
   const firstOf = ({ answer }: Turn) => answer.proposals.slice(0, Math.min(3, answer.best || 3))
   const shown = last ? (all ? last.answer.proposals : firstOf(last)) : []
+  // With ideas on screen the step that follows is the main button, and asking again is not.
+  const onward = shown.length > 0 && next
   const result = useKeepFocus<HTMLDivElement>(busy ? 'busy' : all ? 'all' : last)
-  const why = (note: Note) => t(WHY[note.why], {
+  const why = (note: Note) => [t(WHY[note.why], {
     idea: 'idea' in note ? pick(note.idea.title) : '',
     size: 'size' in note ? sizeText(note.size) : '',
-    materials: 'materials' in note ? note.materials.map(name).join(', ') : '',
-  })
+    // Three are enough to choose, and without their thickness.
+    materials: 'materials' in note ? list(note.materials.slice(0, 3).map((one) => name(one).split(' · ')[0]!), pick(['o', 'or'])) : '',
+    tools: pick(TOOLS[id]!),
+  }), 'also' in note && note.also && t(WHY[note.also])].filter(Boolean).join(' ')
   return (
     <div className="panel inspire">
       <div className="who"><span className="spark" aria-hidden="true">✦</span><h2>{t(title)}</h2></div>
@@ -62,6 +67,7 @@ export function Ideas({ material: id, size, title = 'inspireTitle', open, next, 
         <SheetPlan placed={[]} sheet={size} material={id} tall={84} label={() => ''} />
         <span>{t('inspireHello', { material: name(id), size: sizeText(size) })} <small>{t('inspireNote')}</small></span>
       </div>
+      <NoLaser material={id} />
       {turns.slice(0, -1).map((turn, i) => (
         <Fragment key={i}>
           {turn.said && <p className="says mine">{turn.said}</p>}
@@ -84,7 +90,7 @@ export function Ideas({ material: id, size, title = 'inspireTitle', open, next, 
         <>
           <div className="ideas">{shown.map((proposal, i) => <IdeaCard key={proposal.idea.title[0]} {...proposal} material={id} size={size} delay={(i % 3) * 90} />)}</div>
           <div className="actions">
-            {next && <button className="cta" onClick={next.go}>{t(next.text)}</button>}
+            {onward && <button className="cta" onClick={onward.go}>{t(onward.text)}</button>}
             {last.answer.proposals.length > shown.length && <button className="outline" onClick={() => setAll(true)}>{t('inspireMore')}</button>}
           </div>
         </>
@@ -98,7 +104,7 @@ export function Ideas({ material: id, size, title = 'inspireTitle', open, next, 
         <label>{t('inspireWish')}
           <input value={question} maxLength={LONGEST} placeholder={t('inspireWishHint')} enterKeyHint="send" onChange={(event) => setQuestion(event.target.value)} />
         </label>
-        <div className="line"><small>{t('inspirePrivate')}</small><button className="cta" disabled={busy}>{t('seeIdeas')}</button></div>
+        <div className="line"><small>{t('inspirePrivate')}</small><button className={onward ? 'outline' : 'cta'} disabled={busy}>{t('seeIdeas')}</button></div>
       </form>
     </div>
   )
@@ -119,16 +125,18 @@ export function IdeaCard({ idea, pieces, placed, material, size, delay = 0 }: Pr
     <div className="idea" data-testid="idea" style={{ animationDelay: `${delay}ms` }}>
       {file && (
         <figure>
-          <img src={file} alt={`${title} · ${name}`} width="840" height="630" loading="lazy" />
+          <img src={file} alt={`${title} · ${name}`} width="1200" height="900" loading="lazy" />
           <figcaption>{t(idea.ai ? 'inspireLike' : 'inspireRender')}</figcaption>
         </figure>
       )}
       <b className="name">{title}</b>
       <span>{pick(idea.how)}</span>
       <div className="cuts">
-        <SheetPlan placed={placed} sheet={size} material={material} tall={84} label={() => ''} />
-        <small>{pieces.length ? <>{pieces.map((p) => `${p.count} × ${sizeText(p)}`).join(', ')}. {t('inspireUses', { n: `${used}` })}</> : !idea.cuts && t(material === PAPER ? 'noCuts' : 'inspireWhole')}</small>
+        <SheetPlan placed={placed} sheet={size} material={material} tall={84} label={() => ''} kind="piece" />
+        <small>{pieces.length ? <>{t('inspireParts')} {list(pieces.map((p) => t('partsOf', { n: p.count, size: sizeText(p) })), pick(['y', 'and']))}. {t('inspireUses', { n: `${used}` })}</> : !idea.cuts && t('inspireWhole')}</small>
       </div>
+      {/* An idea of the AI has no steps, and who cuts the material or how is said all the same. */}
+      {!idea.steps && (cutByShop(material) || noLaser(material)) && <small>{pick(TOOLS[material]!)}</small>}
       {idea.steps && (
         <details>
           <summary>{t('inspireHow')}</summary>

@@ -13,5 +13,8 @@ export function move(next: string) {
   history.replaceState({ behind }, '')
 }
 
+/** They came from another screen of ours, and not from a link or a reload of one. */
+export const fromInside = () => !!(history.state as { behind?: number } | null)?.behind
+
 /** Back to where the person was. On a direct link there is nowhere to go back to, so it goes `otherwise`. */
-export const back = (otherwise: () => void) => ((history.state as { behind?: number } | null)?.behind ? history.back() : otherwise())
+export const back = (otherwise: () => void) => (fromInside() ? history.back() : otherwise())

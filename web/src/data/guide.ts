@@ -62,7 +62,8 @@ const TAKES: Record<string, Partial<Record<Need, Fact>>> = {
 /**
  * What each thing is made of, the best first, with the sentence to say when nothing else was asked.
  * Each pair has an idea of ours behind it (guide.test.ts). Tiles and marble are only for coasters and bases,
- * and paint and paper are never an answer. For "something else" a material needs a sentence of its own.
+ * and paper is never an answer.
+ * The boards for building, fiber cement, granite, glass, aluminium and PVC are not in these lists, so the guide never names them. For "something else" a material needs a sentence of its own.
  */
 const MADE_OF: Record<Answers['make'], [material: string, otherwise?: Fact][]> = {
   model: [['greyboard', 'good'], ['mdf', 0], ['acrylic', 0]],

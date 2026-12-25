@@ -77,7 +77,7 @@ The reviews also found rules that were right but had no test. That is where the 
 | 42 | The agent API accepted any number of requests | Small | 120 a minute for each address, and 1,200 in total, on each server | `somebody who asks without end is told to wait, and the others are not` |
 | 43 | A script that got into the page could have sent data anywhere | Small | The page can only fetch from, and post to, this site and Stellar | None: seen in the published site |
 | 44 | Closing the fingerprint window looked like a failure of the network | Small | It says that it was canceled and that no money moved | `A16`, in `chain.spec.ts` |
-| 45 | Nothing checked the savings that the page and these documents publish | Small | GitHub repeats the calculations on every change | `B1`, in `savings.test.ts`, and `scripts/prices.py` |
+| 45 | Nothing checked the savings that the page and these documents publish | Small | GitHub repeats the calculations in CI | `B1`, in `savings.test.ts`, and `scripts/prices.py` |
 
 ## Three more reviewers
 
@@ -97,7 +97,7 @@ Then others looked at the corrections, twice. Number 47 was only half done both 
 | 53 | Starting over in one tab in the middle of a payment left the other with a purchase that could not go on | Small | What happens in a purchase is written only in that one | `W8`, in `chain.spec.ts` |
 | 54 | Canceling the fingerprint when setting a limit looked like a failure of the network, and a warning followed the person to other screens | Small | It says that it was canceled, and only where it happened | `A16`, in `chain.spec.ts`, and `A19`, in `agent.spec.ts` |
 | 55 | **Link copied** stayed on the page after changing the plan | Small | It goes away when the plan changes | `W10`, in `emily.spec.ts` |
-| 56 | On a phone, a button and a line of help were too narrow, and a sentence said "1 reams" | Small | They fit, and the sentence works with any number | None: seen on the page |
+| 56 | On a phone, a button and a line of help were too narrow, and a sentence used the plural for one unit | Small | They fit, and the sentence works with any number | None: seen on the page |
 
 ## Whole-project review (AI reviewers)
 
@@ -141,6 +141,79 @@ The whole project, 23 December 2026: the last corrections, the page on a phone a
 | 76 | No test followed the workshop's money in a forgotten payment, nor took the money out of a mailbox after a complaint | Small | They do. The contracts were right | `a_late_payment_of_a_place_pays_the_workshop_too`, `the_person_can_complain` |
 | 77 | These documents said several things more broadly than the code does: who triggers a forgotten payment, how long the network keeps the data, which AI providers Inspire can use and what the arbiter pays | Small | Corrected, each in its page | None: they are documents |
 
+## Sharing a sheet by link
+
+25 December 2026. AI reviewers that had not written the code read the new link of **Cut** before it was published, in three rounds. The last one also looked for repeated code.
+
+| # | What we found | How bad | What we did | Test |
+|---|---|---|---|---|
+| 78 | Somebody could write a link to an offer with the same areas and other terms, such as a closing date a month away. The page would describe the usual offer | Medium | The page also compares the stock, the dates, who already paid and what is reserved, and shows the cost of the cutting | `join.test.ts` |
+| 79 | With an account opened by fingerprint, a refusal of the contract looked like a lost answer, and the person had to wait until the offer closed | Medium | It is read as a refusal, so nothing moved | None: it was read |
+| 80 | If the phone closed the page right before the deposit, there was no way to try again | Medium | There is a button. The contract refuses a second deposit in the same spot | The first test that starts with `Cut:`, in `chain.spec.ts` |
+| 81 | In our program that breaks rules on purpose, two copies could install Rust at the same time and one stopped. All 151 rules had been checked, but the run ended in red | Small | It installs once, and says so if something does not build | [Rules broken on purpose](broken-rules.md) |
+| 82 | If two people opened a sheet in the same second the network could refuse one of them, because both asked for the same purchase number | Medium | It is sent again with the next number, but never when the answer was lost | `two people who open a sheet at the same moment`, in `stellar/own.test.ts`, and `six people at the same moment`, in `chain.spec.ts` |
+| 83 | A sheet could be opened when the other spot cost more test USDC than an account can get, so nobody could complete it | Medium | Both spots are checked before opening | `a sheet is only opened if both people could pay for their spot`, in `own.test.ts` |
+| 84 | Whoever opened an account by fingerprint between a deposit that got lost and its second try could not try again | Medium | The second try uses the key that made the first one | `a deposit that nobody knows about is tried again in the same spot`, in `stellar/own.test.ts` |
+| 85 | Whoever finished with their sheet and opened the link again read that somebody else had taken the spot | Small | The page says that they already have a spot | The first test that starts with `Cut:`, in `chain.spec.ts` |
+| 86 | A device with the wrong time read that the link did not match the contract | Small | The page says to check the time | `join.test.ts` |
+| 87 | When a complaint returned the whole deposit in two parts, the page called it change | Small | It says that everything came back | `everything came back only if`, in `own.test.ts` |
+| 88 | These documents said that nobody opening the link returned the deposit by itself, and that everybody in the group was refunded if one sheet stayed open | Small | They say who has to tap, and that only the people on that sheet are refunded | None: they are documents |
+| 89 | If the network took too long right after a deposit was confirmed, the page showed the sheet and also said that it could not confirm it | Small | Reading again is separate from sending, so what is done is never told as a failure | None: it was read |
+
+## An outside review
+
+25 December 2026. An outside review read the project. We checked each claim against the code before changing anything. No contract changed.
+
+| # | What we found | How bad | What we did | Test |
+|---|---|---|---|---|
+| 90 | 20 orders of 1 unit take every place for whole units, so real buyers are refused and the purchase can fail. All the money comes back | Medium | It is written as a [known risk](../security.md#known-risks). Fixing it needs a new contract, which is on the [roadmap](../roadmap.md) | `twenty_orders_of_one_unit_keep_real_buyers_out`, `shared_sheets_cannot_save_a_purchase_full_of_tiny_orders` |
+| 91 | These documents did not say that the arbiter's time starts when the time to report a problem ends, not at the complaint | Small | [The contract](../contract.md#deadlines) says it | None: it is a document |
+| 92 | These documents said that every deposit has a way out, but a workshop's share waits in the contract if its account can never receive USDC again | Small | The sentence says so | `a_workshop_that_cannot_receive_does_not_stop_the_supplier` |
+| 93 | The description of **Inspire** did not say that the published site answers from our written ideas | Small | It says so | None: it is a document |
+| 94 | A practice visit stopped when the giver of test money refused a top-up, even if the demo already held enough for it | Small | The visit goes on when the demo holds what one visit takes | `a top-up that fails stops only a visit that the demo cannot pay for` |
+| 95 | Each practice purchase of the agent left in the server's account the 20 test USDC the demo lends it | Small | The server sends them back, and the purchase is sold even if that fails | `the USDC the demo gives the server goes back to the demo`, `the purchase is sold even if that USDC cannot go back` |
+| 96 | Two browser tests could pass without checking. One forgave any error when it read a balance and the other skipped its check in a slow run | Small | The first accepts only the answer of an account that never held USDC, and the second checks on every run | `A19` in `agent.spec.ts` and `W5 on Stellar` in `chain.spec.ts` |
+| 97 | Footer links were 16 px tall, and small text inside some boxes was under 12 px | Small | Links and fold-out titles are at least 24 px tall, and small text never goes under 12 px | None: it was measured on the page at 360 px |
+
+## A shared sheet that stays open for days
+
+25 December 2026. Whoever opens a sheet from **Cut** now chooses how long it stays open: 15 minutes, 24 hours or 7 days. A reviewer who had not written the change read it against the code. No contract changed.
+
+| # | What we found | How bad | What we did | Test |
+|---|---|---|---|---|
+| 98 | A deposit whose answer got lost kept that browser out of every other sheet until the offer closed. That was 15 minutes before, and now it could be 7 days | Medium | An approval is good for about an hour. So 90 minutes after the last attempt an empty spot means the deposit never got in, and the browser is free | `an offer can stay open for days, so a deposit without an answer stops holding the browser once nothing signed for it is good any more` |
+| 99 | The second person was not told, before the deposit, the latest moment at which a silent shop gives the money back | Small | The page says it above the button | `Cut: two people in two browsers share a sheet through its link, and each one pays only their part` |
+| 100 | The page asked the contract every 6 seconds for as long as the offer was open | Small | After 10 minutes it asks once a minute, and at once when the person comes back to the tab | `the page asks the contract every six seconds for ten minutes and then once a minute` |
+| 101 | In **Explore**, tapping a material also listed its leftovers and its full sheets under the open orders | Small | Only orders with an open spot are listed, so the list is what the number said | `Explore counts what is open of each material, and a tap shows only the orders of that one` |
+| 102 | The new list of materials used a style name the home picture already had, and the three choices of time were drawn as wide as text fields | Small | The list has its own name, and the choices are drawn as choices | None: it was seen on the page at 360 px |
+| 103 | The number on a material's button could differ from the list below it when a search or a filter was still on | Small | Choosing a material clears them | `Explore counts what is open of each material, and a tap shows only the orders of that one` |
+| 104 | With the new white melamine board of 18 mm chosen, **Cut** said that the published 18 mm sheet was not for that material, and it is | Small | A published sheet names every material of the list that comes in it | `a format names a material only when the list has that very one`, and `the cut plan follows the sheet somebody chooses, and its link too` |
+| 105 | The mix of purchases in the business model was not the one that `scripts/prices.py` added up | Small | The script adds up the published mix and stops if it does not reach the wage it names | `python scripts/prices.py`, in CI |
+
+## Links, the simulation and the phone
+
+25 December 2026. An outside review used the page on a phone and on a computer. We measured each finding on the page before changing anything. No contract changed.
+
+| # | What we found | How bad | What we did | Test |
+|---|---|---|---|---|
+| 106 | A shared link lost the language and the simulation of whoever sent it, so it opened in another language or on the real version | Medium | Every link to send is made in one place. It carries the language being read, and the simulation when the sender is in it. The link to join a sheet on Stellar never leads to the simulation | `a link to send carries the language being read, and the simulation only when it is one`, `Outside review: a shared link keeps the language and the simulation of who sends it` |
+| 107 | **Cut** opened a plan from somebody else's link as if the person had made it | Small | A note says the plan came in a link and that opening it did not reserve or pay for anything | `W10` |
+| 108 | In the simulation the money sentences of **My order** said the money was on Stellar, and the notice was at the foot of some screens | Medium | A line under the header says it on every screen and links to the version that uses Stellar when there is one. Those sentences, and the ones of the shop's side, now say what the program would hold | `Outside review: every screen of the simulation says under the header that it is one, and only there`, `W2: she always sees who has her money`, and the first `S1` |
+| 109 | The shared sheet of **Cut** showed bare numbers such as 524400 | Small | It shows the percentage of the pieces, the area in mm² and the cutting in USDC. The exact number of the contract stays below, to compare it | `Audit: the plan of Cut becomes a shared sheet that somebody else can join, and the simulation says it is one and links nothing` |
+| 110 | On a phone some names and prices were 1 to 3 px apart | Small | There are at least 12 px at 320, 360 and 390 px in both languages | `Outside review: on a phone a name and its price never touch, and no price is cut in two lines` |
+| 111 | The page called the person "you" and, on the same screen, spoke of Emily as somebody else | Small | What the person does is told to them, and Emily is only the name of the part they play | `What happened: after the pickup the purchase is told step by step, as a simulation that says so`, and `A18` |
+| 112 | The deposit did not say when the money comes back, and on a computer its button was 1,076 px down | Medium | The two deadlines are next to the button, and the second one says that it counts from the end of the first even if the order closes earlier. The button stays in view | `Outside review: on a computer the deposit stays in view, and what gets the focus is not behind it` |
+| 113 | Closing and getting the change back looked like the same step twice | Small | A sentence says why they are two | `W2` |
+| 114 | On a phone the home was 7,534 px tall | Small | It is 5,967 px. It shows three shops with a button to all of them, and where each number comes from folds | `Home: the example under the title shows the problem and what the person pays, in both languages`, and `A22` |
+| 115 | The words contract, Demo contract and 402 were not explained where they first appear | Small | Each screen says what they are the first time | `how the agent paid is told in three steps, and the simulation says it is one and links nothing` |
+| 116 | In the simulation the agent screen led nowhere, and the finished order of the team was replaced by the visitor's own without saying so | Small | The agent screen leads to the real one and to the last spot. The other screen says whose order it is, or that there is none yet, and links to the real one | `Outside review: Explore searches first, saving in Cut is not the main step, and the fee of NESTRA says what it is`, `What happened: after the pickup the purchase is told step by step, as a simulation that says so` |
+| 117 | In **Explore** the main button was to post and not to search, in **Cut** it was to save, and the fee of a leftover piece had no explanation | Small | The search goes first and the other two buttons are secondary. The fee says if it is the fixed one or 4% on each side | `Outside review: Explore searches first, saving in Cut is not the main step, and the fee of NESTRA says what it is` |
+| 118 | Somebody with a keyboard went through the whole menu on each screen, and the drawing of a sheet said nothing to a screen reader | Medium | The first stop skips to the content, and each drawing lists its sheet and its pieces with their sizes | `Outside review: with the keyboard the first stop skips the menu, and leaves the address alone`, `Outside review: the drawing of a sheet is told in words, with its size and its pieces` |
+| 119 | **Inspire** offered a glass top to protect a table as an answer to "a glass table" or "something to protect my baby" | Medium | What it goes with no longer counts as what it is. The ideas of the AI are also told that the shop cuts glass, stone, tile and fiber cement | `web/src/data/wish.test.ts` and `web/server/inspire.test.ts` |
+| 120 | "Una tabla para cortar", the usual Spanish for a cutting board, and "a bread board" were read as a wish without an idea and not as something that touches food | Medium | Both are refused for food, and the AI is not asked | `web/src/data/wish.test.ts` |
+| 121 | After choosing a language, Back could lead to an address that still asked for the other one, and loading the page again changed the language | Small | The address stops asking for it, and the links between the two versions carry the language in use | `W6: the language somebody chose stays, even over the link they came with` |
+| 122 | On a computer the materials of **Explore** were in one narrow column, and the button of the home that names the shops led to the top of that screen | Medium | They use the whole width, and the button leads to the shops | `Explore counts what is open of each material, and a tap shows only the orders of that one`, and `A22` |
+
 ## What we decided to leave
 
 None of these lets anyone take somebody else's money.
@@ -153,5 +226,6 @@ None of these lets anyone take somebody else's money.
 | A payment fails if the workshop stops being able to receive USDC at that very moment | It is sent again, and the workshop's part is set aside |
 | Money owed to a workshop whose account never works again has no other way out | It belongs to the workshop, and nobody else should be able to move it |
 | With a limit, a workshop secretly working with the agent can set a high price for its shared sheet | The person chose the shop, and the shop chose the workshop. It cannot go over the limit, and the person can complain |
+| With a limit, the agent can pick a purchase that closes up to 30 days later, and that money waits in the contract until then | The person chose the shop, and the shop sets the closing date. It cannot go over the limit, and it comes back if the purchase does not fill |
 | The list of what an agent bought keeps the last 20 orders | It keeps the step small. An older order still works, and its event stays on the network. The next version will store each order separately |
 | Some refunds publish the event `Returned` but not `Undone`: a late delivery, an arbiter who does not answer and a shop that can never be paid | It would need a new contract, for a detail that moves no money |

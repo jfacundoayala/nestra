@@ -14,7 +14,7 @@ export interface Option {
   shop?: Shop
 }
 
-/** The open sheets of the shops and the last spot, in the order of Explore. The group of reams is another way of buying and is left out. */
+/** The open sheets of the shops and the last spot, in the order of Explore. A group order of whole sheets is another way of buying and is left out. */
 export function options(posts: Post[], taken: Record<string, number[]>, step: Step): Option[] {
   return allOffers(posts).flatMap((offer): Option[] => {
     const shop = SHOPS.find(({ id }) => id === offer.shop)

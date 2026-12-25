@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { back } from '../address'
 import type { Go } from '../App'
-import { Choice, Line, offerPlace, Page, sizeText, useMaterialName } from '../components/Basics'
+import { Choice, Line, NoLaser, offerPlace, Page, sizeText, useMaterialName } from '../components/Basics'
 import { usePiece } from '../components/Rows'
 import { Trip, useCutPlace } from '../components/Trip'
 import { BUDGET_ASKED, BUDGET_MAX, budgetOf, choices, within } from '../data/budget'
@@ -85,17 +85,18 @@ export function Compare({ go }: { go: Go }) {
           <div key={offer.id} className="box option" data-testid="option" role="group" aria-labelledby={`option-${offer.id}`}>
             <h2 id={`option-${offer.id}`}>{name(offer.material)}</h2>
             <small>{[t(offer.tag), offerPlace(offer, t)].filter(Boolean).join(' · ')}</small>
-            <Line label={t('pieceForYou')}>{sizeText(offer.size!)}</Line>
+            <Line label={t('pieceForYou')}>{sizeText(offer.size)}</Line>
             <Line label={t('tripPrice')}>{amount(cost)}</Line>
-            <small className="notice">{t('example')} · {t('simulated')}</small>
+            <small className="notice">{t('example')}</small>
             <button className="outline wide" onClick={() => go(pageOf(offer))}>{t('seeOption')}</button>
           </div>
         ) : (
           <div key={offer.id} className="box option" data-testid="option" role="group" aria-labelledby={`option-${offer.id}`}>
             <h2 id={`option-${offer.id}`}>{name(offer.material)}</h2>
             <small>{t('example')} · {shop.name} · {cutPlace(shop)}</small>
+            <NoLaser material={offer.material} short />
             {offer.kind === 'spot' && <small>{t(missing ? 'lastSpot' : 'lastSpotTaken')}</small>}
-            <Line label={t(offer.row?.litres ? 'potForYou' : 'pieceForYou')}>{offer.row ? piece(offer.row, mineOf(offer.row, taken[offer.row.id])) : sizeText(offer.size!)}</Line>
+            <Line label={t('pieceForYou')}>{offer.row ? piece(offer.row, mineOf(offer.row, taken[offer.row.id])) : sizeText(offer.size)}</Line>
             <Trip bare shop={shop} cost={cost} missing={missing} mine={offer.row ? !taken[offer.row.id]?.length : step === 'none'} />
             <button className="outline wide" onClick={() => go(pageOf(offer))}>{t('seeOption')}</button>
           </div>

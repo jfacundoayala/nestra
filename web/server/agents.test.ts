@@ -19,10 +19,14 @@ const chain = vi.hoisted(() => ({
   /** Someone else takes the spot while this agent pays. */
   late: false,
   shop: 'demo',
+  /** The payment library asks the network and nobody answers. */
+  silent: '' as '' | 'verify' | 'settle',
   valid: true, settle: { success: true, transaction: 'paid-tx' } as { success: boolean; transaction: string; errorReason?: string },
   after: [] as Promise<unknown>[],
   /** What the contract would give back now. */
   back: 0n,
+  /** USDC the server sent on: from, to and amount. */
+  transfers: [] as unknown[][],
 }))
 const fails = vi.hoisted(() => (method: string) => {
   const at = chain.down.indexOf(method)
@@ -38,8 +42,12 @@ vi.mock('@vercel/functions', () => ({
 vi.mock('@x402/stellar', () => ({ createEd25519Signer: () => ({}) }))
 vi.mock('@x402/stellar/exact/facilitator', () => ({
   ExactStellarScheme: class {
-    verify = async () => (chain.valid ? { isValid: true } : { isValid: false, invalidReason: 'worthless' })
+    verify = async () => {
+      if (chain.silent === 'verify') await new Promise(() => {})
+      return chain.valid ? { isValid: true } : { isValid: false, invalidReason: 'worthless' }
+    }
     settle = async () => {
+      if (chain.silent === 'settle') await new Promise(() => {})
       chain.sent.push('settle')
       if (chain.settle.success) chain.mailbox = 200_000_000n
       if (chain.late) chain.taken = true
@@ -47,7 +55,7 @@ vi.mock('@x402/stellar/exact/facilitator', () => ({
     }
   },
 }))
-vi.mock('../src/stellar/contract', () => ({ orderArg: () => 'order' }))
+vi.mock('../src/stellar/contract', async (original) => ({ ...await original<object>(), orderArg: () => 'order' }))
 vi.mock('../src/stellar/visit', () => ({
   prepare: async () => { chain.prepared++; return 5 },
   finish: async () => { chain.sent.push('finish') },
@@ -56,7 +64,7 @@ vi.mock('../src/stellar/client', () => {
   class NoAnswer extends Error {}
   const same = (value: unknown) => value
   return {
-    NoAnswer, address: same, u32: same, fund: async () => {},
+    NoAnswer, address: same, u32: same, i128: same, fund: async () => {},
     // Circle's test USDC, the asset the live site asks for: the official client knows it as a dollar.
     net: { gate: 'gate', nestra: 'nestra', demo: 'demo', usdc: 'CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA', usdcIssuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5', rpc: '', friendbot: 'https://friendbot.test', explorer: '' },
     read: async (_: string, { method }: { method: string }) => {
@@ -72,9 +80,10 @@ vi.mock('../src/stellar/client', () => {
       const seat = { buyer: chain.isIn ? MAILBOX : chain.taken ? OTHER : null, limit: chain.paid, returned: chain.returned, state: 0 }
       return { supplier: chain.shop, status: [chain.status], stock: 5, deadline: 9_999_999_999n, review_until: chain.ready, orders: [], shared: [{ seats: [seat, seat, seat] }] }
     },
-    send: async (_: unknown, { method }: { method: string }) => {
+    send: async (_: unknown, { method, args }: { method: string; args: unknown[] }) => {
       fails(method)
       chain.sent.push(method)
+      if (method === 'transfer') chain.transfers.push(args)
       if (method === 'enter') {
         const enough = chain.mailbox >= 200_000_000n && !chain.taken
         chain.mailbox = 0n
@@ -105,7 +114,7 @@ const later = () => Promise.all(chain.after)
 beforeEach(() => {
   vi.restoreAllMocks()
   vi.spyOn(console, 'error').mockImplementation(() => {})
-  Object.assign(chain, { down: [], sent: [], isIn: false, taken: false, paid: 200_000_000n, owner: '', late: false, shop: 'demo', mailbox: 0n, status: 'Open', returned: 0n, ready: 0n, valid: true, settle: { success: true, transaction: 'paid-tx' }, after: [], back: 0n })
+  Object.assign(chain, { down: [], sent: [], isIn: false, taken: false, paid: 200_000_000n, owner: '', late: false, shop: 'demo', mailbox: 0n, status: 'Open', returned: 0n, ready: 0n, silent: '', valid: true, settle: { success: true, transaction: 'paid-tx' }, after: [], back: 0n, transfers: [] })
 })
 
 test('an agent pays, is in, gets the change, and the shop has it ready', async () => {
@@ -149,6 +158,33 @@ test('a payment whose sending got no answer may have arrived, so nobody is asked
   const refused = await get(true)
   expect(refused.status).toBe(402)
   expect(refused.headers.get('PAYMENT-REQUIRED')).toBeTruthy()
+})
+
+test('a payment library that never answers is not waited for, and does not hold the line of the others', async () => {
+  vi.useFakeTimers()
+  try {
+    chain.silent = 'verify'
+    const unchecked = get(true)
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(await unchecked).toMatchObject({ status: 402, body: { error: 'That payment could not be checked. Nothing was charged.' } })
+
+    chain.silent = 'settle'
+    const unsure = get(true)
+    await vi.advanceTimersByTimeAsync(1_000)
+    chain.silent = ''
+    const next = get(true)
+    await vi.advanceTimersByTimeAsync(100_000)
+    // It may have been sent, so this one is never told that nothing was charged.
+    expect(await unsure).toMatchObject({ status: 202, body: { error: expect.stringContaining('Open this same link again') } })
+    expect((await next).status).toBe(200)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test.each(['', '0x5', '5e0', ' 5', '-5', '5.0', '4294967296', 'NaN'])('the purchase is only digits, and "%s" is not one', async (purchase) => {
+  const { status, body } = await get(true, `https://nestra.test/api/agents/order?purchase=${encodeURIComponent(purchase)}&refund=${REFUND}`)
+  expect([status, body.error, chain.sent]).toEqual([400, 'purchase: a number from /api/agents', []])
 })
 
 test('a receipt opened twice at once gets the order ready once', async () => {
@@ -244,6 +280,27 @@ test('a server that has just started shows the purchase another one prepared', a
   const { handle: fresh } = await import('./agents')
   expect(((await (await fresh(new Request('https://nestra.test/api/agents'))).json()) as { spots: { purchase: number }[] }).spots[0]!.purchase).toBe(5)
   expect(chain.prepared).toBe(before)
+})
+
+/** A server that has just started, with no purchase that another one prepared. */
+async function listOnNewServer() {
+  chain.saved = undefined
+  vi.resetModules()
+  const { handle: fresh } = await import('./agents')
+  const answer = await fresh(new Request('https://nestra.test/api/agents'))
+  return { status: answer.status, ...(await answer.json() as { spots: { purchase: number }[] }) }
+}
+
+test('the USDC the demo gives the server goes back to the demo', async () => {
+  await listOnNewServer()
+  expect(chain.transfers).toEqual([[expect.stringMatching(/^G/), 'demo', 200_000_000n]])
+})
+
+test('the purchase is sold even if that USDC cannot go back', async () => {
+  chain.down = ['transfer']
+  const { status, spots } = await listOnNewServer()
+  expect([status, spots[0]!.purchase, chain.down, chain.transfers]).toEqual([200, 5, [], []])
+  expect(console.error).toHaveBeenCalled()
 })
 
 test('an agent in a web page may send its payment, and only GET is answered', async () => {

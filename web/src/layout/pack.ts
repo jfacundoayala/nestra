@@ -58,6 +58,20 @@ function firstSpot(placed: Placed[], piece: number, { w, h }: Size, canTurn: boo
   return null
 }
 
+/** The rectangle around several parts of a sheet. */
+export function around(parts: Omit<Placed, 'piece'>[]) {
+  const [x, y] = [Math.min(...parts.map((one) => one.x)), Math.min(...parts.map((one) => one.y))]
+  return { x, y, w: Math.max(...parts.map((one) => one.x + one.w)) - x, h: Math.max(...parts.map((one) => one.y + one.h)) - y }
+}
+/**
+ * How the pieces of one person are drawn: as one place with one outline, so nobody takes them for several places.
+ * They stay apart, in one colour, when they do not fill that place or a piece of somebody else is in the middle.
+ */
+export function asOne(mine: Placed[], others: Placed[]): Placed[] {
+  const place = { ...around(mine), piece: mine[0]!.piece }
+  return coverage(mine, place) > 90 && others.every((other) => clear(place, other)) ? [place] : mine.map((one) => ({ ...one, piece: place.piece }))
+}
+
 /** Part of the sheet these pieces cover, from 0 to 100. */
 export const coverage = (sizes: Size[], sheet = SHEET): number =>
   (sizes.reduce((sum, s) => sum + s.w * s.h, 0) / (sheet.w * sheet.h)) * 100

@@ -1,24 +1,43 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <title>NESTRA · Buy just what you need at a better price</title>
-    <meta name="description" content="Buy just what you need at a better price, without wasting material. · Comprá lo justo a mejor precio y sin desperdiciar material." />
+    <!-- Its own names: browsers keep the picture of the tab for months, and the old one was called icon.svg. -->
+    <link rel="icon" type="image/svg+xml" href="/nestra-isotype.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/nestra-isotype-48.png" />
+    <link rel="apple-touch-icon" href="/nestra-isotype-180.png" />
+    <title>NESTRA · Buy together and pay only for your part</title>
+    <meta name="description" content="You need a piece of wood, not the whole board. With NESTRA several people buy it together and each one takes a part of a different size. In the demo your part costs 14.68 test dollars. That is 66% less than the whole board and 33% less than the same piece cut on its own." />
+    <meta name="theme-color" content="#fff7e7" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="NESTRA" />
-    <meta property="og:title" content="NESTRA · Falta 1 lugar en esta placa / 1 spot left on this sheet" />
-    <meta property="og:description" content="En la demo tu pieza ya cortada cuesta 14,68 y la placa entera 43,68. El último lugar puede bajar el precio de todos, acá de 43,68 a 40,56 por placa. · In the demo your piece already cut costs 14.68 and the whole sheet 43.68. The last spot can lower the price for everyone, here from 43.68 to 40.56 per sheet. Demo, no real money." />
+    <meta property="og:title" content="NESTRA · Buy together and pay only for your part" />
+    <meta property="og:description" content="In the demo your part costs 14.68 test dollars, already cut. That is 66% less than the whole board (43.68) and 33% less than the same piece cut on its own (22.00). No real money." />
     <meta property="og:url" content="%SITE%/" />
     <meta property="og:image" content="%SITE%/preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NESTRA. Buy together. Pay only for your part. A board shared by three people." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NESTRA · Buy together and pay only for your part" />
+    <meta name="twitter:description" content="In the demo your part costs 14.68 test dollars, already cut. That is 66% less than the whole board (43.68) and 33% less than the same piece cut on its own (22.00). No real money." />
+    <meta name="twitter:image" content="%SITE%/preview.png" />
+    <meta name="twitter:image:alt" content="NESTRA. Buy together. Pay only for your part. A board shared by three people." />
   </head>
   <body>
-    <!-- Shown only if the page's script does not load. -->
-    <div id="root"><p class="late">NESTRA no terminó de cargar. Volvé a cargar la página.<br />NESTRA did not finish loading. Please reload the page.</p></div>
+    <!-- For a program that reads the page without running it. A person sees it only if the script of the page does not load. -->
+    <div id="root">
+      <div class="late">
+        <h1>NESTRA</h1>
+        <p>Buy together and pay only for your part. You need a piece of wood, not the whole board. NESTRA is the only one we found that organizes a shared purchase where each person takes a part of a different size.</p>
+        <p>In the demo Emily’s piece costs 14.68 USDC, already cut. The whole board costs 43.68 USDC and the same piece cut on its own 22.00. So she pays 66% less than the first and 33% less than the second. When the last person joins, the price per board drops from 43.68 to 40.56 USDC for everyone.</p>
+        <p>The money waits in a contract on Stellar. If the group does not fill up, each person can take all of theirs back. This is a demo on the Stellar test network, with test USDC and made-up people and shops.</p>
+        <p><a href="https://github.com/jfacundoayala/nestra">Source code and tests</a> · <a href="/video/nestra-demo-en.mp4">Video</a> · <a href="/llms.txt">For programs and agents</a></p>
+        <p><b>If you see this in a browser, the page did not finish loading. Please reload it.</b></p>
+        <p lang="es">NESTRA no terminó de cargar. Volvé a cargar la página.</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

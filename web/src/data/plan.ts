@@ -1,4 +1,4 @@
-import { SHEET, type Piece, type Size } from '../layout/pack'
+import { SHEET, type Piece, type Placed, type Size } from '../layout/pack'
 import { MATERIALS } from './offers'
 import { sameSheet, sheetRight } from './sheets'
 
@@ -15,6 +15,13 @@ export const SPARE = 'R'
 
 /** Everything to cut: the pieces and, after them, the spare one. */
 export const allPieces = ({ pieces, spare }: Pick<Plan, 'pieces' | 'spare'>): Piece[] => (spare ? [...pieces, { ...spare, count: 1 }] : pieces)
+
+/** Each piece on the sheet by its letter. Copies of one piece are numbered. */
+export const labelsOf = (placed: Placed[], { pieces, spare }: Pick<Plan, 'pieces' | 'spare'>) => placed.map(({ piece }, index) => {
+  const letter = spare && piece === pieces.length ? SPARE : LETTERS[piece]!
+  const same = (list: Placed[]) => list.filter((one) => one.piece === piece).length
+  return same(placed) > 1 ? `${letter}${same(placed.slice(0, index)) + 1}` : letter
+})
 
 export const writePlan = ({ material, pieces, turn, sheet = SHEET, spare }: Plan) =>
   [

@@ -22,7 +22,7 @@ What each NESTRA word means. The page speaks Spanish and English, so each entry 
 | **Spot**, open spot, last spot | Lugar, lugar libre, último lugar | `Seat`, `SeatPlan` | One piece of a shared sheet, reserved and paid by one person. It is that person's place on the sheet, with its own share of the price and its own cutting. It is open until someone deposits for it, unless the workshop keeps it for one account. | The piece, which is the material you take home |
 | **Full** | Completa | `complete` | A shared sheet is full when every spot has its deposit. Only then does it count in the group order. | A sheet covered to the edge, or a sold-out group order, which the code calls `Error::Full` |
 | **Price step** | Escalón de precio | `Tier` | A number of units that gives a certain price per unit. In the example, 42 USDC from 3 sheets and 39 from 5, before the service fee. | One of the steps of an order |
-| **Minimum** | Mínimo | `min_qty` of the first `Tier` | The smallest number of units the group order needs. Below it nobody buys, and everyone gets their money back. | The most one buyer can order, `max_per_buyer` |
+| **Minimum** | Mínimo | `min_qty` of the first `Tier` | The smallest number of units the group order needs. Below it nobody buys, and everyone can take their money back. | The most one buyer can order, `max_per_buyer` |
 | **Closing date** | Fecha de cierre | `deadline` | The last moment to join. The shop sets it at the start, and nobody can change it. | The shop's deadline to have the goods ready |
 | **Close** | Cerrar la compra | `settle` | End the group order and fix its result: the final price, or a full refund if it did not reach the minimum. Anyone can do it after the closing date, or earlier if everything was sold. | Canceling, or paying the shop |
 | **Ready** | Aviso del comercio | `deliver`, up to `deliver_by` | The shop says, once and for everyone, that the goods can be picked up. If it misses its deadline, everyone can get the whole deposit back. | Home delivery, or proof that the goods are there |
@@ -33,9 +33,19 @@ What each NESTRA word means. The page speaks Spanish and English, so each entry 
 
 ## The material
 
+**Board, sheet or slab.** In Spanish it is all *placa*. In English we use three words, always the same way.
+
+| We say | For | Example |
+|---|---|---|
+| **Board** | A flat piece of wood, in everyday words. We use it to tell the problem | She bought a whole board |
+| **Sheet** | One unit of any flat material that a shop sells and several people share. It is the word of the page and of the rules | One spot on a shared sheet of MDF |
+| **Slab** | Marble and granite only | A shared slab of marble |
+
+Some materials carry *board* or *sheet* in their own name, such as melamine board or aluminium sheet. Tiles are sold in a **box**.
+
 | Term | In Spanish | In the code | What it is | What it is not |
 |---|---|---|---|---|
-| **Sheet** | Placa | One unit of `qty` and `stock` | The large flat board of MDF, wood or acrylic as the shop sells it, up to 1.83 × 2.75 m, bigger than a door. It does not fit in a car. The sheet of the demo, MDF of 1200 × 800 mm, is a small example. | A sheet of paper, or a spreadsheet |
+| **Sheet** | Placa. In everyday words, *tabla* | One unit of `qty` and `stock` | The large flat board of MDF, wood or acrylic as the shop sells it, up to 1.83 × 2.75 m, bigger than a door. It does not fit in a car. The sheet of the demo, MDF of 1200 × 800 mm, is a small example. For stone the word is slab. | A sheet of paper, or a spreadsheet |
 | **Cut** | Corte | `work` is its price | What turns a sheet into pieces. You cannot do it at home, so a workshop does it on a big saw. A shop that sells one loose piece charges extra for the cut. | The cutting plan, which is the drawing |
 | **Whole sheet** | Placa entera | `Order.qty` | A sheet that one buyer orders complete and uncut. | A full sheet, which is shared and has all its spots taken |
 | **Shared sheet** | Placa compartida | `Shared`, `open_shared` | One sheet divided among 2 to 6 people. It counts as one unit of the group order once it is full. | A sheet cut by the buyers themselves |
@@ -45,12 +55,18 @@ What each NESTRA word means. The page speaks Spanish and English, so each entry 
 | **Leftover piece** | Sobrante | `offcut` | Useful material left after another job. Woodworkers call it an offcut. Offering one is a simulation today. | A piece cut to order |
 | **Cutting plan** | Plano de corte | `pack`, `check_layout` | The drawing that shows where each piece goes on the sheet. The page makes it and the workshop approves it. The contract does not store it, but can check it. | `SeatPlan`, which only holds the numbers of a spot |
 | **Rotation** | Giro | `rotated` | Turning a piece 90 degrees so that it fits. | Turning wood on a lathe |
-| **Gap and margin** | Separación y margen | `GAP`, `Error::Overlap`, `Error::OutOfSheet` | The 10 mm left between pieces and at the edges, for the saw. | Waste that could be used |
+| **Gap and margin** | Separación y margen | `GAP`, `Error::Overlap`, `Error::OutOfSheet` | The 10 mm left between pieces and at the edges, for the cut. | Waste that could be used |
 | **MDF** | MDF | `mdf` | Medium-density fiberboard: a smooth board of pressed wood fiber. | Solid wood |
 | **Melamine board** | Melamina | `melamine` | Wood board with a hard decorative surface, used for furniture. | Plastic plates |
+| **Plywood** | Fenólico | `plywood` | Thin layers of wood glued together into a board. | MDF, which is pressed fiber |
+| **OSB** | OSB | `osb` | A board of large wood strands pressed with glue, used in building. | Plywood, which is made of whole layers |
+| **Fiber cement board** | Placa de cemento | `fibercement` | A flat board of cement and fibers, used on walls and ceilings. | A concrete slab |
+| **Granite** | Granito | `granite` | A very hard speckled stone, sold as a slab. | Marble |
 | **Acrylic** | Acrílico | `acrylic` | A hard, clear plastic sheet, also known as plexiglass. | Acrylic paint |
+| **Float glass** | Vidrio float | `glass` | Common flat clear glass. The glass shop cuts it and polishes its edges. | Acrylic, which is plastic |
+| **Aluminium sheet** | Chapa de aluminio | `aluminium` | A thin, light metal sheet, 1 mm thick. The workshop cuts it with a guillotine. Fresh edges are sharp, so they are filed with gloves on. | Aluminium foil |
+| **Foamed PVC board** | PVC espumado | `pvc` | A light, white plastic board, also sold as foamex or Sintra. It is cut with a craft knife and a metal ruler. It is never cut with a laser because it gives off toxic gases. | Acrylic, or foam board with paper faces |
 | **Gray cardboard** | Cartón gris | `greyboard` | Thick, stiff cardboard for scale models and boxes. | Chipboard, which in many countries is a wood board |
-| **Ream** | Resma | `reams` | A pack of 500 sheets of paper. The Bulk screen uses it as an example. | One of the boards |
 
 ## The people
 
@@ -74,7 +90,7 @@ What each NESTRA word means. The page speaks Spanish and English, so each entry 
 | **Cutting price** | Precio del corte | `work` | What the workshop charges for a spot. It cannot change after the shared sheet is opened. | Part of the price of the sheet |
 | **Service fee** | Servicio | `buyer_fee_bps`, `seller_fee_bps` | NESTRA earns 4% added to what the buyer pays and 4% taken from what the shop and the workshop receive. It earns this only when an order is paid. | The network fee |
 | **Refund** | Devolución, recuperar | `claim` | Money that returns to the buyer: what was not spent, or the whole deposit. Anyone can request it, but it only goes to the buyer. | Returning a product |
-| **Contribution** | Aporte | `HAND_OVER` | The fixed 2.00 USDC paid for a leftover piece that someone passes on: 1.50 for that person and 0.50 for NESTRA. A simulation today. | A donation, or a price chosen by the seller |
+| **Contribution** | Aporte | `HAND_OVER` | The fixed 2.00 USDC paid by whoever picks up a leftover piece that someone passes on. All of it is for NESTRA, for connecting the two people and arranging the handover. A simulation today. | A donation, or a price chosen by the seller |
 
 ## Stellar and accounts
 
@@ -103,7 +119,7 @@ They are an extra. [How they work](agents.md).
 | **Permission** | Permiso | `Permit`, `allow`, `stop` | What a person signs once so that one agent can buy from one shop, up to a limit and until a date. | The orders already made, which stay valid when it is removed |
 | **Spending limit** | Tope del agente | `Permit.limit`. What remains is `left` | The most the agent can spend in total. The whole deposit of each order counts. The USDC token's allowance enforces it. | The limit of one order |
 | **Allowance** | Autorización de USDC | `approve`, `allowance` | What the USDC contract lets another contract spend for a person. The person gives it to the permit contract. | Something the agent receives |
-| **x402** | x402 | `web/server/agents.ts` | An open standard to pay inside a web request. An agent with its own USDC uses it. | A currency |
+| **x402** | x402 | `web/server/agent-facilitator.ts` | An open standard to pay inside a web request. An agent with its own USDC uses it. | A currency |
 | **Owner** | Persona dueña del pedido | `owner` | The person named to pick up an agent's order. Only they can confirm or report a problem. If nobody is named, it is the refund address. | The person who offers a leftover piece |
 | **Refund address** | Dirección de devolución | `refund` | The account that receives what an agent's order did not spend. | The owner, though it can be the same account |
 | **Mailbox** | Buzón del pedido | `contracts/mailbox` | A small contract made for one agent's order. It receives the money, takes the spot and returns what is not spent. | Email, or a wallet that someone controls |
@@ -119,6 +135,6 @@ They are an extra. [How they work](agents.md).
 | **Piece** and **spot** | The material, and its place on the sheet |
 | **Service fee** and **network fee** | NESTRA charges the first, Stellar the second |
 | **Test network** and **simulation** | In the first the steps are real. In the second nothing leaves your browser |
-| **Closed** and **canceled** | The price is fixed and the order goes on, or it ended and the money goes back |
+| **Closed** and **canceled** | The price is fixed and the order goes on, or it ended and each buyer can take the money back |
 
 These documents also say *purchase* for a whole purchase from start to end, and *complaint* for a reported problem.

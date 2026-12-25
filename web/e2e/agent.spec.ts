@@ -227,7 +227,9 @@ test('A19: one approval, the agent buys alone, and Stellar stops it at the limit
   expect([touches.count - before, await left()]).toEqual([1, 10_0000000n])
   // The purchase was full, so it closes by itself and the change comes back to the person.
   await expect.poll(() => balance(owner), { timeout: 120_000 }).toBe(85_3152000n)
-  expect(await balance(agent).catch(() => 0n), 'the agent never had any money').toBe(0n)
+  // An account that never held USDC has no line for it, and the token answers with its error 13. That is no money. Any other error fails.
+  const never = (error: unknown) => { if (/Contract, #13\)/.test(String(error))) return 0n; throw error }
+  expect(await balance(agent).catch(never), 'the agent never had any money').toBe(0n)
 
   // G19: Stellar keeps the order, so the person finds it again. Only they confirm the pickup.
   await page.reload()
