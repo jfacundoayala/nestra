@@ -81,7 +81,7 @@ jobs:
         working-directory: web
         env:
           VITE_NETWORK: local
-          VITE_OPEN_MINUTES: 2 # the sheet of Cut closes in 10 on the public network
+          VITE_OPEN_MINUTES: 3 # on the public network whoever opens the sheet of Cut chooses 15 minutes, a day or a week
       - name: What the page showed when something failed
         if: failure()
         run: for f in web/test-results/*/error-context.md; do echo "== $f"; cat "$f"; done

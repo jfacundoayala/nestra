@@ -1,21 +1,22 @@
 import { useMemo, useState } from 'react'
+import { fromInside } from '../address'
 import type { Go } from '../App'
-import { Line, MaterialField, NumberField, Page, sizeText, useMaterialName } from '../components/Basics'
+import { Line, MaterialField, NoLaser, NumberField, Page, sizeText, useMaterialName } from '../components/Basics'
 import { Guide } from '../components/Guide'
 import { OwnSheet } from '../components/OwnSheet'
+import { Passes, useCuttingCost } from '../components/Passes'
 import { SheetPlan } from '../components/SheetPlan'
 import { SEARCH } from '../components/StackArt'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
-import { fewest, PASS_EXAMPLE, PASS_MAX, passCost, passes, passPrice } from '../layout/cuts'
+import { fewest, passes } from '../layout/cuts'
 import { coverage, GAP, pack, SHEET, type Piece, type Size } from '../layout/pack'
-import { TRIP_MAX, tripOf } from '../data/compare'
 import { FIT_START } from '../data/fit'
 import { searchWord } from '../data/guide'
-import { allPieces, carry, LETTERS, readPlan, SPARE, writePlan } from '../data/plan'
-import { formatOf, FORMATS, LONGEST, OTHER, sheetWrong, SIDE } from '../data/sheets'
+import { cutByShop, TOOLS } from '../data/ideas'
+import { allPieces, carry, labelsOf, LETTERS, readPlan, SPARE, writePlan } from '../data/plan'
+import { formatFor, formatOf, FORMATS, LONGEST, OTHER, sheetWrong, SIDE } from '../data/sheets'
 import { PIECES } from '../purchase/demo'
-import { money } from '../purchase/money'
 import { useStore } from '../store'
 
 const DEMO = { material: 'mdf', pieces: PIECES.map(({ w, h }): Piece => ({ w, h, count: 1 })), turn: false }
@@ -25,21 +26,20 @@ const MOST_TO_REORDER = 40
 
 /** `from` is the plan somebody shared in a link. */
 export function Cut({ from, go }: { from?: string; go: Go }) {
-  const { t, percent, amount, english } = useLanguage()
+  const { t, pick, percent, english, link } = useLanguage()
   const { list, update } = useStore()
   const name = useMaterialName()
   const [shared] = useState(() => (from ? readPlan(from) : undefined))
+  /** Somebody else made it, so it is not theirs until they say so. The plans of the page itself need no notice. */
+  const [sent] = useState(() => !!shared && !fromInside() && ![writePlan(DEMO), FIT_START].includes(writePlan(shared)))
   const [material, setMaterial] = useState((shared ?? DEMO).material)
   const [pieces, setPieces] = useState((shared ?? DEMO).pieces)
   const [turn, setTurn] = useState((shared ?? DEMO).turn)
   const [sheet, setSheet] = useState<Size>(shared?.sheet ?? SHEET)
   /** One more piece in case a cut goes wrong. Nobody has one until they ask for it. */
   const [spare, setSpare] = useState<Size | undefined>(shared?.spare)
-  /** What the shop charges for one pass of the saw, as typed. */
-  const [price, setPrice] = useState(PASS_EXAMPLE)
-  /** What the workshop charges once for the job, as typed. Empty until somebody has one. */
-  const [fixed, setFixed] = useState('')
-  const [format, setFormat] = useState(() => formatOf(sheet))
+  const cost = useCuttingCost()
+  const [format, setFormat] = useState(() => formatOf(sheet, material))
   const plan = writePlan({ material, pieces, turn, sheet, spare })
   /** What was done with a plan. It says nothing about the next one. */
   const [note, setNote] = useState<{ text: TextKey; plan: string } | undefined>(from && !shared ? { text: 'planGone', plan } : undefined)
@@ -62,23 +62,20 @@ export function Cut({ from, go }: { from?: string; go: Go }) {
     const found = tried ? fewest(pieces, turn, sheet) : undefined
     return { mine, without: null, tried, other: found && (mine === null || found.passes < mine) ? found : undefined }
   }, [placed, base, spare, pieces, turn, sheet])
-  const rate = passPrice(price)
-  // Any sum, read like the other optional one of the page.
-  const once = tripOf(fixed)
-  /** What the workshop would charge for this plan before the service, when the page can tell. */
-  const cutting = rate !== undefined && once !== 'bad' && cuts && cuts.mine !== null ? rate * BigInt(cuts.mine) + (once ?? 0n) : 0n
-  /** Each piece on the sheet by its letter. Copies of one piece are numbered. */
-  const labels = (placed ?? []).map(({ piece }, index, list) => {
-    const letter = spare && piece === pieces.length ? SPARE : LETTERS[piece]!
-    return list.filter((one) => one.piece === piece).length > 1 ? `${letter}${list.slice(0, index).filter((one) => one.piece === piece).length + 1}` : letter
-  })
+  const cutting = cost.of(cuts?.mine)
+  const labels = labelsOf(placed ?? [], { pieces, spare })
   // "Another size" starts from the sheet on screen.
   // A size published for a product we list brings that material, so the two never disagree.
   const choose = (id: string) => {
     const chosen = FORMATS.find((f) => f.id === id)
     setFormat(id)
     setSheet(chosen?.size ?? sheet)
-    if (chosen?.material) setMaterial(chosen.material)
+    if (chosen?.materials && !chosen.materials.includes(material)) setMaterial(chosen.materials[0]!)
+  }
+  // Two materials can come in the same size, each from its own shop. The format follows the material.
+  const use = (id: string) => {
+    setMaterial(id)
+    if (listed) setFormat(formatFor(sheet, id)?.id ?? format)
   }
   const total = all.reduce((sum, p) => sum + area(p), 0)
   const change = (index: number, part: Partial<Piece>) => setPieces(pieces.map((p, i) => (i === index ? { ...p, ...part } : p)))
@@ -97,26 +94,21 @@ export function Cut({ from, go }: { from?: string; go: Go }) {
     carry({ material, pieces, turn, sheet, spare })
     find(searchWord(material, english))
   }
-  /** One plan and what cutting it would cost. Without a number of passes there is no amount. */
-  const way = (label: string, n: number | null, used: number) => (
-    <div className="pass-plan">
-      <b>{label}</b>
-      {n === null ? <span>{t('passesNone')}</span>
-        : rate === undefined || once === 'bad' ? <span>{t(n === 1 ? 'passesOne' : 'passesLine', { n, used: percent(used) })}</span>
-        : <Line label={t(n === 1 ? 'passesOne' : 'passesLine', { n, used: percent(used) })}>{amount(passCost(rate, n, once))}</Line>}
-    </div>
-  )
   const share = () => {
-    const link = `${location.origin}/#/cut/${plan}`
-    void navigator.clipboard.writeText(link).then(() => setNote({ text: 'linkCopied', plan }), () => prompt(t('copyLink'), link))
+    const drawing = link(`#/cut/${plan}`)
+    void navigator.clipboard.writeText(drawing).then(() => setNote({ text: 'linkCopied', plan }), () => prompt(t('copyLink'), drawing))
   }
   return (
     <Page title={t('cutTitle')} back={() => go('home')}>
-      <p>{t('cutLead')} {t('sawGap', { gap: GAP })}</p>
+      <p>{t('cutLead')} {t('cutGap', { gap: GAP })}</p>
+      {sent && <p className="box from-link" data-testid="from-link">{t('planFromLink')}</p>}
       <div className="two">
         <div>
-          <MaterialField value={material} onChange={setMaterial} />
-          <Guide onSearch={find} onUse={setMaterial} />
+          <MaterialField value={material} onChange={use} />
+          <NoLaser material={material} />
+          {/* Who cuts it, when it is not cut at home, and what its edges are like. */}
+          {cutByShop(material) && <small className="sheet-from" data-testid="cut-by-shop">{pick(TOOLS[material]!)}</small>}
+          <Guide onSearch={find} onUse={use} />
           <label className="sheet-field">{t('sheetSize')}
             <select value={format} aria-describedby="sheet-from" onChange={(e) => choose(e.target.value)}>
               {FORMATS.map(({ id, name, size }) => <option key={id} value={id}>{t(name)} · {sizeText(size)}</option>)}
@@ -133,7 +125,7 @@ export function Cut({ from, go }: { from?: string; go: Go }) {
           {wrong && <small className="sheet-from wrong" id="sheet-wrong">{t(wrong, { ...SIDE, n: LONGEST })}</small>}
           <small className="sheet-from" id="sheet-from">
             {!listed ? t('sheetOwn', SIDE) : listed.shop ? t('sheetFromShop', { shop: listed.shop, name: t(listed.name) }) : t('sheetFromDemo')}
-            {listed?.shop && listed.material !== material && ` ${t('sheetOtherMaterial')}`}
+            {listed?.shop && !listed.materials?.includes(material) && ` ${t('sheetOtherMaterial')}`}
           </small>
           {plan === FIT_START && <small className="sheet-from">{t('fitStartPiece')}</small>}
           {pieces.map((p, i) => (
@@ -160,7 +152,7 @@ export function Cut({ from, go }: { from?: string; go: Go }) {
           )}
         </div>
         <div className="panel">
-          <SheetPlan placed={placed ?? []} sheet={real ? sheet : SHEET} tall={real && sheet.h > sheet.w ? 450 : undefined} label={({ piece }) => (spare && piece === pieces.length ? SPARE : LETTERS[piece])} />
+          <SheetPlan placed={placed ?? []} sheet={real ? sheet : SHEET} material={material} tall={real && sheet.h > sheet.w ? 450 : undefined} label={({ piece }) => (spare && piece === pieces.length ? SPARE : LETTERS[piece])} />
           <div aria-live="polite">
             {placed ? (
               <>
@@ -175,39 +167,10 @@ export function Cut({ from, go }: { from?: string; go: Go }) {
             ) : !real ? t('sheetFix') : t(pack(all, true, sheet) ? 'fitsTurned' : spare && base ? 'spareNoFit' : 'noFit')}
           </div>
           {placed && cuts && (
-            <div className="box passes" data-testid="passes">
-              <b>{t('passesTitle')}</b>
-              <small>{t('passWhat')}</small>
-              <label>{t('passPrice')}
-                <input
-                  type="number" inputMode="decimal" min={0} max={PASS_MAX} step="0.01" value={price}
-                  aria-invalid={rate === undefined || undefined} aria-describedby="pass-told pass-example"
-                  onChange={(e) => setPrice(e.target.value)}
-                />
-              </label>
-              <small id="pass-example">{t('passExample', { price: amount(money(PASS_EXAMPLE)) })}</small>
-              <label>{t('passFixed')}
-                <input
-                  type="number" inputMode="decimal" min={0} max={TRIP_MAX} step="0.01" value={fixed}
-                  aria-invalid={once === 'bad' || undefined} aria-describedby="pass-told pass-fixed"
-                  onChange={(e) => setFixed(e.target.value)}
-                />
-              </label>
-              <small id="pass-fixed">{t('passFixedNote')}</small>
-              <div className="told" aria-live="polite" id="pass-told">
-                {rate === undefined && <p className="warn">{t('passBad', { max: PASS_MAX })}</p>}
-                {once === 'bad' && <p className="warn">{t('tripBad', { max: TRIP_MAX })}</p>}
-                {way(t('planNow'), cuts.mine, coverage(placed, sheet))}
-                {spare && base && way(t('planNoSpare'), cuts.without, coverage(base, sheet))}
-                {cuts.other && way(t('planOther'), cuts.other.passes, coverage(cuts.other.placed, sheet))}
-                {cuts.tried && !cuts.other && cuts.mine !== null && <small>{t('passesSame')}</small>}
-              </div>
-              {cuts.other && <button className="small" onClick={() => setPieces(cuts.other!.pieces)}>{t('useOrder')}</button>}
-              <small>{t('passesNote')}</small>
-            </div>
+            <Passes cuts={cuts} used={coverage(placed, sheet)} usedWithout={spare && base ? coverage(base, sheet) : undefined} sheet={sheet} cost={cost} onUse={setPieces} />
           )}
-          <OwnSheet plan={plan} sheet={sheet} placed={placed} labels={labels} cutting={cutting} />
-          <button className="cta" disabled={!placed} onClick={save}>{t('save')}</button>
+          <OwnSheet plan={plan} material={material} sheet={sheet} placed={placed} labels={labels} cutting={cutting} />
+          <button className="outline" disabled={!placed} onClick={save}>{t('save')}</button>
           <button className="outline" disabled={!placed} onClick={share}>{t('sharePlan')}</button>
           <button className="outline" disabled={!placed} aria-describedby={plan === writePlan(DEMO) ? 'fit-demo' : undefined} onClick={findSheet}>{t('fitFind')}</button>
           {plan === writePlan(DEMO) && <small id="fit-demo">{t('fitDemoPieces')}</small>}

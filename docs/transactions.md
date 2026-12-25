@@ -1,6 +1,6 @@
 # Transactions
 
-Real transactions on Stellar **testnet**, made on the published site from 23 to 25 December 2026 (UTC), except where we say that they came from the command line. The money is Circle's test USDC. Four of the cases below are in the [video](https://nestramarket.vercel.app/video/nestra-demo-en.mp4): the whole purchase, the shop that does not deliver, and the two agents.
+Real transactions on Stellar **testnet**, made on the published site from 23 to 25 December 2026 (UTC), except where we say that they came from the command line or from a page on our computer. The money is Circle's test USDC. Four of the cases below are in the [video](https://nestramarket.vercel.app/video/nestra-demo-en.mp4): the whole purchase, the shop that does not deliver, and the two agents.
 
 Testnet is reset from time to time. If a link stops working, that is why. Making a new purchase on [nestramarket.vercel.app](https://nestramarket.vercel.app) gives you your own five links, under **Check it on Stellar**.
 
@@ -30,13 +30,27 @@ The names of the people in the demo changed on 23 December, and with them its co
 | 4. The shop says it is ready | The time to report a problem starts | [`1210d8a9…`](https://stellar.expert/explorer/testnet/tx/1210d8a9654f432db5bbc48e54ade7722c80db62541ad61094fd54efeb602820) |
 | 5. Emily picks up and confirms | Of her 14.68 USDC, 13.56 leave the contract in this transaction. The shop gets 5.99 and the workshop 7.56. NESTRA's 1.13 is recorded as a fee and stays in the contract until anyone calls `collect_fees` | [`2fc08466…`](https://stellar.expert/explorer/testnet/tx/2fc084665281401210f15703b0b29978649d3fc827a14edf90a038f061ceeffc) |
 
-To the last decimal 13.5552 of the 14.6848 leave and 1.1296 stay, so the rounded parts look one cent apart. In this demo the shop that is paid is our own Demo contract and not a real shop.
+These amounts are rounded to two decimals and USDC has seven. Stellar Expert writes the 5.32 that came back as `53152000`, which is 5.3152. To the last decimal 13.5552 of the 14.6848 leave and 1.1296 stay, so the rounded parts look one cent apart. In this demo the shop that is paid is our own Demo contract and not a real shop.
 
 Emily's account was opened with a fingerprint, simulated by the browser. We have not yet tested the fingerprint account on a real phone. The account is [`CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX`](https://stellar.expert/explorer/testnet/contract/CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX).
 
 ## Your own plan in Cut
 
-The Cut screen opens your pieces as a shared sheet in the same contract, with a throwaway account as the example shop. Nobody else joins it. This one was opened from the page on 25 December 2026. We closed it and sent the refund from the command line with another account, because anyone can do both and the money can only go to its owner.
+The Cut screen turns your pieces into a shared sheet in the same contract. One person marks their pieces, deposits and sends a link. Someone else opens it in another browser and takes the rest. The shop and the buyer of the other sheet are example accounts.
+
+**Two people share one sheet.** Our test opened both browsers on 25 December 2026, each with its own account. The page ran on our computer with the code of this repository, against the same testnet contract. A whole sheet was 43.68 USDC.
+
+| Step | Transaction |
+|---|---|
+| 1. The first person deposits 28.392 USDC for their pieces | [`b564ebb5…`](https://stellar.expert/explorer/testnet/tx/b564ebb53043d2398e0a333ee17908257ed5d396d271ec6177b34cf58416c0dc) |
+| 2. The second person opens the link and deposits 18.928 USDC. The sheet is full | [`48f69f99…`](https://stellar.expert/explorer/testnet/tx/48f69f99568edfea3e7297b9ceec1e842dfe6276def57b2c17e726626102f57b) |
+| 3. The purchase closes at 40.56 per sheet and not at 43.68 | [`476973f1…`](https://stellar.expert/explorer/testnet/tx/476973f17539639d396511486dbf28aab504fbd74a8363ea587308397b0518f8) |
+| 4. The second person gets 1.248 USDC back and pays 17.68 with the cut | [`ea1ccb4e…`](https://stellar.expert/explorer/testnet/tx/ea1ccb4e66eb50be9572e12d91b92f228d74e302196b97a05caf704254a6b259) |
+| 5. The first person gets 1.872 USDC back and pays 26.52 with the cut | [`4331bd12…`](https://stellar.expert/explorer/testnet/tx/4331bd1262eeb3a907b0e2b99bc7dac46e90b3ecad93f75bce85aaaa286cec15) |
+| 6. The shop says the pieces are ready | [`c8447b0c…`](https://stellar.expert/explorer/testnet/tx/c8447b0cc0bd86af714a8b5560fc8a33d42da74b2d09108fab30a50475684074) |
+| 7. The second person confirms. 14.976 USDC are for the shop, 1.344 for the workshop and 1.36 is the fee | [`d4488efd…`](https://stellar.expert/explorer/testnet/tx/d4488efde36522d431a937507a29010885ba7c1b16377fc3694b10a5fb649f2a) |
+
+**Nobody else joins.** This one is from the version before the link existed, when the offer lasted 10 minutes. We closed it and sent the refund from the command line with another account, because anyone can do both and the money can only go to its owner.
 
 | Step | Transaction |
 |---|---|
@@ -94,7 +108,7 @@ It protects the buyer when the arbiter fails, and it has a cost: someone who com
 
 ## Taking money back without our site
 
-If our site disappears, the money does not. The refund [`e88ea9b0…`](https://stellar.expert/explorer/testnet/tx/e88ea9b001db316e81c5ce841ea77acffb8df1c89d99c94cb9b2eac01b489b79), the last step of [A buyer complains and the arbiter decides](#a-buyer-complains-and-the-arbiter-decides), was requested with the Stellar CLI, from an account that is not the buyer's, and **the 14.68 still went to the buyer**. The contract does not let whoever asks choose where the money goes.
+If our site disappears, the money does not. The refund [`5f6dc473…`](https://stellar.expert/explorer/testnet/tx/5f6dc47336b1fae93d629d95dbe2710b45a80e77f72ebf16526097ab868941e0) was sent by an account with no role in that order and **the 28.392 still went to the buyer**. We sent another one, [`e88ea9b0…`](https://stellar.expert/explorer/testnet/tx/e88ea9b001db316e81c5ce841ea77acffb8df1c89d99c94cb9b2eac01b489b79), with the Stellar CLI from our arbiter's account and its 14.68 went to the buyer too. The contract does not let whoever asks choose where the money goes.
 
 ```sh
 stellar contract invoke --network testnet --source <any account with test XLM> \

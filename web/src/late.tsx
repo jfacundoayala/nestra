@@ -7,8 +7,13 @@ export function once<T>(load: () => Promise<T>) {
 }
 
 const files: (() => Promise<unknown>)[] = []
-/** Brings the screens nobody opened yet, so going to one does not wait. One that fails is asked for again when somebody goes there. */
-export const warm = () => files.forEach((bring) => void bring().catch(() => {}))
+/**
+ * Brings the screens nobody opened yet, so going to one does not wait. One that fails is asked for again when somebody goes there.
+ * They come one after another: a browser asks for programs before pictures, and all of them at once would hold up the pictures of the home.
+ */
+export async function warm() {
+  for (const bring of files) await bring().catch(() => {})
+}
 
 /**
  * A screen in a file of its own, which arrives when somebody goes there and not with the page.

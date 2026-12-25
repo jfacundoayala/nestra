@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { Go } from '../App'
-import { examples, goodFor, pictureFile, USES } from '../data/ideas'
+import { examples, goodFor, pictureFile, USES, WRITTEN } from '../data/ideas'
 import type { Offer } from '../data/offers'
-import { hasIdeas, pieceOf } from '../data/offers'
+import { pieceOf } from '../data/offers'
 import { useLanguage } from '../i18n'
 import { IdeaCard } from './Ideas'
 
@@ -12,7 +12,8 @@ export function Uses({ offer, go }: { offer: Offer; go: Go }) {
   const [open, setOpen] = useState<string>()
   const { material } = offer
   const size = pieceOf(offer)
-  const shown = examples(material, size, 3)
+  const all = examples(material, size, WRITTEN.length)
+  const shown = all.slice(0, 3)
   const chosen = shown.find(({ idea }) => idea.slug === open)
   return (
     <aside className="uses" data-testid="uses">
@@ -21,13 +22,13 @@ export function Uses({ offer, go }: { offer: Offer; go: Go }) {
       {shown.length > 0 && <div className="minis">
         {shown.map(({ idea }) => (
           <button key={idea.slug} aria-expanded={idea === chosen?.idea} onClick={() => setOpen(idea === chosen?.idea ? undefined : idea.slug)}>
-            <img src={pictureFile(idea, material)} alt="" width="840" height="630" loading="lazy" /><span>{pick(idea.title)}</span>
+            <img src={pictureFile(idea, material)} alt="" width="1200" height="900" loading="lazy" /><span>{pick(idea.title)}</span>
           </button>
         ))}
       </div>}
       {shown.length > 0 && <small>{t('usesNote')}</small>}
       {chosen && <IdeaCard key={open} {...chosen} material={material} size={size} />}
-      {hasIdeas(offer) && <button className="small" onClick={() => go(`inspire/${offer.id}`)}>{t('usesMore')}</button>}
+      <button className="small" onClick={() => go(`inspire/${offer.id}`)}>{all.length > shown.length ? t('usesAll', { n: all.length }) : t('usesMore')}</button>
     </aside>
   )
 }

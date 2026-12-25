@@ -22,6 +22,7 @@ export function Post({ go }: { go: Go }) {
   }
   return (
     <Page title={t('offerOffcut')} back={() => go('explore')}>
+      <p>{t('libraryPost')}</p>
       <form className="panel" onSubmit={(e) => { e.preventDefault(); publish() }}>
         <MaterialField value={material} onChange={setMaterial} />
         <div className="line">
@@ -38,9 +39,13 @@ export function Post({ go }: { go: Go }) {
         <label>{t('areaAndState')}
           <input maxLength={48} required pattern=".*\S.*" value={place} placeholder={t('unused')} onChange={(e) => setPlace(e.target.value)} />
         </label>
-        <Line label={t('buyerPays')}>{amount(split.pays)}</Line>
-        <Line label={t('youReceive')}>{amount(split.owner)}</Line>
-        <Line label="NESTRA">{amount(split.pays - split.owner)}</Line>
+        <Line label={t(selling ? 'buyerPays' : 'libraryFee')}>{amount(split.pays)}</Line>
+        {selling ? (
+          <>
+            <Line label={t('youReceive')}>{amount(split.owner)}</Line>
+            <Line label={t('feeSale')}>{amount(split.pays - split.owner)}</Line>
+          </>
+        ) : <p>{t('libraryFor')} {t('librarySell')}</p>}
         <button className="cta">{t('postHere')}</button>
         <small className="notice">{t('simulated')}</small>
       </form>

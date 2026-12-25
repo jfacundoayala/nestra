@@ -68,7 +68,7 @@ test('a purchase the page did not see, or one of an earlier demo, has no transac
 })
 
 test('without an account the real 402 is asked for with a contract in the place of the owner', () => {
-  // A contract can hold USDC, which the server checks before it answers 402 (server/agents.ts).
+  // A contract can hold USDC, which the server checks before it answers 402 (server/agent-order.ts).
   const DEMO = `C${'B'.repeat(55)}`
   const link = new URL(real402('https://nestra.test', 598, DEMO)!)
   expect(Object.fromEntries(link.searchParams)).toEqual({ purchase: '598', refund: DEMO, owner: DEMO })

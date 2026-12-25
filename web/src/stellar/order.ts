@@ -1,10 +1,14 @@
 import { Keypair, StrKey } from '@stellar/stellar-sdk'
 import { EMILY } from '../purchase/demo'
+import { ANSWERS, type Say } from '../purchase/doing'
+import type { Route } from '../purchase/proof'
+import { HELD } from '../purchase/states'
 import type { Visit } from '../store'
 import { sendAs } from './account'
 import { address, fund, net, NoAnswer, read, u32 } from './client'
-import type { Route } from '../purchase/proof'
-import { HELD, orderArg, type Campaign, type Order } from './contract'
+import { orderArg, type Campaign, type Order } from './contract'
+import { refused } from './refused'
+import { payerOf } from './who'
 
 /** An order an AI agent made, for the person who owns it. */
 
@@ -25,7 +29,7 @@ const routes = new Map<string, Route>() // an order never changes how it was pai
  */
 async function routeOf(reader: string, mailbox: string, owner: string): Promise<Route | undefined> {
   if (routes.has(mailbox)) return routes.get(mailbox)
-  const withLimit = await read<string[]>(reader, { contract: net.permit, method: 'get_orders', args: [address(owner)] }).catch((error) => { if (error instanceof NoAnswer) return undefined; throw error })
+  const withLimit = await read<string[]>(reader, { contract: net.permit, method: 'get_orders', args: [address(owner)] }).catch(refused(undefined))
   if (!withLimit) return
   const route = withLimit.includes(mailbox) ? 'limit' : withLimit.length < REMEMBERED ? 'own' : undefined
   if (route) routes.set(mailbox, route)
@@ -43,7 +47,7 @@ export async function readAgentOrder(mailbox: string): Promise<AgentOrder> {
   const [campaign, waiting, route] = await Promise.all([
     read<Campaign>(reader, { contract: net.nestra, method: 'get', args: [u32(order.purchase)] }),
     // What would come back right now. The contract says no when it is nothing.
-    read<bigint>(reader, { contract: net.nestra, method: 'claim', args: [u32(order.purchase), address(mailbox)] }).catch((error) => { if (error instanceof NoAnswer) return 0n; throw error }),
+    read<bigint>(reader, { contract: net.nestra, method: 'claim', args: [u32(order.purchase), address(mailbox)] }).catch(refused(0n)),
     routeOf(reader, mailbox, order.owner),
   ])
   const seat = campaign.shared[order.shared]?.seats[order.seat]
@@ -64,7 +68,7 @@ export async function closeOrder({ purchase, owner, refund }: Pick<AgentOrder, '
 }
 
 /** "I picked it up" or "something is wrong". The contract only takes it from the owner. */
-export async function answerOrder(visit: Visit, mailbox: string, method: 'confirm' | 'dispute'): Promise<string> {
-  await fund(Keypair.fromSecret(visit.secret).publicKey())
-  return sendAs(visit.account!, visit.secret, { contract: mailbox, method, args: [] })
+export async function answerOrder(visit: Visit, mailbox: string, method: 'confirm' | 'dispute', say: Say): Promise<string> {
+  await fund(payerOf(visit))
+  return sendAs(visit.account!, visit.secret, { contract: mailbox, method, args: [] }, { doing: ANSWERS[method], say })
 }

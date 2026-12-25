@@ -25,7 +25,7 @@ Tests and comments in the code mention rules such as `W3` or `A18`. This page sa
 | P7 | The parts of the price add up to exactly the total |
 | P8 | It counts as one unit only when every spot has its deposit |
 | P9 | Until it is complete it takes no stock. With no stock left, no unit is opened and no deposit goes into one |
-| P10 | If it is not completed, everyone in it gets their money back |
+| P10 | If it is not completed, everyone in it can take their money back |
 | P11 | A spot is open or reserved for one account. An open one goes to whoever deposits first |
 | P12 | A deposit has to cover the spot in every price step |
 | P13 | A reservation cannot keep its own holder out |
@@ -36,7 +36,7 @@ Tests and comments in the code mention rules such as `W3` or `A18`. This page sa
 | Rule | What it says |
 |---|---|
 | E1 | Nobody is paid when the purchase closes |
-| E3 | If the goods are not ready in time, everyone can get all their money back |
+| E3 | If the goods are not ready in time, everyone can take all their money back |
 | E5 | A complaint freezes only the order of the person who complains |
 | E6 | If the arbiter does not answer in time, the buyer wins |
 | E7 | If a buyer says nothing in time, the shop can be paid |
@@ -78,12 +78,13 @@ Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`contr
 | W3 | Before the fingerprint, what will be signed is compared with what was tapped |
 | W4 | A sheet can be shared by link, WhatsApp and QR code |
 | W5 | A visitor can make a purchase fail and see the money come back |
-| W6 | It opens in the language of the browser, and remembers the one somebody chose |
+| W6 | It opens in English, whatever language the browser speaks. A button changes it to Spanish, and it remembers the one somebody chose |
 | W7 | On another device, the same fingerprint opens the account and finds the purchase it is in |
 | W8 | Two tabs show the same purchase and only one acts at a time, a browser that saves nothing can still run the demo, and a page that breaks or does not load says so |
 | W9 | If the network does not answer, the page says so and offers a simulation that does not use the network |
 | W10 | A cutting plan travels in its link, and an invalid link is refused |
 | W11 | The page explains its own words, in both languages |
+| W12 | One tap plays a whole purchase and one that fails. Each amount is read from Stellar and each transaction has its link. The page says first that a program does it |
 | H1 | **My project** is at hand on the phone and starts with an empty history. What was saved before there was a history still opens |
 | H2 | The history says what happened in each group order, can be filtered by state and is cleared only after asking |
 | H3 | On Stellar each group order is known by its number and keeps the transaction of its last step |
@@ -105,7 +106,8 @@ Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`contr
 | I5 | A picture made by AI is made only when asked, and says it is a concept |
 | I6 | Each idea we wrote shows what it could look like once finished, and says it is a 3D example |
 | I7 | If something cannot be made well or safely with that material, the page says so and why |
-| I8 | Every material in the market says, in small text, what it is for and how it behaves, and shows up to three finished things that fit in it. For a small piece, the text names only the things that fit |
+| I8 | Every material in the market says, in small text, what it is for and how it behaves, and shows up to three finished things that fit in it. For a small piece, the text names only the things that fit. Every material has at least six ideas that fit in what the market publishes of it, and the button that leads to them says how many there are |
+| I9 | Foamed PVC is never offered for a laser. Every order, leftover piece, cutting plan and idea of it says never to use a laser and to cut it with a craft knife. Inspire also refuses to heat it. [Why](shops.md) |
 
 ## Acceptance tests
 
@@ -116,16 +118,17 @@ They are done from the page, not from a console.
 | A1 | Emily completes the sheet, and the sign shop's price goes from 87.36 to 81.12 | `emily.spec.ts`, `chain.spec.ts` |
 | A2 | What each one receives adds up to what the buyers pay | `prices.test.ts` |
 | A3 | After the pickups and the refunds, that purchase holds nothing | `test.rs` of `demo` |
-| A5 | The shop does not deliver in time and everyone gets all their money back | `test.rs` of `demo` |
-| A8 | Nobody takes the last spot, so the sheet does not count and its people get their money back | `test.rs` of `demo` |
+| A5 | The shop does not deliver in time and everyone can take all their money back | `test.rs` of `demo` |
+| A8 | Nobody takes the last spot, so the sheet does not count and its people can take their money back | `test.rs` of `demo` |
 | A12 | Everything can be read on a phone 360 pixels wide, also with the text at twice the size, and used with the keyboard | `emily.spec.ts` |
 | A14 | An agent finds the spot, pays with x402 and gets the spot | `agent.spec.ts` |
 | A16 | Someone without a wallet signs in with a fingerprint, buys and picks up | `chain.spec.ts` |
-| A17 | Inspire gives ideas for a posted material, a size somebody needs and a leftover piece, and they all fit | `emily.spec.ts`, `inspire.test.ts` |
+| A17 | Inspire gives ideas for a posted piece, a size somebody needs and a leftover piece, and they all fit | `emily.spec.ts`, `inspire.test.ts` |
 | A18 | A visitor makes three things fail: overlapping parts, a shop that does not deliver and a spot nobody takes | `emily.spec.ts`, `chain.spec.ts` |
 | A19 | A person gives a limit with one touch, the agent takes the spot on its own without holding the money, and the next one is refused | `agent.spec.ts` |
 | A20 | Someone asks in their own words what to make, sees the finished thing, the cuts and the steps, and is told when the material is not right | `emily.spec.ts`, `wish.test.ts` |
 | A21 | Someone looking at any material in the market sees what it is for, opens one of the examples and gets to more ideas for that same material | `emily.spec.ts`, `ideas.test.ts` |
 | A22 | Someone finds a made-up shop, sees who is waiting on a sheet and what their part costs, takes the spot and watches the sheet fill up | `emily.spec.ts`, `shops.test.ts` |
+| A23 | Someone chooses one of our 14 materials by its picture, reads its care, its safety and how not to waste it, and posts what is left with the material filled in | `emily.spec.ts`, `care.test.ts` |
 
 `emily.spec.ts` runs as a simulation. `chain.spec.ts` and `agent.spec.ts` send real transactions.

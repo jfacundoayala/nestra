@@ -4,7 +4,7 @@ Two programs that read the source looking for common mistakes. They do not know 
 
 ## Clippy
 
-The official Rust linter, version 0.1.99, on the six contracts with every warning treated as an error. It runs [on each change](../../.github/workflows/ci.yml).
+The official Rust linter, version 0.1.99, on the six contracts with every warning treated as an error. It runs [in CI](../../.github/workflows/ci.yml), on every push to `main` and on every pull request.
 
 **Result: 0 alerts.** The first time there were 9: 6 in `nestra`, 2 in `demo` and 1 in `gate`. We corrected the source without changing the compiled file, so the contracts on Stellar are still the same. Four are switched off, and this is why:
 

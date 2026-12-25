@@ -4,11 +4,10 @@ import { useLanguage } from '../i18n'
 
 /** Each layer of the picture, its outline and the word that finds it in Explore. */
 const layers = [
-  ['acrylicBlue', 'M35 254L52 239 538 154 551 161 551 170 392 378 35 275Z', ['acrílico', 'acrylic']],
+  ['stackAcrylic', 'M35 254L52 239 538 154 551 161 551 170 392 378 35 275Z', ['acrílico', 'acrylic']],
   ['eucalyptusWood', 'M40 210L242 44 539 129 539 154 390 333 40 237Z', ['eucalipto', 'eucalyptus']],
-  ['peachBoard', 'M44 205L225 50 380 88 236 262 44 210Z', ['MDF', 'MDF']],
-  ['mintBoard', 'M238 262L322 171 465 207 465 213 388 305Z', ['MDF', 'MDF']],
-  ['pistachioBoard', 'M335 129L406 61 529 91 529 102 465 173 335 141Z', ['MDF', 'MDF']],
+  // One board that three people share: its three parts are the same material, so they are one layer with one name.
+  ['stackMdf', 'M44 205L225 50 380 88 236 262 44 210ZM238 262L322 171 465 207 465 213 388 305ZM335 129L406 61 529 91 529 102 465 173 335 141Z', ['MDF', 'MDF']],
 ] as const
 
 /** What Explore looks for when it opens from this picture. */

@@ -36,6 +36,9 @@ export const PIECES: Placed[] = [
   { x: 710, y: 476, w: 460, h: 304, piece: 2 },
 ]
 
+/** Who already has a place on that sheet, in the order of the pieces. */
+export const ON_SHEET = ['Sarah', 'Mike']
+
 const WHOLE_UNITS = ORDERS.reduce((sum, order) => sum + order.units, 0)
 
 /** Everyone's numbers, with and without Emily. The shared sheet only counts when it is full. */

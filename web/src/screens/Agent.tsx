@@ -1,20 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { alone } from '../alone'
 import type { Go } from '../App'
 import { AgentPaid } from '../components/AgentPaid'
 import { Bot, CopyRequest, Line, Page, sizeText, Steps } from '../components/Basics'
 import { LimitBoard } from '../components/LimitBoard'
+import { Progress, useProgress } from '../components/Progress'
 import { SheetPlan } from '../components/SheetPlan'
 import { Trouble } from '../components/Trouble'
 import { OpenKnown, useLeave } from '../components/OpenKnown'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { EMILY, EMILY_DEPOSIT, PIECES } from '../purchase/demo'
+import { ANSWERS, approved } from '../purchase/doing'
 import { money } from '../purchase/money'
-import { keptBuy, real402 } from '../purchase/proof'
-import { network } from '../stellar/network'
+import { keptBuy, real402, txLink } from '../purchase/proof'
+import { network, realToo } from '../stellar/network'
 import type { AgentOrder, Moment } from '../stellar/order'
 import { useStore } from '../store'
-import { useVisit, whyOf, type Problem } from '../visit'
+import { useRun } from '../useRun'
+import { useVisit } from '../visit'
 import { Limit } from './Limit'
 
 const NOW: Record<Moment, TextKey> = { waiting: 'agentWaiting', ready: 'agentReady', disputed: 'agentDisputed', paid: 'agentPaid', refunded: 'agentRefunded' }
@@ -23,23 +27,34 @@ const DONE: Record<Moment, number> = { waiting: 1, ready: 2, disputed: 2, paid: 
 
 /** What a person needs so their own AI agent buys for them, and the order it made (docs/agents.md). */
 export function Agent({ order, go }: { order?: string; go: Go }) {
-  const { t } = useLanguage()
+  const { t, link } = useLanguage()
   return (
     <Page title={t(order ? 'agentOrderTitle' : 'agentTitle')} back={() => go(order ? 'agent' : 'project')}>
-      {!network ? <><p>{t('agentNeedsNetwork')}</p><div className="panel"><AgentPaid route="own" /></div></> : order ? <Order mailbox={order} go={go} /> : <Invite go={go} />}
-      <small className="notice">{t(network ? 'onStellar' : 'notOnStellar')}.</small>
+      {!network ? (
+        <>
+          <p>{t('agentNeedsNetwork')}</p>
+          {/* Nothing can be done here without the network, so there is always a way on. */}
+          <div className="actions">
+            {realToo && <a className="cta" href={link('#/agent', false)}>{t('agentGoReal')}</a>}
+            <button className="outline" onClick={() => go('last-spot')}>{t('seeLastSpot')}</button>
+          </div>
+          <div className="panel"><AgentPaid route="own" /></div>
+        </>
+      ) : order ? <Order mailbox={order} go={go} /> : <Invite go={go} />}
+      {network && <small className="notice">{t('onStellar')}.</small>}
     </Page>
   )
 }
 
 function Account() {
   const { t } = useLanguage()
-  const { busy, problem, openAccount, fingerprint } = useVisit()
+  const { busy, doing, problem, openAccount, fingerprint } = useVisit()
   const leave = useLeave()
   return (
     <>
       <Trouble problem={problem} busy={busy} failed="notPrepared" />
-      <button className="cta wide" disabled={busy || !fingerprint} onClick={() => { if (leave()) openAccount() }}>{t(busy ? 'preparing' : 'enterFingerprint')}</button>
+      <Progress doing={doing} />
+      <button className="cta wide" disabled={busy || !fingerprint} onClick={() => { if (leave()) openAccount() }}>{t(busy ? 'caseRunning' : 'enterFingerprint')}</button>
       <small>{t(fingerprint ? 'fingerprintHelp' : 'agentNoFingerprint')}</small>
       <OpenKnown />
     </>
@@ -61,7 +76,7 @@ function Invite({ go }: { go: Go }) {
     let here = true
     setOpen(undefined)
     setFailed(false)
-    fetch('/api/agents').then((answer) => answer.json()).then(({ spots }: { spots?: { purchase?: number }[] }) => { if (here) { setOpen(spots?.[0]?.purchase); setFailed(typeof spots?.[0]?.purchase !== 'number') } }).catch((error) => { console.error(error); if (here) setFailed(true) })
+    fetch('/api/agents', { signal: AbortSignal.timeout(60_000) }).then((answer) => answer.json()).then(({ spots }: { spots?: { purchase?: number }[] }) => { if (here) { setOpen(spots?.[0]?.purchase); setFailed(typeof spots?.[0]?.purchase !== 'number') } }).catch((error) => { console.error(error); if (here) setFailed(true) })
     return () => { here = false }
   }, [opened, bought])
   const link = real402(location.origin, open, account, { kept: bought, nestra: network!.nestra })
@@ -109,16 +124,24 @@ function Order({ mailbox, go }: { mailbox: string; go: Go }) {
   const { visit } = useStore()
   const { account } = useVisit()
   const [order, setOrder] = useState<AgentOrder | 'failed'>()
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<Problem>()
+  const { run, busy, problem, doing, saying } = useRun()
+  const progress = useProgress()
   const [proof, setProof] = useState<string>()
-  const look = async () => setOrder(await (await import('../stellar/order')).readAgentOrder(mailbox))
+  const [asked, heard] = [useRef(0), useRef(0)]
+  /** A slow answer never covers a newer one. */
+  const look = async () => {
+    const mine = ++asked.current
+    const now = await (await import('../stellar/order')).readAgentOrder(mailbox)
+    if (mine > heard.current) setOrder(now)
+    heard.current = Math.max(mine, heard.current)
+    return now
+  }
   // Until the shop has it ready the page looks again by itself. A network that
   // does not answer is not a wrong link: that is tried again too.
   const settled = order === 'failed' || (order && order.moment !== 'waiting' && (order.moment !== 'refunded' || order.returned === order.limit))
   useEffect(() => {
     if (settled) return
-    const again = () => look().catch((error) => { console.error(error); if ((error as Error).name === 'NotAnOrder') setOrder('failed') })
+    const again = () => look().catch((error) => ((error as Error).name === 'NotAnOrder' ? setOrder('failed') : console.error(error)))
     void again()
     const timer = setInterval(again, 5000)
     return () => clearInterval(timer)
@@ -134,26 +157,24 @@ function Order({ mailbox, go }: { mailbox: string; go: Go }) {
     return () => clearInterval(timer)
   }, [mailbox, !waiting])
 
-  async function answer(method: 'confirm' | 'dispute') {
-    setBusy(true)
-    setProblem(undefined)
+  const answer = (method: 'confirm' | 'dispute') => run(async () => {
+    let failed: unknown
     try {
-      setProof(await (await import('../stellar/order')).answerOrder(visit!, mailbox, method))
+      await alone(async () => setProof(await (await import('../stellar/order')).answerOrder(visit!, mailbox, method, saying(approved(ANSWERS[method])))))
     } catch (error) {
-      console.error(error)
-      setProblem(whyOf(error))
+      failed = error
     }
-    // Also after an error: the network may have done it all the same.
-    await look().catch(console.error)
-    setBusy(false)
-  }
+    // Also after an error: the network may have done it all the same, and then there is nothing to tell.
+    const now = await look().catch(console.error)
+    if (failed && now?.moment !== (method === 'confirm' ? 'paid' : 'disputed')) throw failed
+  })
   if (!order) return <><p role="status">{t('agentLooking')}</p><Trouble busy /></>
   if (order === 'failed') return <p role="alert">{t('agentNotFound')}</p>
   const mine = order.owner === account
   return (
     <div className="panel" aria-live="polite">
       {order.fromDemo && (
-        <SheetPlan placed={PIECES} label={({ piece }) => (piece === EMILY ? t('yourPiece', { size: sizeText(PIECES[EMILY]!) }) : '')} className={({ piece }) => (piece === EMILY ? '' : 'others')} />
+        <SheetPlan placed={PIECES} material="mdf" label={({ piece }) => (piece === EMILY ? t('yourPiece', { size: sizeText(PIECES[EMILY]!) }) : '')} className={({ piece }) => (piece === EMILY ? '' : 'others')} />
       )}
       {DONE[order.moment] > 0 && <Steps steps={STEPS} done={DONE[order.moment]} />}
       <p className="say">{t(NOW[order.moment])}</p>
@@ -164,12 +185,13 @@ function Order({ mailbox, go }: { mailbox: string; go: Go }) {
       {order.moment === 'ready' && (mine ? (
         <>
           <small>{t('confirmWarning')}</small>
-          <button className="cta wide" disabled={busy} onClick={() => void answer('confirm')}>{t(busy ? 'sending' : 'pickedUp')}</button>
+          <small>{t('silentPays')}</small>
+          <button className="cta wide" disabled={busy} onClick={() => void answer('confirm')}>{busy ? progress(doing) : t('pickedUp')}</button>
           <button className="outline wide" disabled={busy} onClick={() => { if (confirm(t('agentComplainAsk'))) void answer('dispute') }}>{t('agentComplain')}</button>
         </>
       ) : <p>{t('agentNotYours')}</p>)}
       <button className="outline wide" onClick={() => go(`happened/${order.purchase}`)}>{t('happenedTitle')}</button>
-      {network!.explorer && <a href={`${network!.explorer}/${proof ? `tx/${proof}` : `contract/${mailbox}`}`} target="_blank" rel="noreferrer">{t('proof')} ↗</a>}
+      {network!.explorer && <a href={txLink(network!.explorer, proof) ?? `${network!.explorer}/contract/${mailbox}`} target="_blank" rel="noreferrer">{t('proof')} ↗</a>}
     </div>
   )
 }

@@ -64,14 +64,14 @@ test('N1: only materials the guide admits for the use are shown, and never above
 })
 
 test('N1: a cheaper thing of another material is counted and not offered', () => {
-  // For a box the guide admits MDF, cardboard and acrylic. The eucalyptus offcut costs 2.00 and stays out.
+  // For a box the guide admits MDF, cardboard and acrylic. The eucalyptus and PVC offcuts cost 2.00 and stay out.
   const found = within(all, money('15'), box)
   expect(found.materials).toEqual(['mdf', 'greyboard', 'acrylic'])
   expect(ids(found.shown)).toEqual(['last-spot', 'acrylic', 'card-four'])
   expect(found.shown.map(({ cost }) => cost)).toEqual([EMILY_DEAL.cost, money('6.24'), money('2.86')])
-  expect(ids(all.filter(({ cost }) => cost <= money('2')))).toEqual(['eucalyptus'])
+  expect(ids(all.filter(({ cost }) => cost <= money('2')))).toEqual(['eucalyptus', 'pvc'])
   expect(ids(found.shown)).not.toContain('eucalyptus')
-  expect(found.other).toBe(4)
+  expect(found.other).toBe(9)
   expect(found.from).toBe(money('2.86'))
 })
 

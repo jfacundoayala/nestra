@@ -1,5 +1,6 @@
 import { isMaterial, nameForAi } from '../src/data/offers'
 import { gemini, hasPictures, isSealed, json } from './gemini'
+import { keep } from './keep'
 import { limit } from './limit'
 
 /** The picture of one idea, only when somebody asks to see it (rule I5). */
@@ -23,29 +24,26 @@ export async function draw({ material, title, how }: Wanted, ai = gemini()): Pro
   return { data: picture.data, type: picture.mime_type ?? 'image/jpeg' }
 }
 
-const known = new Map<string, Picture>()
+const known = keep<Picture>(50)
 
 /**
  * GET /api/picture?material&title&how&seal. It is a GET so the hosting keeps the
  * picture and the next person sees it without paying again.
  */
 export async function handle(request: Request, paint: Draw | undefined = hasPictures() ? draw : undefined): Promise<Response> {
-  if (request.method !== 'GET') return json(405, { error: 'GET' })
+  if (request.method !== 'GET') return json(405, { error: 'GET' }, { allow: 'GET' })
   const query = new URL(request.url).searchParams
   const [material, title, how, given] = ['material', 'title', 'how', 'seal'].map((name) => query.get(name) ?? '') as [string, string, string, string]
   if (!paint) return json(503, { error: 'Pictures are off on this server' })
   if (!isMaterial(material) || !isSealed(material, title, how, given)) return json(403, { error: 'Only for ideas from NESTRA Inspire' })
-  let picture = known.get(given)
-  if (!picture) {
-    if (!mayAsk(request)) return json(429, { error: 'No more pictures today' })
-    try {
-      picture = await paint({ material, title, how })
-    } catch (error) {
-      console.error(error instanceof Error ? error.message : error)
-      return json(502, { error: 'The AI did not answer' })
-    }
-    if (known.size > 50) known.clear()
-    known.set(given, picture)
+  const before = known.get(given)
+  if (!before && !mayAsk(request)) return json(429, { error: 'No more pictures today' }, { 'retry-after': String(DAY / 1000) })
+  let picture: Picture
+  try {
+    picture = await (before ?? known.make(given, () => paint({ material, title, how })))
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error)
+    return json(502, { error: 'The AI did not answer' })
   }
   return new Response(Buffer.from(picture.data, 'base64'), {
     headers: { 'content-type': picture.type, 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=86400, s-maxage=2592000' },

@@ -1,6 +1,7 @@
 import { Account, Address, Asset, Config, Contract, Keypair, nativeToScVal, Operation, rpc, scValToNative, TransactionBuilder, xdr, type Transaction } from '@stellar/stellar-sdk'
 import { ledgerOfCursor } from './events'
 import { network } from './network'
+import { patience } from './patience'
 
 /** Sends and reads contract calls. Nothing here knows about the purchase. */
 
@@ -9,7 +10,32 @@ export const net = network
 // Only the local network, inside this computer, works without encryption.
 if (net.rpc.startsWith('http://localhost')) Config.setAllowHttp(true)
 /** Nobody waits longer than this for one answer. */
-const server = new rpc.Server(net.rpc, { timeout: 15_000 })
+export const server = new rpc.Server(net.rpc, { timeout: 15_000 })
+
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms))
+/** A refusal comes at once. What took longer than this was a network that does not answer, and nobody waits for that three times. */
+const AT_ONCE = 5_000
+/** The public server also says "preflight queue full; retry later" inside a normal answer, with this code. */
+const QUEUE_FULL = -32004
+/**
+ * A busy network refuses a question with a 429 or a 503, and often the browser cannot tell which. Nothing was done,
+ * so the page asks again up to three times. What is sent is not a question: `submit` knows how to ask about it.
+ */
+const post = server.httpClient.post.bind(server.httpClient)
+server.httpClient.post = async (url, data, config) => {
+  const question = !!(data as { method?: string } | undefined)?.method && (data as { method: string }).method !== 'sendTransaction'
+  for (let tries = 1; ; tries++) {
+    const from = Date.now()
+    try {
+      const answer = await post(url, data, config)
+      if (!question || tries === 3 || (answer.data as { error?: { code?: number } } | undefined)?.error?.code !== QUEUE_FULL) return answer
+      await pause(tries * 500 + Math.random() * 500)
+    } catch (error) {
+      if (!question || tries === 3 || Date.now() - from > AT_ONCE) throw error
+      await pause(tries * 500 + Math.random() * 500)
+    }
+  }
+}
 
 export const u32 = (value: number) => nativeToScVal(value, { type: 'u32' })
 export const i128 = (value: bigint) => nativeToScVal(value, { type: 'i128' })
@@ -23,28 +49,36 @@ export interface Call { contract: string; method: string; args: xdr.ScVal[] }
 /** Most we offer the network per operation, in stroops: 0.01 XLM of test money. */
 const MAX_FEE = '100000'
 
-const build = (from: Account, { contract, method, args }: Call) =>
+/** `approved`: what somebody already signed for this call with their fingerprint. */
+const build = (from: Account, { contract, method, args }: Call, approved?: xdr.SorobanAuthorizationEntry[]) =>
   new TransactionBuilder(from, { fee: MAX_FEE, networkPassphrase: net.passphrase })
-    .addOperation(new Contract(contract).call(method, ...args))
+    .addOperation(approved ? Operation.invokeContractFunction({ contract, function: method, args, auth: approved }) : new Contract(contract).call(method, ...args))
     .setTimeout(60)
     .build()
 
-let last: Promise<unknown> = Promise.resolve()
+/** The last thing each account sent. */
+const last = new Map<string, Promise<unknown>>()
 
-/** Signs, sends and waits until the network confirms it. One at a time: two at once from one account collide. */
-export function send(signer: Keypair, call: Call): Promise<{ hash: string; value: unknown }> {
-  const mine = last.then(() => sendNow(signer, call))
-  last = mine.catch(() => {})
+/** A transaction that is about to leave, and until when the network can take it, in milliseconds. */
+export interface Sent { hash: string; until: number }
+/** `leaving`: hears of the transaction before it is sent, for whoever has to look for it after a reload. */
+interface Extra { approved?: xdr.SorobanAuthorizationEntry[]; leaving?: (sent: Sent) => void }
+
+/** Signs, sends and waits until the network confirms it. Each account does one thing at a time: two at once from the same one collide. */
+export function send(signer: Keypair, call: Call, extra: Extra = {}): Promise<{ hash: string; value: unknown }> {
+  const who = signer.publicKey()
+  const mine = (last.get(who) ?? Promise.resolve()).then(() => sendNow(signer, call, extra))
+  last.set(who, mine.catch(() => {}))
   return mine
 }
 
-async function sendNow(signer: Keypair, call: Call) {
+async function sendNow(signer: Keypair, call: Call, { approved, leaving }: Extra) {
   const account = await server.getAccount(signer.publicKey())
-  const ready = await server.prepareTransaction(build(account, call)).catch((error: Error) => {
+  const ready = await server.prepareTransaction(build(account, call, approved)).catch((error: Error) => {
     // The contract said no at the last moment, and nothing was sent.
     throw /HostError|Error\(Contract/.test(error.message) ? new NoAnswer(`${call.method}: no answer`, { cause: error.message }) : error
   })
-  const { hash, result } = await submit(signer, ready, call.method)
+  const { hash, result } = await submit(signer, ready, call.method, leaving)
   return { hash, value: result.returnValue && scValToNative(result.returnValue) }
 }
 
@@ -58,7 +92,21 @@ export class Unsure extends Error {
   override name = 'Unsure'
   constructor(readonly hash: string, options?: ErrorOptions) { super(hash, options) }
 }
-export const happened = async (hash: string) => (await server.getTransaction(hash)).status === rpc.Api.GetTransactionStatus.SUCCESS
+
+/** Whether something that was sent got in. While it still can it waits for it, and without an answer it says so instead of a no. */
+export async function happened({ hash, until }: Sent): Promise<boolean> {
+  const more = patience(Math.max(0, until - Date.now()) + 20_000)
+  for (;;) {
+    const late = Date.now() >= until
+    try {
+      const { status } = await server.getTransaction(hash)
+      if (status !== rpc.Api.GetTransactionStatus.NOT_FOUND || late) return status === rpc.Api.GetTransactionStatus.SUCCESS
+    } catch (error) {
+      if (!more()) throw error
+    }
+    await pause(1000)
+  }
+}
 
 /** What the network charged for one transaction, in stroops of XLM. It only remembers the last few days. */
 export async function chargedFor(hash: string): Promise<bigint> {
@@ -67,14 +115,20 @@ export async function chargedFor(hash: string): Promise<bigint> {
   return result.resultXdr.feeCharged
 }
 
-/** An answer that gets lost is not a lost transaction: it is sent and asked for again, until the network cannot take it any more. */
-async function submit(signer: Keypair, transaction: Transaction, what: string) {
+/**
+ * An answer that gets lost is not a lost transaction: it is sent and asked for again, until the network
+ * cannot take it any more. A page that was asleep wakes up after that, so what counts is an answer from after it.
+ */
+async function submit(signer: Keypair, transaction: Transaction, what: string, leaving?: (sent: Sent) => void) {
   transaction.sign(signer)
   const hash = Array.from(transaction.hash(), (byte) => byte.toString(16).padStart(2, '0')).join('')
   const end = Number(transaction.timeBounds!.maxTime) * 1000 + 10_000
+  leaving?.({ hash, until: end })
+  const more = patience(end - Date.now())
   let arrived = false
   let lost: unknown
-  while (Date.now() < end) {
+  do {
+    const late = Date.now() >= end
     try {
       if (!arrived) {
         const { status } = await server.sendTransaction(transaction) // sent twice, it counts once
@@ -84,12 +138,13 @@ async function submit(signer: Keypair, transaction: Transaction, what: string) {
       const result = await server.getTransaction(hash)
       if (result.status === rpc.Api.GetTransactionStatus.FAILED) throw new Failed(`${what}: ${hash}`)
       if (result.status === rpc.Api.GetTransactionStatus.SUCCESS) return { hash, result }
+      if (late) break
     } catch (error) {
       if (error instanceof Failed || error instanceof Refused) throw error
       lost = error
     }
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-  }
+    await pause(1000)
+  } while (more())
   throw new Unsure(hash, { cause: lost })
 }
 
@@ -153,7 +208,7 @@ const MOST_PAGES = 20
 /**
  * Every event of a contract with these topics, from a ledger until now. The
  * network answers in pages, and each one says where the next begins. A busy
- * network refuses a question now and then, so each one is asked up to three times.
+ * network also refuses one inside its answer, so each page is asked for up to three times.
  */
 export async function eventsSince(contract: string, topics: string[], from: number): Promise<rpc.Api.EventResponse[]> {
   const filters: rpc.Api.EventFilter[] = [{ type: 'contract', contractIds: [contract], topics: [topics] }]
@@ -166,7 +221,7 @@ export async function eventsSince(contract: string, topics: string[], from: numb
         answer = await server.getEvents(request)
       } catch (error) {
         if (tries === 3) throw error
-        await new Promise((resolve) => setTimeout(resolve, 700))
+        await pause(700)
       }
     }
     found.push(...answer.events)
@@ -182,19 +237,20 @@ export const lastLedger = async () => (await server.getLatestLedger()).sequence
 const funding = new Map<string, Promise<void>>()
 
 /** The test network drops requests when several arrive at once, so it is asked up to four times. */
-async function ask(who: string, left = 3): Promise<void> {
+async function ask(who: string, needed: () => void, left = 3): Promise<void> {
   try {
-    await server.getAccount(who).catch(() => server.fundAddress(who, net.friendbot))
+    await server.getAccount(who).catch(() => { needed(); return server.fundAddress(who, net.friendbot) })
   } catch (error) {
     if (!left) throw error
-    await new Promise((resolve) => setTimeout(resolve, 300 + Math.random() * 900))
-    await ask(who, left - 1)
+    await pause(300 + Math.random() * 900)
+    await ask(who, needed, left - 1)
   }
 }
 
-/** Asks the test network for XLM, unless the account already exists. */
-export async function fund(who: string): Promise<void> {
-  const asking = funding.get(who) ?? ask(who)
+/** Asks the test network for XLM, unless the account already exists. `needed`: hears that there was something to ask for. */
+export async function fund(who: string, needed = () => {}): Promise<void> {
+  if (funding.has(who)) needed()
+  const asking = funding.get(who) ?? ask(who, needed)
   funding.set(who, asking)
   try {
     await asking

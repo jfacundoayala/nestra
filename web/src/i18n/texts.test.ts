@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import { WORDS } from '../data/words'
 import { EMILY_DEAL, snapshot } from '../purchase/demo'
 import { show, withFee } from '../purchase/money'
+import { clockOf, linkTo } from './index'
 import { TEXTS } from './texts'
 
 const all = [...Object.values(TEXTS), ...WORDS.flatMap(({ title, words }) => [title, ...words.flatMap(({ word, means }) => [word, means])])]
@@ -43,4 +44,24 @@ test('the figures of the drop and of the pickup are the ones the prices give', (
   // Two transfers leave the contract and the fee stays in it (pay, contracts/nestra/src/lib.rs).
   expect(show(EMILY_DEAL.shop + EMILY_DEAL.workshop, '.')).toBe('13.56')
   expect(EMILY_DEAL.shop + EMILY_DEAL.workshop + EMILY_DEAL.nestra).toBe(EMILY_DEAL.cost)
+})
+
+test('a link to send carries the language being read, and the simulation only when it is one', () => {
+  expect(linkTo('https://x.app', '#/last-spot', false, false)).toBe('https://x.app/?lang=es#/last-spot')
+  expect(linkTo('https://x.app', '#/cut/mdf/690x760', true, true)).toBe('https://x.app/?simulation&lang=en#/cut/mdf/690x760')
+  // What is before the # never hides the screen, and the page reads both back.
+  const { searchParams, hash } = new URL(linkTo('https://x.app', '#/join/41/0/mdf/690x760', true, false))
+  expect([searchParams.get('lang'), searchParams.has('simulation'), hash]).toEqual(['en', false, '#/join/41/0/mdf/690x760'])
+})
+
+test('a closing time says its day when it is not today, because a sheet can stay open for a week', () => {
+  const today = new Date(2026, 11, 25, 10, 0)
+  const at = (day: number) => new Date(2026, 11, day, 14, 30).getTime() / 1000
+  expect(clockOf(at(25), false, today)).toBe('14:30')
+  expect(clockOf(at(26), false, today)).toBe('14:30 del sábado 26')
+  expect(clockOf(at(26), true, today)).toBe('02:30 PM on Saturday 26')
+  // The day goes with its number, so the first of next month is never taken for today.
+  const lastDay = new Date(2026, 11, 31, 10, 0)
+  expect(clockOf(new Date(2027, 0, 1, 14, 30).getTime() / 1000, false, lastDay)).toBe('14:30 del viernes 1')
+  expect(clockOf(new Date(2027, 0, 7, 9, 5).getTime() / 1000, true, lastDay)).toBe('09:05 AM on Thursday 7')
 })

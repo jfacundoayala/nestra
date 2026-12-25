@@ -4,7 +4,7 @@ Instructions for coding agents, and for judges who want the short version.
 
 ## What this is
 
-People who never met share one sheet of material, and each pays only for their piece. A Soroban contract holds the test USDC until each person confirms the pickup, and returns it if the group or the shop fails. Testnet only, not audited, no users yet.
+You need one piece of wood and not the whole board. NESTRA organizes one purchase that several people make together. Each one takes a part of a different size and pays only for that part, and when the last one joins the price can drop for everyone. A Soroban contract holds the test USDC until each person confirms the pickup. If the group or the shop fails, each person can take it back. Testnet only, not audited, no users yet.
 
 | To check | Open |
 |---|---|
@@ -14,6 +14,14 @@ People who never met share one sheet of material, and each pays only for their p
 | That the contracts on Stellar are this code | `sh contracts/build.sh`, then compare with the hashes in [`deployments/testnet.json`](deployments/testnet.json) |
 | What is real, what is simulated and the known limits | [`docs/technical-overview.md`](docs/technical-overview.md#what-is-real-and-what-is-not) |
 | What our own reviews found wrong | [`docs/audits/reviews.md`](docs/audits/reviews.md) |
+
+## Check it in seconds
+
+```sh
+node scripts/judge.mjs
+```
+
+Needs Node 22 or newer and internet. Nothing to install and no keys. It compares the six contracts on Stellar with the recorded hashes, reads a finished order and tries ten things the contract must refuse. It signs and sends nothing. Exit code 0 means that all is well, 1 that something failed and 2 that a server did not answer, so run it again.
 
 ## Run it
 

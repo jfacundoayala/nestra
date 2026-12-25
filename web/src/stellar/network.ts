@@ -27,5 +27,8 @@ const name = import.meta.env.VITE_NETWORK ?? 'testnet'
 /** `?simulation` in the address: the same demo without the network, for when it is down. */
 export const simulated = typeof location !== 'undefined' && new URLSearchParams(location.search).has('simulation')
 
+const published = saved[`../../../deployments/${name}.json`]
 /** Without a deployment the demo still opens, as a simulation that says so. */
-export const network: Network | undefined = simulated ? undefined : saved[`../../../deployments/${name}.json`]
+export const network: Network | undefined = simulated ? undefined : published
+/** Somebody asked for the simulation, and the version on Stellar is one link away. */
+export const realToo = simulated && !!published

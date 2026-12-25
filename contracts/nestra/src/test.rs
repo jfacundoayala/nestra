@@ -331,6 +331,49 @@ fn the_buyer_list_is_limited() {
     let b = t.buyer(); fails!(t.c.try_join(&id, &b, &1, &(10*U)), Full);
 }
 
+/// A known limit: orders are limited by count. 1 unit each at the best price is
+/// enough to take them all, and the money comes back when the purchase fails.
+#[test]
+fn twenty_orders_of_one_unit_keep_real_buyers_out() {
+    let t = setup_with(None, 400, 400);
+    let id = t.offer();
+    let mut small = std::vec::Vec::new();
+    for _ in 0..MAX_BUYERS {
+        small.push(t.join_raw(id, 1, 62_400_000));
+    }
+    assert_eq!(t.held(), 1_248_000_000);
+    let real = t.buyer();
+    fails!(t.c.try_join(&id, &real, &10, &(12*U)), Full);
+    t.end();
+    assert_eq!(t.c.settle(&id), Status::Failed);
+    for b in &small {
+        assert_eq!(t.c.claim(&id, b), 62_400_000);
+        assert_eq!(t.bal(b), 10_000*U);
+    }
+    assert_eq!(t.held(), 0);
+}
+
+/// With those orders in, spots can still be taken. But only 15 fit next to 20
+/// orders, so 7 sheets at most, and the first price step needs 10.
+#[test]
+fn shared_sheets_cannot_save_a_purchase_full_of_tiny_orders() {
+    let t = setup_with(None, 400, 400);
+    let id = t.offer();
+    for _ in 0..MAX_BUYERS {
+        t.join_raw(id, 1, 62_400_000);
+    }
+    t.c.set_workshop(&id, &Address::generate(&t.env));
+    let two = plan(&t.env, &[(1, 0), (1, 0)]);
+    for _ in 0..7 {
+        let sheet = t.c.open_shared(&id, &two);
+        t.c.take(&id, &sheet, &0, &t.buyer(), &(10*U));
+        t.c.take(&id, &sheet, &1, &t.buyer(), &(10*U));
+    }
+    fails!(t.c.try_open_shared(&id, &two), Full);
+    t.end();
+    assert_eq!(t.c.settle(&id), Status::Failed);
+}
+
 fn account_without_trustline(env: &Env) -> Address {
     Address::from_str(env, "GAAQEAYEAUDAOCAJBIFQYDIOB4IBCEQTCQKRMFYYDENBWHA5DYPSABOV")
 }
@@ -653,6 +696,71 @@ fn before_emily(s: &S) -> (u32, [Address; 5]) {
     let (sarah, mike, emily) = (t.buyer(), t.buyer(), t.buyer());
     t.c.take(&id, &sh, &0, &sarah, &(60*U)); t.c.take(&id, &sh, &1, &mike, &(34*U));
     (sh, [sign, maker, sarah, mike, emily])
+}
+
+/// The offer the web opens from Cut (web/src/purchase/own.ts): 42 with one sheet
+/// sold and 39 with two, one each. An example buyer takes the whole one, and the
+/// shared one has two places. The shop cuts its own sheets.
+fn from_cut() -> (T, u32, [Address; 3]) {
+    let t = setup_with(None, 400, 400);
+    let tiers = vec![&t.env, Tier{min_qty:1,unit_price:42*U}, Tier{min_qty:2,unit_price:39*U}];
+    let id = t.c.create(&t.sup, &tiers, &2, &1, &END, &DELIVERY);
+    t.c.set_workshop(&id, &t.sup);
+    t.c.open_shared(&id, &plan(&t.env, &[(524_400, 21_000_000), (349_600, 14_000_000)]));
+    let example = t.join_raw(id, 1, 436_800_000);
+    let first = t.buyer();
+    t.c.take(&id, &0, &0, &first, &283_920_000);
+    let second = t.buyer();
+    (t, id, [example, first, second])
+}
+
+/// Two people fill the sheet of a link: the price drops for all, it closes before
+/// its date, and each one pays for their part and nothing else.
+#[test]
+fn a_sheet_shared_by_link_closes_at_once_and_each_one_pays_their_part() {
+    let (t, id, [example, first, second]) = from_cut();
+    assert_eq!(t.c.quote(&id), Some(436_800_000));
+    fails!(t.c.try_settle(&id), TooEarly);
+    t.c.take(&id, &0, &1, &second, &189_280_000);
+    assert_eq!(t.c.quote(&id), Some(405_600_000));
+    assert_eq!(t.c.settle(&id), Status::Settled(39*U));
+    // 60 % and 40 % of 39, plus their cutting, plus 4 %.
+    assert_eq!((t.c.claim(&id, &first), t.c.claim(&id, &second)), (283_920_000 - 265_200_000, 189_280_000 - 176_800_000));
+    assert_eq!(t.c.claim(&id, &example), 436_800_000 - 405_600_000);
+    t.c.deliver(&id);
+    for who in [&first, &second, &example] { t.c.confirm(&id, who); }
+    // Two sheets and 3.50 of cutting, less 4 %. NESTRA keeps 4 % of each side.
+    assert_eq!(t.bal(&t.sup), 815_000_000 * 96 / 100);
+    assert_eq!((t.c.collect_fees(), t.held()), (815_000_000 * 8 / 100, 0));
+}
+
+/// Whoever opened the link sheet always gets everything back when it does not end well.
+#[test]
+fn a_sheet_shared_by_link_that_goes_wrong_returns_everything() {
+    // Nobody opened the link. The example buyer still gets their sheet at the first price.
+    let (t, id, [_, first, _]) = from_cut();
+    t.end();
+    assert_eq!((t.c.settle(&id), t.c.claim(&id, &first), t.bal(&first)), (Status::Settled(42*U), 283_920_000, 10_000*U));
+    // Somebody else bought the last sheet whole, so the shared one cannot be sold any more.
+    let (t, id, [_, first, second]) = from_cut();
+    t.join_raw(id, 1, 436_800_000);
+    fails!(t.c.try_take(&id, &0, &1, &second, &189_280_000), Full);
+    assert_eq!((t.c.settle(&id), t.c.claim(&id, &first), t.bal(&first)), (Status::Settled(39*U), 283_920_000, 10_000*U));
+    // It filled, and the shop never said that it was ready.
+    let (t, id, [_, first, second]) = from_cut();
+    t.c.take(&id, &0, &1, &second, &189_280_000);
+    t.c.settle(&id);
+    t.c.claim(&id, &first);
+    t.at(END + DELIVERY);
+    for who in [&first, &second] { t.c.claim(&id, who); assert_eq!(t.bal(who), 10_000*U); }
+    // It said so, somebody complained and nobody decided.
+    let (t, id, [_, first, second]) = from_cut();
+    t.c.take(&id, &0, &1, &second, &189_280_000);
+    t.c.settle(&id); t.c.deliver(&id); t.c.dispute(&id, &second);
+    t.at(END + REVIEW + ARBITER);
+    t.c.claim(&id, &second);
+    assert_eq!(t.bal(&second), 10_000*U);
+    t.c.confirm(&id, &first);
 }
 
 /// The numbers of the demo, to the last decimal (docs/project.md, section 4).

@@ -77,6 +77,8 @@ NESTRA's part is a subtraction, so the parts always add up to exactly what the b
 | Shared units ever opened in a purchase | 12 | So a workshop cannot make the purchase too large to close |
 | Time open, and time to deliver | 30 days each | |
 | Fee per side | 20% at most, 4% here | Fixed when the contract is deployed |
+| Time to report a problem | From 5 minutes to 14 days, 5 minutes here | The same |
+| Time for the arbiter to answer | From 5 minutes to 30 days, 5 minutes here | The same |
 
 We measured the two fullest shapes the limits allow: 20 orders with 15 spots, and 14 orders with 18 spots, both with 5 price steps and 12 shared units. The stored purchase takes about 9 KB of the 64 KB the network allows. The heaviest step, `release`, uses 11 million of the 400 million CPU instructions allowed. To repeat it, after `sh contracts/build.sh`:
 
@@ -86,7 +88,7 @@ We measured the two fullest shapes the limits allow: 20 orders with 15 spots, an
 
 ## Deadlines
 
-Every deposit has a way out, even if everybody disappears.
+Every buyer's deposit has a way out, even if everybody else disappears. The exception is an account that can never receive USDC again. What is owed to that buyer or workshop stays in the contract.
 
 | If nobody… | Then |
 |---|---|
@@ -98,7 +100,7 @@ Every deposit has a way out, even if everybody disappears.
 
 A buyer can report a problem from the moment the shop says the goods are ready. The time is counted from that moment or from the closing date the purchase was published with, whichever is later, even if it sold out and closed earlier. In the demo that date is 29 days away.
 
-On testnet the time to report a problem and the arbiter's time to answer are 5 minutes each. Real purchases would use days.
+On testnet the time to report a problem and the arbiter's time to answer are 5 minutes each. Real purchases would use days. The arbiter's time starts when the time to report a problem ends, not when the buyer complains.
 
 ## Events and errors
 

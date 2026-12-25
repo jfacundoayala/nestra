@@ -21,11 +21,11 @@ export interface Free {
   others: Placed[]
 }
 
-/** The free rectangle of an offer, its sheet and what is already on it. Nothing for paint, tiles, reams or a full sheet. */
+/** The free rectangle of an offer, its sheet and what is already on it. Nothing for tiles, a group order of whole sheets or a full sheet. */
 export function spotOf(offer: Offer, arrived: number[] = [], step: Step = 'none'): Free | undefined {
   const { row } = offer
   if (row) {
-    if (row.litres || row.box || !openSpots(row, arrived).length) return
+    if (row.box || !openSpots(row, arrived).length) return
     const mine = mineOf(row, arrived)
     return { spot: row.spots[mine]!.parts[0]!, sheet: row.sheet, others: placedOf(row).filter(({ piece }) => piece !== mine) }
   }
@@ -35,7 +35,7 @@ export function spotOf(offer: Offer, arrived: number[] = [], step: Step = 'none'
     return { spot: { x, y, w, h }, sheet: SHEET, others: PIECES.filter((_, i) => i !== EMILY) }
   }
   // An offcut is all of it free, up to its edges.
-  if (offer.kind === 'offcut' && offer.size) return { spot: { x: 0, y: 0, ...offer.size }, sheet: offer.size, others: [] }
+  if (offer.kind === 'offcut') return { spot: { x: 0, y: 0, ...offer.size }, sheet: offer.size, others: [] }
 }
 
 const [short, long] = [({ w, h }: Size) => Math.min(w, h), ({ w, h }: Size) => Math.max(w, h)]

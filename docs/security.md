@@ -14,14 +14,14 @@
 | An agent with a limit | Take spots for the person who gave it, in the shop they chose, up to that limit and until that date | Hold the money, buy from another shop, keep the change, confirm the pickup or report a problem |
 | Anyone | Close a finished purchase, send a refund to its owner, trigger an overdue payment | Choose where the money goes |
 
-In this prototype the NESTRA team holds the arbiter key. **That is a conflict of interest:** NESTRA earns its fee only if the shop is paid. The contract refuses the same address for both roles, but it cannot know that two addresses belong to the same team. In a real service it should be someone independent.
+In this prototype the NESTRA team holds the arbiter key. **That is a conflict of interest:** NESTRA earns its fee only if the shop is paid. The contract refuses the same address for both roles, but it cannot know that two addresses belong to the same team. In a real service it has to be someone independent.
 
 ## What must never break
 
 1. What comes in equals what goes out plus what is still held.
 2. Nobody pays more than their limit.
 3. An order is paid or refunded, never both.
-4. Every deposit has a date by which it can leave.
+4. Every deposit has a date by which it can leave, unless the account that must receive it can never hold USDC again.
 5. The money can only reach the buyer, the shop, the workshop or NESTRA's fee account.
 
 Two kinds of random tests look for a way to break this:
@@ -35,8 +35,9 @@ Accounts that cannot receive USDC have their own tests: `a_workshop_that_cannot_
 
 - **Before asking for a fingerprint**, the page compares what the network asks you to sign with what you tapped: contract, purchase, amount and destination. If anything differs it stops, and there is no "continue anyway". Test `W3` checks this with an RPC server that lies.
 - **When you give a limit to an agent, two things are compared**: the permission, and the USDC allowance inside it. Agent, shop, amount, date and contract have to be the ones on the screen.
-- **If the network does not answer after sending**, the page asks about that same transaction until it expires, instead of sending another one. If it still does not know, it says so.
+- **If the network does not answer after sending**, the page asks about that same transaction until it expires, instead of sending another one. If it still does not know, it says so. What you approve with a fingerprint works the same way. If you reload while the practice agent is buying, the page looks for that purchase before it buys another.
 - **The page never holds keys that control real money.** The fingerprint key stays inside the device.
+- **A link to join a sheet is only a request to look.** The page reads the purchase from the contract and compares the areas, the shop's prices, the dates and who already deposited. If one is different it says so and offers no deposit. The contract does not store the material or the shape of the pieces, so the page cannot check those.
 - The published site cannot be shown inside another page, so nobody can trick you into tapping it. It runs only its own files, and talks only to itself and to Stellar.
 
 ## In the server
@@ -44,7 +45,7 @@ Accounts that cannot receive USDC have their own tests: `a_workshop_that_cannot_
 - It decides nothing about the money. It verifies and settles x402 payments (it is its own facilitator) and asks the AI for ideas. It does say where to pay, and [the contract lets anyone check it](agents.md#check-the-address-before-you-pay).
 - `GEMINI_API_KEY` and `GROQ_API_KEY`, both optional, live only there. If one is set, what someone writes in Inspire goes to that provider. Everything else is generated when it starts, and holds only test money.
 - What someone writes in Inspire is the only free text that reaches the server. It is cut to 120 characters. Emails, links and long numbers are taken out, and the AI is told to treat it as a description and not as an instruction. Whatever it answers, only ideas whose parts fit are shown.
-- Limits on the use of the AI are kept in memory, per server. They slow abuse down but do not stop someone determined.
+- Limits on the use of the AI are kept in memory, per server. A new server starts from zero, so they slow abuse down but do not stop someone determined. A limit shared by all of them needs a rule in Vercel's firewall or a database, and today there is none.
 - The agent API accepts 120 requests a minute from each IP address. Each server counts its own, so someone determined could still keep it busy. Anyone can also use up the demo's test USDC by calling the demo contract directly. The page buys more when it runs low, and the purchase contract depends on neither.
 
 ## How it was reviewed
@@ -70,7 +71,7 @@ They found three serious problems, all fixed:
 - If a buyer complains without a reason and the arbiter does not answer in time, that buyer gets the money back and may already have the goods. The others keep the lower price that order helped to reach. A real service needs an arbiter who answers.
 - An agent with a limit chooses what to buy. A bad one can spend the whole limit on spots its user did not want, but only in the shop they chose. Trusting a shop includes trusting its workshops, which set the price of their shared sheets. Those orders follow the same rules as any other: the person finds them in their list and can report a problem.
 - If the issuer of USDC freezes an account, that account cannot be paid. For a frozen shop, 30 days after the time to report a problem ends, the buyer gets everything back. When a shop publishes or chooses a workshop, the contract only checks that the account can hold USDC. It does not detect one that is already frozen or has reached its own USDC limit.
-- Someone with several accounts and enough money can fill a purchase. They get their money back, but they get in everyone's way.
+- A purchase takes 20 orders of whole units, counted by order and not by quantity. In our test, 20 accounts order 1 unit each for 124.80 USDC in total and fill a purchase of 100 units. A real buyer of 10 units is refused, the purchase fails at its date and the 20 accounts get everything back. Shared spots can still be taken, but only enough for 7 sheets, short of the first price step of 10. Tests `twenty_orders_of_one_unit_keep_real_buyers_out` and `shared_sheets_cannot_save_a_purchase_full_of_tiny_orders`.
 - Sizes and account addresses are public on Stellar. Names, phone numbers and postal addresses are never stored there.
 - Testnet is reset from time to time. `scripts/deploy.sh testnet` deploys everything again.
 

@@ -2,11 +2,10 @@ import type { Step } from '../store'
 import { EMILY_DEPOSIT, EMILY_REFUND, snapshot } from './demo'
 import type { Money } from './money'
 import type { Deal } from './prices'
+import { DISPUTED, HELD, PAID, REFUNDED } from './states'
 
 /** The purchase of the demo from the side of who sells: the shop, the workshop and NESTRA. */
 
-/** `OrderState` in the contract, by its number. */
-export const [HELD, DISPUTED, PAID, REFUNDED] = [0, 1, 2, 3]
 /** The buyers in the order the screen shows them: sign shop, small business, Sarah, Mike and Emily. */
 export const EMILY_AT = 4
 

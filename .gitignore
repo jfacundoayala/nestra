@@ -3,6 +3,7 @@ __pycache__/
 test_snapshots/
 node_modules/
 dist/
+*.tsbuildinfo
 .env
 .env.*
 *.pem

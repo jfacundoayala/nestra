@@ -1,17 +1,20 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, type ReactNode } from 'react'
 import { network } from './stellar/network'
 import { onMove } from './address'
 import { alone, Elsewhere } from './alone'
+import { approved, EMILY_DOES, type Doing, type Say } from './purchase/doing'
+import type { TextKey } from './i18n/texts'
 import { inThat, latest, NOTHING, useStore, type Step, type Visit } from './store'
+import { useRun, type Problem } from './useRun'
 
 /** Emily's steps for the screens: on Stellar when there is a deployment, simulated when there is not. */
-export type Problem = 'failed' | 'refused' | 'unknown' | 'cancelled' | 'elsewhere'
 interface VisitState {
   real: boolean
   /** Her purchase exists and she can act. */
   prepared: boolean
   busy: boolean
-  /** 'refused': the approval was not what she tapped, so nothing was signed. 'unknown': no account behind that fingerprint. 'cancelled': she said no. 'elsewhere': another tab is acting. */
+  /** What it is busy with. */
+  doing?: Doing
   problem?: Problem
   /** The person already made their NESTRA account in this browser. */
   account?: string
@@ -26,16 +29,12 @@ interface VisitState {
   openAccount: () => void
   /** The account they made on another device, and the purchase it is in (rule W7). `join`: if it is in none, one is prepared. */
   openKnown: (join?: boolean) => void
-  advance: (next: Step) => void
+  advance: (next: keyof typeof EMILY_DOES) => void
 }
 
+const NEW_ACCOUNT: TextKey[] = ['doingXlm', 'doingApprove', 'doingAccount']
+
 const VisitContext = createContext<VisitState | null>(null)
-const WHY: Record<string, Problem> = { NotWhatWasTapped: 'refused', NoAccount: 'unknown', NotAllowedError: 'cancelled', Elsewhere: 'elsewhere' }
-/** Libraries wrap the error of the browser in their own. */
-export function whyOf(error: unknown): Problem {
-  for (let one = error as Error | undefined; one; one = one.cause as Error | undefined) if (WHY[one.name]) return WHY[one.name]!
-  return 'failed'
-}
 /** The Stellar library is large, so it only loads when it is needed. */
 const stellar = () => import('./stellar/visit')
 const fresh = (secret: string): Visit => ({ nestra: network!.nestra, demo: network!.demo, secret, links: {} })
@@ -45,27 +44,10 @@ const current = (saved?: Visit) => (saved?.nestra === network?.nestra ? saved : 
 export function VisitProvider({ children }: { children: ReactNode }) {
   const { step, visit: saved, update } = useStore()
   const visit = current(saved)
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<Problem>()
-  const running = useRef(false)
+  const { run: attempt, busy, problem, doing, saying, forgive } = useRun()
 
   /** One thing at a time, in this tab and in the others. `work` gets what is saved by then, which may not be what the screen shows. */
-  async function run(work: (mine?: Visit) => Promise<void>, asked = true) {
-    if (running.current) return
-    running.current = true
-    setBusy(true)
-    setProblem(undefined)
-    try {
-      await alone(() => work(current(latest().visit)))
-    } catch (error) {
-      if (asked || !(error instanceof Elsewhere)) {
-        console.error(error)
-        setProblem(whyOf(error))
-      }
-    }
-    running.current = false
-    setBusy(false)
-  }
+  const run = (work: (mine?: Visit) => Promise<void>, asked?: boolean) => attempt(() => alone(() => work(current(latest().visit))), asked)
 
   /** The person decided looking at this screen. If another tab has changed the purchase since, they look again first. */
   function sameAsSeen(mine?: Visit) {
@@ -76,16 +58,17 @@ export function VisitProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (network && visit?.id !== undefined) void run(async (mine) => {
       if (mine?.id === undefined) return
+      saying()('sellerReading')
       const step = await (await stellar()).readStep(mine)
       update(inThat(mine, (now) => ({ step, visit: { ...now, paying: undefined } })))
     }, false)
   }, [])
   // What went wrong belongs to the screen where it happened.
-  useEffect(() => onMove(() => setProblem(undefined)), [])
+  useEffect(() => onMove(forgive), [])
 
   /** Puts them in a purchase of the demo. It keeps what other screens added meanwhile. */
-  async function join(mine: Visit) {
-    const { value, hash } = await (await stellar()).setUp(mine, 'LastSpot')
+  async function join(mine: Visit, say: Say) {
+    const { value, hash } = await (await stellar()).setUp(mine, 'LastSpot', say)
     update(({ visit: now }) => ({ step: 'none', visit: { ...now, ...mine, ...NOTHING, id: value as number, opened: hash } }))
   }
 
@@ -95,9 +78,10 @@ export function VisitProvider({ children }: { children: ReactNode }) {
       if (saved?.id !== undefined) return // another tab prepared it, and this one already shows it
       const { makeAccount, newKey } = await stellar()
       let mine = saved ?? fresh(newKey())
-      if (how === 'fingerprint' && !mine.account) mine = { ...mine, account: await makeAccount(mine) }
+      const say = saying(mine.account ? [] : how === 'fingerprint' ? [...NEW_ACCOUNT, 'doingOrder'] : ['doingXlm', 'doingOrder'])
+      if (how === 'fingerprint' && !mine.account) mine = { ...mine, account: await makeAccount(mine, say) }
       update(({ visit: now }) => ({ step: 'none', visit: { ...now, ...mine } }))
-      await join(mine)
+      await join(mine, say)
     })
   }
 
@@ -105,6 +89,7 @@ export function VisitProvider({ children }: { children: ReactNode }) {
     real: !!network,
     prepared: !network || visit?.id !== undefined,
     busy,
+    doing,
     problem,
     account: visit?.account?.address,
     unfinished: !!network && !visit?.account && (!!visit?.paying || !['none', 'picked', 'returned'].includes(step)),
@@ -127,7 +112,7 @@ export function VisitProvider({ children }: { children: ReactNode }) {
         sameAsSeen(saved)
         const { makeAccount, newKey } = await stellar()
         const mine = saved ?? fresh(newKey())
-        const account = await makeAccount(mine)
+        const account = await makeAccount(mine, saying(NEW_ACCOUNT))
         // A purchase already started without the account cannot change hands.
         update(({ visit: now }) => ({ step: 'none', visit: { ...now, ...mine, ...NOTHING, account } }))
       })
@@ -138,9 +123,10 @@ export function VisitProvider({ children }: { children: ReactNode }) {
         if (saved?.account) return
         sameAsSeen(saved)
         const { newKey, openKnown } = await stellar()
-        const known = await openKnown({ ...(saved ?? fresh(newKey())), ...NOTHING })
+        const say = saying() // whether a purchase is prepared at the end depends on what it finds, so nothing is counted
+        const known = await openKnown({ ...(saved ?? fresh(newKey())), ...NOTHING }, say)
         update(({ visit: now }) => ({ step: known.step, visit: { ...now, ...known.visit } }))
-        if (alsoJoin && known.visit.id === undefined) await join(known.visit)
+        if (alsoJoin && known.visit.id === undefined) await join(known.visit, say)
       })
     },
     advance: (next) => {
@@ -155,7 +141,8 @@ export function VisitProvider({ children }: { children: ReactNode }) {
         // If the answer never comes, the page still knows that there may be money in it.
         update(inThat(mine, (now) => ({ visit: { ...now, paying: true } })))
         try {
-          const hash = await advance(mine, next)
+          const { doing, signed } = EMILY_DOES[next]
+          const hash = await advance(mine, next, saying(mine.account && signed ? approved(doing) : []))
           done = next
           update(inThat(mine, (now) => ({ visit: { ...now, links: { ...now.links, [next]: hash } } })))
           if (next === 'picked') void finish(mine).catch(console.error) // she does not have to wait for it

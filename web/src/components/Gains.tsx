@@ -27,9 +27,9 @@ export function Gains({ go }: { go: Go }) {
         <div className="three others">
           {OTHERS.map(([who, what]) => <div key={who} className="box"><b>{t(who)}</b> <span>{t(what)}</span></div>)}
         </div>
+        <small>{t('gainsFee')}</small>
       </details>
       <div className="actions"><button className="small" onClick={() => go('seller')}>{t('sellerSee')}</button></div>
-      <small>{t('gainsFee')}</small>
     </div>
   )
 }

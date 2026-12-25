@@ -25,11 +25,43 @@ test('I1: ideas of the AI that do not fit never get out', async () => {
   expect(shown.map(({ idea }) => !!idea.ai)).toEqual([true, false, false])
 })
 
+test('I9: an idea of the AI that puts PVC under a laser never gets out, and the question is not even asked', async () => {
+  const laser = [{ ...GOOD, titleEs: 'Cartel', howEs: 'Cortalo con láser.' }, { ...GOOD, titleEs: 'Base', howEn: 'Laser-cut the base.' }, { ...GOOD, titleEs: 'Placa láser' }]
+  const ask = vi.fn(async () => ({ ideas: [...laser, GOOD] }))
+  const titles = async (body: object) => readIdeas(await (await handle(post(body, 'i9'), ask)).json()).map((i) => i.title[0])
+  expect(await titles({ ...question, material: 'pvc' })).toEqual(['Repisa'])
+  // MDF is cut with a laser every day.
+  expect(await titles({ ...question, w: 302 })).toEqual(['Cartel', 'Base', 'Placa láser'])
+  expect(ask).toHaveBeenCalledTimes(2)
+  for (const asked of [{ ...question, material: 'pvc', question: '¿lo corto con láser?' }, { ...question, question: 'laser cut PVC' }, { ...question, question: 'laser cutting foam board' }, { ...question, material: 'pvc', question: '¿lo doblo con calor?' }, { ...question, material: 'pvc', question: 'a lunch box' }, { ...question, material: 'aluminium', question: 'a heat shield' }]) expect((await handle(post(asked, 'i9'), ask)).status).toBe(422)
+  expect(ask).toHaveBeenCalledTimes(2)
+})
+
+test('the AI knows both new materials by their name', async () => {
+  const { ai, sent } = fakeGemini({ type: 'text', text: JSON.stringify({ ideas: [GOOD] }) })
+  for (const material of ['aluminium', 'pvc']) await askGemini({ ...question, material }, ai)
+  expect(sent.map(({ body }) => body.input)).toEqual(['Material: Aluminium sheet · 1 mm. Piece: 300 × 200 mm.', 'Material: Foamed PVC board · 3 mm. Piece: 300 × 200 mm.'])
+})
+
 test('the same question is asked once', async () => {
   const ask = vi.fn(async () => ({ ideas: [GOOD] }))
   await handle(post({ ...question, w: 301 }), ask)
   await handle(post({ ...question, w: 301 }), ask)
   expect(ask).toHaveBeenCalledTimes(1)
+})
+
+test('the same question from two people at the same time is asked once, and one that failed is asked again', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const ask = vi.fn(async () => ({ ideas: [GOOD] }))
+  const both = await Promise.all(['b', 'c'].map((who) => handle(post({ ...question, w: 303 }, who), ask)))
+  expect(both.map(({ status }) => status)).toEqual([200, 200])
+  expect(ask).toHaveBeenCalledTimes(1)
+  ask.mockRejectedValueOnce(new Error('down'))
+  const failed = await Promise.all(['b', 'c'].map((who) => handle(post({ ...question, w: 304 }, who), ask)))
+  expect(failed.map(({ status }) => status)).toEqual([502, 502])
+  expect((await handle(post({ ...question, w: 304 }, 'b'), ask)).status).toBe(200)
+  expect(ask).toHaveBeenCalledTimes(3)
+  log.mockRestore()
 })
 
 test('without cuts, an idea that needs them does not get out', async () => {
@@ -56,8 +88,26 @@ test('I4: only what we expect reaches the AI, and there is a limit per person', 
     expect((await handle(post(bad), ask)).status).toBe(400)
   expect(ask).not.toHaveBeenCalled()
   for (let w = 400; w < 410; w++) expect((await handle(post({ ...question, w }, 'heavy'), ask)).status).toBe(200)
-  expect((await handle(post({ ...question, w: 410 }, 'heavy'), ask)).status).toBe(429)
+  const tooMany = await handle(post({ ...question, w: 410 }, 'heavy'), ask)
+  expect([tooMany.status, tooMany.headers.get('retry-after')]).toEqual([429, '3600'])
   expect((await handle(post({ ...question, w: 410 }, 'other'), ask)).status).toBe(200)
+})
+
+test('a question that is not one gets the reason: the method, the kind, the size', async () => {
+  const ask = vi.fn(async () => ({ ideas: [GOOD] }))
+  const send = async (init: RequestInit) => {
+    const answer = await handle(new Request('http://x/api/inspire', init), ask)
+    return [answer.status, answer.headers.get('allow')]
+  }
+  const body = JSON.stringify(question)
+  for (const method of ['GET', 'HEAD', 'PUT', 'DELETE']) expect(await send({ method }), method).toEqual([405, 'POST'])
+  for (const type of ['text/plain', 'application/jsonx', 'multipart/form-data']) expect(await send({ method: 'POST', body, headers: { 'content-type': type } }), type).toEqual([415, null])
+  expect(await send({ method: 'POST', body: ' '.repeat(2_001), headers: { 'content-type': 'application/json' } })).toEqual([413, null])
+  expect(await send({ method: 'POST', body: '{"material":', headers: { 'content-type': 'application/json' } })).toEqual([400, null])
+  expect(ask).not.toHaveBeenCalled()
+  // The longest question the page can send, with every letter written as \\uXXXX, still goes in.
+  const longest = JSON.stringify({ ...question, material: 'fibercement', w: 5000, h: 5000, purpose: 'study', question: 'ñ'.repeat(120) }).replaceAll('ñ', '\\u00f1')
+  expect(await send({ method: 'POST', body: longest, headers: { 'content-type': 'Application/JSON; charset=utf-8', 'x-real-ip': 'long' } })).toEqual([200, null])
 })
 
 test('I4: the question goes out without personal data, and what is not safe is not even asked', async () => {
@@ -113,6 +163,12 @@ test('I4: Groq gets the same question and the same strict schema, and we read it
   expect(url).toBe('https://api.groq.com/openai/v1/chat/completions')
   expect(headers.get('authorization')).toBe('Bearer test-groq')
   expect(body.messages.map((one: { role: string }) => one.role)).toEqual(['system', 'user'])
+  // Nobody is told to cut glass at home.
+  expect(body.messages[0].content).toMatch(/Glass, stone, tile, fiber cement and aluminium are cut by the shop and never at home/)
+  expect(body.messages[0].content).toMatch(/aluminium sheet is cut with a guillotine and its edges are sharp: say to file them with gloves on/)
+  // And nobody is told to put PVC under a laser.
+  expect(body.messages[0].content).toMatch(/Never cut PVC with a laser and never heat it, because it gives off toxic gases \(chlorine and hydrogen chloride\)/)
+  expect(body.messages[0].content).toMatch(/craft knife and a metal ruler and glued with PVC adhesive/)
   expect(body.messages[1].content).toBe('Material: MDF · 3 mm. Piece: 300 × 200 mm. It is for a gift. What they want: "una \\"caja\\""')
   expect(body.response_format).toMatchObject({ type: 'json_schema', json_schema: { strict: true, schema: { required: ['ideas'], additionalProperties: false } } })
   expect(JSON.stringify(body)).not.toContain('test-groq')
@@ -184,6 +240,11 @@ test('I5: a picture is made once, and the hosting may keep it', async () => {
   expect(first.headers.get('cache-control')).toContain('s-maxage')
   await picture(get(url, 'b'), paint)
   expect(paint).toHaveBeenCalledTimes(1)
+  expect((await picture(new Request(url, { method: 'POST' }), paint)).headers.get('allow')).toBe('GET')
+  // Each one costs money, so two who tap at the same time get the same one.
+  const other = await pictureAddress(503)
+  await Promise.all([picture(get(other), paint), picture(get(other, 'b'), paint)])
+  expect(paint).toHaveBeenCalledTimes(2)
 })
 
 test.each<Record<string, string>>([{ title: 'Something else' }, { how: 'Something else' }, { material: 'acrylic' }, { seal: '' }, { seal: 'x'.repeat(43) }])('I4: no picture of what Inspire did not propose: %o', async (change) => {
@@ -197,7 +258,8 @@ test('I5: five new pictures a day per person, and a failure is not kept', async 
   const failed = await picture(get(await pictureAddress(510), 'heavy'), async () => { throw new Error('down') })
   expect([failed.status, failed.headers.get('cache-control')]).toEqual([502, 'no-store'])
   for (let w = 511; w < 515; w++) expect((await picture(get(await pictureAddress(w), 'heavy'), async () => JPEG)).status).toBe(200)
-  expect((await picture(get(await pictureAddress(515), 'heavy'), async () => JPEG)).status).toBe(429)
+  const tooMany = await picture(get(await pictureAddress(515), 'heavy'), async () => JPEG)
+  expect([tooMany.status, tooMany.headers.get('retry-after')]).toEqual([429, '86400'])
   log.mockRestore()
 })
 

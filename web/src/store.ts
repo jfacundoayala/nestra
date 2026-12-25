@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { savedSpots } from './data/shops'
 import { savedHistory, track, type Bought } from './purchase/history'
-import { forgetOwn, ownPending } from './purchase/own'
+import { forgetOwn, ownPending } from './ownStore'
 import { network } from './stellar/network'
 
 /** Where Emily is in the purchase. With a deployment, the contract answers this. */
@@ -21,8 +21,8 @@ export interface Visit {
   account?: Account
   /** Key of the practice agent, which never has any USDC. */
   practice?: string
-  /** An order of the practice agent that nobody could tell whether it got in. */
-  unsure?: { hash: string; purchase: number }
+  /** An order that the practice agent sent and nobody knows yet whether it got in. `until`: when the network stops taking it, in milliseconds. */
+  unsure?: { hash: string; purchase: number; until?: number }
   /** The transaction of each purchase the practice agent made from this browser (purchase/proof.ts). */
   agentBuys?: Record<string, string>
   id?: number
@@ -33,7 +33,7 @@ export interface Visit {
   opened?: string
 }
 type Change = Partial<Data>
-interface Data { step: Step; visit?: Visit; list: string[]; favourites: string[]; held: string[]; posts: Post[]; /** The spots taken in each simulated sheet. The person's own is the first. */ taken: Record<string, number[]>; /** The purchases this browser saw happen, the newest first. */ history: Bought[]; /** What the person says their own round trip to each shop costs, as they typed it, by shop. */ trips: Record<string, string>; draft?: { material: string; w: number; h: number } }
+interface Data { step: Step; visit?: Visit; list: string[]; favourites: string[]; held: string[]; posts: Post[]; /** The spots taken in each simulated sheet. The person's own is the first. */ taken: Record<string, number[]>; /** The purchases this browser saw happen, the newest first. */ history: Bought[]; /** What the person says their own round trip to each shop costs, as they typed it, by shop. */ trips: Record<string, string>; draft?: { material: string; w?: number; h?: number } }
 
 /** An account without a purchase. */
 export const NOTHING = { id: undefined, paying: undefined, links: {}, opened: undefined }

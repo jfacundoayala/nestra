@@ -25,7 +25,6 @@ flowchart LR
 | [`web`](../web) | The page. The functions for agents and Inspire are in `web/server` |
 | [`scripts`](../scripts) | Publish everything with one command and check our savings and fees again |
 
-
 There is no database. Open purchases, open spots and balances are read from the contract. The browser remembers which purchase belongs to this visit, and [a new phone can find it](#accounts).
 
 ## Who decides what
@@ -60,17 +59,20 @@ React and TypeScript, built with Vite.
 
 | Folder | What is inside | Talks to the network |
 |---|---|---|
+| `web/src` | What every screen shares: the purchase in this browser (`store.ts`, `visit.tsx`), the sheet of **Cut** (`ownStore.ts`, `useOwn.ts`), one thing at a time (`useRun.ts`, `alone.ts`), the address and the focus | No |
 | `web/src/screens` | One file per screen | No |
 | `web/src/components` | Pieces used by several screens | No |
 | `web/src/layout` | Fitting parts on a sheet | No |
-| `web/src/purchase` | Prices, as integers in the smallest unit of USDC (7 decimal places) | No |
+| `web/src/purchase` | The rules without a network: prices as integers in the smallest unit of USDC (7 decimal places), the state of a purchase, its history and the link that shares a sheet | No |
 | `web/src/data` | Materials, the simulated shops, the ideas we wrote for Inspire and how a request is understood | No |
 | `web/src/i18n` | Every text, in Spanish and English | No |
 | `web/src/stellar` | Reads, signs and sends | **Only here** |
 | `web/server` | The three server functions | Yes |
 | `web/e2e` | The demo, tested in a real browser | |
 
-Screens and components call the functions of `web/src/stellar`. `Limit.tsx` also creates the practice agent's key in the browser.
+Screens and components call the functions of `web/src/stellar`. No other folder of the page signs or sends.
+
+**Sharing a sheet by link.** `Cut.tsx` draws the plan and `OwnSheet.tsx` opens it as a shared sheet in the contract. The link carries the purchase number, which pieces are taken and the plan. `Join.tsx` works out the areas again from the plan and `joinProblem` (`purchase/join.ts`) compares them, the prices and the dates with what the contract keeps. Only then does it offer the deposit. Both people then follow the same sheet with `useOwn.ts`.
 
 Money is never a floating-point number in the code. It is a `bigint` counted in the smallest unit of USDC.
 
@@ -85,7 +87,7 @@ Money is never a floating-point number in the code. It is a `bigint` counted in 
 
 Closing the purchase, taking money back and the rest of the steps need no approval, because their outcome is fixed: the money can only go to its owner.
 
-The network fee is paid by a test account that the browser creates. In a real service, a relayer would pay it.
+The network fee is paid by a test account that the browser creates, with test XLM. In a real service a relayer would pay it, and that is not built. [Who pays the network today](why-stellar.md#who-pays-the-network).
 
 ## The server
 

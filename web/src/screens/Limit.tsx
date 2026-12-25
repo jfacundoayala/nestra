@@ -1,22 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
+import { alone } from '../alone'
 import type { Go } from '../App'
 import { Bot, Choice, CopyRequest } from '../components/Basics'
 import { LimitBoard } from '../components/LimitBoard'
+import { Progress } from '../components/Progress'
+import { Trouble } from '../components/Trouble'
+import { TxLink } from '../components/TxLink'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { EMILY_DEPOSIT } from '../purchase/demo'
+import { approved, follow, type Doing, type Say } from '../purchase/doing'
 import { colorOf } from '../purchase/limit'
 import { UNIT } from '../purchase/money'
 import { keepBuy } from '../purchase/proof'
 import { network } from '../stellar/network'
-import type { Wallet } from '../stellar/permit'
-import { useStore } from '../store'
-import { whyOf, type Problem } from '../visit'
+import type { Memory, PracticeBuy, Wallet } from '../stellar/permit'
+import { latest, useStore } from '../store'
+import { whyOf, type Problem } from '../useRun'
 
 const LIMITS = [30, 50, 100]
 const LASTS: [number, TextKey][] = [[1, 'limitDay'], [7, 'limitWeek'], [30, 'limitMonth']]
 /** What went wrong, for the person. Anything else is the network. */
-const WHY: Partial<Record<Problem, TextKey>> = { refused: 'refused', cancelled: 'cancelled' }
+const WHY: Partial<Record<Problem, TextKey>> = { refused: 'refused', cancelled: 'cancelled', elsewhere: 'elsewhere' }
+/** Giving the first limit also brings the test money, and that is normally over by then. */
+const SLOW = 40_000
 
 const stellar = () => import('../stellar/permit')
 type Told = { text: TextKey; proof?: string; refused?: boolean }
@@ -32,25 +39,32 @@ export function Limit({ go }: { go: Go }) {
   const [agent, setAgent] = useState('')
   const [limit, setLimit] = useState(LIMITS[0]!)
   const [days, setDays] = useState(7)
-  const [busy, setBusy] = useState<TextKey | undefined>('limitFilling')
+  const [busy, setBusy] = useState(true)
+  const [doing, setDoing] = useState<Doing>()
   const [problem, setProblem] = useState<TextKey>()
   const [told, setTold] = useState<Told>()
   const message = useRef<HTMLDivElement>(null)
 
-  const asked = useRef(0)
+  const [asked, heard] = [useRef(0), useRef(0)]
   /** A slow answer never covers a newer one. */
   const look = async () => {
     const mine = ++asked.current
     const now = await (await stellar()).readWallet(visit!)
-    if (mine === asked.current) setWallet(now)
+    if (mine > heard.current) setWallet(now)
+    heard.current = Math.max(mine, heard.current)
   }
-  async function run(what: TextKey, work: () => Promise<Told | undefined>) {
-    setBusy(what)
+  // Two taps in the same instant arrive before the button knows that it is busy.
+  const running = useRef(false)
+  /** `steps`: the ones of this work, for the count. */
+  async function run(steps: TextKey[], work: (say: Say) => Promise<Told | undefined>) {
+    if (running.current) return
+    running.current = true
+    setBusy(true)
     setProblem(undefined)
     setTold(undefined)
     let answer: Told | undefined
     try {
-      answer = await work()
+      answer = await work(follow(steps, setDoing))
     } catch (error) {
       console.error(error)
       setProblem((error as Error)?.name === 'BadAddress' ? 'limitBadAddress' : WHY[whyOf(error)] ?? 'notSent')
@@ -61,34 +75,42 @@ export function Limit({ go }: { go: Go }) {
       if (!wallet) setProblem('notSent')
     })
     setTold(answer)
-    setBusy(undefined)
+    setBusy(false)
+    setDoing(undefined)
+    running.current = false
   }
 
-  const buy = (who = visit!) => run('limitBuying', async () => {
+  /** What the page keeps of a purchase that is on its way. */
+  const memory = (say: Say): Memory => ({ read: () => latest().visit!, remember: (unsure) => update(({ visit: now }) => ({ visit: { ...now!, unsure } })), say })
+  /** How a purchase of the practice agent ended, or nothing when there was none. */
+  async function ended(buying: Promise<PracticeBuy | undefined>): Promise<Told | undefined> {
     try {
-      const { hash, purchase } = await (await stellar()).practiceBuy(who, (unsure) => update(({ visit: now }) => ({ visit: { ...now!, unsure } })))
+      const done = await buying
+      if (!done) return
       // The order screen links its steps to this transaction, and to no other.
-      update(({ visit: now }) => ({ visit: { ...now!, agentBuys: keepBuy(now!.agentBuys, network!.nestra, purchase, hash) } }))
-      return { text: 'limitBought', proof: hash }
+      update(({ visit: now }) => ({ visit: { ...now!, agentBuys: keepBuy(now!.agentBuys, network!.nestra, done.purchase, done.hash) } }))
+      return { text: 'limitBought', proof: done.hash }
     } catch (error) {
       if ((error as Error).name === 'OverLimit') return { text: 'limitOver', refused: true }
       throw error
     }
-  })
-  /** The first time, the account gets its test money and the page a key for the practice agent. */
-  async function start() {
-    let left = false
-    await run('limitFilling', async () => {
-      const [{ Keypair }, { fillPocket, isBuying }] = await Promise.all([import('@stellar/stellar-sdk'), stellar()])
-      const secret = visit!.practice ?? Keypair.random().secret()
-      if (!visit!.practice) update(({ visit: now }) => ({ visit: { ...now!, practice: secret } }))
-      setPractice(Keypair.fromSecret(secret).publicKey())
-      left = isBuying()
-      if (!left) await fillPocket(visit!)
-      return undefined
-    })
-    if (left) await buy() // the person left in the middle of a purchase, and came back
   }
+  const buy = () => run([], async (say) => ended((await stellar()).practiceBuy(memory(say))))
+  /** The first time, the account gets its test money and the page a key for the practice agent. */
+  const start = () => run([], async (say) => {
+    const { addressOf, fillPocket, isBuying, lastBuy, newKey } = await stellar()
+    const secret = visit!.practice ?? newKey()
+    if (!visit!.practice) update(({ visit: now }) => ({ visit: { ...now!, practice: secret } }))
+    setPractice(addressOf(secret))
+    // The person left in the middle of a purchase, or closed the page before its answer came. Nobody asked for another one.
+    if (isBuying() || latest().visit!.unsure) {
+      say('limitBuying')
+      const told = await ended(lastBuy(memory(say)))
+      if (told) return told
+    }
+    await fillPocket(visit!, undefined, say)
+    return undefined
+  })
   useEffect(() => void start(), [me])
 
   const permit = wallet?.permit
@@ -107,14 +129,20 @@ export function Limit({ go }: { go: Go }) {
   }, [told])
 
   const chosen = mine ? agent.trim() : practice
-  const give = () => run('sending', async () => ({ text: 'limitGiven', proof: await (await stellar()).giveLimit(visit!, chosen!, BigInt(limit) * UNIT, days) }))
-  const stop = () => run('sending', async () => ({ text: 'limitStopped', proof: await (await stellar()).stopLimit(visit!) }))
+  /** One fingerprint, and its transaction. */
+  const sign = (text: TextKey, doing: TextKey, work: (say: Say) => Promise<string>) => run(approved(doing), async (say) => {
+    let proof: string | undefined
+    await alone(async () => { proof = await work(say) })
+    return { text, proof }
+  })
+  const give = () => sign('limitGiven', 'doingLimit', async (say) => (await stellar()).giveLimit(visit!, chosen!, BigInt(limit) * UNIT, days, say))
+  const stop = () => sign('limitStopped', 'doingStop', async (say) => (await stellar()).stopLimit(visit!, say))
   /** The page gives the practice agent its test money. The person's own needs what the account has. */
   const enough = !!permit && permit.left >= EMILY_DEPOSIT && (isPractice || wallet!.money >= EMILY_DEPOSIT)
   const request = t('limitAsk', { site: `${location.origin}/api/agents`, account: me, limit: permit ? amount(permit.limit) : '' })
 
   return (
-    <div className="panel agent" data-testid="limit" aria-busy={!!busy}>
+    <div className="panel agent" data-testid="limit" aria-busy={busy}>
       <div className="who">
         <Bot />
         <h2>{t(!permit ? 'limitTitle' : isPractice ? 'limitPractice' : 'limitYours')}</h2>
@@ -127,7 +155,7 @@ export function Limit({ go }: { go: Go }) {
         {told && (
           <div className={`box ${told.refused ? 'no' : 'yes'}`}>
             {t(told.text, { left: permit ? amount(permit.left) : '' })}
-            {told.proof && network?.explorer && <> <a href={`${network.explorer}/tx/${told.proof}`} target="_blank" rel="noreferrer">{t('seeProof')} ↗</a></>}
+            {' '}<TxLink hash={told.proof}>{t('seeProof')}</TxLink>
           </div>
         )}
       </div>
@@ -138,22 +166,24 @@ export function Limit({ go }: { go: Go }) {
         </div>
       )}
       {problem && <p role="alert">{t(problem)}</p>}
+      <Trouble busy={busy} patience={SLOW} />
+      <Progress doing={doing} />
       {!wallet ? (
-        <button className="cta wide" disabled={!!busy} onClick={() => void start()}>{t(busy ?? 'limitRetry')}</button>
+        <button className="cta wide" disabled={busy} onClick={() => void start()}>{t(busy ? 'caseRunning' : 'limitRetry')}</button>
       ) : !permit ? (
         <>
           <Choice label={t('limitCap')} value={limit} onChange={setLimit} options={LIMITS.map((n) => [n, `${n} USDC`])} />
           <Choice label={t('limitLasts')} value={days} onChange={setDays} options={LASTS.map(([n, text]) => [n, t(text)])} />
           <Choice label={t('limitWho')} value={mine} onChange={setMine} options={[[false, t('limitPractice')], [true, t('limitMine')]]} />
           {mine ? <label>{t('limitAddress')}<input value={agent} spellCheck={false} autoCapitalize="characters" placeholder="G…" aria-invalid={problem === 'limitBadAddress'} onChange={(e) => setAgent(e.target.value)} /></label> : <small data-testid="practice-real">{t('practiceReal')}</small>}
-          <button className="cta wide" disabled={!!busy || !chosen} onClick={() => void give()}>{t(busy ?? 'limitGive')}</button>
+          <button className="cta wide" disabled={busy || !chosen} onClick={() => void give()}>{t(busy ? 'caseRunning' : 'limitGive')}</button>
         </>
       ) : (
         <>
           {isPractice
-            ? <><button className="cta wide" disabled={!!busy} onClick={() => void buy()}>{t(busy ?? (permit.left < permit.limit ? 'limitBuyAgain' : 'limitBuy'))}</button><small data-testid="practice-real">{t('practiceReal')}</small></>
+            ? <><button className="cta wide" disabled={busy} onClick={() => void buy()}>{t(busy ? 'caseRunning' : permit.left < permit.limit ? 'limitBuyAgain' : 'limitBuy')}</button><small data-testid="practice-real">{t('practiceReal')}</small></>
             : <CopyRequest text={request} />}
-          <button className="outline wide" disabled={!!busy} onClick={() => void stop()}>{t('limitStop')}</button>
+          <button className="outline wide" disabled={busy} onClick={() => void stop()}>{t('limitStop')}</button>
         </>
       )}
       {wallet && (

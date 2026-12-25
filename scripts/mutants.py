@@ -65,7 +65,10 @@ def worker(number, base, jobs, results, files):
     for file in work.glob('*/src/*.rs'):
         file.touch()  # so a run that was cut in the middle does not leave a broken rule compiled
     for name in ('nestra', 'mailbox', 'gate'):
-        build(name, work, target)
+        code, said = build(name, work, target)
+        if code:
+            results.append((-1, name, 'it does not build before breaking anything', said[-1500:]))
+            return
     for file in files:
         code, said = check(file, work, target)
         if code:
@@ -85,7 +88,10 @@ def worker(number, base, jobs, results, files):
             code, said = check(file, work, target)
             path.write_text(right, encoding='utf-8', newline='\n')
             if not file.startswith('nestra/'):
-                build(file.split('/')[0], work, target)  # the tests of the next contract read this compiled file
+                rebuilt, log = build(file.split('/')[0], work, target)  # the tests of the next contract read this compiled file
+                if rebuilt:
+                    results.append((-1, file, 'it does not build after putting the rule back', log[-1500:]))
+                    return
             failed = failures(said)
             if failed:
                 verdict, detail = 'caught', f'`{failed[0]}`' + (f' and {len(failed) - 1} more' if len(failed) > 1 else '')
@@ -108,10 +114,14 @@ def main():
     mutants = [m for m in read_mutants() if not asked.words or any(w.lower() in m[1].lower() for w in asked.words)]
     part, parts = map(int, asked.part.split('/'))
     mutants = mutants[part - 1::parts]
+    if not mutants:
+        sys.exit('No rule matches, so nothing was checked')
     base = Path(asked.dir or tempfile.mkdtemp())
     jobs, results, files = Queue(), [], sorted({m[0] for m in mutants})
     for job in enumerate(mutants):
         jobs.put(job)
+    # Rust installs here whatever rust-toolchain.toml asks for. Two copies doing it at once break each other.
+    subprocess.run(['cargo', '--version'], cwd=CONTRACTS, check=True)
     with ThreadPoolExecutor(asked.jobs) as pool:
         started = [pool.submit(worker, n, base, jobs, results, files) for n in range(min(asked.jobs, len(mutants)))]
     for s in started:
