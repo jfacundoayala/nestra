@@ -461,7 +461,7 @@ test('W12 on Stellar: one tap makes a whole purchase and one that fails, and the
   const saved = () => page.evaluate(() => localStorage.getItem('nestra-demo-1'))
   const before = await saved()
 
-  await page.getByRole('link', { name: 'Para el jurado' }).click()
+  await page.getByTestId('on-testnet').getByRole('link', { name: 'Para el jurado' }).click()
   await expect(page.getByText('Tarda más o menos un minuto.')).toBeVisible()
   await expect(page.locator('main')).toContainText('Red de prueba de Stellar con USDC de prueba. No es dinero real.')
   await page.evaluate(() => new MutationObserver(() => { const alert = document.querySelector('main [role=alert]'); if (alert) document.body.dataset.alarm ??= alert.textContent ?? '' }).observe(document.body, { childList: true, subtree: true }))
