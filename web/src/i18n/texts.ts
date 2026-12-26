@@ -49,8 +49,8 @@ export const TEXTS = {
   seeOpportunities: ['Ver oportunidades', 'See opportunities'],
   /** The idea and not the board. What backs "the only one we found" is in docs/technical-overview.md, What is new. */
   lead: [
-    'Necesitás un pedazo de madera y no la tabla entera. NESTRA es la única que encontramos que organiza una compra en conjunto donde cada persona se lleva una parte de distinto tamaño y la tabla completa cuenta como una unidad de un pedido más grande. Pagás solo tu parte y ahorrás plata, tiempo y espacio.',
-    'You need a piece of wood, not the whole board. NESTRA is the only one we found that organizes a shared purchase where each person takes a part of a different size and the full board counts as one unit of a bigger order. You pay only for your part and save money, time and space.',
+    'Necesitás un pedazo de madera y no la tabla entera. NESTRA es la única que encontramos que organiza compras en conjunto por partes de distinto tamaño dentro de un pedido más grande. Pagás solo tu parte y ahorrás plata, tiempo y espacio.',
+    'You need a piece of wood, not the whole board. NESTRA is the only one we found that organizes shared purchases in parts of different sizes inside a bigger order. You pay only for your part and save money, time and space.',
   ],
   enterAsEmily: ['Probá la demo', 'Try the demo'],
   safe: [

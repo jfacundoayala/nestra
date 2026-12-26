@@ -2294,7 +2294,7 @@ test('N1: with a budget only what the guide admits for the use is offered, never
 test('Audit: the home says what a sheet is, and the glossary has the sheet, the cut and the spot', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.hero h1')).toHaveText('Comprá lo justo. Mejores precios.Menos desperdicio.')
-  await expect(page.locator('.hero')).toContainText('Necesitás un pedazo de madera y no la tabla entera. NESTRA es la única que encontramos que organiza una compra en conjunto donde cada persona se lleva una parte de distinto tamaño y la tabla completa cuenta como una unidad de un pedido más grande. Pagás solo tu parte y ahorrás plata, tiempo y espacio.')
+  await expect(page.locator('.hero')).toContainText('Necesitás un pedazo de madera y no la tabla entera. NESTRA es la única que encontramos que organiza compras en conjunto por partes de distinto tamaño dentro de un pedido más grande. Pagás solo tu parte y ahorrás plata, tiempo y espacio.')
   // The four sections keep their names, and in Spanish each one says what it is.
   await expect(page.locator('nav').getByRole('button', { name: 'Bulk', exact: true })).toHaveAttribute('title', 'Comprar en grupo')
   // The word of the shops is said where the shops are.
@@ -2313,7 +2313,7 @@ test('Audit: the home says what a sheet is, and the glossary has the sheet, the 
   // What a workshop does is "Cutting". "Cut" is only the section.
   for (const word of ['Sheet', 'Cutting', 'Cut', 'Spot']) await expect(page.locator('dt').getByText(word, { exact: true })).toHaveCount(1)
   await page.evaluate(() => { location.hash = '/' })
-  await expect(page.locator('.hero')).toContainText('You need a piece of wood, not the whole board. NESTRA is the only one we found that organizes a shared purchase where each person takes a part of a different size and the full board counts as one unit of a bigger order. You pay only for your part and save money, time and space.')
+  await expect(page.locator('.hero')).toContainText('You need a piece of wood, not the whole board. NESTRA is the only one we found that organizes shared purchases in parts of different sizes inside a bigger order. You pay only for your part and save money, time and space.')
   await expect(page.locator('nav').getByRole('button', { name: 'Bulk', exact: true })).not.toHaveAttribute('title')
   await expect(page.getByRole('heading', { name: 'Shops with something to share' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
