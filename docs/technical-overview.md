@@ -66,7 +66,7 @@ You can cause several of these yourself in the demo, and report a problem from *
 
 ## What is new
 
-**NESTRA is group buying made to pay less and waste less material.** In other group purchases people usually get the same thing. Here each one buys the size they need, so one unit can belong to several people. Each spot has its own size, its own share of the price and its own cutting cost. The full unit then counts as one unit of a bigger order.
+**NESTRA is group buying made to pay less and waste less material.** Each one buys the size they need, so one unit can belong to several people. Each spot has its own size, its own share of the price and its own cutting cost. The full unit then counts as one unit of a bigger order.
 
 The idea is proven in another industry. Circuit board makers [put orders from several customers on one panel](https://www.eurocircuits.com/blog/the-history-of-order-pooling/). There one company sets the price and handles the money. We bring it to materials that people who do not know each other buy together, and a contract holds the money.
 

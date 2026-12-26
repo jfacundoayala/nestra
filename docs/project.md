@@ -118,7 +118,7 @@ Stellar has the pieces this needs. Circle issues USDC on it, an account can open
 
 ## 9. What is new
 
-NESTRA is group buying made to **pay less and waste less material**. Group buying is a well-known idea but not such a common one to build. We chose it because it starts from everyday life. Usually everybody in the group gets the same thing.
+NESTRA is group buying made to **pay less and waste less material**. Group buying is a well-known idea but not such a common one to build. We chose it because it starts from everyday life and we give it our own turn.
 
 In NESTRA each person buys the size they need, so one unit can belong to several people. Each spot has its own owner, its own size, its own share of the price and its own cutting cost. The unit joins the larger group only when all of them have paid.
 

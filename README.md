@@ -140,7 +140,9 @@ No shop has agreed yet. [The pilot](docs/pilot.md) is how we would find out if w
 
 **Buy what you need. Better prices. Less waste.** NESTRA is group buying for materials that shops sell in big sizes. People buy together and pay less. What one person does not need goes to somebody else in the group instead of being wasted.
 
-**Group buying is a well-known idea but not such a common one to build.** We chose it because it starts from something people do in everyday life, which is buying materials. We also give it our own turn. Usually everybody in the group gets the same thing and in NESTRA each person can take a part of a different size. When a shared sheet is full it counts as one unit of a bigger order. That is how one small piece can lower the price for people they never met.
+**Group buying is a well-known idea but not such a common one to build.** We chose it because it starts from something people do in everyday life, which is buying materials. We also give it our own turn.
+
+When a shared sheet is full it counts as one unit of a bigger order. That is how one small piece can lower the price for people they never met.
 
 We looked for similar ideas in this hackathon and on Stellar and we tell [what we found](docs/technical-overview.md#what-is-new). This command searches the list of today.
 
