@@ -72,9 +72,7 @@ export function LastSpot({ go }: { go: Go }) {
           <span>{t('sheetsInGroup')}<br />{amount(withFee(now.price))} {t('each')}</span>
           <span className="dots" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= now.units ? 'on' : ''} />)}</span>
         </div>
-        {/* The cause of the drop, next to the drop itself. Once it happened the prices come first: on a phone they are all seen without scrolling. */}
-        {!joined && <p className="terms" data-testid="step">{t('lastSpotStep', { now: amount(withFee(BEFORE.price)), next: amount(withFee(AFTER.price)) })}</p>}
-        {!joined && <p className="terms" data-testid="rule">{t('lastSpotRule')}</p>}
+        {/* The prices come first: on a phone they are all seen without scrolling, before and after the drop. */}
         {/* On a phone the rows are not laid out as a table, so each part says what it is. */}
         <table role="table">
           <caption>{t('whoPays')}, {t('testMoney')}</caption>
@@ -105,9 +103,11 @@ export function LastSpot({ go }: { go: Go }) {
             {' '}<TxLink hash={visit?.links.deposited}>{t('proofDeposited')}</TxLink>
           </p>
         )}
-        {/* What she does not take home, next to what she pays. */}
+        {/* The cause of the drop, after the prices. */}
+        {!joined && <p className="terms" data-testid="step">{t('lastSpotStep', { now: amount(withFee(BEFORE.price)), next: amount(withFee(AFTER.price)) })}</p>}
+        <p className="terms" data-testid="rule">{t('lastSpotRule')}</p>
+        {/* What she does not take home. */}
         <p className="terms" data-testid="no-leftover">{t('lastSpotNoLeftover', { percent: LESS_THAN_WHOLE.percent })}</p>
-        {joined && <p className="terms" data-testid="rule">{t('lastSpotRule')}</p>}
         <small className="notice">{t('cutIncluded')}</small>
         {joined ? (
           <>

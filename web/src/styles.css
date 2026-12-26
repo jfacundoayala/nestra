@@ -508,7 +508,9 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
   .ideas { grid-template-columns: minmax(0, 1fr); }
   /* What to do next is always at hand, before and after paying. */
   .last-spot > .side > :is(.cta, .ways) { position: sticky; bottom: calc(73px + env(safe-area-inset-bottom)); z-index: 1; box-shadow: 0 0 0 9px var(--paper), -33px 0 0 9px var(--paper), 33px 0 0 9px var(--paper); }
-  .last-spot .plan { max-width: 270px; }
+  .last-spot .plan { max-width: 236px; }
+  .last-spot :is(th, td) { padding-block: 5px; }
+  .last-spot .about { letter-spacing: -.02em; } /* one line at 360 px, so that her price is above the button */
   /* Here the button may stay in view along the whole screen, also with big letters. */
   .last-spot > .side { display: contents; }
   article.last-spot { margin-top: 8px; }
@@ -536,7 +538,7 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
 @media (max-width: 600px) {
   .families > div { flex-basis: calc(var(--n) * 50% - 8px); container-type: inline-size; }
   .families .open-materials { grid-template-columns: minmax(0, 1fr); }
-  .families .sample { aspect-ratio: 2; object-fit: cover; }
+  .families .sample { aspect-ratio: 2.2; object-fit: cover; }
   @container (min-width: 17rem) {
     .families .open-materials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .families button:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
@@ -545,6 +547,8 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
 }
 /* On a computer the drawing stays in view next to its prices. */
 @media (min-width: 851px) { .stays { position: sticky; top: 24px; } }
+/* On a short phone nothing is left half seen above the buttons: the drawing keeps its size and the prices start below them. */
+@media (max-width: 600px) and (max-height: 700px) { .last-spot .plan { max-width: 270px; } }
 /* Five in a row leave little room for the longest names. */
 @media (min-width: 601px) and (max-width: 850px) { .families b { font-size: 0.8125rem; } }
 @media (min-width: 851px) {

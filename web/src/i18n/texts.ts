@@ -369,7 +369,7 @@ export const TEXTS = {
   homeTouch: ['También podés entrar con tu huella o tu cara. Sin billetera ni contraseña.', 'You can also sign in with your fingerprint or face. No wallet and no password.'],
   openKnown: ['Ya tengo una cuenta', 'I already have an account'],
   opening: ['Abriendo tu cuenta…', 'Opening your account…'],
-  openKnownHelp: ['Se abre con la misma huella o cara. Lo probamos con una huella simulada y todavía no en un teléfono real.', 'It opens with the same fingerprint or face. We tested it with a simulated fingerprint and not yet on a real phone.'],
+  openKnownHelp: ['Se abre con la misma huella o cara.', 'It opens with the same fingerprint or face.'],
   leaveAsk: ['Tenés una compra de prueba sin terminar. Con otra cuenta dejás de verla acá. ¿Seguir?', 'You have an unfinished test order. You will not see it here with another account. Continue?'],
   noAccount: ['Esa huella no abrió ninguna cuenta de Stellar acá. Podés crear una.', 'That fingerprint has not opened a Stellar account here. You can create one.'],
   notPrepared: ['No pudimos preparar tu cuenta de prueba. Intentá otra vez.', 'We could not set up your test account. Try again.'],
