@@ -25,7 +25,7 @@ Cuts at no charge were a favor from one shop on one day. We do not count on that
 
 ## What Lucía asked other students
 
-On 24 December 2026 Lucía talked with four people about buying material. Three are her teammates from VÉRTICE and one is outside the team. Three of them answered these questions by chat, in a few lines, and Lucía copied the answers. We do not say which answer is from whom. We keep no names, phone numbers or screenshots here.
+On 24 December 2026 Lucía talked with four people about buying materials. Three are her teammates from VÉRTICE and one is outside the team. Three of them answered these questions by chat, in a few lines, and Lucía copied the answers. We do not say which answer is from whom. We keep no names, phone numbers or screenshots here.
 
 **What she asked**
 

@@ -1,6 +1,6 @@
 # Business model
 
-**With NESTRA people buy material together, pay less and waste less. Each one takes and pays only for the part they need. It earns 4% from the buyer and 4% from the seller, only when an order is paid.** It can be one sheet for four people or ten sheets for several workshops.
+**With NESTRA people buy materials together, pay less and waste less. Each one takes and pays only for the part they need. It earns 4% from the buyer and 4% from the seller, only when an order is paid.** It can be one sheet for four people or ten sheets for several workshops.
 
 This is our longest document. Every number has its source next to it. If you have two minutes read these.
 
@@ -251,7 +251,7 @@ The step from 43.68 to 40.56 per sheet explains part of it. Without that step he
 
 **The real case.** Lucía bought a 0.90 × 2.40 m board of 15 mm eucalyptus for VÉRTICE, her team's first-year project. As we recall it, without receipts, the wood cost about ARS 70,000 and transport about ARS 50,000. One place sold it and another cut it, both far from home. So transport added about 71% to the price of the wood. Close to half of the board was left over and it is still at her home. Nobody has measured it. Split by area, about ARS 35,000 of the wood is in the part she did not use. That is not money lost, because the leftover can still be used.
 
-**What four people said.** Lucía talked with her three teammates and one person outside the team about buying material. We keep three of the answers in writing. One had to buy the whole board and has the rest at home with no use, one threw away small pieces of cardboard and one ran short of material. The four told her that they would use NESTRA. That is a stated intention and not a purchase. [Field notes](field-notes.md#what-they-said-about-nestra).
+**What four people said.** Lucía talked with her three teammates and one person outside the team about buying materials. We keep three of the answers in writing. One had to buy the whole board and has the rest at home with no use, one threw away small pieces of cardboard and one ran short of material. The four told her that they would use NESTRA. That is a stated intention and not a purchase. [Field notes](field-notes.md#what-they-said-about-nestra).
 
 ### How much of a board is wasted
 

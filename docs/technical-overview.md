@@ -1,6 +1,6 @@
 # Technical overview
 
-**Buy what you need. Better prices. Less waste.** With NESTRA people buy material together. Each one pays only for the part they need and what they do not need goes to somebody else in the group. When the last one joins the price can drop for everyone. A contract on Stellar holds the money until the pickup.
+**Buy what you need. Better prices. Less waste.** With NESTRA people buy materials together. Each one pays only for the part they need and what they do not need goes to somebody else in the group. When the last one joins the price can drop for everyone. A contract on Stellar holds the money until the pickup.
 
 This page is for a judge who wants the depth behind the short README. It has the economics, the architecture, the contract rules, the security model and an honest split between what is real and what is simulated. The story of the project is in [the project, from start to finish](project.md).
 

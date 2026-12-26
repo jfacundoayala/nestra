@@ -109,3 +109,9 @@ Yes, it exists. Here are two kinds we found. We read one project of each on 26 D
 **What they do better.** The first lets a buyer leave early and pays the seller against a pickup code. Its arbiter can also split a disputed amount. It charges no fee and NESTRA takes 4% from each side. The second works out how many units reach a cheaper price without going over any buyer's budget. Nobody's money waits in the middle.
 
 **What NESTRA adds.** It is made to pay less and to waste less material. One unit is divided into parts of different sizes and the full unit then counts as one unit of a bigger order. [How we searched](technical-overview.md#what-is-new). Leaving early and a pickup code are on our [roadmap](roadmap.md#finish-what-is-open).
+
+## 14. Why now, why here and why you?
+
+**Why now and why here.** The northeast of Argentina is young, sells more abroad and has new places to start a technology company. We want blockchain and Stellar to be part of that change from the start. The growth is not even and Chaco's economy barely grew in 2025. [The data and its limits](pilot.md#why-here).
+
+**Why us.** Lucía studies Industrial Design and had this problem with her own materials. Juan Facundo leads the engineering. We live in the city where we would start. [The team](../README.md#team).

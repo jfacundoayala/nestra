@@ -18,7 +18,7 @@ The story of NESTRA, from the problem to the team. The [technical overview](tech
 
 ## 1. In one sentence
 
-**Buy what you need. Better prices. Less waste.** With NESTRA people buy material together and each one pays only for the part they need. It is made to save money, time and space. A contract on Stellar holds the money until each one picks up their piece.
+**Buy what you need. Better prices. Less waste.** With NESTRA people buy materials together and each one pays only for the part they need. It is made to save money, time and space. A contract on Stellar holds the money until each one picks up their piece.
 
 The full shared sheet then [counts as one unit of a bigger order](#9-what-is-new). A shared board of wood is our first example. The same contract works for acrylic, stone, glass, metal, fabric or leather.
 
@@ -118,7 +118,7 @@ Stellar has the pieces this needs. Circle issues USDC on it, an account can open
 
 ## 9. What is new
 
-NESTRA is group buying made to **pay less and waste less material**. Group buying is a well-known idea, and there everybody usually gets the same thing. Almost nobody in this hackathon is working on it. [We found four entries out of 1,150](technical-overview.md#what-is-new).
+NESTRA is group buying made to **pay less and waste less material**. Group buying is a well-known idea. Usually everybody in the group gets the same thing.
 
 In NESTRA each person buys the size they need, so one unit can belong to several people. Each spot has its own owner, its own size, its own share of the price and its own cutting cost. The unit joins the larger group only when all of them have paid.
 
@@ -126,7 +126,7 @@ So the person who takes the last spot can lower the price for people they never 
 
 [The rule in the code, its tests and what else we looked at](technical-overview.md#what-is-new).
 
-It also takes blockchain to a trade. Payments, wallets and finance are the most common and typical subjects of this hackathon and the base of decentralized finance. NESTRA builds on them. We think blockchain will also reach the real economy through shops, workshops and regions like ours. [Our position](../README.md#blockchain-for-the-real-economy).
+It is also made to take blockchain to a trade. Payments, wallets and finance are the most common and typical subjects of this hackathon and the base of decentralized finance. NESTRA builds on them. We think blockchain will also reach the real economy through shops, workshops and regions like ours. [Our position](../README.md#blockchain-for-the-real-economy).
 
 As an extra, your own AI agent can take that spot while you are not looking, within a limit you sign. [Agents](agents.md).
 
@@ -154,7 +154,7 @@ As an extra, your own AI agent can take that spot while you are not looking, wit
 
 **We have no users and no real purchases yet.** The pilot is how we would get the first ones.
 
-What we do have is small. On 24 December 2026 Lucía talked with four people about buying material. Three are her teammates and one is outside the team. We keep three of the answers in writing. One had bought MDF and wrote, in our translation, "I had to buy the whole board" and "The material is at my home, with no use." One ran short of material and one buys extra in case of mistakes. The four also told Lucía that they would use NESTRA. That is a stated intention and not a purchase. [What was asked, what was answered and the limits](field-notes.md).
+What we do have is small. On 24 December 2026 Lucía talked with four people about buying materials. Three are her teammates and one is outside the team. We keep three of the answers in writing. One had bought MDF and wrote, in our translation, "I had to buy the whole board" and "The material is at my home, with no use." One ran short of material and one buys extra in case of mistakes. The four also told Lucía that they would use NESTRA. That is a stated intention and not a purchase. [What was asked, what was answered and the limits](field-notes.md).
 
 ## 12. Where it stands today
 
@@ -164,6 +164,6 @@ What we do have is small. On 24 December 2026 Lucía talked with four people abo
 
 ## 13. Team
 
-**Lucía Paz and Juan Facundo Ayala have built NESTRA together since day one.** Lucía brought the idea from her own purchase and her creativity from the start. She leads design, product and the visual identity. Juan Facundo leads engineering, product and business. Resistencia, Chaco, Argentina.
+**Lucía Paz and Juan Facundo Ayala have built NESTRA together since day one.** We are two students from Resistencia, Chaco, Argentina. Lucía studies Industrial Design and Business Administration. She brought the idea from her own purchase and her creativity from the start. She leads design, graphics, product and sales. Juan Facundo studies Law. He leads the engineering and all the technical side and works on product and sales. [Why us](../README.md#team) and [why now](../README.md#why-now-and-why-here).
 
 Lucía prepared the latest version of the identity and we adopted it on 24 December 2026.

@@ -83,8 +83,8 @@ After `npm ci` in `web` it also compares what the contract holds with what it ow
 | Criterion | More proof |
 |---|---|
 | **Working product** (30) | [CI](https://github.com/jfacundoayala/nestra/actions/runs/51842942887) played the demo on its own Stellar network at commit `2ee6406` |
-| **Innovation** (25) | [Group buying for material that gets cut](#what-is-new). A full shared sheet counts as one unit of a bigger order. It takes blockchain to [shops and workshops](#blockchain-for-the-real-economy). [The rule](contracts/nestra/src/lib.rs#L324-L341) and [its test](contracts/nestra/src/test.rs#L768) |
-| **Real market** (25) | A calculated [17.5% to 41% less](#does-it-save-with-real-prices) than the same piece cut alone, at published prices. [Our cofounder lived the problem](#the-problem) |
+| **Innovation** (25) | [Group buying for materials that get cut](#what-is-new). A full shared sheet counts as one unit of a bigger order. It is made to take blockchain to [shops and workshops](#blockchain-for-the-real-economy). [The rule](contracts/nestra/src/lib.rs#L324-L341) and [its test](contracts/nestra/src/test.rs#L768) |
+| **Real market** (25) | A calculated [17.5% to 41% less](#does-it-save-with-real-prices) than the same piece cut alone, at published prices. [Our cofounder lived the problem](#the-problem). [Why now](#why-now-and-why-here) and [why us](#team) |
 | **Code quality** (20) | The tests caught 149 of the [151 faults we put in the contracts](docs/audits/broken-rules.md) and another check covers the other two. GitHub [matched the six contracts on testnet with this code](https://github.com/jfacundoayala/nestra/actions/runs/51842942854) |
 
 ## The problem
@@ -114,7 +114,7 @@ At prices Argentine shops publish a quarter of a full shared sheet would cost **
 
 ## Blockchain for the real economy
 
-**NESTRA takes blockchain to board shops, cutting workshops and the people who buy from them.** Payments, wallets and finance are the most common and typical subjects of this hackathon. That is natural, because they are the base of decentralized finance. NESTRA builds on that same base. Orders are paid in USDC and a contract holds the money. What we add is a different place to use it, which is buying materials.
+**NESTRA is made to take blockchain to board shops, cutting workshops and the people who buy from them.** Payments, wallets and finance are the most common and typical subjects of this hackathon. That is natural, because they are the base of decentralized finance. NESTRA builds on that same base. Orders are paid in USDC and a contract holds the money. What we add is a different place to use it, which is buying materials.
 
 **This is our position.** Blockchain will reach the real economy when it also solves problems that people have in their daily work.
 
@@ -124,15 +124,25 @@ At prices Argentine shops publish a quarter of a full shared sheet would cost **
 
 No shop has agreed yet. [The pilot](docs/pilot.md) is how we would find out if we are right.
 
+### Why now, and why here
+
+**The northeast of Argentina is changing and we want blockchain to be part of that change from the start.** We see a new generation finding its place in society, in companies and in the state. We are part of it. We think this is the moment to bring Stellar, digital dollars and new ways to buy and sell to this side of the country.
+
+- **It is young.** The median age is 28 to 30 in our four provinces and 32 in the whole country ([2022 census](https://www.indec.gob.ar/ftp/cuadros/poblacion/censo2022_indicadores_demograficos.pdf)).
+- **It sells more to the world.** Exports from the region grew 20.9% in 2025 and those of the whole country 9.3% ([national statistics office](https://www.indec.gob.ar/uploads/informesdeprensa/opex_03_26929F77A2CA.pdf)).
+- **It invests in technology.** The public university and the government of Corrientes opened [a technology park](https://aldiachaco.com.ar/index.php/2025/08/23/inauguran-parque-tecnologico-unne-gobierno-de-corrientes-como-apuesta-al-desarrollo-regional/) in 2025. A year later it reported [more than 30 active projects](https://www.ellitoral.com.ar/sociedad/2026-8-25-17-38-0-el-parque-tecnologico-corrientes-celebro-su-primer-ano-con-mas-de-30-proyectos-en-desarrollo). In 2026 Chaco chose [28 technology projects out of 155](https://iccti.chaco.gob.ar/2026/08/14/28-emprendimientos-tecnologicos-chaquenos-iniciaron-su-preincubacion-con-una-inversion-total-provincial-de-182-millones/) and signed an agreement to [train its public workers in AI](https://chaco.gob.ar/noticia-chaco-y-la-uba-avanzan-en-la-capacitacion-de-agentes-publicos-en-inteligencia-artificial-2026-09-30-14-07).
+
+**The growth is not even.** Chaco's economy [barely grew in 2025](https://dipiet.chaco.gob.ar/uploads/series-historicas/2025-iv-pbg.xlsx) and in the first half of 2026 the region's exports [grew less than the country's](https://biblioteca.indec.gob.ar/bases/minde/opex_09_26.pdf). That is one more reason to help people and workshops pay less for materials.
+
+**What AI and web3 add.** AI helps a small team build and lets an agent buy for you within a limit. A contract on Stellar lets people who do not know each other put money together. In NESTRA nobody can change its rules. We believe that together they can speed up finance, innovation and development in the region. [The data and its limits](docs/pilot.md#why-here).
+
 ## What is new
 
-**Buy what you need. Better prices. Less waste.** NESTRA is group buying for material that shops sell in big sizes. People buy together and pay less. What one person does not need goes to somebody else in the group instead of being wasted.
+**Buy what you need. Better prices. Less waste.** NESTRA is group buying for materials that shops sell in big sizes. People buy together and pay less. What one person does not need goes to somebody else in the group instead of being wasted.
 
-**Group buying is a well-known idea and almost nobody in this hackathon is working on it.** Of the 1,150 other entries listed on 26 December 2026 we found four about buying something together. None of the four is about material that gets cut. [How we searched](docs/technical-overview.md#what-is-new).
+**Group buying is a well-known idea.** Usually everybody in the group gets the same thing. In NESTRA each person can take a part of a different size. When a shared sheet is full it counts as one unit of a bigger order. That is how one small piece can lower the price for people they never met.
 
-**How NESTRA does it.** Each person can take a part of a different size. When a shared sheet is full it counts as one unit of a bigger order. That is how one small piece can lower the price for people they never met.
-
-The list keeps growing. This command searches the names and descriptions of today.
+We looked for similar ideas in this hackathon and on Stellar and we tell [what we found](docs/technical-overview.md#what-is-new). This command searches the list of today.
 
 ```sh
 node scripts/unique.mjs
@@ -226,6 +236,11 @@ NESTRA follows a web prototype Lucía made, whose code is not here. She designed
 
 ## Team
 
-**Lucía Paz and Juan Facundo Ayala have built NESTRA together since day one.** Lucía brought the idea and leads design, product and the visual identity. Juan Facundo leads engineering, product and business.
+**Lucía Paz and Juan Facundo Ayala have built NESTRA together since day one.** We are two students from Resistencia, Chaco.
+
+- **Lucía Paz** studies Industrial Design and Business Administration. She brought the idea after having this problem with her own materials for university. She is the creative side of the team and leads design, graphics, product and sales.
+- **Juan Facundo Ayala** studies Law. He leads the engineering and all the technical side and works on product and sales. He is a Stellar Ambassador and founded [chaco.dev](https://chaco.dev.ar), a developer community in Chaco.
+
+**Why us.** One of us lived the problem and the other can build the answer. Industrial Design, Graphic Design and Architecture students buy materials for their projects, so the first people we want to reach study next to Lucía. We divide the work and talk about every decision. In December 2026 another project of ours was selected for an Instaward from the Stellar Argentina chapter. It is [UMBRAL](https://github.com/jfacundoayala/umbral).
 
 [Hard questions](docs/questions.md) · [Glossary](docs/glossary.md) · [Docs index](docs/README.md) · [Third-party code](THIRD_PARTY.md)
