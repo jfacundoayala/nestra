@@ -12,7 +12,7 @@ The counts on this page are for the current code. [CI](https://github.com/jfacun
 | `contracts/demo` | 8 passed | CI job **Whole demo on a Stellar network of its own**, inside `scripts/deploy.sh local` |
 | `contracts/gate` | 9 passed | Same deploy step |
 | `contracts/permit` | 16 passed | Same deploy step |
-| **Contract tests** | **114** | 81 + 8 + 9 + 16 |
+| **Contract tests** | **114 passing, plus 1 ignored** | 81 + 8 + 9 + 16 |
 | Web unit tests (`npm test`) | 1,181 passed | CI job **Web (types, tests, build and simulated demo)** |
 | Simulated browser demo, Chromium | 108 passed | Same web job, `VITE_NETWORK=none` |
 | Simulated browser demo, WebKit | 103 passed | Same web job, Safari's engine |

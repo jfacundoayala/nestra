@@ -114,7 +114,7 @@ At prices Argentine shops publish a quarter of a full shared sheet would cost **
 
 ## Blockchain for the real economy
 
-**NESTRA takes blockchain to board shops, cutting workshops and the people who buy from them.** Payments, wallets and finance are the most common and typical subjects of this hackathon. That is natural, because they are the base of decentralized finance. NESTRA builds on that same base. Orders are paid in USDC and a contract holds the money. What we add is a different place to use it, which is buying material.
+**NESTRA takes blockchain to board shops, cutting workshops and the people who buy from them.** Payments, wallets and finance are the most common and typical subjects of this hackathon. That is natural, because they are the base of decentralized finance. NESTRA builds on that same base. Orders are paid in USDC and a contract holds the money. What we add is a different place to use it, which is buying materials.
 
 **This is our position.** Blockchain will reach the real economy when it also solves problems that people have in their daily work.
 
@@ -212,7 +212,7 @@ The web tests need Node 24 and the contract tests need Rust 1.99.1.
 (cd contracts/nestra && cargo test --locked)
 ```
 
-The main contract has 81 tests and all the contracts have 114. The web has 1,181 unit tests and 108 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
+The main contract has 81 tests and all the contracts have 114 passing tests, plus 1 ignored. The web has 1,181 unit tests and 108 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
 
 ## AI and prior work
 
