@@ -195,6 +195,7 @@ We used AI tools to build NESTRA. We decided what to build and we approved every
 |---|---|
 | **Claude Code** | Most of the code of the contracts, the web and the server, with their tests and documents. It also ran the testnet deployments that we approved |
 | **Codex** | The latest visual identity, which Lucía directed, with the first stack of materials of the home page. Also reviews of the code and texts, and the list of money cases that became tests |
+| **Cursor** | An earlier rewrite of this README and of the technical documents, and a first draft of how the page finds a payment again after a reload |
 | **Grok Bot** | A second look at the costs and at x402, a first version of six contract tests, and help with the video |
 | **[Stellar Raven](https://raven.stellar.org/playground)** | Our first stop for every question about Stellar. We asked it in its playground and more than 200 times from our tools |
 
