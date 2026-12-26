@@ -100,6 +100,7 @@ test('Cut: opening a sheet says which of its eight steps goes on', async ({ page
   test.skip(!onStellar, 'needs a deployment')
   await page.goto('/#/cut')
   await listen(page)
+  await page.getByRole('tab', { name: 'Compartir placa' }).click()
   await page.getByRole('button', { name: 'Abrir esta placa en la red de prueba de Stellar' }).click()
   await expect(page.getByTestId('own-now')).toContainText('Falta que la otra persona tome su lugar', { timeout: 200_000 })
   const steps = await said(page)

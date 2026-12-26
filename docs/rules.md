@@ -85,6 +85,7 @@ Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`contr
 | W10 | A cutting plan travels in its link, and an invalid link is refused |
 | W11 | The page explains its own words, in both languages |
 | W12 | One tap plays a whole purchase and one that fails. Each amount is read from Stellar and each transaction has its link. The page says first that a program does it |
+| W13 | A visitor asks the live contract to break six of its rules and reads its answers. A network that fails is never shown as a refusal, and if the contract accepts one the page says so |
 | H1 | **My project** is at hand on the phone and starts with an empty history. What was saved before there was a history still opens |
 | H2 | The history says what happened in each group order, can be filtered by state and is cleared only after asking |
 | H3 | On Stellar each group order is known by its number and keeps the transaction of its last step |

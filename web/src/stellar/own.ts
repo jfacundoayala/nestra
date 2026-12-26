@@ -95,8 +95,10 @@ export async function readOffer(id: number, visit?: Visit): Promise<Offered | un
   const campaign = await ask<Campaign>(ownCalls.get(id)).catch(refused(undefined))
   if (!campaign) return
   const me = visit && [payerOf(visit), visit.account?.address]
+  const seat = campaign.shared[0]?.seats.findIndex(({ buyer }) => buyer && me?.includes(buyer)) ?? -1
+  const { buyer, limit } = campaign.shared[0]?.seats[seat] ?? {}
   return {
-    ...(me && { yours: !!campaign.shared[0]?.seats.some(({ buyer }) => buyer && me.includes(buyer)) }),
+    ...(buyer && { yours: { seat, buyer, limit: String(limit) } }),
     open: campaign.status[0] === 'Open', sold: unitsSold(campaign) >= campaign.stock, deadline: Number(campaign.deadline),
     tiers: campaign.tiers.map(({ min_qty, unit_price }) => ({ minUnits: min_qty, price: unit_price })),
     stock: campaign.stock, most: campaign.max_per_buyer, deliverySecs: Number(campaign.delivery_secs),

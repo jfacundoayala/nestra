@@ -51,6 +51,7 @@ export function Problem() {
       <div className="why">
         <p>{t('problemSaved', { less: amount(LESS_THAN_WHOLE.amount), loose: amount(LOOSE) })}</p>
         <p>{t('problemWhy', { now: amount(STEP[0]), next: amount(STEP[1]) })}</p>
+        <p>{t('safe')}</p>
       </div>
       <small><b>{t('example')}</b> · {t('problemNote')}</small>
       <details>

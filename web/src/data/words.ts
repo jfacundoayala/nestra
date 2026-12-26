@@ -26,10 +26,10 @@ export const WORDS: readonly { title: Both; words: readonly { word: Both; means:
   {
     title: ['Las secciones', 'The sections'],
     words: [
-      { word: ['Cut', 'Cut'], means: ['Cortar a medida. Calculás cómo entran tus piezas en una placa.', 'Custom cuts. You plan how your pieces fit on a sheet.'] },
-      { word: ['Bulk', 'Bulk'], means: ['Comprar en grupo. Varias personas piden juntas y el precio puede bajar.', 'Group orders. Several people order together and the price can drop.'] },
-      { word: ['Explore', 'Explore'], means: ['Buscar materiales. Ves lugares libres en placas compartidas y sobrantes.', 'Find materials. You see open spots on shared sheets and leftover pieces.'] },
-      { word: ['Inspire', 'Inspire'], means: ['Ideas para crear. Ves qué se puede hacer con un material y cómo cortarlo.', 'Ideas to make. You see what can be made with a material and how to cut it.'] },
+      { word: ['Cortes', 'Cut'], means: ['Cortar a medida. Calculás cómo entran tus piezas en una placa.', 'Custom cuts. You plan how your pieces fit on a sheet.'] },
+      { word: ['En grupo', 'Bulk'], means: ['Comprar en grupo. Varias personas piden juntas y el precio puede bajar.', 'Group orders. Several people order together and the price can drop.'] },
+      { word: ['Explorar', 'Explore'], means: ['Buscar materiales. Ves lugares libres en placas compartidas y sobrantes.', 'Find materials. You see open spots on shared sheets and leftover pieces.'] },
+      { word: ['Ideas', 'Inspire'], means: ['Ideas para crear. Ves qué se puede hacer con un material y cómo cortarlo.', 'Ideas to make. You see what can be made with a material and how to cut it.'] },
     ],
   },
   {

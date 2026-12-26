@@ -34,7 +34,7 @@ test('G10: an order of ours is shown with its owner and its moment', async () =>
 
 test('G10: an order that came undone says so, also when nobody has asked for the money yet', async () => {
   Object.assign(answers, { reviewUntil: 1n, state: 3, returned: 53_152_000n, waiting: 146_848_000n })
-  expect(await readAgentOrder(mailbox)).toMatchObject({ moment: 'refunded', returned: 53_152_000n })
+  expect(await readAgentOrder(mailbox)).toMatchObject({ moment: 'refunded', returned: 53_152_000n, unfinished: true })
   // Nobody delivered in time, and the contract still says "held".
   Object.assign(answers, { reviewUntil: 0n, state: 0 })
   expect((await readAgentOrder(mailbox)).moment).toBe('refunded')

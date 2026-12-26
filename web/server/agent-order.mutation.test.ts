@@ -155,7 +155,7 @@ test('a refund address that cannot receive USDC is refused before asking for mon
 test('a payment refused without a reason says that it did not go through', async () => {
   chain.settle = { success: false, transaction: '' }
   const { status, body } = await get(true)
-  expect([status, body.error]).toEqual([402, 'The payment did not go through'])
+  expect([status, body.error]).toEqual([402, 'The payment did not go through. This request did not charge you anything. If you had already paid, open this same link again: you will not pay twice.'])
 })
 
 test('a seat held by an account that is not a contract is not an order of ours', async () => {

@@ -13,7 +13,7 @@ import { payerOf } from './who'
 /** An order an AI agent made, for the person who owns it. */
 
 export type Moment = 'waiting' | 'ready' | 'disputed' | 'paid' | 'refunded'
-export interface AgentOrder { purchase: number; owner: string; refund: string; limit: bigint; returned: bigint; moment: Moment; /** The purchase this page knows how to draw. */ fromDemo: boolean; /** How the agent paid, when the contracts can tell. */ route?: Route }
+export interface AgentOrder { purchase: number; owner: string; refund: string; limit: bigint; returned: bigint; /** The purchase has to be closed or money can still go back, so somebody has to ask for it. */ unfinished: boolean; moment: Moment; /** The purchase this page knows how to draw. */ fromDemo: boolean; /** How the agent paid, when the contracts can tell. */ route?: Route }
 
 /** The link does not lead to one of our orders. Any other error is the network. */
 class NotAnOrder extends Error { override name = 'NotAnOrder' }
@@ -55,7 +55,7 @@ export async function readAgentOrder(mailbox: string): Promise<AgentOrder> {
   const undone = seat.returned + waiting === seat.limit
   const moment = undone ? 'refunded' : seat.state === HELD && campaign.review_until > 0n ? 'ready' : (['waiting', 'disputed', 'paid', 'refunded'] as const)[seat.state]!
   const fromDemo = campaign.supplier === net.demo && order.shared === 0 && order.seat === EMILY
-  return { purchase: order.purchase, owner: order.owner, refund: order.refund, limit: order.limit, returned: seat.returned, moment, fromDemo, route }
+  return { purchase: order.purchase, owner: order.owner, refund: order.refund, limit: order.limit, returned: seat.returned, unfinished: moment === 'waiting' || waiting > 0n, moment, fromDemo, route }
 }
 
 /**

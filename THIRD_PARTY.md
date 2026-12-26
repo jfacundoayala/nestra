@@ -23,6 +23,8 @@ Everything in this repository is ours except what is listed here. Exact versions
 | Account | `c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1` |
 | Signature verifier | `e63a030d0f1a1481e36059a4837c433083b33e704c1f9625b7314795b6d72b76` |
 
-**Fonts.** Jost for the name, Unbounded for titles and Inter for reading. The three are under the SIL Open Font License 1.1 and their license files are next to them in `web/public/fonts`.
+That account hash is version 0.8.0, as [the list of builds of Smart Account Kit](https://github.com/stellar/smart-account-kit/blob/main/docs/deployments-stellar-accounts-0.8-2026-10-25.md) shows. It already has the fix for [a published security advisory](https://github.com/OpenZeppelin/stellar-contracts/security/advisories/GHSA-jpg9-m7w4-c7wc) about accounts that accept another account or contract as a signer. Our page opens each account with one fingerprint key and adds no other signer.
+
+**Fonts.** Jost for the name and Space Grotesk for titles. Both are under the SIL Open Font License 1.1 and their license files are next to them in `web/public/fonts`. The rest of the text uses Arial, which comes with the device.
 
 Tools used only to build and test: Vite, TypeScript, Vitest, Playwright, @x402/fetch, jsQR and the Stellar CLI.

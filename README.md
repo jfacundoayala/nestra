@@ -1,17 +1,17 @@
 <p align="center"><img src="docs/images/logo.png" width="104" alt="NESTRA"></p>
 <h1 align="center">NESTRA</h1>
 <p align="center"><b>Buy together. Pay only for your part.</b></p>
-<p align="center"><b>One small piece can unlock wholesale prices for everyone.</b><br>One board, several people and a piece of a different size for each.</p>
+<p align="center"><b>One small piece can unlock a lower price for everyone.</b><br>One board, several people and a piece of a different size for each.</p>
 <p align="center">
-  <a href="https://nestramarket.vercel.app"><img alt="Try the demo" src="https://img.shields.io/badge/Try_the_demo-193A86?style=for-the-badge"></a>&nbsp;
-  <a href="https://nestramarket.vercel.app/video/nestra-demo-en.mp4"><img alt="Watch the video" src="https://img.shields.io/badge/Watch_the_video-14473C?style=for-the-badge"></a>&nbsp;
-  <a href="docs/technical-overview.md"><img alt="Technical overview" src="https://img.shields.io/badge/Technical_overview-14473C?style=for-the-badge"></a>
+  <a href="https://nestramarket.vercel.app"><img alt="Try the demo" src="https://img.shields.io/badge/Try_the_demo-6A1528?style=for-the-badge"></a>&nbsp;
+  <a href="https://nestramarket.vercel.app/video/nestra-demo-en.mp4"><img alt="Watch the video" src="https://img.shields.io/badge/Watch_the_video-1B1B1D?style=for-the-badge"></a>&nbsp;
+  <a href="docs/technical-overview.md"><img alt="Technical overview" src="https://img.shields.io/badge/Technical_overview-1B1B1D?style=for-the-badge"></a>
 </p>
 <p align="center">
   <a href="https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml"><img alt="The contracts on Stellar are built from this code" src="https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-14473C"></a>
-  <a href="https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ"><img alt="The contract on Stellar testnet" src="https://img.shields.io/badge/contract-on_Stellar_testnet-193A86"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1B1B1D"></a>
+  <a href="https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ"><img alt="The contract on Stellar testnet" src="https://img.shields.io/badge/contract-on_Stellar_testnet-6A1528"></a>
 </p>
 
 **You need a piece of wood the size of a tray. The shop sells boards bigger than a door.** You pay for the whole board, it does not fit in your car and the rest ends up behind a closet. With NESTRA several people buy that board together. Each one makes one trip, takes home only their piece and pays only for that.
@@ -31,7 +31,7 @@
 
 ## Judge this in 60 seconds
 
-No wallet, registration or real money. Open **[the last spot](https://nestramarket.vercel.app/?lang=en#/last-spot)** and tap these buttons. Test network slow or down? Use [the simulation](https://nestramarket.vercel.app/?simulation&lang=en#/last-spot).
+No wallet, registration or real money. Open **[the last spot](https://nestramarket.vercel.app/?lang=en#/last-spot)** and tap these buttons. Test network slow or down? Use [the simulation](https://nestramarket.vercel.app/?simulation&lang=en#/last-spot) and start at step 2.
 
 | Tap | You see |
 |---|---|
@@ -49,7 +49,8 @@ With more time ([full guide](docs/test-guide.md)):
 
 - **[Watch it run by itself](https://nestramarket.vercel.app/?lang=en#/judge)** and tap **Start**. A program plays one order that works and one that fails.
 - **[What if something goes wrong?](https://nestramarket.vercel.app/?lang=en#/what-if)** Tap **Let the shop miss the deadline**. Emily gets her 20.00 back and the shop is not paid.
-- **[Cut](https://nestramarket.vercel.app/?lang=en#/cut).** Mark your pieces and tap **Open this sheet on Stellar testnet**. A second account takes the rest if you open your link in a private window.
+- **[Try to cheat](https://nestramarket.vercel.app/?lang=en#/cheat)** and tap **Try the six**. The live contract refuses each one and says why.
+- **[Cut](https://nestramarket.vercel.app/?lang=en#/cut).** Enter your pieces, go to **Share sheet** and tap **Open this sheet on Stellar testnet**. A second account takes the rest if you open your link in a private window.
 
 ## What is real and what is simulated
 
@@ -82,7 +83,7 @@ After `npm ci` in `web` it also compares what the contract holds with what it ow
 | Criterion | More proof |
 |---|---|
 | **Working product** (30) | [CI](https://github.com/jfacundoayala/nestra/actions/runs/51842942887) played the demo on its own Stellar network at commit `2ee6406` |
-| **Innovation** (25) | [The only one we found](#what-is-new) after searching 1,067 other entries. [The rule](contracts/nestra/src/lib.rs#L324-L341) and [its test](contracts/nestra/src/test.rs#L768) |
+| **Innovation** (25) | [One sheet with several owners](#what-is-new) counts as one unit of a bigger order. It is about [a real trade and not about finance](#blockchain-for-the-real-economy). [The rule](contracts/nestra/src/lib.rs#L324-L341) and [its test](contracts/nestra/src/test.rs#L768) |
 | **Real market** (25) | A calculated [17.5% to 41% less](#does-it-save-with-real-prices) than the same piece cut alone, at published prices. [Our cofounder lived the problem](#the-problem) |
 | **Code quality** (20) | The tests caught 149 of the [151 faults we put in the contracts](docs/audits/broken-rules.md) and another check covers the other two. GitHub [matched the six contracts on testnet with this code](https://github.com/jfacundoayala/nestra/actions/runs/51842942854) |
 
@@ -111,9 +112,33 @@ At prices Argentine shops publish a quarter of a full shared sheet would cost **
 
 **Against the whole sheet.** The 5.5 mm MDF costs ARS 34,099 a sheet and your quarter ARS 13,221, which is 61% less. Each m² costs more (ARS 11,432 against 7,167) but you skip 3.60 m² you did not need.
 
+## Blockchain for the real economy
+
+**Most projects build finance for people who already use crypto. We chose a board shop.** We read the 1,150 other entries of this hackathon that were listed on 26 December 2026 and noted the main subject of each one.
+
+| Main subject | Entries |
+|---|---:|
+| Payments, wallets and spending limits | 674 |
+| Escrow for work and services | 137 |
+| Lending, yield, trading and other finance | 136 |
+| Tools for developers | 109 |
+| Public services and other subjects | 66 |
+| Trade in physical goods | 24 |
+| Not enough text to tell | 4 |
+
+**Seven of every ten are mainly payments, wallets or finance. Fewer than 1 in 20 have a physical good, a trade or a place at their centre.** That work is useful and NESTRA needs payments too. But one more wallet does not bring in somebody who never needed one. [How we counted](docs/technical-overview.md#how-we-counted-the-subjects).
+
+**This is our position.** Blockchain will reach the real economy when it solves a problem that people already have outside finance.
+
+- **New places.** We come from Chaco. With Corrientes, Formosa and Misiones it forms the northeast of Argentina. We see [a big opportunity](docs/pilot.md#why-here) in regions like ours.
+- **New trades.** Board shops, cutting workshops, carpenters and design students live far from decentralized finance. We want them inside as part of the chain of value and not as an audience.
+- **A role for each one.** The shop sells a full sheet, the workshop cuts it and each buyer takes a part. The contract holds the money and pays each one for their work. Nobody has to learn what DeFi is.
+
+No shop has agreed yet. [The pilot](docs/pilot.md) is how we would find out if we are right.
+
 ## What is new
 
-**NESTRA is the only one we found that organizes one purchase where each person takes a part of a different size, and the full sheet then counts as one unit of a bigger order.** So a full sheet can lower the price for people they never met. It is made to save money, time and space.
+**NESTRA organizes one purchase where each person takes a part of a different size, and the full sheet then counts as one unit of a bigger order.** So a full sheet can lower the price for people they never met. It is made to save money, time and space.
 
 We searched the 1,067 other entries of this hackathon listed on 25 December 2026 and the Stellar projects we could list. Several let people buy together. [How we searched](docs/technical-overview.md#what-is-new). The list keeps growing. This command searches the names and descriptions of today.
 
@@ -146,13 +171,14 @@ It is never automatic. You ask with a button and your money can only go to you. 
 | The arbiter never answers | You, everything you paid | [Refund](https://stellar.expert/explorer/testnet/tx/666158ea6011c60ee09ddf8342fcb3ae66336c86805e352d02981d8a879bb0dc) |
 | The shop says it is ready and you stay silent past the deadline | The shop and the workshop, even if nothing came | [Test](contracts/nestra/src/test.rs#L176) |
 
-On the test network our team is the arbiter. Before mainnet the arbiter has to be independent and the time to report a problem longer. That needs a new contract. [Every rule and deadline](docs/contract.md).
+On the test network our team is the arbiter. That [has to change before mainnet](#path-to-mainnet). [Every rule and deadline](docs/contract.md).
 
 ### Why Stellar
 
 - **Low cost.** The five steps of the finished order above cost [0.035 XLM in fees](docs/business-model.md#what-it-costs-to-run), less than one US cent. This is what that run cost and not a fixed price. Another run cost 0.015. Opening the account is extra. [The full answer, with the costs and who pays them](docs/why-stellar.md).
 - **A stable amount.** Circle issues USDC [on Stellar itself](https://developers.stellar.org/docs/tokens/cross-chain-transfers), so a deposit can wait for days in dollars.
 - **No secret words.** The account opens with a fingerprint or face. We tested it in desktop browsers with a simulated fingerprint. Real phones are [still to be tested](docs/roadmap.md#finish-what-is-open).
+- **New on Stellar in 2026.** NESTRA uses three pieces that went live this year. With [Protocol 26](https://developers.stellar.org/docs/tokens/stellar-asset-contract#creating-trustlines-from-a-contract) a new test account can receive USDC and get its order ready [in one transaction](https://stellar.expert/explorer/testnet/tx/1f62bc08cfdbb8327d584872140490164d7b9cd8307bf71853528ae735e2707a). With [Protocol 27](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0071-02.md) each fingerprint approval also signs the address of its account. With [x402 on Stellar](https://stellar.org/blog/foundation-news/x402-on-stellar) an outside agent can pay its deposit with no network fee.
 
 **A small extra.** Your own AI agent can take the last spot while you sleep, with a budget you sign or with x402 from its own test USDC. NESTRA has no agent of its own. The demo's practice agent is a program and not an AI. [Agents](docs/agents.md).
 
@@ -165,6 +191,15 @@ Anyone who needs less than shops sell at a time. The same contract works for woo
 **Why a shop would join.** It sells a full sheet to people who today would not buy one. The money is deposited before it cuts, no leftover stays in the shop and it gets paid at the pickup. [The reasons and the limits](docs/business-model.md#why-would-a-shop-say-yes).
 
 **How we earn.** 4% from the buyer and 4% from the seller, only when an order is paid. [Business model](docs/business-model.md).
+
+## Path to mainnet
+
+None of this is built yet. Real money comes only after the pilot. [Roadmap](docs/roadmap.md#stages).
+
+- **Outside review.** A security audit by an outside team and a legal review.
+- **A new contract.** It has an independent arbiter and more time to report a problem.
+- **Network fees paid for the buyer.** Today a throwaway account in the browser pays them with test money. Real buyers need a service that pays them.
+- **Pesos.** People pay in pesos through a licensed partner and never see USDC. We have no agreement with any partner.
 
 ## How to run it
 
@@ -183,25 +218,17 @@ It prints a local address, usually `http://localhost:5173`. Open `http://localho
 (cd contracts/nestra && cargo test --locked)
 ```
 
-The main contract has 81 tests and all the contracts have 114. The web has 1,158 unit tests and 107 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
+The main contract has 81 tests and all the contracts have 114. The web has 1,179 unit tests and 108 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
 
 ## AI and prior work
 
 All the code in this repository was written during Stellar Hacks: Full Orbit. We started on 21 December 2026. Public history starts on 23 December 2026 with [commit `4e8ac20`](https://github.com/jfacundoayala/nestra/commit/4e8ac200951416666ab59fedb2218f57ae2f0a0b).
 
-We used AI tools to build NESTRA. We decided what to build and we approved every publication and every deployment.
-
-| Tool | What we used it for |
-|---|---|
-| **Claude Code** | Most of the code of the contracts, the web and the server, with their tests and documents. It also ran the testnet deployments that we approved |
-| **Codex** | The latest visual identity, which Lucía directed, with the first stack of materials of the home page. Also reviews of the code and texts, and the list of money cases that became tests |
-| **Cursor** | An earlier rewrite of this README and of the technical documents, and a first draft of how the page finds a payment again after a reload |
-| **Grok Bot** | A second look at the costs and at x402, a first version of six contract tests, and help with the video |
-| **[Stellar Raven](https://raven.stellar.org/playground)** | Our first stop for every question about Stellar. We asked it in its playground and more than 200 times from our tools |
+Lucía Paz and Juan Facundo Ayala made NESTRA with the help of AI tools. We used Claude Code, Codex, Grok Bot, Grok Build and [Stellar Raven](https://raven.stellar.org/playground). We decided what to build and we approved every publication and every deployment.
 
 **What Raven changed in NESTRA.** It helped us check what already existed on Stellar before choosing the idea. It answered how long a USDC allowance lasts, which became the limit you give an agent. It showed how to find a returning fingerprint account without depending on an indexer. It is also where our plan to [pay in pesos](docs/roadmap.md#from-pesos-to-usdc-and-back) started.
 
-NESTRA follows a web prototype Lucía made, whose code is not here. She designed the logo, colors, type and screens and prepared the latest identity with Codex. [Brand files](docs/brand).
+NESTRA follows a web prototype Lucía made, whose code is not here. She designed the logo, colors, type and screens and composed the picture of materials of the home page. The picture itself is a 3D render. [Brand files](docs/brand).
 
 ## Team
 

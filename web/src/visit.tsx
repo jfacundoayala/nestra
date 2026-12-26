@@ -82,7 +82,9 @@ export function VisitProvider({ children }: { children: ReactNode }) {
   const ask = (asked: boolean) => run(async (mine) => {
     if (mine?.id === undefined) return
     saying()('sellerReading')
-    await look(mine)
+    if (await look(mine) !== 'none' || pendingIn(mine.id).length || !(await (await stellar()).shut(mine))) return
+    // Whoever comes back after a month gets a new purchase, with the same key and account.
+    update(inThat(mine, (now) => ({ visit: { ...now, ...NOTHING } })))
   }, asked)
   useEffect(() => { if (network && visit?.id !== undefined) void ask(false) }, [])
   // What went wrong belongs to the screen where it happened.

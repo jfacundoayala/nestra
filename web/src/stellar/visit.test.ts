@@ -28,7 +28,7 @@ vi.mock('./client', () => ({
     return { get: contract.campaign, quote: contract.quote, claim: contract.claim }[method]
   },
 }))
-const { advance, newKey, prepare, readStep } = await import('./visit')
+const { advance, newKey, prepare, readStep, shut } = await import('./visit')
 
 const visit = { nestra: 'nestra', demo: 'demo', secret: newKey(), account: { address: 'emily', credential: '' }, id: 7, links: {} }
 const [HELD, DISPUTED, PAID, REFUNDED] = [0, 1, 2, 3]
@@ -72,6 +72,40 @@ test('W2: a purchase that came undone never looks ready to pick up', async () =>
   }
   spot('Settled', REFUNDED, EMILY_DEPOSIT, 0n, 9n)
   expect(await step()).toBe('returned')
+})
+
+test('a purchase that closed before she paid in is over for her, and one she is in never is', async () => {
+  const month = 29 * 86_400
+  const when = (status: string, buyer: string | null, deadline: number) => { spot(status, HELD, 0n, 0n, 0n, buyer); Object.assign(contract.campaign, { deadline: BigInt(Math.floor(Date.now() / 1000) + deadline) }); return shut(visit) }
+  expect(await when('Open', null, month)).toBe(false)
+  expect(await when('Open', null, -1)).toBe(true)
+  expect(await when('Settled', 'someone else', month)).toBe(true)
+  expect(await when('Open', 'emily', -1)).toBe(false)
+  expect(await when('Settled', 'emily', -1)).toBe(false)
+})
+
+test('what comes back is said as the contract has it, also when the purchase came undone with the page open', async () => {
+  const said: unknown[] = []
+  spot('Settled', HELD, 0n, EMILY_DEPOSIT)
+  await advance(visit, 'refunded', (what, values) => said.push([what, values]))
+  expect(said).toEqual([['doingBack', { amount: EMILY_DEPOSIT }]])
+})
+
+test('if the shop is paid before she takes her change, she can still take it', async () => {
+  // Anyone can call `release` once the time to report is over, even if she has not come back yet.
+  spot('Settled', PAID, 0n, EMILY_REFUND, 9n)
+  expect(await step()).toBe('closed')
+  spot('Settled', PAID, EMILY_REFUND, 0n, 9n)
+  expect(await step()).toBe('picked')
+})
+
+test('while everything comes back, the page names what is on its way and not what she put in', async () => {
+  for (const [returned, left] of [[EMILY_REFUND, REST], [0n, EMILY_DEPOSIT]] as const) {
+    spot('Settled', REFUNDED, returned, left, 9n)
+    const say = vi.fn()
+    await advance(visit, 'returned', say)
+    expect(say.mock.calls).toEqual([['doingBack', { amount: left }]])
+  }
 })
 
 test('each step of Emily is written down before it leaves, with a fingerprint and without one', async () => {

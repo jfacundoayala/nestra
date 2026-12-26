@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { joinProblem, readJoin, writeJoin, type Offered } from './join'
+import { foundIn, joinProblem, readJoin, writeJoin, type Offered } from './join'
 import { money } from './money'
 import { groupsOf, OWN_TIERS, spotsOf } from './own'
 
@@ -27,6 +27,18 @@ test('with what the contract keeps the spot can be taken, until it closes', () =
   expect(joinProblem(link, offer({ open: false }), 0)).toBe('joinClosed')
   expect(joinProblem(link, offer({ sold: true }), 0)).toBe('joinClosed')
   expect(joinProblem(link, offer({ seats: offer().seats.map((seat) => ({ ...seat, buyer: 'somebody' })), sold: true }), 0)).toBe('joinTaken')
+})
+
+test('a sheet where this account already has a spot can be followed from another browser, also when it is full or closed', () => {
+  const pieces = link.placed.map(({ w, h }, index) => ({ label: String(index), w, h }))
+  const yours = { seat: 1, buyer: 'me', limit: '75' }
+  const kept = { id: 41, plan: PLAN, pieces, mine: [0, 2], buyer: 'me', deposit: '75' }
+  expect(foundIn(link, pieces, offer({ yours, open: false, sold: true, deadline: 1 }))).toEqual({ ...kept, seat: 1, joined: true })
+  // Whoever opened it is waiting for the other person, so they did not join it.
+  expect(foundIn(link, pieces, offer({ yours: { ...yours, seat: 0 } }))).toEqual({ ...kept, seat: 0 })
+  expect(foundIn(link, pieces, offer())).toBeUndefined()
+  // A link that says other sizes would draw a sheet that is not theirs.
+  expect(foundIn({ ...link, mine: [0] }, pieces, offer({ yours }))).toBeUndefined()
 })
 
 test('an offer with the same areas and other terms is not the one the page describes, so nobody pays in it', () => {

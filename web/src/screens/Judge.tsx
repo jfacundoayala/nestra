@@ -75,6 +75,7 @@ export function Judge({ go }: { go: Go }) {
           )}
         </div>
       </div>
+      <button className="outline" onClick={() => go('cheat')}>{t('cheatTitle')}</button>
       {network && <small className="notice">{t('onStellar')}.</small>}
     </Page>
   )

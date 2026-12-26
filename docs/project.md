@@ -20,7 +20,7 @@ The story of NESTRA, from the problem to the team. The [technical overview](tech
 
 **Buy together. Pay only for your part.** NESTRA organizes a purchase that several people make together, where each person takes a part of a different size. It is made to save money, time and space. A contract on Stellar holds the money until each one picks up their piece.
 
-It is [the only one we found](#9-what-is-new) that does this. A shared board of wood is our first example. The same contract works for acrylic, stone, glass, metal, fabric or leather.
+The full shared sheet then [counts as one unit of a bigger order](#9-what-is-new). A shared board of wood is our first example. The same contract works for acrylic, stone, glass, metal, fabric or leather.
 
 The name comes from *nesting*, the craft of fitting parts on a sheet so that little is wasted. A *nest* is also where different things come together, and in Spanish NESTRA sounds like *nuestra*, "ours".
 
@@ -86,6 +86,7 @@ You can cause several of these yourself in the demo, and report a problem from *
 | **My order**, after you take the spot | Follow each step, get money back, confirm the pickup, see who holds the money | Real transactions on testnet |
 | **[Watch it run by itself](https://nestramarket.vercel.app/#/judge)** | One tap. A program plays an order that works and one that fails, line by line | Real transactions on testnet |
 | **[What if something goes wrong?](https://nestramarket.vercel.app/#/what-if)** | Make the order fail and watch the money come back | Real transactions on testnet |
+| **[Try to cheat](https://nestramarket.vercel.app/#/cheat)** | Ask the contract for six things that nobody should get, and read why it refuses | The live contract on testnet answers. Nothing is signed or sent |
 | **[Cut](https://nestramarket.vercel.app/#/cut)** | See how your pieces fit on a sheet, and share the plan with a link | Calculated by the page. If you ask, it opens your plan as a real shared sheet on testnet with an example shop |
 | **[Inspire](https://nestramarket.vercel.app/#/inspire)** | Choose one of our 18 materials by its picture. It tells you what it is like, how to work with it safely and how not to waste it. Then it shows what you could make, with the cuts and the steps | The page checks that every idea fits. The published site picks from the ideas we wrote and the pictures are 3D examples. [More](inspire.md) |
 | **[Shops with open sheets](https://nestramarket.vercel.app/#/explore)** | Eight made-up shops that sell boards, ceramic tile, stone, acrylic, glass, aluminium sheet, foamed PVC, cardboard, fabric, faux leather, tarpaulin and leather. In each one 2, 3 or 4 people are filling a sheet, a slab, a length of fabric or a box. You take a spot, see your price and watch it fill up | Simulated, and it says so on the screen. The sums are the same as the contract's |
@@ -121,7 +122,9 @@ Group buying already exists, and there everybody usually gets the same thing. In
 
 So the person who takes the last spot can lower the price for people they never met. It happens when the full sheet takes the group past one of the shop's price steps. In the demo it does, 43.68 → 40.56 per sheet.
 
-We searched for others that do this and found none. That is a search with limits and not a proof. [How we searched, the rule in the code and its tests](technical-overview.md#what-is-new).
+[The rule in the code, its tests and what else we looked at](technical-overview.md#what-is-new).
+
+It is also about a real trade. Most entries of this hackathon are mainly payments, wallets or finance. We think that blockchain will reach the real economy through shops, workshops and places that finance does not know. [Our position](../README.md#blockchain-for-the-real-economy).
 
 As an extra, your own AI agent can take that spot while you are not looking, within a limit you sign. [Agents](agents.md).
 
@@ -161,4 +164,4 @@ What we do have is small. On 24 December 2026 Lucía talked with four people abo
 
 **Lucía Paz and Juan Facundo Ayala have built NESTRA together since day one.** Lucía brought the idea from her own purchase and her creativity from the start. She leads design, product and the visual identity. Juan Facundo leads engineering, product and business. Resistencia, Chaco, Argentina.
 
-Lucía prepared the latest version of the identity with Codex and we adopted it on 24 December 2026.
+Lucía prepared the latest version of the identity and we adopted it on 24 December 2026.

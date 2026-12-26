@@ -1,6 +1,6 @@
 import { allPieces, readPlan } from '../data/plan'
 import { pack, SHEET, type Placed, type Size } from '../layout/pack'
-import { areasOf, DELIVERY_SECS, groupsOf, MINE, MOST_OPEN_MINUTES, OWN_MOST, OWN_STOCK, OWN_TIERS, piecesWrong, THEIRS, tooMuch } from './own'
+import { areasOf, DELIVERY_SECS, groupsOf, MINE, MOST_OPEN_MINUTES, OWN_MOST, OWN_STOCK, OWN_TIERS, piecesWrong, THEIRS, tooMuch, type KeptSheet } from './own'
 import type { Seat, Tier } from './prices'
 
 /** The link that brings the second person to a sheet opened from Cut. */
@@ -29,8 +29,8 @@ export interface Offered {
   whole: number
   /** How many sheets are shared. Cut opens one. */
   sheets: number
-  /** Whoever asks already has a spot in it. */
-  yours?: boolean
+  /** The spot that whoever asks already has in it. */
+  yours?: { seat: number; buyer: string; limit: string }
   /** `reserved`: kept for one person, and only they can take it. */
   seats: (Seat & { buyer?: string; reserved: boolean })[]
 }
@@ -47,13 +47,26 @@ export type JoinProblem = 'joinOther' | 'joinClock' | 'joinClosed' | 'joinTaken'
  * the page promises the price drop and one hour for the shop, and no closing date is further
  * away than the longest one Cut offers.
  */
-export function joinProblem({ mine, placed }: Pick<JoinLink, 'mine' | 'placed'>, { open, sold, deadline, tiers, stock, most, deliverySecs, whole, sheets, seats }: Offered, now: number): JoinProblem | undefined {
-  const areas = areasOf(groupsOf(placed, mine))
-  const same = tiers.length === OWN_TIERS.length && tiers.every(({ minUnits, price }, index) => minUnits === OWN_TIERS[index]!.minUnits && price === OWN_TIERS[index]!.price)
-  const terms = stock === OWN_STOCK && most === OWN_MOST && deliverySecs === DELIVERY_SECS && sheets === 1
-  if (!same || !terms || seats.length !== areas.length || seats.some(({ weight }, index) => weight !== areas[index])) return 'joinOther'
-  if (!seats[MINE]!.buyer || !whole || seats[THEIRS]!.reserved || tooMuch(seats)) return 'joinOther'
+export function joinProblem(link: Pick<JoinLink, 'mine' | 'placed'>, offer: Offered, now: number): JoinProblem | undefined {
+  const { open, sold, deadline, whole, seats } = offer
+  if (isOther(link, offer) || !seats[MINE]!.buyer || !whole || seats[THEIRS]!.reserved || tooMuch(seats)) return 'joinOther'
   if (deadline > now / 1000 + MOST_OPEN_MINUTES * 60 + CLOCKS) return 'joinClock'
   if (seats[THEIRS]!.buyer) return 'joinTaken'
   return !open || sold || now >= deadline * 1000 ? 'joinClosed' : undefined
+}
+
+/** The areas or the terms are not the ones of this link. */
+function isOther({ mine, placed }: Pick<JoinLink, 'mine' | 'placed'>, { tiers, stock, most, deliverySecs, sheets, seats }: Offered): boolean {
+  const areas = areasOf(groupsOf(placed, mine))
+  const same = tiers.length === OWN_TIERS.length && tiers.every(({ minUnits, price }, index) => minUnits === OWN_TIERS[index]!.minUnits && price === OWN_TIERS[index]!.price)
+  const terms = stock === OWN_STOCK && most === OWN_MOST && deliverySecs === DELIVERY_SECS && sheets === 1
+  return !same || !terms || seats.length !== areas.length || seats.some(({ weight }, index) => weight !== areas[index])
+}
+
+/** A sheet that this browser does not know, and where the account of this person has a spot: what has to be kept to follow it here. */
+export type FoundSheet = Pick<KeptSheet, 'plan' | 'pieces' | 'mine' | 'seat' | 'joined' | 'deposit'> & { id: number; buyer: string }
+export function foundIn(link: JoinLink, pieces: KeptSheet['pieces'], offer: Offered): FoundSheet | undefined {
+  if (!offer.yours || isOther(link, offer)) return
+  const { seat, buyer, limit } = offer.yours
+  return { id: link.id, plan: link.plan, pieces, mine: link.mine, seat, buyer, deposit: limit, ...(seat === THEIRS && { joined: true }) }
 }
