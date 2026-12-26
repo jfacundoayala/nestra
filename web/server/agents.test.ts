@@ -23,6 +23,12 @@ const chain = vi.hoisted(() => ({
   slow: undefined as Promise<void> | undefined,
   /** The payment library asks the network and nobody answers. */
   silent: '' as '' | 'verify' | 'settle',
+  /** Runs while the payment is being checked: what another request does in the meantime. */
+  meanwhile: undefined as (() => void) | undefined,
+  /** The payment becomes the order right after the first look. */
+  enters: false,
+  /** The refund address stopped taking USDC. */
+  stuck: false,
   valid: true, settle: { success: true, transaction: 'paid-tx' } as { success: boolean; transaction: string; errorReason?: string },
   after: [] as Promise<unknown>[],
   /** What the contract would give back now. */
@@ -46,6 +52,7 @@ vi.mock('@x402/stellar/exact/facilitator', () => ({
   ExactStellarScheme: class {
     verify = async () => {
       if (chain.silent === 'verify') await new Promise(() => {})
+      chain.meanwhile?.()
       return chain.valid ? { isValid: true } : { isValid: false, invalidReason: 'worthless' }
     }
     settle = async () => {
@@ -77,7 +84,11 @@ vi.mock('../src/stellar/client', () => {
         if (chain.status === 'Open' || !chain.back) throw new NoAnswer()
         return chain.back
       }
-      if (method === 'balance') return chain.mailbox
+      if (method === 'balance') {
+        const had = chain.mailbox
+        if (chain.enters) Object.assign(chain, { enters: false, isIn: true, taken: true })
+        return had
+      }
       if (method === 'get_order') return { purchase: 5, shared: 0, seat: 2, limit: chain.paid, owner: chain.owner || REFUND, refund: chain.owner || REFUND }
       const seat = { buyer: chain.isIn ? MAILBOX : chain.taken ? OTHER : null, limit: chain.paid, returned: chain.returned, state: 0 }
       return { supplier: chain.shop, status: [chain.status], stock: 5, deadline: 9_999_999_999n, review_until: chain.ready, orders: [], shared: [{ seats: [seat, seat, seat] }] }
@@ -88,15 +99,17 @@ vi.mock('../src/stellar/client', () => {
       if (method === 'transfer') chain.transfers.push(args)
       if (method === 'enter') {
         const enough = chain.mailbox >= 200_000_000n && !chain.taken
-        chain.mailbox = 0n
+        if (!chain.stuck) chain.mailbox = 0n
         if (enough) chain.isIn = chain.taken = true
         return { hash: 'enter-tx', value: enough }
       }
       if (method === 'settle') [chain.status, chain.back] = ['Settled', 53_152_000n]
       if (method === 'collect') {
-        const value = chain.back
-        chain.returned += value
+        chain.returned += chain.back
+        chain.mailbox += chain.back
         chain.back = 0n
+        const value = chain.stuck ? 0n : chain.mailbox
+        chain.mailbox -= value
         return { hash: 'collect-tx', value }
       }
       if (method === 'ready') chain.ready = 1n
@@ -106,9 +119,11 @@ vi.mock('../src/stellar/client', () => {
 })
 
 const { handle } = await import('./agents')
-const payment = encodePaymentSignatureHeader({ x402Version: 2, payload: {}, accepted: {} } as never)
-const get = async (paying = false, url = LINK) => {
-  const answer = await handle(new Request(url, { headers: paying ? { 'PAYMENT-SIGNATURE': payment } : {} }))
+let signed = 0
+/** The official client signs a new payment each time. Only a request that is sent again carries the same one. */
+const newPayment = () => encodePaymentSignatureHeader({ x402Version: 2, payload: { signed: ++signed }, accepted: {} } as never)
+const get = async (paying: boolean | string = false, url = LINK) => {
+  const answer = await handle(new Request(url, { headers: paying ? { 'PAYMENT-SIGNATURE': paying === true ? newPayment() : paying } : {} }))
   return { status: answer.status, headers: answer.headers, body: await answer.json() as Record<string, string> }
 }
 const later = () => Promise.all(chain.after)
@@ -117,7 +132,7 @@ beforeEach(() => {
   vi.restoreAllMocks()
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.spyOn(console, 'log').mockImplementation(() => {})
-  Object.assign(chain, { slow: undefined, down: [], sent: [], isIn: false, taken: false, paid: 200_000_000n, owner: '', late: false, shop: 'demo', mailbox: 0n, status: 'Open', returned: 0n, ready: 0n, silent: '', valid: true, settle: { success: true, transaction: 'paid-tx' }, after: [], back: 0n, transfers: [] })
+  Object.assign(chain, { meanwhile: undefined, enters: false, stuck: false, slow: undefined, down: [], sent: [], isIn: false, taken: false, paid: 200_000_000n, owner: '', late: false, shop: 'demo', mailbox: 0n, status: 'Open', returned: 0n, ready: 0n, silent: '', valid: true, settle: { success: true, transaction: 'paid-tx' }, after: [], back: 0n, transfers: [] })
 })
 
 test('an agent pays, is in, gets the change, and the shop has it ready', async () => {
@@ -163,13 +178,49 @@ test('a payment whose sending got no answer may have arrived, so nobody is asked
   expect(refused.headers.get('PAYMENT-REQUIRED')).toBeTruthy()
 })
 
+test('the same payment sent twice is never answered with the price again', async () => {
+  // The first one took the spot while this one was being checked, and its signature is worth nothing now.
+  Object.assign(chain, { valid: false, meanwhile: () => { chain.isIn = chain.taken = true } })
+  const again = await get(true)
+  expect([again.status, again.headers.get('PAYMENT-REQUIRED'), again.body.error]).toEqual([202, null, expect.stringContaining('you will not pay twice')])
+  // It arrived and nobody used it yet.
+  Object.assign(chain, { isIn: false, taken: false, meanwhile: () => { chain.mailbox = 200_000_000n } })
+  expect((await get(true)).status).toBe(202)
+})
+
+test('a payment that may still be arriving is not asked for again by the same server', async () => {
+  const payment = newPayment()
+  chain.settle = { success: false, transaction: '', errorReason: 'unexpected_settle_error' }
+  expect((await get(payment)).status).toBe(202)
+  chain.settle.errorReason = 'settle_exact_stellar_transaction_submission_failed'
+  expect([(await get(payment)).status, (await get(true)).status]).toEqual([202, 402])
+})
+
+test('whoever looks while the payment becomes the order gets the receipt and not "the spot is gone"', async () => {
+  chain.enters = true
+  const { status, body } = await get()
+  expect([status, body.ordered]).toEqual([200, true])
+})
+
+test('the change is told as it moved: once, and never as sent while it waits', async () => {
+  Object.assign(chain, { isIn: true, taken: true })
+  const both = await Promise.all([get(), get()])
+  expect(both.map(({ body }) => body.change).sort()).toEqual(['5.32 USDC', 'already sent to your refund address'])
+  Object.assign(chain, { stuck: true, back: 146_848_000n })
+  expect((await get()).body.change).toMatch(/^waiting in your order/)
+  expect((await get()).body.change).toMatch(/^waiting in your order/)
+  chain.stuck = false
+  expect((await get()).body.change).toMatch(/14\.68 USDC|already sent/)
+  expect(chain.mailbox).toBe(0n)
+})
+
 test('a payment library that never answers is not waited for, and does not hold the line of the others', async () => {
   vi.useFakeTimers()
   try {
     chain.silent = 'verify'
     const unchecked = get(true)
     await vi.advanceTimersByTimeAsync(20_000)
-    expect(await unchecked).toMatchObject({ status: 402, body: { error: 'That payment could not be checked. Nothing was charged.' } })
+    expect(await unchecked).toMatchObject({ status: 402, body: { error: 'That payment could not be checked. This request did not charge you anything. If you had already paid, open this same link again: you will not pay twice.' } })
 
     chain.silent = 'settle'
     const unsure = get(true)
@@ -272,7 +323,7 @@ test('the shop is asked again until it has the goods ready', async () => {
 test('a payment that is worth nothing is refused before it stands in line', async () => {
   chain.valid = false
   const { status, body } = await get(true)
-  expect([status, body.error]).toEqual([402, 'worthless'])
+  expect([status, body.error]).toEqual([402, 'worthless. This request did not charge you anything. If you had already paid, open this same link again: you will not pay twice.'])
   expect(chain.sent).toEqual([])
 })
 

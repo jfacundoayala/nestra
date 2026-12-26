@@ -104,7 +104,7 @@ The `@x402/fetch` client has a default cap of 1 dollar per payment. The deposit 
 | `202` | The payment was sent, or may have been, but you do not have the spot yet. Open the same link again. You will not pay twice |
 | `400` | Something in the order is wrong. Nothing was charged |
 | `409` | The spot was taken while you paid. The money went back |
-| `410` | The spot is gone. Nothing was charged |
+| `410` | The spot is gone. This request did not charge you anything. If you had already paid, open the same link again: you will not pay twice |
 | `429` | Too many requests. This request did not charge you anything. If you had already paid, open the same link in a minute: you will not pay twice |
 | `503` | Stellar did not answer, so we cannot tell yet whether the payment arrived. Open the same link again |
 

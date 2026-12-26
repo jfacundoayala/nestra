@@ -140,7 +140,8 @@ function Order({ mailbox, go }: { mailbox: string; go: Go }) {
   }
   // Until the shop has it ready the page looks again by itself. A network that
   // does not answer is not a wrong link: that is tried again too.
-  const settled = order === 'failed' || (order && order.moment !== 'waiting' && (order.moment !== 'refunded' || order.returned === order.limit))
+  const unfinished = order && order !== 'failed' && order.unfinished ? order : undefined
+  const settled = order && !unfinished
   useEffect(() => {
     if (settled) return
     const again = () => look().catch((error) => ((error as Error).name === 'NotAnOrder' ? setOrder('failed') : console.error(error)))
@@ -149,15 +150,14 @@ function Order({ mailbox, go }: { mailbox: string; go: Go }) {
     return () => clearInterval(timer)
   }, [mailbox, settled])
   // Closing the purchase is the agent's last step. If it forgot, or the network failed, the order would wait for ever.
-  // The same with the money of a purchase that came undone.
-  const waiting = order && order !== 'failed' && (order.moment === 'waiting' || (order.moment === 'refunded' && order.returned < order.limit)) ? order : undefined
+  // The same with money that can still go back, also when the shop was ready or paid first.
   useEffect(() => {
-    if (!waiting) return
-    const close = async () => (await import('../stellar/order')).closeOrder(waiting)
+    if (!unfinished) return
+    const close = async () => (await import('../stellar/order')).closeOrder(unfinished)
     void close()
     const timer = setInterval(() => void close(), 30_000)
     return () => clearInterval(timer)
-  }, [mailbox, !waiting])
+  }, [mailbox, !unfinished])
 
   const answer = (method: 'confirm' | 'dispute') => run(async () => {
     let failed: unknown

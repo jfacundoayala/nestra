@@ -9,10 +9,9 @@ import { ABOVE_DEFAULT, json, proof, receipt } from './agent-answers'
 import { NETWORK, x402 } from './agent-facilitator'
 import { isFree } from './agent-purchase'
 import { act, ask, campaignOf, inLine, payer, within } from './agent-server'
-import { sendChange } from './agent-shop'
+import { balance, sendChange } from './agent-shop'
 
 /** Taking the spot: it reads the order, asks for the payment with x402 and puts the paid order in. */
-const balance = (who: string) => ask<bigint>(net.usdc, 'balance', address(who))
 /** An address that never held USDC cannot get any: its change would be stuck in the mailbox. */
 const canReceive = (who: string) => ask<boolean>(net.usdc, 'authorized', address(who)).catch(refused(false))
 const enter = (order: Order) => act({ contract: net.gate, method: 'enter', args: [orderArg(order)] })
@@ -25,6 +24,10 @@ const CHECK_MS = 20_000
 const SETTLE_MS = 100_000
 /** What the library itself says when the answer to its sending got lost. */
 const LOST = { success: false, transaction: '', network: NETWORK, errorReason: 'unexpected_settle_error' } as const
+/** One request only knows about itself: another one may have paid for the same order a moment before. */
+/** Payments that may still be arriving. This server never asks for money again for one of them. */
+const unsure = new Set<string>()
+const PAID_BEFORE = 'This request did not charge you anything. If you had already paid, open this same link again: you will not pay twice.'
 
 function readOrder(query: URLSearchParams): Order | string {
   // Only digits: an empty one is not the purchase 0, and 1e2 is not the 100.
@@ -57,11 +60,14 @@ export async function takeSpot(request: Request, url: URL) {
   if (typeof order === 'string') return json(400, { error: order })
   // Asking again is safe: an order that is in gets its receipt, and money that
   // arrived while we were not looking is used now. Nobody pays twice.
-  const there = await orderIn(order)
-  if (there) {
+  const receiptNow = async () => {
+    const there = await orderIn(order)
+    if (!there) return
     if ((await balance(there.mailbox)) > 0n) await enter(there.order) // paid twice: the second one goes back
     return json(200, receipt(there.order, there.mailbox, url.origin, await sendChange(order, there.mailbox)))
   }
+  const got = await receiptNow()
+  if (got) return got
   const mailbox = await ask<string>(net.gate, 'address_of', orderArg(order))
   const arrived = await balance(mailbox)
   let before = ''
@@ -74,7 +80,10 @@ export async function takeSpot(request: Request, url: URL) {
   }
   // Whoever only wants the receipt is never asked for money.
   if (url.searchParams.has('receipt')) return json(404, { error: `${before}This order is not part of the purchase, at least not yet. There is nothing to pay here.`, seeOpenSpots: `${url.origin}/api/agents` })
-  if (!(await isFree(order.purchase))) return json(410, { error: `${before}That spot is no longer open. Nothing was charged.`, seeOpenSpots: `${url.origin}/api/agents` })
+  if (!(await isFree(order.purchase))) {
+    // It may be gone because this same order has just taken it, between our first question and this one.
+    return (await receiptNow()) ?? json(410, { error: `${before}That spot is no longer open. ${PAID_BEFORE}`, seeOpenSpots: `${url.origin}/api/agents` })
+  }
 
   if (!(await canReceive(order.refund))) return json(400, { error: 'refund: that address cannot receive USDC yet. Create a USDC trustline for it first. Nothing was charged.' })
   const requirements: PaymentRequirements = {
@@ -92,9 +101,14 @@ export async function takeSpot(request: Request, url: URL) {
   } catch {
     return mustPay('That payment header cannot be read')
   }
+  /** A payment sent twice is refused the second time, and the first one may be in or on its way. */
+  const refusedPayment = async (reason: string, headers?: Record<string, string>) => {
+    if (unsure.has(header) || (await orderIn(order)) || (await balance(mailbox)) >= order.limit) return json(202, { error: 'This payment had already been sent. Open this same link again: if it arrived it will be used, and you will not pay twice.' }, headers)
+    return mustPay(`${reason}. ${PAID_BEFORE}`, headers)
+  }
   // Checked before standing in line, so payments that are worth nothing delay nobody.
   const checked = await within(CHECK_MS, x402.verify(payment, requirements)).catch(() => undefined)
-  if (!checked?.isValid) return mustPay(checked?.invalidReason ?? 'That payment could not be checked. Nothing was charged.')
+  if (!checked?.isValid) return refusedPayment(checked?.invalidReason ?? 'That payment could not be checked')
   const settled = await inLine(async () => {
     await fund(payer.publicKey())
     return within(SETTLE_MS, x402.settle(payment, requirements)).catch((error: unknown) => { console.error(error); return LOST })
@@ -103,7 +117,8 @@ export async function takeSpot(request: Request, url: URL) {
   if (!settled.success) {
     // The library gives no hash when the answer to its sending got lost, and then the payment may have arrived.
     const lost = !settled.transaction && settled.errorReason === LOST.errorReason
-    if (!settled.transaction && !lost) return mustPay(settled.errorReason ?? 'The payment did not go through', paid)
+    if (!settled.transaction && !lost) return refusedPayment(settled.errorReason ?? 'The payment did not go through', paid)
+    unsure.add(header)
     return json(202, { error: 'We could not confirm your payment yet. Open this same link again: if it arrived it will be used, and you will not pay twice.', ...(settled.transaction && { payment: proof('tx', settled.transaction) }) }, paid)
   }
   const links = { payment: proof('tx', settled.transaction) }
