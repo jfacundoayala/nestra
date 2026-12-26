@@ -20,7 +20,7 @@ export const proof = (kind: 'tx' | 'contract', id: string) => (net.explorer ? `$
 export function listSpots(origin: string, purchase: number) {
   const { w, h } = PIECES[EMILY]!
   return json(200, {
-    about: 'NESTRA. You need one piece of wood and the shop sells you the whole board. NESTRA organizes one purchase that several people make together. Each one takes a different part and pays only for that part, and when the last one joins the price can drop for everyone.',
+    about: 'NESTRA. You need one piece of wood, not the whole board. NESTRA organizes one purchase that several people make together. Each one takes a different part and pays only for that part, and when the last one joins the price can drop for everyone.',
     notice: 'Stellar testnet. Test USDC, not real money. People, shops and prices are made up.',
     spots: [{
       purchase,
