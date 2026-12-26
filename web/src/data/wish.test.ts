@@ -25,6 +25,16 @@ test.each([
   expect(ask(question)).toBe(slug)
 })
 
+test.each([
+  ['a shelf for my bags and chargers', 'weight'], ['una silla y un bolso', 'weight'], ['a stool cushion', 'weight'], ['cargador y lámpara', 'heat'],
+])('what is only made of fabric does not hide a danger in wood: %s', (question, why) => {
+  expect(ask(question)).toBe(why)
+})
+
+test.each(['babero', 'a bib', 'a bib for my son'])('a bib is for a baby: %s', (question) => {
+  expect(ask(question, BIG, 'denim')).toBe('baby')
+})
+
 test.each(['algo para mi escritorio', 'something for my desk', 'something for the office'])('a place has more than one idea: %s', (question) => {
   expect(answer('mdf', { w: 460, h: 304 }, false, { question }).best).toBe(3)
 })

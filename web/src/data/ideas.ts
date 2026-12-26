@@ -543,12 +543,12 @@ const joined = (pieces: Piece[]) => pieces.reduce<Piece[]>((list, piece) => {
 export const forMaterial = ({ slug, title, how, steps, own, cuts, versions }: Written, material: string): Idea => ({ slug, title, how, steps: own?.[material] ?? steps, cuts, versions: versions(thickness(material)).map(joined) })
 
 /** What the AI answers, or what our server passes on. Anything with another shape is left out. */
-export function readIdeas(answer: unknown): Idea[] {
+export function readIdeas(answer: unknown, fromTheAI = false): Idea[] {
   const list = Array.isArray(answer) ? answer : (answer as { ideas?: unknown } | null)?.ideas
   if (!Array.isArray(list)) return []
   const short = (value: unknown, most: number): value is string => typeof value === 'string' && value.trim() !== '' && value.length <= most
   return list.flatMap((one): Idea[] => {
-    if (one?.ai) return [one as Idea] // already read by our server
+    if (one?.ai && !fromTheAI) return [one as Idea] // already read by our server
     const { titleEs, titleEn, howEs, howEn, pieces, like } = one ?? {}
     if (!short(titleEs, 60) || !short(titleEn, 60) || !short(howEs, 200) || !short(howEn, 200)) return []
     if (!Array.isArray(pieces) || pieces.length > 6) return []

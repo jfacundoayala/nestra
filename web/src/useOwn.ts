@@ -49,8 +49,8 @@ export function useOwn() {
     if (mine?.id === undefined || !mine.buyer) return
     const asked = Date.now()
     const { deadline, stored, told, returned } = await (await stellar()).readOwn(mine.id, mine.buyer)
-    // An answer that took longer than a newer one says nothing new.
-    write((was) => !was || was.id !== mine.id || (was.asked ?? 0) > asked ? was : {
+    // An answer that took longer than a newer one says nothing new. One from the future comes from a clock that was put right.
+    write((was) => !was || was.id !== mine.id || ((was.asked ?? 0) > asked && was.asked! <= Date.now()) ? was : {
       ...was, deadline, stored, told, asked,
       ...(stored.some((spot) => spot.mine) && !was.done.includes('take') && { done: [...was.done, 'take'] }),
       ...(returned !== undefined && { returned: String(returned) }),
@@ -213,7 +213,7 @@ export function useOwn() {
       const signs = (what === 'confirm' || what === 'report') && visit.account?.address === buyer
       const say = saying(what === 'close' ? ['doingClose', 'doingBack'] : signs ? approved(ANSWERS[what]) : [])
       if (what === 'ready') say('doingReady')
-      const did = (step: OwnAct, hash: string) => write((was) => was && { ...was, links: { ...was.links, [step]: hash } })
+      const did = (step: OwnAct, hash: string) => write((was) => (was?.id === id ? { ...was, links: { ...was.links, [step]: hash } } : was))
       await noting(async (note) => what === 'close' || what === 'back' ? closeOwn(visit, id, buyer, did, say, note)
         : did(what, what === 'ready' ? await readyOwn(shop!, id, note) : await sayOwn(visit, id, buyer, what, say, note)))
     }), DONE[what])

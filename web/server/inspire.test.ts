@@ -15,6 +15,10 @@ const TIGHT = idea('Justo', [{ w: 300, h: 200, count: 1 }]) // no room for the 1
 const post = (body: unknown, who = 'a') => new Request('http://x/api/inspire', { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': who }, body: JSON.stringify(body) })
 const question = { material: 'mdf', w: 300, h: 200, noCuts: false }
 
+test('an answer of the AI that says it was already read is read all the same', async () => {
+  expect(readIdeas({ ideas: [{ ai: true, versions: [] }] }, true)).toEqual([])
+})
+
 test('I1: ideas of the AI that do not fit never get out', async () => {
   const answer = await handle(post(question), async () => ({ ideas: [HUGE, TIGHT, GOOD] }))
   expect(answer.status).toBe(200)

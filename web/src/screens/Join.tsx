@@ -74,6 +74,7 @@ export function Join({ from, go }: { from: string; go: Go }) {
         <b>{t('joinSpot')} · {theirs.map((piece) => `${piece.label} · ${sizeText(piece)}`).join(' + ')}</b>
         <Line label={t('ownCost')}>{amount(costFor(seats, THEIRS))}</Line>
         {seats[THEIRS]!.work > 0n && <Line label={t('joinCut')}>{amount(withFee(seats[THEIRS]!.work))}</Line>}
+        {seats[THEIRS]!.work === 0n && <small>{t('joinNoCut')}</small>}
         <Line label={t('ownDeposit')}>{amount(deposit)}</Line>
         <small>{t('joinPrice', { first: whole, next: amount(withFee(OWN_TIERS[1]!.price)) })}</small>
         <small>{t('ownExample')}</small>

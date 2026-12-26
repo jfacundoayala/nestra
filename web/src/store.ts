@@ -101,6 +101,7 @@ export const restart = () => {
 if (typeof window !== 'undefined') {
   addEventListener('storage', ({ key }) => {
     if (key !== null && key !== KEY) return
+    if (!kept) return // a full browser left what is new only in this page
     data = load() ?? data
     screens.forEach((draw) => draw())
   })

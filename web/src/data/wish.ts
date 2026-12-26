@@ -1,6 +1,7 @@
 import type { Size } from '../layout/pack'
 import { fitIn, forMaterial, needs, suits, suitsAlike, turnOf, WRITTEN, type Idea, type Proposal, type Purpose } from './ideas'
 import { toxicOf, type Toxic } from './laser'
+import { isSoft } from './offers'
 
 type Named = Exclude<Toxic, 'pvc'>
 type Unsafe = 'weight' | 'food' | 'heat' | 'baby'
@@ -49,7 +50,7 @@ const FOR: Record<Purpose, string> = {
 const WARE = 'picar plato bandeja vaso cubierto cuchar tenedor cortante asad budin panera frutera tupper bowl chopping plate tray spoon fork bakeware'
 /** What we do not propose, and why. */
 const NOT_SAFE: [Unsafe, string][] = [
-  ['baby', 'bebe bebit beba portabebe cuna sonajero chupete mordillo nacido corralito baby babies playpen crib rattle pacifier teether newborn toddler'],
+  ['baby', 'bebe bebit beba babero bib portabebe cuna sonajero chupete mordillo nacido corralito baby babies playpen crib rattle pacifier teether newborn toddler'],
   ['food', `${WARE} comida vianda almuerzo desayuno merienda galleta torta tarta pan pizza queso frut verdura especias especiero yerb golosin bombon chocolat alfajor caramelos food lunch breakfast dinner snack cookie sandwich sanguch medialuna empanada pochoclo popcorn sweets bread baking bake cake cupcake cheese meat fruit vegetable spice candy candies serving`],
   ['heat', 'lampara vela portavela velador fuego parrilla horno hornalla anafe estufa chimenea cenicero salpicad candelabr candeler sahum portasahum inciens portainciens posafuente apoyafuente apoyaolla olla sarten pava posapava apoyapava lamp candle fire oven stove cooktop grill ashtray incens burner trivet kettle'],
   ['weight', 'silla sillon banco banqueta mesa escalera peldano rampa repisa estante cama hamaca hammock columpio perchero mueble shelving chair stool bench table ladder stair ramp shelf shelves bed swing furniture'],
@@ -154,7 +155,8 @@ export function answer(material: string, sheet: Size, noCuts: boolean, { purpose
   /** Food and babies are refused whatever it is called: a box for cookies is one of our boxes and is not safe for them. */
   function unsafe(): Unsafe | undefined {
     const [risky, risks] = [wordsOf(said.replace(SOUNDS, ' ')), thingsIn(said.replace(SOUNDS, ' '))]
-    const oursIn = (list: string[]) => WRITTEN.filter((idea) => has(list, idea.words))
+    // The bag or the cushion of a fabric does not make a shelf for them safe in wood.
+    const oursIn = (list: string[]) => WRITTEN.filter((idea) => (isSoft(material) || !idea.only.every(isSoft)) && has(list, idea.words))
     const ours = oursIn(things)
     // "A table with a box" is a table, and "a shelf of soaps" a shelf. "A box for the table" is a box.
     const head = said.replace(SOUNDS, ' ').replace(/\b(con|with|de|del|of)\b.*/, ' ')

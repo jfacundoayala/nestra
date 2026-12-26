@@ -596,7 +596,7 @@ export const TEXTS = {
   // Bought by the person's own AI agent
   agentTitle: ['Comprar con tu agente de IA', 'Buy with your AI agent'],
   agentExtra: ['Un extra de NESTRA. Es la misma compra justa sin que tengas que estar pendiente del último lugar.', 'A NESTRA extra. Buy just what you need without having to watch for the last spot yourself.'],
-  agentLead: ['Le das un tope y tu agente compra solo lo que necesitás. Cada compra corta un pedazo del tope. El retiro lo confirmás vos.', 'You set a spending limit and your agent buys only what you need. Each order uses part of that limit. You confirm the pickup.'],
+  agentLead: ['Le das un tope y un comercio y tu agente compra dentro de eso. Cada compra corta un pedazo del tope. El retiro lo confirmás vos.', 'You set a spending limit and a shop and your agent buys within them. Each order uses part of that limit. You confirm the pickup.'],
   agentAsk: [
     'Abrí {site} y tomá el lugar libre pagando con x402. Usá como owner {account} y como refund la dirección de tu billetera. Te autorizo a pagar el depósito de {deposit}: es más que el tope de 1 dólar por pago que trae el cliente de x402, y la lista te dice qué ajuste usar. Pasame el enlace seeYourOrder al terminar.',
     'Open {site} and pay with x402 to take the open spot. Use {account} as owner and your wallet’s address as refund. I allow you to pay the deposit of {deposit}: it is more than the default limit of 1 dollar per payment of the x402 client, and the list tells you which setting to use. Give me the seeYourOrder link when you finish.',
@@ -621,8 +621,8 @@ export const TEXTS = {
     'The 402 answer of the server is real and it means that payment is needed. Every transaction on the Stellar test network is real too. The agent this page runs and the money, which is test USDC, are practice.',
   ],
   agentTwoWays: [
-    'El agente de práctica de esta página usa el tope que le diste. Un agente de afuera paga con x402 y su propio USDC de prueba en /api/agents.',
-    'The practice agent on this page uses the spending limit you gave it. An outside agent pays with x402 and its own test USDC at /api/agents.',
+    'El agente de práctica de esta página usa el tope que le des en Stellar. Un agente de afuera paga con x402 y su propio USDC de prueba en /api/agents.',
+    'The practice agent on this page uses the spending limit you give it on Stellar. An outside agent pays with x402 and its own test USDC at /api/agents.',
   ],
   agentOwnWallet: ['¿Tu agente ya tiene su propia plata?', 'Does your agent have its own money?'],
   agentOwnWalletLead: ['Tu agente paga con x402. El pedido queda a tu nombre.', 'Your agent pays with x402. The order is in your name.'],
@@ -1170,6 +1170,7 @@ export const TEXTS = {
   ownStoredSim: ['Lo que guardaría el contrato', 'What the contract would store'],
   ownPurchase: ['Compra número {id} del contrato de NESTRA.', 'Order number {id} in the NESTRA contract.'],
   ownRow: ['{percent} de las piezas · {area} mm² · Corte {work}', '{percent} of the pieces · {area} mm² · Cutting {work}'],
+  ownRowNoCut: ['{percent} de las piezas · {area} mm² · Sin el corte', '{percent} of the pieces · {area} mm² · Cutting not included'],
   /** The figure as the contract keeps it, to compare it on Stellar. */
   ownExact: ['El contrato guarda su parte como {weight}', 'The contract stores its share as {weight}'],
   ownExactSim: ['El contrato guardaría su parte como {weight}', 'The contract would store its share as {weight}'],
@@ -1230,8 +1231,8 @@ export const TEXTS = {
     'The purchase is closed. Now you play the shop and say that the pieces are cut.',
   ],
   ownSayMakingOther: [
-    'La compra está cerrada. Quien abrió la placa hace de comercio y tiene que avisar que las piezas están cortadas. Si no avisa antes de las {time} el contrato te devuelve todo.',
-    'The purchase is closed. Whoever opened the sheet plays the shop and has to say that the pieces are cut. If they do not before {time} the contract returns everything.',
+    'La compra está cerrada. Quien abrió la placa hace de comercio y tiene que avisar que las piezas están cortadas. Si no avisa antes de las {time}, desde esa hora recuperás todo desde acá.',
+    'The purchase is closed. Whoever opened the sheet plays the shop and has to say that the pieces are cut. If they do not before {time}, from then on you can take everything back here.',
   ],
   ownReady: ['Avisar que está listo', 'Say it is ready'],
   ownSayReady: [
@@ -1255,8 +1256,8 @@ export const TEXTS = {
   ownProofs: ['Cada paso en Stellar', 'Each step on Stellar'],
   joinTitle: ['Sumate a esta compra', 'Join this purchase'],
   joinLead: [
-    'Alguien abrió una placa de {material} y ya depositó su parte. Falta la tuya. La placa entera cuesta {whole}.',
-    'Someone opened a sheet of {material} and already deposited for their part. Yours is still open. The whole sheet costs {whole}.',
+    'Alguien abrió una compra de {material} y ya depositó su parte. Falta la tuya. Entera cuesta {whole}.',
+    'Someone opened a purchase of {material} and already deposited for their part. Yours is still open. The whole costs {whole}.',
   ],
   joinTakenSpot: ['Tomado', 'Taken'],
   joinSpot: ['Tu lugar', 'Your spot'],
@@ -1296,6 +1297,7 @@ export const TEXTS = {
   ],
   joinClosed: ['Esta placa ya cerró.', 'This sheet is already closed.'],
   joinTaken: ['Otra persona ya tomó este lugar.', 'Someone else already took this spot.'],
+  joinNoCut: ['No incluye el corte. Quien abrió la compra no pudo calcular su costo.', 'Cutting is not included. Whoever opened the purchase could not work out its cost.'],
   joinCut: ['De eso, el corte con su servicio', 'Of that, the cutting with its service fee'],
   joinAlready: [
     'Ya tenés un lugar en esta placa. Si depositaste en otro dispositivo seguila desde ahí.',

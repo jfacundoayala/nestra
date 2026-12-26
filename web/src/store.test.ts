@@ -154,3 +154,24 @@ test('a browser with room for a letter and not for the sheet of Cut says that it
   update({ list: ['a long cut'] })
   expect(remembers()).toBe(false)
 })
+
+test('what another tab writes does not erase the purchase that a full browser left only in this page', async () => {
+  let hears: (event: { key: string | null }) => void = () => {}
+  Object.assign(globalThis, { window: globalThis, addEventListener: (_: string, hear: typeof hears) => { hears = hear } })
+  vi.resetModules()
+  const page = await import('./store')
+  page.update({ list: ['from before'] })
+  const [key, before] = [...kept.entries()][0]!
+  const works = localStorage.setItem
+  localStorage.setItem = () => { throw new Error('full') }
+  page.update({ visit: { ...visit(7), nestra: network!.nestra, demo: network!.demo } })
+  kept.set(key, before)
+  hears({ key })
+  expect(page.latest().visit?.id).toBe(7)
+  // With room again both tabs share what is saved.
+  localStorage.setItem = works
+  page.update({ list: ['mine'] })
+  kept.set(key, JSON.stringify({ ...JSON.parse(kept.get(key)!), list: ['theirs'] }))
+  hears({ key })
+  expect(page.latest()).toMatchObject({ list: ['theirs'], visit: { id: 7 } })
+})

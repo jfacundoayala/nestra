@@ -136,7 +136,7 @@ const NO_FIT = 'No idea fits'
 
 async function ideasFor(question: Question, ask: Ask): Promise<Idea[]> {
   const { material, w, h, noCuts } = question
-  const right = readIdeas(await ask(question)).filter((idea) => fitIn(idea, { w, h }, noCuts) && !(noLaser(material) && namesLaser(idea))).slice(0, 3)
+  const right = readIdeas(await ask(question), true).filter((idea) => fitIn(idea, { w, h }, noCuts) && !(noLaser(material) && namesLaser(idea))).slice(0, 3)
   if (!right.length) throw new Error(NO_FIT)
   return right.map((idea) => (hasPictures() ? sealed(material, idea) : idea))
 }
