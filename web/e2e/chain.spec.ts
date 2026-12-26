@@ -507,6 +507,48 @@ test('W12: with a network that never answers, the judge mode says so and its sim
   expect(asked).toBe(before)
 })
 
+test('W13 on Stellar: the six attempts to cheat are refused by the live contract, and nothing is sent', async ({ page }) => {
+  test.skip(net().network !== 'testnet', 'the finished order is only on testnet')
+  const { explorer, nestra, rpc: url } = net()
+  const asked = new Set<string>()
+  let down = false
+  await page.route(to(url), (route) => {
+    asked.add(route.request().postDataJSON().method)
+    return down ? route.abort() : route.continue()
+  })
+  await page.goto('/#/cheat')
+  await expect(page.locator('main')).toContainText('No se firma, no se manda y no se paga nada.')
+  const REASONS = { seat: '117 SeatTaken', price: '110 LimitTooLow', unsigned: 'Auth InvalidAction', refund: '108 NothingToClaim', pickup: '112 WrongState', early: '105 TooEarly' }
+  const all = page.getByRole('button', { name: 'Probar las seis' })
+  await all.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('count')).toHaveText('El contrato frenó 6 de 6 trampas.')
+  await expect(all).toBeFocused()
+  for (const [id, reason] of Object.entries(REASONS)) await expect(page.getByTestId(`cheat-${id}`).getByRole('status')).toContainText(`Error ${reason}.`)
+  const links = await page.locator('.cheats a').evaluateAll((found) => found.map((one) => (one as HTMLAnchorElement).href))
+  expect(links.filter((link) => link === `${explorer}/contract/${nestra}`)).toHaveLength(4)
+  expect(links.filter((link) => link.startsWith(`${explorer}/tx/`))).toHaveLength(2)
+  // Only questions.
+  expect([...asked].sort()).toEqual(['getLedgerEntries', 'simulateTransaction'])
+
+  // Without the network it is not a refusal, and it can be tried again from the same button.
+  down = true
+  const early = page.getByTestId('cheat-early')
+  const again = early.getByRole('button', { name: 'Intentarlo otra vez Cerrar la compra antes de su fecha' })
+  await again.click()
+  await expect(early).toContainText('Stellar no respondió. Probá otra vez.')
+  await expect(early).not.toContainText('El contrato dijo que no')
+  await expect(page.getByTestId('count')).toHaveText('El contrato frenó 5 de 6 trampas.')
+  down = false
+  await again.click()
+  await expect(early).toContainText('Error 105 TooEarly.')
+
+  // The simulation has no answers of its own, only the way here.
+  await page.goto('/?simulation#/cheat')
+  await page.locator('main').getByRole('link', { name: 'Ir a la versión que usa Stellar' }).last().click()
+  await expect(page.getByRole('button', { name: 'Probar las seis' })).toBeVisible()
+})
+
 test('A18 on Stellar: the contract refuses a plan with a part on top of another', async ({ page }) => {
   await page.goto('/#/what-if')
   const panel = page.getByTestId('OnTop')

@@ -4,7 +4,7 @@ import { records, written } from './client'
 
 vi.mock('./network', () => ({ network: { rpc: 'https://rpc.test', history: 'https://history.test', passphrase: Networks.TESTNET, nestra: 'nestra', demo: 'demo' } }))
 vi.mock('./client', async (original) => ({ ...await original<object>(), written: vi.fn(), records: vi.fn() }))
-const { addressFor, birthOf, creatorIn, findPurchase, markOf } = await import('./find')
+const { addressFor, birthOf, creatorIn, findPurchase, markOf, newestPurchase } = await import('./find')
 
 const creator = StrKey.encodeEd25519PublicKey(new Uint8Array(32).fill(7))
 const credential = 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8'
@@ -37,6 +37,14 @@ test('W7: it finds the newest purchase of that person, only in the spot this pag
   vi.mocked(records).mockResolvedValue([purchase(3, 'me'), purchase(5, 'me'), purchase(8, 'someone'), purchase(7, 'me', 'another shop'), purchase(6, 'me', 'demo', 1)] as never)
   expect(await findPurchase('me')).toBe(5)
   expect(await findPurchase('nobody')).toBeUndefined()
+})
+
+test('W13: whoever expects it among the last ones can ask for fewer at a time', async () => {
+  vi.mocked(written).mockResolvedValue(9)
+  vi.mocked(records).mockClear()
+  vi.mocked(records).mockResolvedValueOnce([]).mockResolvedValueOnce([purchase(5, 'me'), purchase(6, 'someone')] as never)
+  expect(await newestPurchase(({ supplier }) => supplier === 'demo', 3)).toBe(6)
+  expect(vi.mocked(records).mock.calls.map(([, keys]) => keys.length)).toEqual([3, 3])
 })
 
 test('W7: it asks from the newest to the first, 200 at a time, and stops when it finds one', async () => {

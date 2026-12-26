@@ -59,12 +59,15 @@ export async function birthOf(creator: string, credential: string) {
 /** The most the network gives in one answer. */
 const AT_ONCE = 200
 
-/** The newest purchase of the demo where this account has the last spot. The contract keeps them all, so it is the one we ask. */
-export async function findPurchase(who: string): Promise<number | undefined> {
-  for (let next = await written<number>(net.nestra, 'Next') ?? 0; next > 0; next -= AT_ONCE) {
-    const ids = Array.from({ length: Math.min(next, AT_ONCE) }, (_, i) => next - 1 - i)
+/** The newest purchase that fits. The contract keeps them all, so it is the one we ask, some at a time. */
+export async function newestPurchase(fits: (purchase: Campaign) => boolean, atOnce = AT_ONCE): Promise<number | undefined> {
+  for (let next = await written<number>(net.nestra, 'Next') ?? 0; next > 0; next -= atOnce) {
+    const ids = Array.from({ length: Math.min(next, atOnce) }, (_, i) => next - 1 - i)
     const purchases = await records<[string, number], Campaign>(net.nestra, ids.map((id) => xdr.ScVal.scvVec([symbol('Campaign'), u32(id)])))
-    const mine = purchases.filter(([, { supplier, shared }]) => supplier === net.demo && shared[0]?.seats[EMILY]?.buyer === who)
-    if (mine.length) return Math.max(...mine.map(([[, id]]) => id))
+    const found = purchases.filter(([, purchase]) => fits(purchase))
+    if (found.length) return Math.max(...found.map(([[, id]]) => id))
   }
 }
+
+/** The newest purchase of the demo where this account has the last spot. */
+export const findPurchase = (who: string) => newestPurchase(({ supplier, shared }) => supplier === net.demo && shared[0]?.seats[EMILY]?.buyer === who)

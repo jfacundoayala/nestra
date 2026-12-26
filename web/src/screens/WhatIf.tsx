@@ -35,6 +35,7 @@ export function WhatIf({ go }: { go: Go }) {
         {(['NoDelivery', 'NobodyCame'] as const).map((which) => <Case key={which} which={which} busy={busy} />)}
         <OnTop />
       </div>
+      <p><button className="outline" onClick={() => go('cheat')}>{t('cheatTitle')}</button></p>
       <small className="notice">{t('automatic')}.{network && ` ${t('onStellar')}.`}</small>
     </Page>
   )

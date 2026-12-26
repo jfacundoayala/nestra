@@ -13,6 +13,7 @@ import { useVisit } from './visit'
 const LastSpot = late(() => import('./screens/LastSpot').then((file) => file.LastSpot))
 const Agent = late(() => import('./screens/Agent').then((file) => file.Agent))
 const Bulk = late(() => import('./screens/Bulk').then((file) => file.Bulk))
+const Cheat = late(() => import('./screens/Cheat').then((file) => file.Cheat))
 const Compare = late(() => import('./screens/Compare').then((file) => file.Compare))
 const Cut = late(() => import('./screens/Cut').then((file) => file.Cut))
 const Explore = late(() => import('./screens/Explore').then((file) => file.Explore))
@@ -30,7 +31,7 @@ const SheetDetail = late(() => import('./screens/SheetDetail').then((file) => fi
 const ShopDetail = late(() => import('./screens/ShopDetail').then((file) => file.ShopDetail))
 const WhatIf = late(() => import('./screens/WhatIf').then((file) => file.WhatIf))
 
-export type Screen = 'home' | 'cut' | 'bulk' | 'explore' | 'inspire' | 'last-spot' | 'purchase' | 'seller' | 'project' | 'post' | 'what-if' | 'judge' | 'agent' | 'glossary' | 'compare' | `bulk/${string}` | `cut/${string}` | `inspire/${string}` | 'explore/shops' | `offer/${string}` | `shop/${string}` | `sheet/${string}` | `order/${string}` | `join/${string}` | 'happened' | `happened/${string}`
+export type Screen = 'home' | 'cut' | 'bulk' | 'explore' | 'inspire' | 'last-spot' | 'purchase' | 'seller' | 'project' | 'post' | 'what-if' | 'judge' | 'cheat' | 'agent' | 'glossary' | 'compare' | `bulk/${string}` | `cut/${string}` | `inspire/${string}` | 'explore/shops' | `offer/${string}` | `shop/${string}` | `sheet/${string}` | `order/${string}` | `join/${string}` | 'happened' | `happened/${string}`
 export type Go = (screen: Screen) => void
 
 const CODE = 'https://github.com/jfacundoayala/nestra'
@@ -77,6 +78,7 @@ function Current({ screen, go }: { screen: Screen; go: Go }) {
     case 'post': return <Post go={go} />
     case 'what-if': return <WhatIf go={go} />
     case 'judge': return <Judge go={go} />
+    case 'cheat': return <Cheat go={go} />
     case 'agent': return <Agent go={go} />
     case 'glossary': return <Glossary go={go} />
     case 'compare': return <Compare go={go} />
@@ -163,6 +165,7 @@ export function App() {
         <span className="actions">
           <a href="#/glossary">{t('glossary')}</a>
           <a href="#/judge">{t('judgeLink')}</a>
+          <a href="#/cheat">{t('cheatTitle')}</a>
           <a href={`/video/nestra-demo-${english ? 'en' : 'es'}.mp4`} target="_blank" rel="noreferrer">{t('video')} ↗</a>
           <a href={CODE} target="_blank" rel="noreferrer">{t('code')} ↗</a>
           {/* Always here, because the note above is told only once. */}

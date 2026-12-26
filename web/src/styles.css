@@ -833,3 +833,8 @@ main { overflow-wrap: anywhere; }
 .gains .three { gap: 8px; }
 .gains .three .box { display: block; padding: 10px 12px; font-size: 0.9375rem; line-height: 1.45; }
 .gains .three .box b::after { content: ' · '; font-weight: normal; }
+/* Trying to cheat: the small line goes under the answer, and the link under both. */
+.cheats .box small { display: block; margin-top: 8px; overflow-wrap: anywhere; }
+.cheats .proofs { margin: 8px 0 0; }
+/* With the letters at twice the size a price still fits on one line of a small phone. */
+.cheats h2 { font-size: min(clamp(1.16rem, 2vw, 1.6rem), 9vw); }

@@ -98,6 +98,14 @@ test('reading gives the answer of the contract, or NoAnswer with the reason', as
   expect(await read('GAAAA', { ...call, method: 'quote' }).catch(() => read(Keypair.random().publicKey(), { ...call, method: 'quote' }))).toBe(5)
 })
 
+test('W13: a reading takes the signatures as given unless it is asked to miss them', async () => {
+  const simulate = vi.spyOn(at, 'simulateTransaction').mockResolvedValue({ transactionData: {}, result: { retval: u32(5) } } as never)
+  const reader = Keypair.random().publicKey()
+  await read(reader, call)
+  await read(reader, call, 'enforce')
+  expect(simulate.mock.calls.slice(-2).map(([, , signatures]) => signatures)).toEqual([undefined, 'enforce'])
+})
+
 test('a reading that fails or has no result is NoAnswer', async () => {
   const reader = Keypair.random().publicKey()
   vi.spyOn(at, 'simulateTransaction').mockResolvedValueOnce({ error: 'Error(Contract, #3)' } as never).mockResolvedValueOnce({ transactionData: {} } as never)

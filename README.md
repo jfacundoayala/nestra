@@ -49,6 +49,7 @@ With more time ([full guide](docs/test-guide.md)):
 
 - **[Watch it run by itself](https://nestramarket.vercel.app/?lang=en#/judge)** and tap **Start**. A program plays one order that works and one that fails.
 - **[What if something goes wrong?](https://nestramarket.vercel.app/?lang=en#/what-if)** Tap **Let the shop miss the deadline**. Emily gets her 20.00 back and the shop is not paid.
+- **[Try to cheat](https://nestramarket.vercel.app/?lang=en#/cheat)** and tap **Try the six**. The live contract refuses each one and says why.
 - **[Cut](https://nestramarket.vercel.app/?lang=en#/cut).** Mark your pieces and tap **Open this sheet on Stellar testnet**. A second account takes the rest if you open your link in a private window.
 
 ## What is real and what is simulated

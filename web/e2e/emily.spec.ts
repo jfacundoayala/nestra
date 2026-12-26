@@ -49,7 +49,7 @@ test('A12: no screen is wider than a 360 px phone, in both languages', async ({ 
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
   for (const language of ['es', 'en']) {
-    for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'agent', 'glossary', 'compare', 'happened', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'sheet/fibercement-four', 'sheet/glass-four', 'sheet/aluminium-four', 'sheet/pvc-four', 'offer/pvc', 'inspire/pvc-four', 'cut/pvc/400x300x2/1220x2440']) {
+    for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'cheat', 'agent', 'glossary', 'compare', 'happened', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'sheet/fibercement-four', 'sheet/glass-four', 'sheet/aluminium-four', 'sheet/pvc-four', 'offer/pvc', 'inspire/pvc-four', 'cut/pvc/400x300x2/1220x2440']) {
       await page.evaluate((to) => { location.hash = `/${to}` }, screen)
       await expect(page.locator('main h1')).toBeVisible()
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
@@ -63,7 +63,7 @@ test('A12: no screen is wider than a 360 px phone, in both languages', async ({ 
 test('A12: with the letters at twice the size, everything still fits', async ({ page }) => {
   await page.goto('/')
   await page.addStyleTag({ content: 'html { font-size: 200% }' })
-  for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'agent', 'glossary', 'compare', 'happened', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'sheet/fibercement-four', 'sheet/glass-four', 'sheet/aluminium-four', 'sheet/pvc-four', 'offer/pvc', 'inspire/pvc-four', 'cut/pvc/400x300x2/1220x2440']) {
+  for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'cheat', 'agent', 'glossary', 'compare', 'happened', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'sheet/fibercement-four', 'sheet/glass-four', 'sheet/aluminium-four', 'sheet/pvc-four', 'offer/pvc', 'inspire/pvc-four', 'cut/pvc/400x300x2/1220x2440']) {
     await page.evaluate((to) => { location.hash = `/${to}` }, screen)
     await expect(page.locator('main h1')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), screen).toBeLessThanOrEqual(0)
@@ -706,6 +706,33 @@ test('W12: the run goes on while the visitor looks at something else, fits on a 
   expect(await page.evaluate(() => scrollY)).toBe(0)
   await page.waitForTimeout(1500)
   await expect(lines).toHaveCount(10)
+})
+
+test('W13: in the simulation the page says that cheating proves nothing, and shows no answer', async ({ page }) => {
+  await page.goto('/#/judge')
+  await page.locator('main').getByRole('button', { name: 'Intentá hacer trampa' }).click()
+  const title = page.getByRole('heading', { level: 1, name: 'Intentá hacer trampa' })
+  await expect(title).toBeFocused()
+  const main = page.locator('main')
+  await expect(main).toContainText('Esto es una simulación y acá hacer trampa no prueba nada. El que tiene que decir que no es el contrato de verdad.')
+  await expect(main.locator('li')).toHaveText([
+    'Quedarte con el lugar de otra persona', 'Tomar el lugar libre pagando 1,00 USDC en vez de 20,00 USDC', 'Pagar con la plata de alguien que no firmó',
+    'Cobrar dos veces la misma devolución', 'Hacer que el comercio cobre dos veces el mismo pedido', 'Cerrar la compra antes de su fecha',
+  ])
+  await expect(main).toContainText('node scripts/judge.mjs')
+  // Nothing to tap but the way back, and no no that nobody said.
+  await expect(main.getByRole('button')).toHaveText(['← Volver'])
+  await expect(main).not.toContainText(/El contrato dijo que no|Error \d|preguntas van al contrato/)
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  await page.setViewportSize({ width: 320, height: 640 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  // The other two ways in.
+  await page.goto('/#/what-if')
+  await main.getByRole('button', { name: 'Intentá hacer trampa' }).click()
+  await expect(title).toBeVisible()
+  await page.goto('/#/')
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Intentá hacer trampa' }).click()
+  await expect(title).toBeVisible()
 })
 
 test('A18: a part dragged onto another, or out of the sheet, is refused', async ({ page }) => {
@@ -2774,7 +2801,7 @@ test('The demo says it is one once, on the first screen, and the foot of every s
   // Starting over says who it is for.
   await expect(page.locator('footer').getByRole('button', { name: 'Reiniciar demo para otra persona' })).toHaveAttribute('title', 'Empieza de nuevo para que otra persona la pruebe desde cero.')
   for (const [says, change] of [['Simulación en tu navegador · Sin dinero real', 'View in English'], ['Simulation in your browser · No real money', 'Ver en español']] as const) {
-    for (const screen of ['cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'agent', 'glossary', 'happened', 'sheet/mdf-three', 'home']) {
+    for (const screen of ['cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'cheat', 'agent', 'glossary', 'happened', 'sheet/mdf-three', 'home']) {
       await page.evaluate((to) => { location.hash = `/${to}` }, screen)
       await expect(page.locator('main h1')).toBeVisible()
       await expect(page.getByTestId('pretend'), screen).toHaveCount(0)

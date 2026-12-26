@@ -57,7 +57,9 @@ Open **[What if something goes wrong?](https://nestramarket.vercel.app/?lang=en#
 | Tap **Leave the last spot empty** | Sarah gets 58.00 back, and Mike 32.00. Only that shared sheet is canceled |
 | Drag one piece onto another, then **Check the plan** | The contract rejects it. Two pieces cannot occupy the same place |
 
-This is the same failure path as test [`W5` on Stellar](https://github.com/jfacundoayala/nestra/blob/2ee64066d3eed6ad43cc60bc37c0d8807ae2093b/web/e2e/chain.spec.ts#L374): the shop does not deliver, or the group does not fill up, and the money comes back. Published examples: [the shop does not deliver](transactions.md#the-shop-does-not-deliver) and [the group does not fill up](transactions.md#the-group-does-not-fill-up).
+Then open **[Try to cheat](https://nestramarket.vercel.app/?lang=en#/cheat)** and tap **Try the six**. The page asks the live contract to break six of its rules and shows its answer to each one, with the name of the error. Nothing is signed or sent.
+
+The failed orders above follow the same path as test [`W5` on Stellar](https://github.com/jfacundoayala/nestra/blob/2ee64066d3eed6ad43cc60bc37c0d8807ae2093b/web/e2e/chain.spec.ts#L374): the shop does not deliver, or the group does not fill up, and the money comes back. Published examples: [the shop does not deliver](transactions.md#the-shop-does-not-deliver) and [the group does not fill up](transactions.md#the-group-does-not-fill-up).
 
 ## 4. Share your own plan with someone else
 
