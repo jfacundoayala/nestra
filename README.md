@@ -189,19 +189,11 @@ The main contract has 81 tests and all the contracts have 114. The web has 1,158
 
 All the code in this repository was written during Stellar Hacks: Full Orbit. We started on 21 December 2026. Public history starts on 23 December 2026 with [commit `4e8ac20`](https://github.com/jfacundoayala/nestra/commit/4e8ac200951416666ab59fedb2218f57ae2f0a0b).
 
-We used AI tools to build NESTRA. We decided what to build and we approved every publication and every deployment.
-
-| Tool | What we used it for |
-|---|---|
-| **Claude Code** | Most of the code of the contracts, the web and the server, with their tests and documents. It also ran the testnet deployments that we approved |
-| **Codex** | The latest visual identity, which Lucía directed. Lucía drew the first stack of materials of the home page, and Codex made the later version where each layer has a name. Also reviews of the code and texts, and the list of money cases that became tests |
-| **Cursor** | An earlier rewrite of this README and of the technical documents, and a first draft of how the page finds a payment again after a reload |
-| **Grok Bot** | A second look at the costs and at x402, a first version of six contract tests, and help with the video |
-| **[Stellar Raven](https://raven.stellar.org/playground)** | Our first stop for every question about Stellar. We asked it in its playground and more than 200 times from our tools |
+Lucía Paz and Juan Facundo Ayala made NESTRA with the help of AI tools. We used Claude Code, Codex, Cursor, Grok Bot and [Stellar Raven](https://raven.stellar.org/playground). We decided what to build and we approved every publication and every deployment.
 
 **What Raven changed in NESTRA.** It helped us check what already existed on Stellar before choosing the idea. It answered how long a USDC allowance lasts, which became the limit you give an agent. It showed how to find a returning fingerprint account without depending on an indexer. It is also where our plan to [pay in pesos](docs/roadmap.md#from-pesos-to-usdc-and-back) started.
 
-NESTRA follows a web prototype Lucía made, whose code is not here. She designed the logo, colors, type and screens and prepared the latest identity with Codex. [Brand files](docs/brand).
+NESTRA follows a web prototype Lucía made, whose code is not here. She designed the logo, colors, type and screens and drew the first stack of materials of the home page. [Brand files](docs/brand).
 
 ## Team
 

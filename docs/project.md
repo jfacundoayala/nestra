@@ -161,4 +161,4 @@ What we do have is small. On 24 December 2026 Lucía talked with four people abo
 
 **Lucía Paz and Juan Facundo Ayala have built NESTRA together since day one.** Lucía brought the idea from her own purchase and her creativity from the start. She leads design, product and the visual identity. Juan Facundo leads engineering, product and business. Resistencia, Chaco, Argentina.
 
-Lucía prepared the latest version of the identity with Codex and we adopted it on 24 December 2026.
+Lucía prepared the latest version of the identity and we adopted it on 24 December 2026.
