@@ -46,7 +46,7 @@ export function Explore({ go }: { go: Go }) {
   const chosen = open.some((one) => one.material === material) ? material : undefined
   const ordersOf = (orders: number) => t(orders === 1 ? 'openOrder' : 'openOrders', { n: orders })
   // The orders are further down than the buttons, so choosing a material leads to them and "See all" leads back.
-  const [list, materials] = [useRef<HTMLHeadingElement>(null), useRef<HTMLHeadingElement>(null)]
+  const [list, materials, results] = [useRef<HTMLHeadingElement>(null), useRef<HTMLHeadingElement>(null), useRef<HTMLDivElement>(null)]
   const lead = (to: HTMLElement | null) => { to?.focus({ preventScroll: true }); to?.scrollIntoView() }
   useEffect(() => { if (chosen) lead(list.current) }, [chosen])
   // The number on the button is the whole list, so nothing else may be narrowing it.
@@ -74,7 +74,9 @@ export function Explore({ go }: { go: Go }) {
   })
   return (
     <Page title={t('exploreTitle')} back={() => go('home')}>
-      <input type="search" aria-label={t('search')} placeholder={t('search')} value={query} onChange={(e) => setQuery(e.target.value)} />
+      <input type="search" aria-label={t('search')} placeholder={t('search')} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && query.trim()) lead(results.current) }} />
+      {/* The results are further down than the materials, so what was found is said here too. */}
+      {query.trim() && <button className="small see-found" onClick={() => lead(results.current)}>{t('seeFound', { n: found.length })}</button>}
       <button className="outline publish" onClick={() => go('post')}>{t('publish')}</button>
       <Guide onSearch={setQuery} />
       <div ref={fitPlace} tabIndex={-1} className="fit-place">
@@ -132,7 +134,7 @@ export function Explore({ go }: { go: Go }) {
           <button className="small" onClick={() => { setMaterial(undefined); lead(materials.current) }}>{t('openByAll')}</button>
         </div>
       )}
-      <div className="gallery">{found.map((offer) => <OfferCard key={offer.id} offer={offer} go={go} fit={fitOf(offer)} />)}</div>
+      <div className="gallery" ref={results} tabIndex={-1}>{found.map((offer) => <OfferCard key={offer.id} offer={offer} go={go} fit={fitOf(offer)} />)}</div>
       <div role="status">{found.length ? <span className="unseen">{t('foundCount', { n: found.length })}</span> : <p>{t(filter === 'favourites' && !favourites.length ? 'noFavourites' : 'noMatches')}</p>}</div>
     </Page>
   )

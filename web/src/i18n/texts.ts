@@ -237,6 +237,7 @@ export const TEXTS = {
   groups: ['En grupo', 'Group orders'],
   offcuts: ['Sobrantes', 'Leftover pieces'],
   favourites: ['♡ Favoritos', '♡ Favorites'],
+  seeFound: ['Ver lo que encontramos ({n}) ↓', 'See what we found ({n}) ↓'],
   foundCount: ['Materiales encontrados · {n}', 'Materials found · {n}'],
   ideasCount: ['Ideas para este material · {n}', 'Ideas for this material · {n}'],
   favourite: ['Favorito', 'Favorite'],

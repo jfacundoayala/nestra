@@ -160,7 +160,8 @@ label.which { display: block; }
 .library { background: var(--green); }
 .library .cta { justify-self: start; }
 .actions + .two { margin-top: 18px; }
-.publish { margin-top: 12px; }
+.publish, .see-found { margin-top: 12px; }
+.see-found { display: block; }
 .cta + .notice, .notice + .outline, .notice + .small { margin-top: 10px; }
 .known { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
 .known small { flex: 1 1 200px; margin: 0; }

@@ -2925,3 +2925,22 @@ test('Outside review: Explore searches first, saving in Cut is not the main step
   await page.goto('/#/offer/eucalyptus-sale')
   await expect(sale).toBeVisible()
 })
+
+test('Explore: a search says how much it found next to the box, and leads to it', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/#/explore')
+  const box = page.getByRole('searchbox')
+  const lead = page.getByRole('button', { name: /^Ver lo que encontramos/ })
+  await expect(lead).toHaveCount(0)
+  await box.fill('denim')
+  const cards = page.locator('.gallery > *')
+  await expect(lead).toHaveText(`Ver lo que encontramos (${await cards.count()}) ↓`)
+  await expect(lead).toBeInViewport()
+  await expect(cards.first()).not.toBeInViewport()
+  await lead.click()
+  await expect(cards.first()).toBeInViewport()
+  // The search key of the phone does the same.
+  await page.evaluate(() => scrollTo(0, 0))
+  await box.press('Enter')
+  await expect(cards.first()).toBeInViewport()
+})
