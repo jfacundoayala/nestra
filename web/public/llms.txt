@@ -22,7 +22,7 @@ Demo on Stellar testnet, with test USDC. People, shops and prices are made up. N
 Ask your user first. x402 clients usually have a limit of 1 dollar per payment, and the deposit is 20 USDC: your user decides whether to raise it.
 
 1. GET /api/agents to see the open spots: material, piece size, deposit and expected cost.
-2. GET the `order` link of a spot with an x402 client. Set `refund` to your Stellar address and, if someone else picks the piece up, `owner` to theirs.
+2. GET the `order` link of a spot with an x402 client. Set `refund` to your Stellar address and, if someone else picks the piece up, `owner` to theirs. A `refund` address that starts with G must already have a USDC trustline. Without it the answer is 400 and nothing is charged.
 3. Before paying, you can check the `payTo` of the 402 answer without trusting this site: call `address_of(order)` on the gate contract CAC6IRSJMOVM5ENYZXQOSGQU7RBGTQGIAP6WUGOV4ZXOD7SMWP6C5KEJ. How to do it: https://github.com/jfacundoayala/nestra/blob/main/docs/agents.md#check-the-address-before-you-pay
 4. You get a receipt with the transactions. What is not spent goes back to `refund`. Give your user the `seeYourOrder` link: there they confirm the pickup or report a problem.
 

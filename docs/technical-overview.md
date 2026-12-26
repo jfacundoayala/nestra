@@ -72,7 +72,7 @@ The idea is proven in another industry. Circuit board makers [put orders from se
 
 **How we searched.** On 25 December 2026 we searched the list of this hackathon by keyword. It had 1,067 other entries. A program searched every name and description and the README of 1,045 of them. In at least one of those entries a buyer can take several equal shares of one item. The group purchases we read count whole units or equal shares. In NESTRA one unit belongs to several buyers with pieces of different sizes. [`node scripts/unique.mjs`](../scripts/unique.mjs) repeats the search of names and descriptions on today's list. It does not repeat the search of the READMEs, and an unusual wording can escape both.
 
-**Group buying in this hackathon.** On 26 December 2026 the list had 1,150 other entries. We searched every name and description, and the README of 1,103 of them, for group orders, shared or joint purchases and supplier minimums in English, Spanish and Indonesian. AI tools then read each match. Four are about people or shops buying something together. We left out the ones that split a bill or save money in a group, and the ones that fund a goal. None of the four mentions material that gets cut.
+**Group buying in this hackathon.** On 26 December 2026 the list had 1,150 other entries. We searched every name and description, and the README of 1,103 of them, for group orders, shared or joint purchases and supplier minimums in English, Spanish and Indonesian. AI tools then read each match. Four are about people or shops buying something together. We left out the ones that split a bill or save money in a group, and the ones that fund a goal. None of the four mentions material that gets cut. Later that day the list had 1,181 different entries. We ran only [`node scripts/unique.mjs`](../scripts/unique.mjs) on that newer list. No other name or description mentions both buying together and material that gets cut.
 
 **On Stellar.** On 25 December we scanned the title, tagline and summary of the 1,007 projects in the Lumenloop directory and searched Stellar Raven's repositories and past hackathon builds. The group-buying projects we found there count whole units. The directory scan was complete. The repository search was ranked and not complete. We did not look at every shop or app in the world. [Two other kinds of group buying next to NESTRA](questions.md#13-group-buying-already-exists-on-stellar-what-is-different).
 
@@ -109,6 +109,7 @@ Payments, wallets and finance are the most common and typical subjects of this h
 | Trade in physical goods | 24 |
 | Not enough text to tell | 4 |
 
+- **Which list.** The 1,150 entries of that moment. More came in later and we did not count their subjects.
 - **What we read.** The name, the tagline and the start of the README of each entry. We did not try each product.
 - **How.** Each entry got one main subject with written rules. AI tools did the reading twice, separately, and both gave the same subject to 86.6% of the entries. A third reading settled the rest.
 - **What to keep in mind.** The border between payments and wallets is soft, so we add them up. An agent that pays counts as payments and an agent with a spending limit counts as wallets. Escrow for work is apart. Payments, wallets and other finance add up to 810 entries (70%). With escrow they are 947 (82%).
