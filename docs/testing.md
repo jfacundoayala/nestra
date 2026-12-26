@@ -13,7 +13,7 @@ The counts on this page are for the current code. [CI](https://github.com/jfacun
 | `contracts/gate` | 9 passed | Same deploy step |
 | `contracts/permit` | 16 passed | Same deploy step |
 | **Contract tests** | **114** | 81 + 8 + 9 + 16 |
-| Web unit tests (`npm test`) | 1,149 passed | CI job **Web (types, tests, build and simulated demo)** |
+| Web unit tests (`npm test`) | 1,158 passed | CI job **Web (types, tests, build and simulated demo)** |
 | Simulated browser demo, Chromium | 106 passed | Same web job, `VITE_NETWORK=none` |
 | Simulated browser demo, WebKit | 102 passed | Same web job, Safari's engine |
 | Chain and agent browser tests | 27 passed | CI job **Whole demo on a Stellar network of its own** |

@@ -147,7 +147,7 @@ As an extra, your own AI agent can take that spot while you are not looking, wit
 | A workshop will cut pieces for several people from one sheet | Showing a real cutting plan to three workshops |
 | Strangers will deposit money together | The first real purchase |
 
-**We have no users, no study and no real purchases to show yet.** We would rather say so here than have you find out.
+**We have no users and no real purchases yet.** The pilot is how we would get the first ones.
 
 What we do have is small. On 24 December 2026 Lucía talked with four people about buying material. Three are her teammates and one is outside the team. We keep three of the answers in writing. One had bought MDF and wrote, in our translation, "I had to buy the whole board" and "The material is at my home, with no use." One ran short of material and one buys extra in case of mistakes. The four also told Lucía that they would use NESTRA. That is a stated intention and not a purchase. [What was asked, what was answered and the limits](field-notes.md).
 

@@ -34,6 +34,8 @@ These amounts are rounded to two decimals and USDC has seven. Stellar Expert wri
 
 Emily's account was opened with a fingerprint, simulated by the browser. We have not yet tested the fingerprint account on a real phone. The account is [`CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX`](https://stellar.expert/explorer/testnet/contract/CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX).
 
+## The example accounts were renewed
+
 Stellar archives what nobody renews. On 25 December 2026 we renewed the two fingerprint accounts of these examples, [Emily's](https://stellar.expert/explorer/testnet/tx/1b8ae37c19155e6ec2c24866cea121a73b78230b5637380a72dd446558416c77) and [the one of the agent's owner](https://stellar.expert/explorer/testnet/tx/63ce9f4c428cee26de90737628bbc888d18706201dd585a9ac1d56debebb6375). The contract of each account is renewed until late February 2027. The records of its key and its rules are renewed only until about 22 January 2027. Archived is not deleted, and a later transaction can [restore it](https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival). We have not tested that.
 
 ## Your own plan in Cut
@@ -118,7 +120,11 @@ stellar contract invoke --network testnet --source <any account with test XLM> \
   -- claim --id <purchase> --buyer <the buyer's address>
 ```
 
-It works once the purchase is closed and there is something to give back.
+It works once the purchase is closed and there is something to give back. If its closing date passed and nobody closed it, `claim` answers `NotSettled`. Anyone can close it first with the same command and this last line:
+
+```sh
+  -- settle --id <purchase>
+```
 
 ## An AI agent buys with x402
 

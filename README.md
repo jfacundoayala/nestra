@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/logo.png" width="104" alt="NESTRA"></p>
 <h1 align="center">NESTRA</h1>
 <p align="center"><b>Buy together. Pay only for your part.</b></p>
-<p align="center">One board, several people, a piece of a different size for each. The spot that fills it can lower the price for the whole group.</p>
+<p align="center"><b>One small piece can unlock wholesale prices for everyone.</b><br>One board, several people and a piece of a different size for each.</p>
 <p align="center">
   <a href="https://nestramarket.vercel.app"><img alt="Try the demo" src="https://img.shields.io/badge/Try_the_demo-193A86?style=for-the-badge"></a>&nbsp;
   <a href="https://nestramarket.vercel.app/video/nestra-demo-en.mp4"><img alt="Watch the video" src="https://img.shields.io/badge/Watch_the_video-14473C?style=for-the-badge"></a>&nbsp;
@@ -27,7 +27,7 @@
 
 **No stranger holds your money.** It waits in a contract on Stellar and we have no key to take it. If the group does not fill up you can take it all back.
 
-**Why the price drops.** Shops call the board a **sheet**. This shop's lower price starts at 5 sheets and a shared one counts only when it is full. The group has 4. Emily takes the last **spot**, which is one person's part, and completes the 5th. So all five buyers go from 43.68 to 40.56 per sheet. It does not drop each time somebody joins.
+**Why one small piece lowers everybody's price.** Shops call the board a **sheet** and one person's part is a **spot**. Two companies buy two sheets each. Sarah and Mike share the fifth and Emily takes its last spot. Now that sheet is full, so it counts as number 5 and this shop's lower price starts there. Each company goes from 87.36 to 81.12 and together they save 12.48. The price does not drop each time somebody joins. It drops when a full sheet reaches one of the shop's price steps.
 
 ## Judge this in 60 seconds
 
@@ -65,7 +65,7 @@ All the money is test money. No shop has agreed to anything yet. **Inspire** is 
 - **Demo.** [nestramarket.vercel.app](https://nestramarket.vercel.app)
 - **Main contract.** [`CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ`](https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ) holds the money.
 - **One finished order.** [deposit](https://stellar.expert/explorer/testnet/tx/b04f4d8a5e03266743b22586269ec4779c3607eb1aee66651fd279d32791f2ed) → [close](https://stellar.expert/explorer/testnet/tx/ff8cf1d488b94062d847e31b523f622fbeed15de0fe009513201da5e899ae2c6) → [5.32 back](https://stellar.expert/explorer/testnet/tx/ba01e527bb55b03ec52b644023c1e15a7ca4b898d7c78a78f517a94ad08fe26c) → [shop ready](https://stellar.expert/explorer/testnet/tx/1210d8a9654f432db5bbc48e54ade7722c80db62541ad61094fd54efeb602820) → [pickup](https://stellar.expert/explorer/testnet/tx/2fc084665281401210f15703b0b29978649d3fc827a14edf90a038f061ceeffc). USDC has 7 decimals and we show two. Stellar Expert writes the 5.32 as `53152000`, which is 5.3152.
-- **The example accounts stay readable.** Stellar archives what nobody renews, so on 25 December 2026 we renewed [Emily's](https://stellar.expert/explorer/testnet/tx/1b8ae37c19155e6ec2c24866cea121a73b78230b5637380a72dd446558416c77) and [the one of the agent's owner](https://stellar.expert/explorer/testnet/tx/63ce9f4c428cee26de90737628bbc888d18706201dd585a9ac1d56debebb6375). The account contracts are renewed until late February 2027 and the records of their keys until about 22 January 2027.
+- **Six contracts and four fixed addresses.** Each contract has one job and the main one is enough for a purchase. [Demo](https://stellar.expert/explorer/testnet/contract/CAHYEA6Q7KF47NT3LCG3PXALW46FROLMZTAB6OOX4TWEIY6FHP3YDCKJ) prepares each visit, [Gate](https://stellar.expert/explorer/testnet/contract/CAC6IRSJMOVM5ENYZXQOSGQU7RBGTQGIAP6WUGOV4ZXOD7SMWP6C5KEJ) receives the orders that agents pay with x402 and [Permit](https://stellar.expert/explorer/testnet/contract/CAEQDFUOKJSVMGRACB4XZ3F42KA2A5ERL5RAPAU6Y33V4QCKWESGBHPX) keeps the limit you give your agent. The other two get a new address each time. Mailbox has one for each agent order and Person has one for each automatic buyer. [What each one does](docs/architecture.md#the-contracts).
 - **One command.** It tries to cheat the live contract in ten ways and gets ten refusals. It needs only Node 22 or newer. Stellar's simulator runs the calls, so nothing is signed or sent. A line with `??` means that the network did not answer, so run it again. Some of its lines:
 
 ```text
@@ -74,7 +74,7 @@ $ node scripts/judge.mjs
   ok    20.00 went in, 5.32 came back, so Emily paid 14.68
   ok    Take the same money back twice: refused, error 108 NothingToClaim. The same call worked once, in ba01e527…
   ok    Take the free spot with the money of somebody who did not sign: refused, Error(Auth, InvalidAction). With the signature taken as given it says yes
-25 ok, 0 FAIL, 0 could not be checked, 1 skipped. It took 2 seconds.
+26 ok, 0 FAIL, 0 could not be checked, 1 skipped. It took 1 seconds.
 ```
 
 After `npm ci` in `web` it also compares what the contract holds with what it owes. The difference was 0 on 25 December 2026.
@@ -92,7 +92,7 @@ Our cofounder Lucía needed wood for a university project and had to buy a whole
 
 <img src="docs/images/vertice.jpg" width="220" alt="VÉRTICE, a small wooden work table with a green drawer and green legs">
 
-One of the students she asked [wrote](docs/field-notes.md#what-lucía-asked-other-students) "I had to buy the whole board" (translated). Makers already split sheets by hand in [Austin](https://yo.asmbly.org/t/14462), [Vancouver](https://talk.vanhack.ca/t/acrylic-sheet-group-buy/11538) and [London](https://discourse.southlondonmakerspace.org/t/buying-wood-gang-up/24887/11). One attempt [found nobody](https://community.glowforge.com/t/split-cost-of-gold-mirror-cast-acrylic-1-8/90736).
+She asked four people, three of them her teammates. One [wrote](docs/field-notes.md#what-lucía-asked-other-students) "I had to buy the whole board" (translated). Makers already split sheets by hand in [Austin](https://yo.asmbly.org/t/14462), [Vancouver](https://talk.vanhack.ca/t/acrylic-sheet-group-buy/11538) and [London](https://discourse.southlondonmakerspace.org/t/buying-wood-gang-up/24887/11). One attempt [found nobody](https://community.glowforge.com/t/split-cost-of-gold-mirror-cast-acrylic-1-8/90736).
 
 In one furniture factory in Ecuador [19% of the chipboard](docs/business-model.md#how-much-of-a-board-is-wasted) did not become a part, counting reusable offcuts.
 
@@ -113,9 +113,9 @@ At prices Argentine shops publish a quarter of a full shared sheet would cost **
 
 ## What is new
 
-**NESTRA is the only one we found that organizes one purchase where each person takes a part of a different size, and the full sheet then counts as one unit of a bigger order.** So a full sheet can lower the price for people they never met. Everybody saves money, time and space.
+**NESTRA is the only one we found that organizes one purchase where each person takes a part of a different size, and the full sheet then counts as one unit of a bigger order.** So a full sheet can lower the price for people they never met. It is made to save money, time and space.
 
-We searched the 1,067 other entries of this hackathon listed on 25 December 2026 and the Stellar projects we could list. Several let people buy together. [How we searched](docs/technical-overview.md#what-is-new). This command searches today's list.
+We searched the 1,067 other entries of this hackathon listed on 25 December 2026 and the Stellar projects we could list. Several let people buy together. [How we searched](docs/technical-overview.md#what-is-new). The list keeps growing. This command searches the names and descriptions of today.
 
 ```sh
 node scripts/unique.mjs
@@ -160,7 +160,9 @@ On the test network our team is the arbiter. Before mainnet the arbiter has to b
 
 Anyone who needs less than shops sell at a time. The same contract works for wood, acrylic (a hard plastic), stone, glass, metal, fabric and leather. We want to start with the students of Industrial Design, Graphic Design and Architecture at UNNE in Resistencia, Argentina. Their school has [5,453 students](https://www.unne.edu.ar/wp-content/uploads/Estudiantes2025.pdf), 364 of them in Industrial Design. Small workshops come next.
 
-**The pilot is a plan for after the hackathon.** The first round is 12 of those students from more than one class, enough for three sheets of 4. No shop has agreed yet. [How it would work](docs/pilot.md). Lucía's three teammates and one person outside the team told her they would use NESTRA. [Field notes](docs/field-notes.md#what-they-said-about-nestra).
+**Our first pilot.** It brings together 12 of those students for 30 days, enough for three sheets of 4. It is planned for after the hackathon. [How it would work](docs/pilot.md). Lucía's three teammates and one person outside the team told her they would use NESTRA. [Field notes](docs/field-notes.md#what-they-said-about-nestra).
+
+**Why a shop would join.** It sells a full sheet to people who today would not buy one. The money is deposited before it cuts, no leftover stays in the shop and it gets paid at the pickup. [The reasons and the limits](docs/business-model.md#why-would-a-shop-say-yes).
 
 **How we earn.** 4% from the buyer and 4% from the seller, only when an order is paid. [Business model](docs/business-model.md).
 
@@ -181,7 +183,7 @@ It prints a local address, usually `http://localhost:5173`. Open `http://localho
 (cd contracts/nestra && cargo test --locked)
 ```
 
-The main contract has 81 tests and all the contracts have 114. The web has 1,149 unit tests and 106 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
+The main contract has 81 tests and all the contracts have 114. The web has 1,158 unit tests and 106 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
 
 ## AI and prior work
 

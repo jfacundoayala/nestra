@@ -35,11 +35,11 @@ In the first stage of [the pilot](pilot.md) each person pays the shop directly i
 
 For later we built an account that opens with a fingerprint or face. It is a contract, so [it can hold USDC](https://developers.stellar.org/docs/tokens/stellar-asset-contract) without a trustline. The way [from pesos to USDC](roadmap.md#from-pesos-to-usdc-and-back) and a service to pay the network fees are on the roadmap.
 
-**Proof.** [A deposit from such an account](https://stellar.expert/explorer/testnet/tx/b04f4d8a5e03266743b22586269ec4779c3607eb1aee66651fd279d32791f2ed) and [test `A16`](../web/e2e/chain.spec.ts#L125). A browser simulated both fingerprints.
+**Proof.** [A deposit from such an account](https://stellar.expert/explorer/testnet/tx/b04f4d8a5e03266743b22586269ec4779c3607eb1aee66651fd279d32791f2ed) and [test `A16`](../web/e2e/chain.spec.ts#L137). A browser simulated both fingerprints.
 
 ## 5. Why Stellar and not a payment app plus a group chat?
 
-**Why a contract.** With an app one person or company holds everybody's money while the price is changing. For strangers a contract holds it with rules fixed beforehand. The refund works without our site, but it takes [a command in a terminal](transactions.md#taking-money-back-without-our-site).
+**Why a contract.** With an app one person or company holds everybody's money while the price is changing. For strangers a contract holds it with rules fixed beforehand. The refund works without our site, but it takes [one or two commands in a terminal](transactions.md#taking-money-back-without-our-site).
 
 | What sharing a sheet needs | A payment app and a group chat | The contract |
 |---|---|---|

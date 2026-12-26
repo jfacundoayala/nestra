@@ -318,7 +318,7 @@ A shop that sells whole sheets and does not cut can still be a first shop if a w
 
 ## Who does this by hand today
 
-People already share sheets, or group their orders, without us. These public threads and news stories are about people who make things. None of these purchases has any relation with NESTRA, and citing them does not mean that anyone in them supports it:
+People already share sheets, or group their orders, without us. These public threads and news stories are about people who make things. None of them has any relation with NESTRA:
 
 | Where | What happened |
 |---|---|
@@ -341,7 +341,7 @@ Others needed one piece and the shop sold the whole sheet:
 
 And in Buenos Aires, [a lumberyard states it as a condition of sale](https://ventremaderas.com/producto/servicio-de-corte-hasta-20-piezas): it cuts what you ask for, but the sheet is sold whole, and you take the leftovers.
 
-In all of them somebody has to order, collect the money or cut. San Rafael says it openly: the municipality did not want to hold the money. That is the part NESTRA does. The contract holds each deposit until the pickup or gives it back, and a workshop cuts the pieces. It does not find the people.
+In all of them somebody has to order, collect the money or cut. San Rafael says it openly: the municipality did not want to hold the money. That is the part NESTRA does. The contract holds each deposit until the pickup or gives it back and a workshop cuts the pieces. The site shows each open sheet and gives a link to share it. The pilot has to show if that is enough to fill it.
 
 They show that some people have the need, that somebody has to volunteer to organize it and that the hard part is finding enough people. They do **not** show that people would pay 4% for it, that they would do it with strangers, or that it would work with boards in Resistencia. That is for more conversations and the pilot. The first four conversations are in [the field notes](field-notes.md).
 

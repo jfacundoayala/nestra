@@ -24,7 +24,7 @@ With a database each of these would be a promise of ours. Here anyone can check 
 | Nobody has a key to take the money | The contract has [no administrator](contract.md#functions). `node scripts/judge.mjs` tries ten forbidden calls on the live contract and all ten are refused |
 | The rules cannot change after you pay | GitHub [compares the code on testnet with this source](https://github.com/jfacundoayala/nestra/actions/runs/51842942854) and looks for any call that could replace it |
 | Once an order closes you can get back what is yours, even if our site is gone | [A refund](transactions.md#taking-money-back-without-our-site) sent by an account with no role in that order. The money still went to its buyer |
-| The contract holds what it owes | `node scripts/solvency.mjs` adds up every purchase and compares the sum with the balance |
+| The contract holds what it owes | `node scripts/solvency.mjs`, after `npm ci` in `web`, adds up every purchase and compares the sum with the balance |
 | One confirmation pays the shop and the workshop | [One transaction](https://stellar.expert/explorer/testnet/tx/2fc084665281401210f15703b0b29978649d3fc827a14edf90a038f061ceeffc) that pays 5.99 and 7.56 |
 | A shop does not need our permission | Opening a group order asks only for [the signature of the shop](contract.md#functions) |
 
@@ -41,7 +41,7 @@ These are the fees that Stellar's test network charged in one run of each. They 
 
 The cents use XLM at 0.115 dollars (CoinGecko, 23 December 2026). The main network may charge a different amount. Setting up the whole demo for one visitor costs more, [0.32 XLM](https://stellar.expert/explorer/testnet/tx/f134dcf841fca3bc76e32ee76ace656d769961edbfc5535f394a49e0ca35593a), because it also creates the made-up buyers.
 
-**The usual cost, not one lucky run.** `node scripts/costs.mjs` reads the newest transactions of our contracts on testnet, up to 20 of each step from about two days, and takes the middle one. This is what it printed on 25 December 2026, with the same price of XLM.
+**The usual cost, not one lucky run.** `node scripts/costs.mjs`, after `npm ci` in `web`, reads the newest transactions of our contracts on testnet, up to 20 of each step from about two days, and takes the middle one. This is what it printed on 25 December 2026, with the same price of XLM.
 
 | What | Network fee | In US cents | Part of it that is storage |
 |---|---:|---:|---:|

@@ -1,6 +1,6 @@
 # A real pilot with shops
 
-**This is a plan.** Nothing here has happened yet. No shop has agreed to it, nobody has signed up and nobody has offered to pay for it.
+**This is the plan for our first 30 days with a real shop.** No shop has agreed to it yet and nobody has signed up.
 
 The pilot would come after the hackathon, if the project gets good feedback there. It would take NESTRA from testnet to a shop counter in Resistencia, Argentina. The stages and the reasons to stop are in the [roadmap](roadmap.md#stages). This page says with whom we would start, why with shops, why here and what we would measure.
 
@@ -45,7 +45,7 @@ In the first stage nobody pays before their sheet is full. Then each person pays
 |---|---|---|
 | Do people who did not plan it together share a sheet? | Sheets that fill up before they close | Two of the first three |
 | Is it worth it for the shop? | Minutes of work for each order, and whether the shop goes on | It wants to continue |
-| Do people come back? | Buyers with a second order within 60 days | One of every three |
+| Do people come back? | Buyers with a second order within 60 days of the first one. We would keep asking after the 30 days | One of every three |
 | Can somebody new to crypto do it alone? | Orders finished without help, among those who start one | Eight of every ten |
 | Does it bring new people to Stellar? | Buyers who had never had crypto. We would ask them once, before they pay | More than half |
 
@@ -53,7 +53,7 @@ The good signs are goals we set ourselves. They are not forecasts.
 
 ## Is it possible?
 
-**The first stage, yes.** It needs one shop that sells and cuts, twelve people from more than one class and an open testnet. It does not need a license or real money in the contract.
+**The first stage, yes.** It needs one shop that sells and cuts, twelve people from more than one class and an open testnet. NESTRA does not receive or hold real money in it.
 
 **The stage with real money depends on three things we do not have.** They are an external audit, a review by a lawyer and an accountant, and a partner that changes pesos and USDC. The [Stellar Community Fund](https://communityfund.stellar.org) is one place where we could ask for support. We have not applied.
 
