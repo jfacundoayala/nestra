@@ -130,7 +130,7 @@ test('on a low window the price of the last spot is seen whole above the button 
 
 test('the tab says which screen it shows, also when its title changes and at an address nobody knows', async ({ page }) => {
   await page.goto('/#/cut')
-  await expect(page).toHaveTitle('Calculá tus cortes · NESTRA')
+  await expect(page).toHaveTitle('Plan de corte · NESTRA')
   await goTo(page, 'last-spot')
   await expect(page).toHaveTitle('¡Último lugar! · NESTRA')
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
@@ -154,7 +154,7 @@ test('a link that changes the address before the page is listening still opens i
     }) as typeof window.addEventListener
   })
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1, name: 'Calculá tus cortes' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Plan de corte' })).toBeVisible()
 })
 
 test('the language can change in the middle of a purchase, and the purchase goes on where it was', async ({ page }) => {
@@ -223,6 +223,7 @@ test('the language changes in Cut without losing the pieces somebody wrote', asy
   await page.goto('/#/cut/mdf/690x760,460x456,460x304')
   const pieces = page.getByTestId('own').locator('.own-pick label')
   await expect(pieces).toHaveText([/A · 690 × 760 mm/, /B · 460 × 456 mm/, /C · 460 × 304 mm/])
+  await page.getByRole('tab', { name: 'Compartir placa' }).click()
   await page.getByTestId('own').getByRole('radio', { name: '7 días' }).check()
   await page.getByRole('button', { name: 'View in English' }).click()
   await expect(pieces).toHaveText([/A · 690 × 760 mm/, /B · 460 × 456 mm/, /C · 460 × 304 mm/])

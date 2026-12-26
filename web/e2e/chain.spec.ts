@@ -526,6 +526,7 @@ const usdcOf = (who: string): Promise<bigint> => ask(net().usdc, 'balance', nati
 test('Cut: two people in two browsers share a sheet through its link, and each one pays only their part', async ({ page, context, browser, baseURL }) => {
   test.setTimeout(480_000)
   await page.goto('/#/cut')
+  await page.getByRole('tab', { name: 'Compartir placa' }).click()
   await page.getByRole('button', { name: 'Abrir esta placa en la red de prueba de Stellar' }).click()
   const another = page.getByRole('button', { name: 'Probar con otro plano' })
   // Leaving the screen does not stop it. On coming back, and in another tab, it goes on step by step and cannot be forgotten.
@@ -668,6 +669,7 @@ test('Cut: if nobody opens the link, the whole deposit comes back', async ({ pag
   test.skip(!process.env.VITE_OPEN_MINUTES, 'it waits for the closing date')
   test.setTimeout(480_000)
   await page.goto('/#/cut')
+  await page.getByRole('tab', { name: 'Compartir placa' }).click()
   await page.getByRole('button', { name: 'Abrir esta placa en la red de prueba de Stellar' }).click()
   const says = page.getByTestId('own-now')
   await expect(says).toContainText('Falta que la otra persona', { timeout: 200_000 })

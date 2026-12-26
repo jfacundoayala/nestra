@@ -126,8 +126,8 @@ export function App() {
   const [told, setTold] = useState(wasTold)
   useEffect(() => { if (!network && screen !== first.current) { setTold(true); rememberTold() } }, [screen])
   useEffect(() => { 'requestIdleCallback' in globalThis ? requestIdleCallback(warm) : setTimeout(warm, 1500) }, [])
-  // The four sections keep their names in both languages. In Spanish each one also says what it is, without changing its name.
-  const menu: [Screen, string, string, string?][] = [['home', t('home'), 'icon'], ['cut', 'Cut', 'cut', t('cutMeans')], ['bulk', 'Bulk', 'bulk', t('bulkMeans')], ['explore', 'Explore', 'explore', t('exploreMeans')], ['inspire', 'Inspire', 'inspire', t('inspireMeans')]]
+  // In Spanish each section has its name in Spanish, and also says what it is for.
+  const menu: [Screen, string, string, string?][] = [['home', t('home'), 'icon'], ['cut', t('cutName'), 'cut', t('cutMeans')], ['bulk', t('bulkName'), 'bulk', t('bulkMeans')], ['explore', t('exploreName'), 'explore', t('exploreMeans')], ['inspire', t('inspireName'), 'inspire', t('inspireMeans')]]
   return (
     <>
       <header>

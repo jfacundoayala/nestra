@@ -8,20 +8,19 @@
   <meta charset="utf-8" />
   <title>NESTRA preview</title>
   <style>
-    @font-face { font-family: Inter; src: url(../web/public/fonts/regular.woff2); }
     @font-face { font-family: Jost; src: url(../web/public/fonts/jost.woff2); }
-    @font-face { font-family: Unbounded; src: url(../web/public/fonts/unbounded.woff2); }
+    @font-face { font-family: 'Space Grotesk'; src: url(../web/public/fonts/space-grotesk.woff2); font-weight: 300 700; }
     /* The colours of web/src/styles.css. */
-    body { margin: 0; width: 1200px; height: 630px; overflow: hidden; position: relative; background: #fff7e7; color: #14473c; }
+    body { margin: 0; width: 1200px; height: 630px; overflow: hidden; position: relative; background: #fff; color: #1b1b1d; }
     main { position: absolute; left: 64px; top: 56px; bottom: 56px; width: 520px; display: flex; flex-direction: column; }
-    .brand { display: flex; align-items: center; gap: 18px; font: 500 52px Jost; letter-spacing: .04em; }
+    .brand { display: flex; align-items: center; gap: 18px; font: 500 52px Jost; letter-spacing: .04em; color: #6a1528; }
     .brand img { width: 64px; height: 56px; }
-    h1 { margin: auto 0 0; font: 500 62px/1.12 Unbounded; letter-spacing: -.05em; }
-    h1 em { color: #193a86; font-style: normal; }
-    p { margin: 28px 0 auto; font: 27px/1.4 Inter; color: #20342e; }
-    p b { font: 500 30px Unbounded; letter-spacing: -.04em; color: #193a86; }
-    /* The shared board of the home, larger. Its paper is a little lighter, so its edges fade. */
-    .board { position: absolute; right: -6px; top: 104px; width: 640px; mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; }
+    h1 { margin: auto 0 0; font: 600 70px/1.08 'Space Grotesk'; letter-spacing: -.04em; }
+    h1 em { color: #6a1528; font-style: normal; }
+    p { margin: 28px 0 auto; font: 27px/1.4 Arial, sans-serif; color: #55555b; }
+    p b { font: 600 30px 'Space Grotesk'; letter-spacing: -.03em; color: #6a1528; }
+    /* The materials of the home. */
+    .board { position: absolute; right: 24px; top: 24px; width: 582px; }
   </style>
   <body>
     <img class="board" src="../web/public/materials.webp" alt="" />
