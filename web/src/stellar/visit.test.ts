@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { EMILY_DEPOSIT, EMILY_REFUND, snapshot } from '../purchase/demo'
 import { withFee } from '../purchase/money'
+import { isPast } from '../past'
 import type { Step } from '../store'
 
 /** What the contract answers. The real one is in e2e/chain.spec.ts. */
@@ -37,7 +38,7 @@ function spot(status: string, state: number, returned = 0n, claim = 0n, reviewUn
   const seat = { buyer, limit: EMILY_DEPOSIT, returned, state }
   Object.assign(contract, { campaign: { status: [status], review_until: reviewUntil, shared: [{ seats: [seat, seat, seat] }] }, quote: withFee(snapshot(!!buyer).price), claim, down: '' })
 }
-const step = () => readStep(visit)
+const step = async () => (await readStep(visit)).step
 const REST = EMILY_DEPOSIT - EMILY_REFUND
 beforeEach(() => spot('Open', HELD))
 
@@ -72,6 +73,16 @@ test('W2: a purchase that came undone never looks ready to pick up', async () =>
   }
   spot('Settled', REFUNDED, EMILY_DEPOSIT, 0n, 9n)
   expect(await step()).toBe('returned')
+})
+
+test('the page knows until when she can report a problem, and only once the shop says it is ready', async () => {
+  spot('Settled', HELD, EMILY_REFUND)
+  expect(await readStep(visit)).toEqual({ step: 'refunded', reviewUntil: undefined })
+  spot('Settled', HELD, EMILY_REFUND, 0n, 1_300n)
+  expect(await readStep(visit)).toEqual({ step: 'ready', reviewUntil: 1300 })
+  // The contract refuses a problem from this second on, so the page stops offering it then.
+  const { reviewUntil } = await readStep(visit)
+  expect([1_299_999, 1_300_000, 1_300_001].map((now) => isPast(reviewUntil, now))).toEqual([false, true, true])
 })
 
 test('a purchase that closed before she paid in is over for her, and one she is in never is', async () => {

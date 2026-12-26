@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Go } from '../App'
 import { Line, Page, useMaterialName } from '../components/Basics'
 import { OfferCard } from '../components/OfferCard'
-import { OpenKnown } from '../components/OpenKnown'
+import { MyAccount } from '../components/MyAccount'
 import { TxLink } from '../components/TxLink'
 import { allOffers } from '../data/offers'
 import { useKeepFocus } from '../focus'
@@ -68,7 +68,6 @@ function Purchases({ go }: { go: Go }) {
           </div>
         ) : <button className="small" onClick={() => setAsking(true)}>{t('historyClear')}</button>)}
       </div>
-      <OpenKnown alone />
     </div>
   )
 }
@@ -83,6 +82,7 @@ export function Project({ go }: { go: Go }) {
     <Page title={t('myProject')} back={() => go('home')}>
       <p>{t('projectLead')}</p>
       <div className="profile">
+        <MyAccount />
         <h2>{t('profilePurchases')}</h2>
         <Purchases go={go} />
         <h2>{t('profileSaved')}</h2>

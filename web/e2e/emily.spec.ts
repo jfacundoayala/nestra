@@ -2374,6 +2374,24 @@ test('Audit: the home says what a sheet is, and the glossary has the sheet, the 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
 })
 
+test('On a phone nothing of the first view is behind the buttons: the prices of the last spot and the way there from the shop', async ({ page }) => {
+  for (const [lang, width, height] of [['en', 390, 844], ['es', 390, 844], ['en', 360, 806]] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto(`/?lang=${lang}#/last-spot`)
+    const foot = (await page.locator('.last-spot .side > .cta').boundingBox())!.y
+    for (const who of ['signShop', 'maker', 'Sarah', 'Mike', 'emily']) {
+      const row = (await page.getByTestId(who).boundingBox())!
+      expect(row.y + row.height, `${lang} ${who}`).toBeLessThanOrEqual(foot)
+    }
+    if (width < 390) continue
+    await page.goto(`/?lang=${lang}#/seller`)
+    const way = page.getByRole('button', { name: lang === 'en' ? 'See the last spot' : 'Ver el último lugar' })
+    await expect(way).toBeVisible()
+    const box = (await way.boundingBox())!
+    expect(box.y + box.height, `${lang} shop`).toBeLessThanOrEqual((await page.locator('nav').boundingBox())!.y)
+  }
+})
+
 test('Home: the example under the title shows the problem and what the person pays, in both languages', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/?lang=es')

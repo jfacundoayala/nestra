@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/logo.png" width="104" alt="NESTRA"></p>
 <h1 align="center">NESTRA</h1>
 <p align="center"><b>Buy together. Pay only for your part.</b></p>
-<p align="center"><b>One small piece can unlock a lower price for everyone.</b><br>One board, several people and a piece of a different size for each.</p>
+<p align="center"><b>One small piece can unlock a lower price for everyone.</b><br>Buy what you need. Better prices. Less waste.</p>
 <p align="center">
   <a href="https://nestramarket.vercel.app"><img alt="Try the demo" src="https://img.shields.io/badge/Try_the_demo-6A1528?style=for-the-badge"></a>&nbsp;
   <a href="https://nestramarket.vercel.app/video/nestra-demo-en.mp4"><img alt="Watch the video" src="https://img.shields.io/badge/Watch_the_video-1B1B1D?style=for-the-badge"></a>&nbsp;
@@ -59,7 +59,7 @@ With more time ([full guide](docs/test-guide.md)):
 | Deposits, refunds and payments in the last spot, **Cut**, **Watch it run by itself** and **What if something goes wrong?** | People, shops, workshops, demo prices and the notice that the goods are ready |
 | The limit you give an agent | **Bulk** and **Explore**, except the last spot at Taller Norte |
 
-All the money is test money. No shop has agreed to anything yet. **Inspire** is a specialised assistant that picks from the 42 ideas we wrote for your material. Its pictures of materials and finished objects are 3D renders. The photo of VÉRTICE below is real. [Known limits](docs/technical-overview.md#known-limits).
+All the money is test money. No shop has agreed to anything yet. **Inspire** is a specialised assistant. It suggests what to make with your material from the 42 ideas we wrote and from an AI. It only shows what fits in your piece. Its pictures of materials and finished objects are 3D renders. The photo of VÉRTICE below is real. [Known limits](docs/technical-overview.md#known-limits).
 
 ## Verify the evidence
 
@@ -83,8 +83,8 @@ After `npm ci` in `web` it also compares what the contract holds with what it ow
 | Criterion | More proof |
 |---|---|
 | **Working product** (30) | [CI](https://github.com/jfacundoayala/nestra/actions/runs/51842942887) played the demo on its own Stellar network at commit `2ee6406` |
-| **Innovation** (25) | [One sheet with several owners](#what-is-new) counts as one unit of a bigger order. It is about [a real trade and not about finance](#blockchain-for-the-real-economy). [The rule](contracts/nestra/src/lib.rs#L324-L341) and [its test](contracts/nestra/src/test.rs#L768) |
-| **Real market** (25) | A calculated [17.5% to 41% less](#does-it-save-with-real-prices) than the same piece cut alone, at published prices. [Our cofounder lived the problem](#the-problem) |
+| **Innovation** (25) | [Group buying for materials that get cut](#what-is-new). A full shared sheet counts as one unit of a bigger order. It is made to take blockchain to [shops and workshops](#blockchain-for-the-real-economy). [The rule](contracts/nestra/src/lib.rs#L324-L341) and [its test](contracts/nestra/src/test.rs#L768) |
+| **Real market** (25) | A calculated [17.5% to 41% less](#does-it-save-with-real-prices) than the same piece cut alone, at published prices. [Our cofounder lived the problem](#the-problem). [Why now](#why-now-and-why-here) and [why us](#team) |
 | **Code quality** (20) | The tests caught 149 of the [151 faults we put in the contracts](docs/audits/broken-rules.md) and another check covers the other two. GitHub [matched the six contracts on testnet with this code](https://github.com/jfacundoayala/nestra/actions/runs/51842942854) |
 
 ## The problem
@@ -114,33 +114,37 @@ At prices Argentine shops publish a quarter of a full shared sheet would cost **
 
 ## Blockchain for the real economy
 
-**Most projects build finance for people who already use crypto. We chose a board shop.** We read the 1,150 other entries of this hackathon that were listed on 26 December 2026 and noted the main subject of each one.
+**NESTRA is made to take blockchain to board shops, cutting workshops and the people who buy from them.** Payments, wallets and finance are the most common and typical subjects of this hackathon. That is natural, because they are the base of decentralized finance. NESTRA builds on that same base. Orders are paid in USDC and a contract holds the money. What we add is a different place to use it, which is buying materials.
 
-| Main subject | Entries |
-|---|---:|
-| Payments, wallets and spending limits | 674 |
-| Escrow for work and services | 137 |
-| Lending, yield, trading and other finance | 136 |
-| Tools for developers | 109 |
-| Public services and other subjects | 66 |
-| Trade in physical goods | 24 |
-| Not enough text to tell | 4 |
-
-**Seven of every ten are mainly payments, wallets or finance. Fewer than 1 in 20 have a physical good, a trade or a place at their centre.** That work is useful and NESTRA needs payments too. But one more wallet does not bring in somebody who never needed one. [How we counted](docs/technical-overview.md#how-we-counted-the-subjects).
-
-**This is our position.** Blockchain will reach the real economy when it solves a problem that people already have outside finance.
+**This is our position.** Blockchain will reach the real economy when it also solves problems that people have in their daily work.
 
 - **New places.** We come from Chaco. With Corrientes, Formosa and Misiones it forms the northeast of Argentina. We see [a big opportunity](docs/pilot.md#why-here) in regions like ours.
-- **New trades.** Board shops, cutting workshops, carpenters and design students live far from decentralized finance. We want them inside as part of the chain of value and not as an audience.
+- **New trades.** Board shops, cutting workshops, carpenters and design students can be part of decentralized finance. We want them inside the chain of value and not as an audience.
 - **A role for each one.** The shop sells a full sheet, the workshop cuts it and each buyer takes a part. The contract holds the money and pays each one for their work. Nobody has to learn what DeFi is.
 
 No shop has agreed yet. [The pilot](docs/pilot.md) is how we would find out if we are right.
 
+### Why now, and why here
+
+**The northeast of Argentina is changing and we want blockchain to be part of that change from the start.** We see a new generation finding its place in society, in companies and in the state. We are part of it. We think this is the moment to bring Stellar, digital dollars and new ways to buy and sell to this side of the country.
+
+- **It is young.** The median age is 28 to 30 in our four provinces and 32 in the whole country ([2022 census](https://www.indec.gob.ar/ftp/cuadros/poblacion/censo2022_indicadores_demograficos.pdf)).
+- **It sells more to the world.** Exports from the region grew 20.9% in 2025 and those of the whole country 9.3% ([national statistics office](https://www.indec.gob.ar/uploads/informesdeprensa/opex_03_26929F77A2CA.pdf)).
+- **It invests in technology.** The public university and the government of Corrientes opened [a technology park](https://aldiachaco.com.ar/index.php/2025/08/23/inauguran-parque-tecnologico-unne-gobierno-de-corrientes-como-apuesta-al-desarrollo-regional/) in 2025. A year later it reported [more than 30 active projects](https://www.ellitoral.com.ar/sociedad/2026-8-25-17-38-0-el-parque-tecnologico-corrientes-celebro-su-primer-ano-con-mas-de-30-proyectos-en-desarrollo). In 2026 Chaco chose [28 technology projects out of 155](https://iccti.chaco.gob.ar/2026/08/14/28-emprendimientos-tecnologicos-chaquenos-iniciaron-su-preincubacion-con-una-inversion-total-provincial-de-182-millones/) and signed an agreement to [train its public workers in AI](https://chaco.gob.ar/noticia-chaco-y-la-uba-avanzan-en-la-capacitacion-de-agentes-publicos-en-inteligencia-artificial-2026-09-30-14-07).
+
+**The growth is not even.** Chaco's economy [barely grew in 2025](https://dipiet.chaco.gob.ar/uploads/series-historicas/2025-iv-pbg.xlsx) and in the first half of 2026 the region's exports [grew less than the country's](https://biblioteca.indec.gob.ar/bases/minde/opex_09_26.pdf). That is one more reason to help people and workshops pay less for materials.
+
+**What AI and web3 add.** AI helps a small team build and lets an agent buy for you within a limit. A contract on Stellar lets people who do not know each other put money together. In NESTRA nobody can change its rules. We believe that together they can speed up finance, innovation and development in the region. [The data and its limits](docs/pilot.md#why-here).
+
 ## What is new
 
-**NESTRA organizes one purchase where each person takes a part of a different size, and the full sheet then counts as one unit of a bigger order.** So a full sheet can lower the price for people they never met. It is made to save money, time and space.
+**Buy what you need. Better prices. Less waste.** NESTRA is group buying for materials that shops sell in big sizes. People buy together and pay less. What one person does not need goes to somebody else in the group instead of being wasted.
 
-We searched the 1,067 other entries of this hackathon listed on 25 December 2026 and the Stellar projects we could list. Several let people buy together. [How we searched](docs/technical-overview.md#what-is-new). The list keeps growing. This command searches the names and descriptions of today.
+**Group buying is a well-known idea but not such a common one to build.** We chose it because it starts from something people do in everyday life, which is buying materials. We also give it our own turn.
+
+When a shared sheet is full it counts as one unit of a bigger order. That is how one small piece can lower the price for people they never met.
+
+We looked for similar ideas in this hackathon and on Stellar and we tell [what we found](docs/technical-overview.md#what-is-new). This command searches the list of today.
 
 ```sh
 node scripts/unique.mjs
@@ -209,16 +213,18 @@ You need Node 24 and no keys.
 cd web && npm ci && npm run dev
 ```
 
-It prints a local address, usually `http://localhost:5173`. Open `http://localhost:5173/#/last-spot` and tap **Try it without an account**. The page talks to the contracts already on Stellar testnet, so it needs internet. To watch one order that works and one that fails, open `#/judge` and tap **Start**. Add `?simulation` before the `#` to use no network.
+It prints a local address, usually `http://localhost:5173`. If yours has another number use that one. Open `http://localhost:5173/#/last-spot` and tap **Try it without an account**. The page talks to the contracts already on Stellar testnet, so it needs internet. To watch one order that works and one that fails, open `#/judge` and tap **Start**. Add `?simulation` before the `#` to use no network. There the first button is **Deposit 20.00 USDC**, because no account is needed.
 
 ## Tests
+
+The web tests need Node 24 and the contract tests need Rust 1.99.1.
 
 ```sh
 (cd web && npm ci && npm test)
 (cd contracts/nestra && cargo test --locked)
 ```
 
-The main contract has 81 tests and all the contracts have 114. The web has 1,179 unit tests and 108 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
+The main contract has 81 tests and all the contracts have 114 passing tests, plus 1 ignored. The web has 1,185 unit tests and 109 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
 
 ## AI and prior work
 
@@ -232,6 +238,11 @@ NESTRA follows a web prototype Lucía made, whose code is not here. She designed
 
 ## Team
 
-**Lucía Paz and Juan Facundo Ayala have built NESTRA together since day one.** Lucía brought the idea and leads design, product and the visual identity. Juan Facundo leads engineering, product and business.
+**Lucía Paz and Juan Facundo Ayala have built NESTRA together since day one.** We are two students from Resistencia, Chaco.
+
+- **Lucía Paz** studies Industrial Design and Business Administration. She brought the idea after having this problem with her own materials for university. She is the creative side of the team and leads design, graphics, product and sales.
+- **Juan Facundo Ayala** studies Law. He leads the engineering and all the technical side and works on product and sales. He is a Stellar Ambassador and founded [chaco.dev](https://chaco.dev.ar), a developer community in Chaco.
+
+**Why us.** One of us lived the problem and together we are building the solution. Industrial Design, Graphic Design and Architecture students buy materials for their projects, so the first people we want to reach study next to Lucía. We divide the work and talk about every decision. In December 2026 another project of ours was selected for an Instaward from the Stellar Argentina chapter. It is [UMBRAL](https://github.com/jfacundoayala/umbral).
 
 [Hard questions](docs/questions.md) · [Glossary](docs/glossary.md) · [Docs index](docs/README.md) · [Third-party code](THIRD_PARTY.md)

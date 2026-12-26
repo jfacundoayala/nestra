@@ -11,9 +11,10 @@ import { useKeepFocus } from '../focus'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { DELIVERY_DAYS, MOST_EACH, OPEN_DAYS, PIECES, STOCK, TIERS } from '../purchase/demo'
-import { SELLER_FEE_BPS, type Money } from '../purchase/money'
+import { BUYER_FEE_BPS, SELLER_FEE_BPS, withFee, type Money } from '../purchase/money'
 import { EMILY_AT, emilyUndone, heard, sellerSide, simulatedSeen, whole, type Asked, type Moment, type Position } from '../purchase/seller'
 import { DISPUTED, PAID, REFUNDED } from '../purchase/states'
+import { usePast } from '../past'
 import { network } from '../stellar/network'
 import type { Chain } from '../stellar/seller'
 import { useStore, type Step } from '../store'
@@ -79,6 +80,10 @@ export function Seller({ go }: { go: Go }) {
     return () => clearTimeout(timer)
   }, [chain])
 
+  // If a date passes with the page open, the contract already says something else.
+  const old = usePast(chain?.changes)
+  useEffect(() => { if (old) again(true) }, [old])
+
   const stateOf = (one: Position) =>
     one.state === PAID ? t('sellerPaidUp', { cost: amount(one.deal?.cost ?? 0n) }) : t(side?.moment === 'undone' || one.state === REFUNDED ? 'sellerBack' : one.state === DISPUTED ? 'sellerOnHold' : 'sellerHeld')
   const mine = side?.positions[EMILY_AT]?.deal
@@ -95,6 +100,8 @@ export function Seller({ go }: { go: Go }) {
         <div className="panel" aria-live="polite">
           {side && <p className="say" ref={say} tabIndex={-1}>{t((!network && WOULD[side.moment]) || MOMENTS[side.moment].text, { n: side.units, held: amount(side.held) })}</p>}
           {(reading || (!side && !trouble)) && <p>{t('sellerReading')}</p>}
+          {/* Before the details, so that on a phone it is above the bar of sections. */}
+          {step === 'none' && <button className="outline wide" onClick={toPurchase}>{t('seeLastSpot')}</button>}
           {side?.moment === 'open' && <small>{t('sellerIfFull', { now: amount(whole(side.shop)), full: amount(FULL) })}</small>}
           {side && ['full', 'closed', 'ready', 'part'].includes(side.moment) && side.change > 0n && <small>{t('sellerHeldSplit', { sale: amount(side.held - side.change), change: amount(side.change) })}</small>}
           {side?.moment === 'reported' && <small>{t('sellerArbiter')}</small>}
@@ -106,10 +113,10 @@ export function Seller({ go }: { go: Go }) {
               <button className="cta wide" disabled={busy} onClick={() => advance('ready')}>{busy ? progress(doing) : t('simulateReady')}</button>
               <small>{t('sellerPlays')}</small>
             </>
-          ) : (
+          ) : step !== 'none' && (
             <>
-              {step !== 'none' && step !== 'picked' && <small>{t('sellerFromPurchase')}</small>}
-              <button className="outline wide" onClick={toPurchase}>{t(step === 'none' ? 'seeLastSpot' : 'seeMyPurchase')}</button>
+              {step !== 'picked' && <small>{t('sellerFromPurchase')}</small>}
+              <button className="outline wide" onClick={toPurchase}>{t('seeMyPurchase')}</button>
             </>
           )}
           {purchase !== undefined && <div className="actions"><button className="small" aria-disabled={reading} onClick={() => reading || again()}>{t('sellerRefresh')}</button></div>}
@@ -176,6 +183,7 @@ export function Seller({ go }: { go: Go }) {
             <div><dt>{t('workshop')}</dt><dd>{t('sellerPicks')}</dd></div>
             <div><dt>{t('sellerService')}</dt><dd>{t('sellerFeeSide', { n: Number(SELLER_FEE_BPS) / 100 })}</dd></div>
           </dl>
+          <small className="notice">{t('sellerPlusFee', { first: amount(withFee(TIERS[0]!.price)), next: amount(withFee(TIERS[1]!.price)), n: Number(BUYER_FEE_BPS) / 100 })}</small>
           <small className="notice">{SHOPS[0]!.name} · {cutPlace(SHOPS[0]!)}</small>
         </div>
         {network?.explorer && purchase !== undefined && (

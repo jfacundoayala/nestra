@@ -24,6 +24,27 @@ async function ask(contract: string, method: string, ...args: xdr.ScVal[]) {
 const to = (address: string) => (url: URL) => url.href.startsWith(address)
 const savedVisit = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('nestra-demo-1')!).visit)
 
+test('a problem is no longer offered once the contract stops taking it, also with the page open', async ({ page }) => {
+  const { nestra, demo, rpc: url } = net()
+  const until = 1_800_000_000
+  await page.clock.install({ time: (until - 60) * 1000 })
+  // Only the page and the date that the contract gave before. Nothing is asked or sent.
+  await page.route(to(url), (route) => route.abort())
+  const visit = { nestra, demo, secret: Keypair.random().secret(), id: 1, links: {}, reviewUntil: until }
+  await page.addInitScript((saved) => localStorage.setItem('nestra-demo-1', saved), JSON.stringify({ step: 'ready', visit }))
+  await page.goto('/#/purchase')
+  const problem = page.getByRole('button', { name: 'Hay un problema' })
+  const over = page.getByText('El plazo para avisar un problema ya terminó.')
+  await expect(problem).toBeVisible()
+  await expect(over).toHaveCount(0)
+  await page.clock.fastForward(61_000)
+  await expect(over).toBeVisible()
+  await expect(problem).toHaveCount(0)
+  await expect(page.getByTestId('holds')).toContainText('hasta que confirmes el retiro o alguien pida')
+  // She can still say that she picked it up.
+  await expect(page.getByRole('button', { name: 'Ya lo retiré' })).toBeVisible()
+})
+
 test('A1 on Stellar: what the screen says is what the contract says', async ({ page }) => {
   const { demo, explorer, nestra, usdc } = net()
   await page.goto('/')
@@ -81,7 +102,9 @@ test('W8 on Stellar: with site data blocked the page says that it will forget, a
     Object.defineProperty(window, 'localStorage', { get() { throw denied() } })
     Object.defineProperty(navigator, 'locks', { value: { request: async () => { throw denied() } } })
   })
-  await page.goto('/?lang=es#/last-spot') // a language that nobody kept has to come in the link
+  await page.goto('/?lang=es#/project') // a language that nobody kept has to come in the link
+  await expect(page.getByTestId('no-store')).toBeVisible()
+  await page.goto('/?lang=es#/last-spot')
   await expect(page.getByTestId('no-store')).toBeVisible()
   await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
   await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeEnabled({ timeout: 60_000 })
@@ -190,6 +213,33 @@ test('A16: with a fingerprint she makes her account, pays in and picks up', asyn
   await page.goto('/#/last-spot')
   await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeEnabled()
   expect((await savedVisit(page)).account.address).toBe(visit.account.address)
+})
+
+test('from the home page she finds where to enter with a fingerprint, and My project makes her account', async ({ page }) => {
+  const { kept } = await phone(page)
+  await page.goto('/')
+  const touch = page.getByRole('link', { name: 'También podés entrar con tu huella o tu cara. Sin billetera ni contraseña.' })
+  await touch.click()
+  await expect(page.getByRole('button', { name: 'Creá tu cuenta de Stellar con tu huella o tu cara' })).toBeVisible()
+
+  await page.goto('/#/project')
+  const mine = page.getByTestId('my-account')
+  await expect(mine.getByRole('button', { name: 'Ya tengo una cuenta' })).toBeVisible()
+  await mine.getByRole('button', { name: 'Creá tu cuenta de Stellar con tu huella o tu cara' }).click()
+  await expect(mine.getByText('Tu cuenta está abierta en este navegador.')).toBeVisible()
+  const { account } = await savedVisit(page)
+  expect(account.address).toMatch(/^C/)
+  await expect(mine.getByTestId('account')).toHaveAttribute('href', new RegExp(`/contract/${account.address}$`))
+  await expect(mine.getByRole('button')).toHaveCount(0)
+  expect(await kept()).toHaveLength(1)
+
+  // The home page has nothing else to offer, and the demo goes on with that same account.
+  await page.goto('/#/')
+  await expect(touch).toHaveCount(0)
+  await page.goto('/#/last-spot')
+  await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeEnabled()
+  expect((await savedVisit(page)).account.address).toBe(account.address)
+  expect(await kept()).toHaveLength(1)
 })
 
 test('W7: on another phone the same fingerprint opens the account and finds the purchase', async ({ page, browser }) => {
@@ -411,7 +461,7 @@ test('W12 on Stellar: one tap makes a whole purchase and one that fails, and the
   const saved = () => page.evaluate(() => localStorage.getItem('nestra-demo-1'))
   const before = await saved()
 
-  await page.getByRole('link', { name: 'Para el jurado' }).click()
+  await page.getByTestId('on-testnet').getByRole('link', { name: 'Para el jurado' }).click()
   await expect(page.getByText('Tarda más o menos un minuto.')).toBeVisible()
   await expect(page.locator('main')).toContainText('Red de prueba de Stellar con USDC de prueba. No es dinero real.')
   await page.evaluate(() => new MutationObserver(() => { const alert = document.querySelector('main [role=alert]'); if (alert) document.body.dataset.alarm ??= alert.textContent ?? '' }).observe(document.body, { childList: true, subtree: true }))

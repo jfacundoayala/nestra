@@ -21,7 +21,8 @@ async function entries(left = 3) {
     if (!answer.ok) throw new Error(`HTTP ${answer.status}`)
     const { submissions } = await answer.json()
     if (!Array.isArray(submissions) || !submissions.length) throw new Error('the list came back empty')
-    return submissions
+    // The list can bring the same entry more than once.
+    return [...new Map(submissions.map((entry) => [entry.id ?? entry.url ?? entry.name, entry])).values()]
   } catch (error) {
     if (left <= 1) throw error
     await new Promise((resolve) => setTimeout(resolve, 2_000))

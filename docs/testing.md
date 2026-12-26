@@ -12,11 +12,11 @@ The counts on this page are for the current code. [CI](https://github.com/jfacun
 | `contracts/demo` | 8 passed | CI job **Whole demo on a Stellar network of its own**, inside `scripts/deploy.sh local` |
 | `contracts/gate` | 9 passed | Same deploy step |
 | `contracts/permit` | 16 passed | Same deploy step |
-| **Contract tests** | **114** | 81 + 8 + 9 + 16 |
-| Web unit tests (`npm test`) | 1,179 passed | CI job **Web (types, tests, build and simulated demo)** |
-| Simulated browser demo, Chromium | 108 passed | Same web job, `VITE_NETWORK=none` |
-| Simulated browser demo, WebKit | 103 passed | Same web job, Safari's engine |
-| Chain and agent browser tests | 27 passed | CI job **Whole demo on a Stellar network of its own** |
+| **Contract tests** | **114 passing, plus 1 ignored** | 81 + 8 + 9 + 16 |
+| Web unit tests (`npm test`) | 1,185 passed | CI job **Web (types, tests, build and simulated demo)** |
+| Simulated browser demo, Chromium | 109 passed | Same web job, `VITE_NETWORK=none` |
+| Simulated browser demo, WebKit | 105 passed | Same web job, Safari's engine |
+| Chain and agent browser tests | 29 passed | CI job **Whole demo on a Stellar network of its own** |
 | Lost answers, slow network and long waits | 14 passed | By hand on testnet, because they cut the network on purpose. `trouble.spec.ts` and four tests of `waits.spec.ts` |
 
 `mailbox` and `person` have no unit tests of their own. Clippy still checks them. The tests of `gate` and `permit` run the compiled `mailbox` and the tests of `demo` run the compiled `person`. The published-site workflow is separate: [Published site](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml). It makes real purchases on testnet against the published site every Monday and when we publish. On 25 December 2026 it had 25 tests and [all of them passed](https://github.com/jfacundoayala/nestra/actions/runs/51844157707).
@@ -29,9 +29,9 @@ sh contracts/build.sh                             # Rust 1.99.1, wasm32v1-none a
 (cd contracts/demo && cargo test --locked)        # 8 pass
 (cd contracts/gate && cargo test --locked)        # 9 pass
 (cd contracts/permit && cargo test --locked)      # 16 pass
-(cd web && npm test)                              # 1179 pass
+(cd web && npm test)                              # 1185 pass
 (cd web && npx playwright install chromium)       # the first time
-(cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 108 pass, the simulated demo in a browser
+(cd web && CI=1 VITE_NETWORK=none npm run e2e)    # 109 pass, the simulated demo in a browser
 ```
 
 Published site, real purchases on testnet:

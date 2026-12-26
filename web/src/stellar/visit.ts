@@ -30,7 +30,9 @@ export async function makeAccount(visit: Visit, say: Say) {
 export async function openKnown(visit: Visit, say: Say) {
   const [account] = await Promise.all([findAccount(visit.secret, say), warmUp(visit)])
   const known: Visit = { ...visit, account, id: await findPurchase(account.address), links: {} }
-  return { visit: known, step: known.id === undefined ? 'none' as const : await readStep(known) }
+  if (known.id === undefined) return { visit: known, step: 'none' as const }
+  const { step, reviewUntil } = await readStep(known)
+  return { visit: { ...known, reviewUntil }, step }
 }
 
 /** What her steps cost her in network fees. */
@@ -113,8 +115,8 @@ export async function shut(visit: Visit): Promise<boolean> {
   return shared[0]!.seats[EMILY]!.buyer !== buyerOf(visit) && (status[0] !== 'Open' || Date.now() >= Number(deadline) * 1000)
 }
 
-/** Where Emily stands, as the contract tells it. */
-export async function readStep(visit: Visit): Promise<Step> {
+/** Where Emily stands and until when she can report a problem, as the contract tells it. */
+export async function readStep(visit: Visit): Promise<{ step: Step; reviewUntil?: number }> {
   const emily = buyerOf(visit)
   const ask = <T>(method: string, ...args: Call['args']) => read<T>(payerOf(visit), { contract: net.nestra, method, args: [u32(visit.id!), ...args] })
   const [campaign, quote, waiting] = await Promise.all([
@@ -123,12 +125,16 @@ export async function readStep(visit: Visit): Promise<Step> {
     // What she would get back right now. The contract says no when it is nothing.
     ask<bigint>('claim', address(emily)).catch(refused(0n)),
   ])
-  const seat = campaign.shared[0]!.seats[EMILY]!
-  const joined = seat.buyer === emily
+  const joined = campaign.shared[0]!.seats[EMILY]!.buyer === emily
   // The screens show our own sums. If the contract ever disagreed, we stop.
   // One that nobody bought in time has no price.
   if (campaign.status[0] !== 'Failed' && quote !== withFee(snapshot(joined).price)) throw new Error(`the contract says ${quote}`)
-  if (!joined) return 'none'
+  return { step: joined ? stepOf(campaign, waiting) : 'none', reviewUntil: Number(campaign.review_until) || undefined }
+}
+
+/** `waiting`: what would come back to her right now. */
+function stepOf(campaign: Campaign, waiting: bigint): Step {
+  const seat = campaign.shared[0]!.seats[EMILY]!
   if (campaign.status[0] === 'Open') return 'deposited'
   // Once the time to report is over, anyone can have the shop paid, even before she takes her change.
   if (seat.state === PAID) return waiting ? 'closed' : 'picked'

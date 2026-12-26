@@ -57,10 +57,17 @@ console.log('step, how many, middle fee in XLM, part of it that is rent, instruc
 for (const step of [...steps.keys()].sort()) console.log(`${step}, ${steps.get(step).length}, ${(of(step, 'fee') / 1e7).toFixed(4)}, ${((100 * of(step, 'rent')) / of(step, 'fee')).toFixed(1)}%, ${of(step, 'cpu')}`)
 
 const sum = (...list) => list.reduce((total, step) => total + of(step, 'fee'), 0) / 1e7
-const visit = sum('demo.prepare', 'nestra.take', 'nestra.settle', 'nestra.claim', 'demo.ready', 'demo.finish', 'nestra.confirm')
-const open = sum('nestra.create', 'nestra.set_workshop', 'nestra.open_shared')
-const each = sum('nestra.take', 'nestra.claim', 'nestra.confirm')
-const close = sum('nestra.settle', 'nestra.deliver')
-console.log(`\nA whole visit to the demo: ${visit.toFixed(4)} XLM`)
-console.log(`A shared sheet for three people, from opening it to the last pickup: ${(open + 3 * each + close).toFixed(4)} XLM`)
-console.log(`Each buyer in it: ${each.toFixed(4)} XLM`)
+/** The rent of the transaction whose fee is the middle one. With an even count, of the two in the middle. */
+const rentOf = (step) => { const s = [...(steps.get(step) ?? [])].sort((a, b) => a.fee - b.fee); const m = s.length >> 1; return s.length % 2 ? s[m].rent : (s[m - 1].rent + s[m].rent) / 2 }
+const rent = (...list) => list.reduce((total, step) => total + rentOf(step), 0) / 1e7
+const stored = (part, total) => `${((100 * part) / total).toFixed(1)}% of it is storage`
+const VISIT = ['demo.prepare', 'nestra.take', 'nestra.settle', 'nestra.claim', 'demo.ready', 'demo.finish', 'nestra.confirm']
+const OPEN = ['nestra.create', 'nestra.set_workshop', 'nestra.open_shared']
+const EACH = ['nestra.take', 'nestra.claim', 'nestra.confirm']
+const CLOSE = ['nestra.settle', 'nestra.deliver']
+const visit = sum(...VISIT)
+const sheet = sum(...OPEN) + 3 * sum(...EACH) + sum(...CLOSE)
+const each = sum(...EACH)
+console.log(`\nA whole visit to the demo: ${visit.toFixed(4)} XLM, ${stored(rent(...VISIT), visit)}`)
+console.log(`A shared sheet for three people, from opening it to the last pickup: ${sheet.toFixed(4)} XLM, ${stored(rent(...OPEN) + 3 * rent(...EACH) + rent(...CLOSE), sheet)}`)
+console.log(`Each buyer in it: ${each.toFixed(4)} XLM, ${stored(rent(...EACH), each)}`)

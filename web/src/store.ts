@@ -28,6 +28,8 @@ export interface Visit {
   id?: number
   /** A step was sent and the network has not said yet whether it was done. */
   paying?: boolean
+  /** When the time to report a problem ends, in seconds. Nothing until the shop says it is ready. */
+  reviewUntil?: number
   links: Partial<Record<Step, string>>
   /** The transaction where the shop of the demo published this purchase. Not one of her steps. */
   opened?: string
@@ -36,7 +38,7 @@ type Change = Partial<Data>
 interface Data { step: Step; visit?: Visit; list: string[]; favourites: string[]; held: string[]; posts: Post[]; /** The spots taken in each simulated sheet. The person's own is the first. */ taken: Record<string, number[]>; /** The purchases this browser saw happen, the newest first. */ history: Bought[]; /** What the person says their own round trip to each shop costs, as they typed it, by shop. */ trips: Record<string, string>; draft?: { material: string; w?: number; h?: number } }
 
 /** An account without a purchase. */
-export const NOTHING = { id: undefined, paying: undefined, links: {}, opened: undefined }
+export const NOTHING = { id: undefined, paying: undefined, reviewUntil: undefined, links: {}, opened: undefined }
 const EMPTY: Data = { step: 'none', list: [], favourites: [], held: [], posts: [], taken: {}, history: [], trips: {} }
 /** The simulation never touches the purchase on Stellar. */
 const KEY = network ? 'nestra-demo-1' : 'nestra-simulation'

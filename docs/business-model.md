@@ -1,6 +1,6 @@
 # Business model
 
-**NESTRA organizes a purchase that several people make together, where each person takes a part of a different size. It is made to save them money, time and space. It earns 4% from the buyer and 4% from the seller, only when an order is paid.** It can be one sheet for four people or ten sheets for several workshops.
+**With NESTRA people buy materials together, pay less and waste less. Each one takes and pays only for the part they need. It earns 4% from the buyer and 4% from the seller, only when an order is paid.** It can be one sheet for four people or ten sheets for several workshops.
 
 This is our longest document. Every number has its source next to it. If you have two minutes read these.
 
@@ -27,7 +27,7 @@ If the group does not fill up, the shop does not deliver or the money is returne
 | Who holds the money | Usually the company | One of the friends | A contract that nobody can change |
 | Can one unit shared by several people lower the price of a bigger order | Not in the ones we read | Only among themselves | Yes, when it is full |
 
-**This is what we compared.** We searched the 1,067 other entries of this hackathon and the Stellar projects we could list, on 25 December 2026. We did not search every shop or app in the world. Circuit board makers already put orders from several customers on one panel. [How we searched and what we found](technical-overview.md#what-is-new).
+**This is what we compared.** We searched the other entries of this hackathon on 25 and 26 December 2026 and the Stellar projects we could list. We did not search every shop or app in the world. Circuit board makers already put orders from several customers on one panel. [How we searched and what we found](technical-overview.md#what-is-new).
 
 ## Who it is for, and what each group brings
 
@@ -251,7 +251,7 @@ The step from 43.68 to 40.56 per sheet explains part of it. Without that step he
 
 **The real case.** Lucía bought a 0.90 × 2.40 m board of 15 mm eucalyptus for VÉRTICE, her team's first-year project. As we recall it, without receipts, the wood cost about ARS 70,000 and transport about ARS 50,000. One place sold it and another cut it, both far from home. So transport added about 71% to the price of the wood. Close to half of the board was left over and it is still at her home. Nobody has measured it. Split by area, about ARS 35,000 of the wood is in the part she did not use. That is not money lost, because the leftover can still be used.
 
-**What four people said.** Lucía talked with her three teammates and one person outside the team about buying material. We keep three of the answers in writing. One had to buy the whole board and has the rest at home with no use, one threw away small pieces of cardboard and one ran short of material. The four told her that they would use NESTRA. That is a stated intention and not a purchase. [Field notes](field-notes.md#what-they-said-about-nestra).
+**What four people said.** Lucía talked with her three teammates and one person outside the team about buying materials. We keep three of the answers in writing. One had to buy the whole board and has the rest at home with no use, one threw away small pieces of cardboard and one ran short of material. The four told her that they would use NESTRA. That is a stated intention and not a purchase. [Field notes](field-notes.md#what-they-said-about-nestra).
 
 ### How much of a board is wasted
 

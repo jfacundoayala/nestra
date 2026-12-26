@@ -14,6 +14,7 @@ import { EMILY, EMILY_DEPOSIT, PIECES } from '../purchase/demo'
 import { ANSWERS, approved } from '../purchase/doing'
 import { money } from '../purchase/money'
 import { keptBuy, real402, txLink } from '../purchase/proof'
+import { usePast } from '../past'
 import { network, realToo } from '../stellar/network'
 import type { AgentOrder, Moment } from '../stellar/order'
 import { useStore } from '../store'
@@ -170,6 +171,8 @@ function Order({ mailbox, go }: { mailbox: string; go: Go }) {
     const now = await look().catch(console.error)
     if (failed && now?.moment !== (method === 'confirm' ? 'paid' : 'disputed')) throw failed
   })
+  // From that moment on the contract does not take a problem any more.
+  const late = usePast(order && order !== 'failed' ? order.reviewUntil : undefined)
   if (!order) return <><p role="status">{t('agentLooking')}</p><Trouble busy /></>
   if (order === 'failed') return <p role="alert">{t('agentNotFound')}</p>
   const mine = order.owner === account
@@ -187,9 +190,9 @@ function Order({ mailbox, go }: { mailbox: string; go: Go }) {
       {order.moment === 'ready' && (mine ? (
         <>
           <small>{t('confirmWarning')}</small>
-          <small>{t('silentPays')}</small>
+          <small>{t(late ? 'silentOver' : 'silentPays')}</small>
           <button className="cta wide" disabled={busy} onClick={() => void answer('confirm')}>{busy ? progress(doing) : t('pickedUp')}</button>
-          <button className="outline wide" disabled={busy} onClick={() => { if (confirm(t('agentComplainAsk'))) void answer('dispute') }}>{t('agentComplain')}</button>
+          {!late && <button className="outline wide" disabled={busy} onClick={() => { if (confirm(t('agentComplainAsk'))) void answer('dispute') }}>{t('agentComplain')}</button>}
         </>
       ) : <p>{t('agentNotYours')}</p>)}
       <button className="outline wide" onClick={() => go(`happened/${order.purchase}`)}>{t('happenedTitle')}</button>

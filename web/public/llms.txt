@@ -1,8 +1,8 @@
 # NESTRA
 
-> Buy together. Pay only for your part. NESTRA organizes a purchase that several people make together, where each person takes a part of a different size. It is made to save money, time and space. When the last person joins the price can drop for everyone. A contract on Stellar holds the money until the pickup.
+> Buy what you need. Better prices. Less waste. With NESTRA people buy materials together and each one pays only for the part they need. It is made to save money, time and space. When the last person joins the price can drop for everyone. A contract on Stellar holds the money until the pickup.
 
-Example: you need a piece of wood the size of a tray and the shop sells boards bigger than a door. In the demo the whole board costs 43.68 and your piece costs 14.68, which is 66% less. We found no other project that organizes a shared purchase where each person takes a part of a different size and the full board counts as one unit of a bigger order.
+Example: you need a piece of wood the size of a tray and the shop sells boards bigger than a door. In the demo the whole board costs 43.68 and your piece costs 14.68, which is 66% less. What you do not need goes to somebody else in the group instead of being wasted. The full board counts as one unit of a bigger order.
 
 Demo on Stellar testnet, with test USDC. People, shops and prices are made up. Not audited and with no users yet.
 
@@ -22,7 +22,7 @@ Demo on Stellar testnet, with test USDC. People, shops and prices are made up. N
 Ask your user first. x402 clients usually have a limit of 1 dollar per payment, and the deposit is 20 USDC: your user decides whether to raise it.
 
 1. GET /api/agents to see the open spots: material, piece size, deposit and expected cost.
-2. GET the `order` link of a spot with an x402 client. Set `refund` to your Stellar address and, if someone else picks the piece up, `owner` to theirs.
+2. GET the `order` link of a spot with an x402 client. Set `refund` to your Stellar address and, if someone else picks the piece up, `owner` to theirs. A `refund` address that starts with G must already have a USDC trustline. Without it the answer is 400 and nothing is charged.
 3. Before paying, you can check the `payTo` of the 402 answer without trusting this site: call `address_of(order)` on the gate contract CAC6IRSJMOVM5ENYZXQOSGQU7RBGTQGIAP6WUGOV4ZXOD7SMWP6C5KEJ. How to do it: https://github.com/jfacundoayala/nestra/blob/main/docs/agents.md#check-the-address-before-you-pay
 4. You get a receipt with the transactions. What is not spent goes back to `refund`. Give your user the `seeYourOrder` link: there they confirm the pickup or report a problem.
 
