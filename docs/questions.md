@@ -35,7 +35,7 @@ In the first stage of [the pilot](pilot.md) each person pays the shop directly i
 
 For later we built an account that opens with a fingerprint or face. It is a contract, so [it can hold USDC](https://developers.stellar.org/docs/tokens/stellar-asset-contract) without a trustline. The way [from pesos to USDC](roadmap.md#from-pesos-to-usdc-and-back) and a service to pay the network fees are on the roadmap.
 
-**Proof.** [A deposit from such an account](https://stellar.expert/explorer/testnet/tx/b04f4d8a5e03266743b22586269ec4779c3607eb1aee66651fd279d32791f2ed) and [test `A16`](../web/e2e/chain.spec.ts#L107). A browser simulated both fingerprints.
+**Proof.** [A deposit from such an account](https://stellar.expert/explorer/testnet/tx/b04f4d8a5e03266743b22586269ec4779c3607eb1aee66651fd279d32791f2ed) and [test `A16`](../web/e2e/chain.spec.ts#L125). A browser simulated both fingerprints.
 
 ## 5. Why Stellar and not a payment app plus a group chat?
 
@@ -70,7 +70,7 @@ The contract does not check the shares. The workshop signs them, and in Cut that
 
 **The same spot.** Stellar runs transactions that write the same data [one after another](https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/persisting-data#footprints-and-parallel-contention). The contract refuses the later deposit and its USDC does not move. If it reached the ledger its sender still pays [part of the network fee](https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering).
 
-**Overlapping pieces.** The contract does not block the sale. It has a check, `check_layout`, that Cut [sends first](../web/src/stellar/own.ts#L140). A workshop outside our page could skip it.
+**Overlapping pieces.** The contract does not block the sale. It has a check, `check_layout`, that Cut [sends first](../web/src/stellar/own.ts#L148). A workshop outside our page could skip it.
 
 **Proof.** Tests of [the spot](../contracts/nestra/src/test.rs#L816) and [the plan](../contracts/nestra/src/test.rs#L538).
 

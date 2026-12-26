@@ -10,7 +10,7 @@
 | Who enforces the limit | The agent's own wallet | The USDC token's allowance for the amount and the date. Our permit contract for the shop |
 | Where the unspent money goes | To the refund address the agent gives | To the person, always |
 
-Either way a contract holds the money until the pickup and **only the person can confirm it**. x402 was made for paying a seller right away. Here the 402 payment goes to a contract made for that order and the shop is paid when the person has the piece. If the spot was taken, the money goes back.
+Either way a contract holds the money until the pickup and **only the person can confirm it**. x402 was made for paying a seller right away. Here the 402 payment goes to a contract made for that order and the shop is paid when the person has the piece. If the spot was already taken, the same `enter` call that tries to use the payment sends it back. Money that is already in a purchase never returns by itself. Someone has to ask the contract for it with `claim`, and for these orders `collect` in the mailbox makes that call and anyone can send it.
 
 **What exists today**
 

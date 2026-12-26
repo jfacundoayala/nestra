@@ -1,6 +1,6 @@
 # Inspire: what to make with it
 
-Material is also wasted when nobody knows what to do with it. [Inspire](https://nestramarket.vercel.app/#/inspire) is a specialised assistant that only knows about materials. It starts with the one you have. You choose one of our 14 by its picture, grouped in wood and boards, plastics, glass, metal, cardboard, and stone, ceramic and cement.
+Material is also wasted when nobody knows what to do with it. [Inspire](https://nestramarket.vercel.app/#/inspire) is a specialised assistant that only knows about materials. It starts with the one you have. You choose one of our 18 by its picture, grouped in seven families that go from wood and boards to fabric and leather.
 
 For each one you see:
 
@@ -19,18 +19,20 @@ The ideas come in a chat. They fit a posted piece, a size you need or a leftover
 - Acrylic is scored 10 to 15 times and snapped over the edge of a table. A workshop makes the small holes because it cracks near an edge.
 - The glass shop cuts glass and polishes its edges.
 - The workshop cuts stone, tile and fiber cement because their dust is harmful.
+- Denim, faux leather and vinyl tarpaulin are cut with scissors, and leather with a craft knife and a metal ruler. Then they are sewn or joined with rivets, snaps or contact adhesive.
 
 **Inspire says no when it is not safe.**
 
-- It refuses to cut PVC with a laser or to heat it, because it gives off toxic gases. An idea of the AI that names a laser for PVC is left out.
-- It refuses anything that touches food, is for a baby, goes next to a flame or has to hold weight.
+- It refuses to cut PVC, faux leather, vinyl tarpaulin or leather with a laser, because they can give off toxic gases. An idea of the AI that names a laser for one of them is left out.
+- It refuses to heat PVC, faux leather or tarpaulin for the same reason.
+- It refuses anything that touches food, is for a baby, goes next to a flame or has to hold weight, such as a chair or a shelf.
 - For a hot mug on a glass coaster it warns that ordinary glass can crack.
 
-The published site uses the ideas we wrote. There are at least six for every material, and each piece in the market has a button that says how many fit in it. If the server has an API key, an AI adds its own ideas and the same code checks that they fit.
+The published site uses the 42 ideas we wrote. There are at least six for every material, and each piece in the market has a button that says how many fit in it. If the server has an API key, an AI adds its own ideas and the same code checks that they fit.
 
 ![Inspire shows three things you could make with a piece of MDF, each one with a picture of the finished object and its cutting plan](images/inspire.webp)
 
-Inspire needs no key for the written ideas. For ideas made by AI set `GEMINI_API_KEY` or `GROQ_API_KEY` in the environment or in `web/.env.local`, which git ignores. [Publishing](publishing.md) has the other settings.
+Inspire needs no key for the written ideas. For ideas made by AI set `GEMINI_API_KEY` or `GROQ_API_KEY` in the environment or in `web/.env.local`, which git ignores. [Publishing](publishing.md) has the other settings. Each server asks the AI at most 40 new questions an hour. Past that, or if the provider has no room, the page shows the ideas we wrote.
 
 The pictures of the finished objects are 3D examples we made, not photos. Inspire's AI has only been tested with made-up answers, not with a real one yet. The published site matches your question by keywords. If it has no idea to suggest, it says so.
 

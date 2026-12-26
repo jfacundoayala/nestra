@@ -20,7 +20,7 @@ The hard part is not the discount. It is finding people who need the same materi
 
 ## One purchase, step by step
 
-In the demo the shop charges 42.00 USDC per sheet from 3 sheets and 39.00 from 5. With our 4% on top the buyers pay 43.68 and 40.56, which are the prices the page shows. The people, the shop and the prices are made up. The transactions are real, on the Stellar test network.
+In the demo the shop charges 42.00 USDC per sheet from 3 sheets and 39.00 from 5, before the 4% buyer fee. With that fee the buyers pay 43.68 and 40.56, which are the prices the page shows. The people, the shop and the prices are made up. The transactions are real, on the Stellar test network.
 
 | Moment | Sheets that count | Price per sheet with our fee |
 |---|---:|---:|
@@ -202,7 +202,7 @@ If the agent names its user as the owner, only that person can confirm the picku
 | Your own plan in Cut, shared by link on testnet. Two people deposit from their own accounts and each one pays for their part | The example shop of that sheet and the buyer of the other one. Whoever opens the sheet plays the shop |
 | The web page's check that the pieces fit | The shops with open sheets in Explore, except the last spot at Taller Norte, the offers in Explore and Bulk and the selling or passing on of leftover pieces |
 | The limit that you give an agent. The USDC token's allowance enforces the amount and the date | The practice agent. The web page runs it and it signs with its own key |
-| The sizes, parts and steps of each idea in Inspire | The pictures of the finished objects. They are 3D examples we made and not photos. The samples of the materials, also the ones you can turn, are 3D material renders made by [`scripts/material_samples.py`](../scripts/material_samples.py) and not photos either. For ten surfaces the render uses photographs of real ones that are free to use (CC0). The only photo of a real object is VÉRTICE, the table Lucía's team built |
+| The sizes, parts and steps of each idea in Inspire | The pictures of the finished objects. They are 3D examples we made and not photos. The samples of the materials, also the ones you can turn, are 3D material renders made by [`scripts/material_samples.py`](../scripts/material_samples.py) and not photos either. For twelve surfaces the render uses photographs of real ones that are free to use (CC0). The ideas made of denim and leather use two of them too. The only photo of a real object is VÉRTICE, the table Lucía's team built |
 
 | We know | How |
 |---|---|
@@ -214,14 +214,15 @@ If the agent names its user as the owner, only that person can confirm the picku
 
 - **Testnet.** NESTRA runs on Stellar testnet with test USDC. An external security audit comes before real money.
 - The web page checks that the pieces fit on the sheet, and the contract checks the same plan with `check_layout` when you open your own sheet. The workshop approves the spots by signing `open_shared`, which has their areas and not the plan. Tying the plan to the purchase needs a new contract. It is on the [roadmap](roadmap.md#finish-what-is-open).
-- We have tested everything that uses a fingerprint with a simulated one in desktop browsers. We have not tested a real Android phone or iPhone, nor getting an account back on a new one. An account has one key. There is no second key and no way to change it.
+- We have tested everything that uses a fingerprint with a simulated one in desktop browsers. We have not tested a real Android phone or iPhone, nor getting an account back on a new one. An account has one key. The account contract has functions to add and remove keys, `add_signer` and `remove_signer`, but our page offers no way to use them and we have not tried it.
+- Stellar archives the data that nobody renews. Purchases are safe from that, because every step that changes one renews it for 110 days or more and the longest one lasts 104. A new fingerprint account is not. On testnet it is archived after about 7 days without use and the record of its key after about 30. Archived is not deleted, and a later transaction can [restore it](https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival). We have not tested restoring one of our accounts.
 - If the answer to a payment gets lost, the page keeps the public number of that transaction in the browser and asks for it before it sends anything else, also after a reload. A browser that does not keep data forgets it when the page closes. The steps that prepare a demo purchase are not kept, because they move no money of yours.
 - `/api/agents` prepares one purchase at a time in each server and writes how long each part took. Two servers that start together can still prepare one each.
-- A complaint waits for the arbiter, who on testnet is our own team. In the demo nobody answers and the deadline is about a month away, so the way out is to tap **Problem solved and I picked it up**. We tried [both decisions](transactions.md#a-buyer-complains-and-the-arbiter-decides) and [an arbiter who never answers](transactions.md#nobody-answers-a-complaint) in other purchases from the command line.
+- A complaint waits for the arbiter, who on testnet is our own team. In the demo nobody answers and the deadline is about a month away, so the way out is to tap **Problem solved and I picked it up**. We tried [both decisions](transactions.md#a-buyer-complains-and-the-arbiter-decides) and [an arbiter who never answers](transactions.md#nobody-answers-a-complaint) in other purchases from the command line. Once the arbiter's time is over `resolve` answers `TooLate`. The arbiter can no longer decide and the buyer can take the money back.
 - Today an order is opened by the demo, by the Cut screen with a throwaway account as an example shop, or from the command line.
 - If a buyer picks up and never says so, the shop's payment waits until someone asks the contract for it. Anyone can do it once the time to report a problem is over.
 - You pay in USDC. Opening the account needs no wallet app. Paying in pesos is on the [roadmap](roadmap.md).
-- Inspire matches your question by keywords against the 33 ideas we wrote. If it has no idea to suggest, it says so.
+- Inspire matches your question by keywords against the 42 ideas we wrote. If it has no idea to suggest, it says so.
 - The limit for an agent controls how much it spends and in which shop. [Agents](agents.md#with-a-limit).
 - The published demo depends on the public test network, which can be slow or get reset. Then the page offers [the same demo as a simulation](https://nestramarket.vercel.app/?simulation&lang=en#/last-spot).
 - Lucía's three teammates and one person outside the team told her they would use NESTRA. The pilot starts after the hackathon. [Field notes](field-notes.md).
@@ -230,4 +231,4 @@ If the agent names its user as the owner, only that person can confirm the picku
 
 ## Tests
 
-81 tests pass in `nestra`. That makes 114 contract tests. The web has 1,084 unit tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every pull request and every push to main. Commands, Safari counts and the claim map are in [Testing](testing.md). Every public claim and its proof is in [claims](claims.md).
+81 tests pass in `nestra`. That makes 114 contract tests. The web has 1,149 unit tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every pull request and every push to main. Commands, Safari counts and the claim map are in [Testing](testing.md). Every public claim and its proof is in [claims](claims.md).

@@ -33,19 +33,23 @@ What each NESTRA word means. The page speaks Spanish and English, so each entry 
 
 ## The material
 
-**Board, sheet or slab.** In Spanish it is all *placa*. In English we use three words, always the same way.
+**Board, sheet or slab.** In Spanish these three are all *placa*. In English we use three words, always the same way. Fabric and leather have words of their own.
 
 | We say | For | Example |
 |---|---|---|
 | **Board** | A flat piece of wood, in everyday words. We use it to tell the problem | She bought a whole board |
 | **Sheet** | One unit of any flat material that a shop sells and several people share. It is the word of the page and of the rules | One spot on a shared sheet of MDF |
 | **Slab** | Marble and granite only | A shared slab of marble |
+| **Length**, *paño* in Spanish | Denim, faux leather and vinyl tarpaulin, which come on a roll | One spot on a shared length of denim |
+| **Useful rectangle**, *rectángulo útil* in Spanish | Leather only | One spot on the useful rectangle of a hide |
 
 Some materials carry *board* or *sheet* in their own name, such as melamine board or aluminium sheet. Tiles are sold in a **box**.
 
 | Term | In Spanish | In the code | What it is | What it is not |
 |---|---|---|---|---|
 | **Sheet** | Placa. In everyday words, *tabla* | One unit of `qty` and `stock` | The large flat board of MDF, wood or acrylic as the shop sells it, up to 1.83 × 2.75 m, bigger than a door. It does not fit in a car. The sheet of the demo, MDF of 1200 × 800 mm, is a small example. For stone the word is slab. | A sheet of paper, or a spreadsheet |
+| **Length** | Paño | `unitOf`, `LENGTH` | The part cut from a roll of fabric, faux leather or tarpaulin that several people share. It counts as one unit, as a sheet does. | The whole roll |
+| **Useful rectangle** | Rectángulo útil | `unitOf`, `HIDE` | The straight part marked inside half a hide. It is the only part that people share, because a hide has an irregular outline and is not even all over. | The whole hide |
 | **Cut** | Corte | `work` is its price | What turns a sheet into pieces. You cannot do it at home, so a workshop does it on a big saw. A shop that sells one loose piece charges extra for the cut. | The cutting plan, which is the drawing |
 | **Whole sheet** | Placa entera | `Order.qty` | A sheet that one buyer orders complete and uncut. | A full sheet, which is shared and has all its spots taken |
 | **Shared sheet** | Placa compartida | `Shared`, `open_shared` | One sheet divided among 2 to 6 people. It counts as one unit of the group order once it is full. | A sheet cut by the buyers themselves |
@@ -67,6 +71,10 @@ Some materials carry *board* or *sheet* in their own name, such as melamine boar
 | **Aluminium sheet** | Chapa de aluminio | `aluminium` | A thin, light metal sheet, 1 mm thick. The workshop cuts it with a guillotine. Fresh edges are sharp, so they are filed with gloves on. | Aluminium foil |
 | **Foamed PVC board** | PVC espumado | `pvc` | A light, white plastic board, also sold as foamex or Sintra. It is cut with a craft knife and a metal ruler. It is never cut with a laser because it gives off toxic gases. | Acrylic, or foam board with paper faces |
 | **Gray cardboard** | Cartón gris | `greyboard` | Thick, stiff cardboard for scale models and boxes. | Chipboard, which in many countries is a wood board |
+| **Denim** | Denim | `denim` | Strong cotton fabric with fine diagonal lines and a lighter back, 1 mm thick. It comes on a roll. We recommend cutting it with scissors. It frays, shrinks and loses color in the first wash. | Cotton canvas, which has no diagonal lines |
+| **Faux leather** | Cuerina | `fauxleather` | Fabric covered with plastic, 1 mm thick. It comes on a roll. It is never cut with a laser or heated because it can give off toxic gases. | Leather, which shows fibers at the edge |
+| **Vinyl tarpaulin** | Lona vinílica | `tarp` | A mesh of threads between two layers of plastic, 1 mm thick. It comes on a roll. It is never cut with a laser or heated because it gives off toxic gases. | Cotton canvas, which is a cloth and lets air through |
+| **Cow leather** | Cuero vacuno | `leather` | Tanned cow skin, 2 mm thick. It is cut with a craft knife and a metal ruler in several light passes. It is never cut with a laser because most leather is tanned with chromium. | Faux leather, whose pattern repeats |
 
 ## The people
 
@@ -100,7 +108,7 @@ The page avoids technical words, so three things have a plain name there and a t
 |---|---|---|---|---|
 | **Contract**. On the page, *program on Stellar* | Programa de Stellar | `contracts/nestra` | The code that holds the money and follows fixed rules. NESTRA cannot take the money out or change the rules. | A paper that people sign |
 | **Testnet**. On the page, *Stellar test network* | Red de prueba de Stellar | `testnet` | The public copy of Stellar for trying things without real money. | The simulation, which uses no network |
-| **Smart account**. On the page, *NESTRA account* | Cuenta de NESTRA | `createAccount`, `findAccount` | The account you open with a fingerprint or face, with no password. It is a contract that a passkey opens. | The temporary account of **Try it without an account** |
+| **Smart account**. On the page, *Stellar account* | Cuenta de Stellar | `createAccount`, `findAccount` | The account you open with a fingerprint or face, with no password. It is a contract that a passkey opens. | The temporary account of **Try it without an account** |
 | **Passkey** | Huella o cara | `web/src/stellar/account.ts` | The key your device keeps and uses only after your fingerprint, face or screen lock. | The fingerprint itself, which never leaves the device |
 | **USDC**, test USDC | USDC de prueba | `Config.token` | A digital dollar issued by Circle. The demo uses its test version, which has no value. | A coin made by NESTRA |
 | **XLM** | XLM | `networkCost` | Stellar's own currency, used here only for the network fee. | What buyers pay with |

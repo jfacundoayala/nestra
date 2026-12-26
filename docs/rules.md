@@ -107,7 +107,7 @@ Tested in [`contracts/gate/src/test.rs`](../contracts/gate/src/test.rs), [`contr
 | I6 | Each idea we wrote shows what it could look like once finished, and says it is a 3D example |
 | I7 | If something cannot be made well or safely with that material, the page says so and why |
 | I8 | Every material in the market says, in small text, what it is for and how it behaves, and shows up to three finished things that fit in it. For a small piece, the text names only the things that fit. Every material has at least six ideas that fit in what the market publishes of it, and the button that leads to them says how many there are |
-| I9 | Foamed PVC is never offered for a laser. Every order, leftover piece, cutting plan and idea of it says never to use a laser and to cut it with a craft knife. Inspire also refuses to heat it. [Why](shops.md) |
+| I9 | Foamed PVC, faux leather, vinyl tarpaulin and leather are never offered for a laser. Every order, leftover piece, cutting plan and idea of them says never to use a laser and how to cut them instead. An idea of the AI that names a laser for one of them is left out. Inspire also refuses to heat PVC, faux leather and tarpaulin. For denim we recommend scissors, and a laser only with its extractor on. [Why](shops.md#never-with-a-laser) |
 
 ## Acceptance tests
 
@@ -129,6 +129,6 @@ They are done from the page, not from a console.
 | A20 | Someone asks in their own words what to make, sees the finished thing, the cuts and the steps, and is told when the material is not right | `emily.spec.ts`, `wish.test.ts` |
 | A21 | Someone looking at any material in the market sees what it is for, opens one of the examples and gets to more ideas for that same material | `emily.spec.ts`, `ideas.test.ts` |
 | A22 | Someone finds a made-up shop, sees who is waiting on a sheet and what their part costs, takes the spot and watches the sheet fill up | `emily.spec.ts`, `shops.test.ts` |
-| A23 | Someone chooses one of our 14 materials by its picture, reads its care, its safety and how not to waste it, and posts what is left with the material filled in | `emily.spec.ts`, `care.test.ts` |
+| A23 | Someone chooses one of our 18 materials by its picture, reads its care, its safety and how not to waste it, and posts what is left with the material filled in | `emily.spec.ts`, `care.test.ts` |
 
 `emily.spec.ts` runs as a simulation. `chain.spec.ts` and `agent.spec.ts` send real transactions.
