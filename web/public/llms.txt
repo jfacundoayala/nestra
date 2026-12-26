@@ -2,7 +2,7 @@
 
 > Buy together. Pay only for your part. NESTRA organizes a purchase that several people make together, where each person takes a part of a different size. It is made to save money, time and space. When the last person joins the price can drop for everyone. A contract on Stellar holds the money until the pickup.
 
-Example: you need a piece of wood the size of a tray and the shop sells boards bigger than a door. In the demo the whole board costs 43.68 and your piece costs 14.68, which is 66% less. We found no other project that does this.
+Example: you need a piece of wood the size of a tray and the shop sells boards bigger than a door. In the demo the whole board costs 43.68 and your piece costs 14.68, which is 66% less. We found no other project where people share one board in parts of different sizes and the full board counts as one unit of a bigger order.
 
 Demo on Stellar testnet, with test USDC. People, shops and prices are made up. Not audited and with no users yet.
 

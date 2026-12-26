@@ -66,11 +66,11 @@ You can cause several of these yourself in the demo, and report a problem from *
 
 ## What is new
 
-**NESTRA is the only one we found that organizes one purchase where each person takes a part of a different size.** In other group purchases people usually get the same thing. Here one unit can belong to several people. Each one has a spot with its own size, its own share of the price and its own cutting cost.
+**NESTRA is the only one we found where people share one unit in parts of different sizes and the full unit then counts as one unit of a bigger order.** In other group purchases people usually get the same thing. Here one unit can belong to several people. Each one has a spot with its own size, its own share of the price and its own cutting cost.
 
 The idea is proven in another industry. Circuit board makers [put orders from several customers on one panel](https://www.eurocircuits.com/blog/the-history-of-order-pooling/). There one company sets the price and handles the money. We bring it to materials that people who do not know each other buy together, and a contract holds the money.
 
-**How we searched.** On 25 December 2026 we searched the list of this hackathon by keyword. It had 1,067 other entries. A program searched every name and description and the README of 1,045 of them. Several let people buy together. We found none where one unit belongs to several buyers with different pieces and then counts as one unit of a larger order. [`node scripts/unique.mjs`](../scripts/unique.mjs) repeats the search of names and descriptions on today's list. It does not repeat the search of the READMEs, and an unusual wording can escape both.
+**How we searched.** On 25 December 2026 we searched the list of this hackathon by keyword. It had 1,067 other entries. A program searched every name and description and the README of 1,045 of them. Several let people buy together. In at least one a buyer can take several equal shares of one item. We found none where one unit belongs to several buyers with different pieces and then counts as one unit of a larger order. [`node scripts/unique.mjs`](../scripts/unique.mjs) repeats the search of names and descriptions on today's list. It does not repeat the search of the READMEs, and an unusual wording can escape both.
 
 **On Stellar.** The same day we scanned the title, tagline and summary of the 1,007 projects in the Lumenloop directory and searched Stellar Raven's repositories and past hackathon builds. The group-buying projects we found count whole units. The directory scan was complete. The repository search was ranked and not complete. So "the only one" means the only one we found, on that date and in those lists.
 

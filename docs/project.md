@@ -20,7 +20,7 @@ The story of NESTRA, from the problem to the team. The [technical overview](tech
 
 **Buy together. Pay only for your part.** NESTRA organizes a purchase that several people make together, where each person takes a part of a different size. It is made to save money, time and space. A contract on Stellar holds the money until each one picks up their piece.
 
-It is [the only one we found](#9-what-is-new) that does this. A shared board of wood is our first example. The same contract works for acrylic, stone, glass, metal, fabric or leather.
+It is [the only one we found](#9-what-is-new) where the full shared sheet then counts as one unit of a bigger order. A shared board of wood is our first example. The same contract works for acrylic, stone, glass, metal, fabric or leather.
 
 The name comes from *nesting*, the craft of fitting parts on a sheet so that little is wasted. A *nest* is also where different things come together, and in Spanish NESTRA sounds like *nuestra*, "ours".
 
