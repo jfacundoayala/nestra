@@ -668,6 +668,7 @@ test('Cut: two people in two browsers share a sheet through its link, and each o
   expect(paid - (390_000_000n + cutting) * 104n / 100n).toBeLessThanOrEqual(2n)
   // Whoever has a spot is not told that somebody else took it, and whoever comes late is.
   await second.getByRole('button', { name: 'Terminar con esta placa' }).click()
+  await second.getByRole('tab', { name: 'Compartir placa' }).click()
   await expect(second.getByText('¿Cuáles son tuyas?')).toBeVisible()
   await second.goto(link)
   await expect(second.getByText('Ya tenés un lugar en esta placa')).toBeVisible()
