@@ -8,6 +8,8 @@ After the closing date, or sooner if all the stock sells. That date is at most 3
 
 It is not automatic. You tap a button in Cut or anyone can send each deposit back to its owner and pay the network fee.
 
+**What if you change your mind?** You cannot cancel. The contract has no function to leave and it [refuses a refund](../contracts/nestra/src/lib.rs#L829) while the purchase is open. After it closes your order stands if it goes ahead. If it does not you can take everything back. If a person could leave a full shared sheet that sheet would [stop counting](../contracts/nestra/src/lib.rs#L324) and the price could go back up for the others. Leaving early is on the [roadmap](roadmap.md#finish-what-is-open) for after the hackathon and needs a new contract.
+
 **Proof.** [`claim`](../contracts/nestra/src/lib.rs#L826) and [its test](../contracts/nestra/src/test.rs#L803). A [deposit](https://stellar.expert/explorer/testnet/tx/c9a1ad621a5ecbdfdfc7e79a3b129713d337fd5d8bee445fc818c2ea63377e6f), the [close](https://stellar.expert/explorer/testnet/tx/3c8b036d6ed7182f5e40e57f3f4efd8c1fc698526835c3546f3e452fb7fb47e1) and the [full refund](https://stellar.expert/explorer/testnet/tx/5f6dc47336b1fae93d629d95dbe2710b45a80e77f72ebf16526097ab868941e0).
 
 ## 2. Can an admin or an arbiter move the money?
@@ -91,3 +93,19 @@ Yes, today. Twenty accounts that ask for one sheet each can keep a real buyer ou
 ## 12. How much does a buyer save?
 
 By [our calculation](business-model.md#what-people-really-save) a quarter of a full sheet of board costs 17.5% to 41% less than the same piece cut alone.
+
+## 13. Group buying already exists on Stellar, what is different?
+
+Yes, it exists. Here are two kinds we found. We read one project of each on 26 December 2026. We read the contract code of the first and the README of the second.
+
+| | Equal shares of one purchase | Whole units with price steps | NESTRA |
+|---|---|---|---|
+| What one person takes | One or more equal shares | Whole units | Whole units or a part with its own size and cutting |
+| The price | One fixed price per share | Can drop at each quantity step | Can drop at each quantity step. A full shared sheet counts as one unit |
+| The money before the pickup | A contract holds it | No contract. Each buyer pays the seller directly in one joint payment | A contract holds it |
+| Changing your mind | You can leave until the group fills | You can say no before the joint payment | You cannot leave after the deposit |
+| The pickup | The buyer gives a secret code | Delivery is not guaranteed | The buyer confirms it from their own account |
+
+**What they do better.** The first lets a buyer leave early and pays the seller against a pickup code. Its arbiter can also split a disputed amount. It charges no fee and NESTRA takes 4% from each side. The second works out how many units reach a cheaper price without going over any buyer's budget. Nobody's money waits in the middle.
+
+**What we found only in NESTRA.** One unit is divided into parts of different sizes and the full unit then counts as one unit of a bigger order. [How we searched](technical-overview.md#what-is-new). Leaving early and a pickup code are on our [roadmap](roadmap.md#finish-what-is-open).

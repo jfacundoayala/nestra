@@ -20,7 +20,7 @@ The story of NESTRA, from the problem to the team. The [technical overview](tech
 
 **Buy together. Pay only for your part.** NESTRA organizes a purchase that several people make together, where each person takes a part of a different size. It is made to save money, time and space. A contract on Stellar holds the money until each one picks up their piece.
 
-It is [the only one we found](#9-what-is-new) that does this. A shared board of wood is our first example. The same contract works for acrylic, stone, glass, metal, fabric or leather.
+It is [the only one we found](#9-what-is-new) where the full shared sheet then counts as one unit of a bigger order. A shared board of wood is our first example. The same contract works for acrylic, stone, glass, metal, fabric or leather.
 
 The name comes from *nesting*, the craft of fitting parts on a sheet so that little is wasted. A *nest* is also where different things come together, and in Spanish NESTRA sounds like *nuestra*, "ours".
 
@@ -161,4 +161,4 @@ What we do have is small. On 24 December 2026 Lucía talked with four people abo
 
 **Lucía Paz and Juan Facundo Ayala have built NESTRA together since day one.** Lucía brought the idea from her own purchase and her creativity from the start. She leads design, product and the visual identity. Juan Facundo leads engineering, product and business. Resistencia, Chaco, Argentina.
 
-Lucía prepared the latest version of the identity with Codex and we adopted it on 24 December 2026.
+Lucía prepared the latest version of the identity and we adopted it on 24 December 2026.

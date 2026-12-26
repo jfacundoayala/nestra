@@ -1684,7 +1684,7 @@ test('N5: the options show price, wait and distance, and the trip is added apart
   await expect(options).toHaveCount(3)
   // The same order as Explore: the last spot first, then the sheets of each shop.
   // When the only person missing is the reader, the page does not talk of a wait: taking the spot fills it.
-  const [fills, unknown] = ['Con vos se completa.', 'Vos sos una de esas personas. No sabemos cuánto tarda en completarse.']
+  const [fills, unknown] = ['Esa persona podés ser vos y así se completa.', 'Vos sos una de esas personas. No sabemos cuánto tarda en completarse.']
   for (const [n, shop, price, wait, note] of [[0, 'Taller Norte', '14,68 USDC', 'Falta 1 persona', fills], [1, 'Taller Norte', '18,72 USDC', 'Faltan 2 personas', unknown], [2, 'Dos Tablas', '26,00 USDC', 'Falta 1 persona', fills]] as const) {
     const option = options.nth(n)
     await expect(option).toContainText(shop)
@@ -1730,7 +1730,7 @@ test('N5: the options show price, wait and distance, and the trip is added apart
   const mine = page.getByLabel('Tu viaje ida y vuelta a Dos Tablas (opcional, en USDC de prueba)')
   await expect(mine).toHaveValue('5')
   await expect(page.getByTestId('trip')).toContainText('31,00 USDC')
-  await expect(page.getByTestId('trip')).toContainText('Con vos se completa.')
+  await expect(page.getByTestId('trip')).toContainText('Esa persona podés ser vos y así se completa.')
   const take = page.getByRole('button', { name: 'Tomar este lugar' })
   expect(await mine.evaluate((field, button) => !!(field.compareDocumentPosition(button!) & Node.DOCUMENT_POSITION_FOLLOWING), await take.elementHandle())).toBe(true)
   // Taking the spot does not charge the trip: the part is the same, and one person less is missing.
@@ -1742,7 +1742,7 @@ test('N5: the options show price, wait and distance, and the trip is added apart
   await page.evaluate(() => { location.hash = '/last-spot' })
   await expect(page.getByLabel('Tu viaje ida y vuelta a Taller Norte (opcional, en USDC de prueba)')).toHaveValue('')
   await expect(page.getByTestId('trip').locator('.line').filter({ hasText: 'Precio final en NESTRA' })).toContainText('14,68 USDC')
-  await expect(page.getByTestId('trip')).toContainText('Con vos se completa.')
+  await expect(page.getByTestId('trip')).toContainText('Esa persona podés ser vos y así se completa.')
   await expect(page.getByTestId('trip')).not.toContainText('No sabemos cuánto tarda')
   await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeInViewport({ ratio: 1 })
   // Somebody already in a sheet that still needs people does wait, and is not counted again.
@@ -1752,7 +1752,7 @@ test('N5: the options show price, wait and distance, and the trip is added apart
   await expect(page.getByTestId('trip').locator('.line').filter({ hasText: 'Espera' })).toContainText('Falta 1 persona')
   await expect(page.getByTestId('trip')).toContainText('No sabemos cuánto tarda en completarse.')
   await expect(page.getByTestId('trip')).not.toContainText('Vos sos una de esas personas.')
-  await expect(page.getByTestId('trip')).not.toContainText('Con vos se completa.')
+  await expect(page.getByTestId('trip')).not.toContainText('Esa persona podés ser vos y así se completa.')
 })
 
 test('N2: a spare piece is added only when somebody asks for it, and the plan says what it takes', async ({ page, context }) => {
@@ -2294,7 +2294,7 @@ test('N1: with a budget only what the guide admits for the use is offered, never
 test('Audit: the home says what a sheet is, and the glossary has the sheet, the cut and the spot', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.hero h1')).toHaveText('Comprá lo justo. Mejores precios.Menos desperdicio.')
-  await expect(page.locator('.hero')).toContainText('Necesitás un pedazo de madera y no la tabla entera. NESTRA es la única que encontramos que organiza una compra en conjunto donde cada persona se lleva una parte de distinto tamaño. Pagás solo la tuya y ahorrás plata, tiempo y espacio.')
+  await expect(page.locator('.hero')).toContainText('Necesitás un pedazo de madera y no la tabla entera. NESTRA es la única que encontramos que organiza compras en conjunto donde una unidad se reparte en partes de distinto tamaño y suma a un pedido más grande. Pagás solo tu parte y ahorrás plata, tiempo y espacio.')
   // The four sections keep their names, and in Spanish each one says what it is.
   await expect(page.locator('nav').getByRole('button', { name: 'Bulk', exact: true })).toHaveAttribute('title', 'Comprar en grupo')
   // The word of the shops is said where the shops are.
@@ -2313,7 +2313,7 @@ test('Audit: the home says what a sheet is, and the glossary has the sheet, the 
   // What a workshop does is "Cutting". "Cut" is only the section.
   for (const word of ['Sheet', 'Cutting', 'Cut', 'Spot']) await expect(page.locator('dt').getByText(word, { exact: true })).toHaveCount(1)
   await page.evaluate(() => { location.hash = '/' })
-  await expect(page.locator('.hero')).toContainText('You need a piece of wood, not the whole board. NESTRA is the only one we found that organizes a shared purchase where each person takes a part of a different size. You pay only for yours and save money, time and space.')
+  await expect(page.locator('.hero')).toContainText('You need a piece of wood, not the whole board. NESTRA is the only one we found that organizes shared purchases where one unit is split into parts of different sizes and counts toward a bigger order. You pay only for your part and save money, time and space.')
   await expect(page.locator('nav').getByRole('button', { name: 'Bulk', exact: true })).not.toHaveAttribute('title')
   await expect(page.getByRole('heading', { name: 'Shops with something to share' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)

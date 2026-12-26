@@ -49,8 +49,8 @@ export const TEXTS = {
   seeOpportunities: ['Ver oportunidades', 'See opportunities'],
   /** The idea and not the board. What backs "the only one we found" is in docs/technical-overview.md, What is new. */
   lead: [
-    'Necesitás un pedazo de madera y no la tabla entera. NESTRA es la única que encontramos que organiza una compra en conjunto donde cada persona se lleva una parte de distinto tamaño. Pagás solo la tuya y ahorrás plata, tiempo y espacio.',
-    'You need a piece of wood, not the whole board. NESTRA is the only one we found that organizes a shared purchase where each person takes a part of a different size. You pay only for yours and save money, time and space.',
+    'Necesitás un pedazo de madera y no la tabla entera. NESTRA es la única que encontramos que organiza compras en conjunto donde una unidad se reparte en partes de distinto tamaño y suma a un pedido más grande. Pagás solo tu parte y ahorrás plata, tiempo y espacio.',
+    'You need a piece of wood, not the whole board. NESTRA is the only one we found that organizes shared purchases where one unit is split into parts of different sizes and counts toward a bigger order. You pay only for your part and save money, time and space.',
   ],
   enterAsEmily: ['Probá la demo', 'Try the demo'],
   safe: [
@@ -443,8 +443,8 @@ export const TEXTS = {
   sellerTitle: ['Lado del comercio', 'The shop’s side'],
   sellerSee: ['Ver el lado del comercio', 'See the shop’s side'],
   sellerLead: [
-    'El comercio vende placas enteras. La plata queda apartada antes de cortar. El comercio y el taller reciben la plata cuando cada persona confirma el retiro. Si alguien no dice nada, cualquiera puede pedir ese pago cuando termina el plazo para avisar un problema.',
-    'The shop sells whole sheets. The money is held before anything is cut. The shop and the workshop get paid when each buyer confirms the pickup. If a buyer says nothing, anyone can trigger that payment once the time to report a problem ends.',
+    'Este comercio de ejemplo vende placas enteras. La plata queda apartada antes de cortar. El comercio y el taller reciben la plata cuando cada persona confirma el retiro. Si alguien no dice nada, cualquiera puede pedir ese pago cuando termina el plazo para avisar un problema.',
+    'This example shop sells whole sheets. The money is held before anything is cut. The shop and the workshop get paid when each buyer confirms the pickup. If a buyer says nothing, anyone can trigger that payment once the time to report a problem ends.',
   ],
   sellerMadeUp: ['Ejemplo con un comercio, un taller y personas inventados', 'An example with a made-up shop, workshop and buyers'],
   sellerStepPosted: ['Publicado', 'Posted'],
@@ -1052,7 +1052,7 @@ export const TEXTS = {
   tripPrice: ['Precio final en NESTRA', 'Final price on NESTRA'],
   tripWait: ['Espera', 'Wait'],
   tripWaitNote: ['No sabemos cuánto tarda en completarse.', 'We do not know how long it takes to fill up.'],
-  tripWaitYou: ['Con vos se completa.', 'With you it fills up.'],
+  tripWaitYou: ['Esa persona podés ser vos y así se completa.', 'That person can be you and then it fills up.'],
   tripCountsYou: ['Vos sos una de esas personas.', 'You are one of them.'],
   tripFar: ['Distancia', 'Distance'],
   tripKm: ['A {km} km del centro · ejemplo', '{km} km from the city center · example'],
