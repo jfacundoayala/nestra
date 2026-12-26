@@ -8,7 +8,7 @@ import { Trip, useCutPlace } from '../components/Trip'
 import { Uses } from '../components/Uses'
 import { SeeMaterial, Tell, Viewer } from '../components/Viewer'
 import { fitFor, letterOf } from '../data/fit'
-import { allOffers, isStone } from '../data/offers'
+import { allOffers, unitOf } from '../data/offers'
 import { carried } from '../data/plan'
 import { aloneOf, costOf, lessOf, mineOf, openSpots, SHOPS, usedOf } from '../data/shops'
 import { useKeepFocus } from '../focus'
@@ -35,7 +35,7 @@ export function SheetDetail({ id, go }: { id: string; go: Go }) {
   const open = openSpots(row, arrived)
   const mine = mineOf(row, arrived)
   const joined = arrived.length > 0
-  const kind = row.box ? 'box' : isStone(row.material) ? 'slab' : 'sheet'
+  const kind = row.box ? 'box' : unitOf(row.material)
   // The pieces somebody brought from Cut, drawn where they would go.
   const plan = carried()
   const fit = plan && fitFor(plan, offer, arrived)
@@ -45,7 +45,7 @@ export function SheetDetail({ id, go }: { id: string; go: Go }) {
       <div className="two of-material">
         <div className="stays" ref={drawing}>
           <RowPlan row={row} mine={fit?.placed && { placed: fit.placed, letter: (piece) => letterOf(plan!, piece) }} />
-          <small className="notice about">{t('example')} · {shop.name} · {t(({ box: 'boxUsed', slab: 'slabUsed', sheet: 'sheetUsed' } as const)[kind], { n: usedOf(row) })}</small>
+          <small className="notice about">{t('example')} · {shop.name} · {t(({ box: 'boxUsed', slab: 'slabUsed', length: 'lengthUsed', hide: 'hideUsed', sheet: 'sheetUsed' } as const)[kind], { n: usedOf(row) })}</small>
           <small className="notice about">{cutPlace(shop)}</small>
           <SeeMaterial />
           {fit && <FitTold state={fit.state} drawn={!!fit.placed} />}
@@ -55,13 +55,13 @@ export function SheetDetail({ id, go }: { id: string; go: Go }) {
           <div aria-live="polite" ref={news} tabIndex={-1} className="told">
             {!joined && <span>{t('spotOpen')}</span>}
             {joined && open.length > 0 && <span>{t('youAreIn')}</span>}
-            {!open.length && <><b className="big">{kind === 'box' ? t('boxReady') : <Fitted />}</b><p>{t(({ box: 'shopPacks', slab: 'shopCuts', sheet: 'shopCuts' } as const)[kind], { shop: shop.name })}</p></>}
+            {!open.length && <><b className="big">{kind === 'box' ? t('boxReady') : <Fitted />}</b><p>{t(kind === 'box' ? 'shopPacks' : 'shopCuts', { shop: shop.name })}</p></>}
           </div>
           <Line label={t('pieceForYou')}>{piece(row, mine)}</Line>
-          <Line label={t(({ box: 'allBoxForYou', slab: 'allSlabForYou', sheet: 'allForYou' } as const)[kind])}>{amount(aloneOf(row))}</Line>
+          <Line label={t(({ box: 'allBoxForYou', slab: 'allSlabForYou', length: 'allLengthForYou', hide: 'allHideForYou', sheet: 'allForYou' } as const)[kind])}>{amount(aloneOf(row))}</Line>
           <Line label={t('yourPart')}><span className="big">{amount(costOf(row, mine))}</span></Line>
           <b className="less">{t('lessPay', { n: lessOf(row, mine) })}</b>
-          <small>{t(({ box: 'boxFeeIncluded', slab: 'sheetCutIncluded', sheet: 'sheetCutIncluded' } as const)[kind])}</small>
+          <small>{t(kind === 'box' ? 'boxFeeIncluded' : 'sheetCutIncluded')}</small>
           <NoLaser material={row.material} />
           {/* Without the network the line under the header already says it. */}
           {network && <small className="notice">{t('notOnStellar')}.</small>}

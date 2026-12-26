@@ -25,7 +25,7 @@ const deposit = (page: Page) => page.getByRole('button', { name: 'Depositar 20,0
 async function withFingerprint(page: Page) {
   const finger = await phone(page)
   await page.goto('/#/last-spot')
-  await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()
+  await page.getByRole('button', { name: 'Creá tu cuenta de Stellar con tu huella o tu cara' }).click()
   await expect(deposit(page)).toBeEnabled()
   return finger
 }
@@ -86,6 +86,25 @@ test('a deposit whose page closed before the answer came is asked for by its num
   await expect(unanswered).toHaveCount(0)
   await expect.poll(async () => (await savedVisit(page)).links.deposited).toBe(written!.hash)
   await expect.poll(journal).toEqual([])
+})
+
+test('while another tab is still sending a step this one says nothing of it, and if that tab closes it does', async ({ page, context }) => {
+  const hash = 'ab'.repeat(32)
+  const visit = { nestra: net.nestra, demo: net.demo, secret: Keypair.random().secret(), id: 1, links: {} }
+  const sent = { network: net.network, contract: net.nestra, method: 'take', purchase: 1, step: 'deposited', hash, expiresAt: Date.now() + 60_000, createdAt: Date.now() }
+  await context.route(toNetwork, (route) => route.abort())
+  const other = await context.newPage()
+  await other.goto('/#/glossary')
+  await other.evaluate(([visit, sent]) => {
+    localStorage.setItem('nestra-demo-1', JSON.stringify({ step: 'none', visit }))
+    localStorage.setItem('nestra-pending', JSON.stringify([sent]))
+    void navigator.locks.request('nestra', () => new Promise(() => {})) // it is in the middle of sending
+  }, [visit, sent] as const)
+  await page.goto('/#/last-spot')
+  await expect(deposit(page)).toBeEnabled()
+  await expect(page.getByTestId('unanswered')).toHaveCount(0)
+  await other.close()
+  await expect(page.getByTestId('unanswered').getByRole('link')).toHaveAttribute('href', new RegExp(`/tx/${hash}$`))
 })
 
 test('an account whose creation has no answer is looked up, and nobody is asked for a second fingerprint', async ({ page }) => {

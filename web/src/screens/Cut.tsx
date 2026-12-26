@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { fromInside } from '../address'
 import type { Go } from '../App'
-import { Line, MaterialField, NoLaser, NumberField, Page, sizeText, useMaterialName } from '../components/Basics'
+import { Line, MaterialField, NoLaser, NumberField, Page, sizeText, useMaterialName, useSheetText } from '../components/Basics'
 import { Guide } from '../components/Guide'
 import { OwnSheet } from '../components/OwnSheet'
 import { Passes, useCuttingCost } from '../components/Passes'
@@ -33,6 +33,7 @@ export function Cut({ from, go }: { from?: string; go: Go }) {
   /** Somebody else made it, so it is not theirs until they say so. The plans of the page itself need no notice. */
   const [sent] = useState(() => !!shared && !fromInside() && ![writePlan(DEMO), FIT_START].includes(writePlan(shared)))
   const [material, setMaterial] = useState((shared ?? DEMO).material)
+  const say = useSheetText(material)
   const [pieces, setPieces] = useState((shared ?? DEMO).pieces)
   const [turn, setTurn] = useState((shared ?? DEMO).turn)
   const [sheet, setSheet] = useState<Size>(shared?.sheet ?? SHEET)
@@ -80,7 +81,7 @@ export function Cut({ from, go }: { from?: string; go: Go }) {
   const total = all.reduce((sum, p) => sum + area(p), 0)
   const change = (index: number, part: Partial<Piece>) => setPieces(pieces.map((p, i) => (i === index ? { ...p, ...part } : p)))
   const save = () => {
-    const on = listed?.id === 'demo' ? '' : ` · ${t('onSheet', { size: sizeText(sheet) })}`
+    const on = listed?.id === 'demo' ? '' : ` · ${say('onSheet', { size: sizeText(sheet) })}`
     update({ list: [`Cut · ${name(material)} · ${pieces.map((p) => `${sizeText(p)} × ${p.count}`).join(', ')}${spare ? ` · ${t('spareName')} ${sizeText(spare)}` : ''}${on}`, ...list] })
     setNote({ text: 'saved', plan })
   }
@@ -100,7 +101,7 @@ export function Cut({ from, go }: { from?: string; go: Go }) {
   }
   return (
     <Page title={t('cutTitle')} back={() => go('home')}>
-      <p>{t('cutLead')} {t('cutGap', { gap: GAP })}</p>
+      <p>{say('cutLead')} {t('cutGap', { gap: GAP })}</p>
       {sent && <p className="box from-link" data-testid="from-link">{t('planFromLink')}</p>}
       <div className="two">
         <div>
@@ -109,22 +110,22 @@ export function Cut({ from, go }: { from?: string; go: Go }) {
           {/* Who cuts it, when it is not cut at home, and what its edges are like. */}
           {cutByShop(material) && <small className="sheet-from" data-testid="cut-by-shop">{pick(TOOLS[material]!)}</small>}
           <Guide onSearch={find} onUse={use} />
-          <label className="sheet-field">{t('sheetSize')}
+          <label className="sheet-field">{say('sheetSize')}
             <select value={format} aria-describedby="sheet-from" onChange={(e) => choose(e.target.value)}>
-              {FORMATS.map(({ id, name, size }) => <option key={id} value={id}>{t(name)} · {sizeText(size)}</option>)}
+              {FORMATS.map(({ id, name, size }) => <option key={id} value={id}>{say(name)} · {sizeText(size)}</option>)}
               <option value={OTHER}>{t('sheetOther')}</option>
             </select>
           </label>
           {!listed && (
             <div className="line piece-row" role="group" aria-label={t('sheetOther')}>
-              <NumberField label={t('sheetWidth')} value={sheet.w} {...SIDE} describedBy={about} invalid={!real} onChange={(w) => setSheet({ ...sheet, w })} />
-              <NumberField label={t('sheetHeight')} value={sheet.h} {...SIDE} describedBy={about} invalid={!real} onChange={(h) => setSheet({ ...sheet, h })} />
+              <NumberField label={say('sheetWidth')} value={sheet.w} {...SIDE} describedBy={about} invalid={!real} onChange={(w) => setSheet({ ...sheet, w })} />
+              <NumberField label={say('sheetHeight')} value={sheet.h} {...SIDE} describedBy={about} invalid={!real} onChange={(h) => setSheet({ ...sheet, h })} />
             </div>
           )}
           {/* What is wrong is said next to the fields. The panel announces that there is no plan. */}
-          {wrong && <small className="sheet-from wrong" id="sheet-wrong">{t(wrong, { ...SIDE, n: LONGEST })}</small>}
+          {wrong && <small className="sheet-from wrong" id="sheet-wrong">{say(wrong, { ...SIDE, n: LONGEST })}</small>}
           <small className="sheet-from" id="sheet-from">
-            {!listed ? t('sheetOwn', SIDE) : listed.shop ? t('sheetFromShop', { shop: listed.shop, name: t(listed.name) }) : t('sheetFromDemo')}
+            {!listed ? t('sheetOwn', SIDE) : listed.shop ? t('sheetFromShop', { shop: listed.shop, name: t(listed.name) }) : say('sheetFromDemo')}
             {listed?.shop && !listed.materials?.includes(material) && ` ${t('sheetOtherMaterial')}`}
           </small>
           {plan === FIT_START && <small className="sheet-from">{t('fitStartPiece')}</small>}
@@ -156,23 +157,23 @@ export function Cut({ from, go }: { from?: string; go: Go }) {
           <div aria-live="polite">
             {placed ? (
               <>
-                <div className="big">{percent(coverage(placed, sheet))}</div>{t('covered')}
+                <div className="big">{percent(coverage(placed, sheet))}</div>{say('covered')}
                 {spare && base && <p className="spare-use">{t('spareUse', { with: percent(coverage(placed, sheet)), without: percent(coverage(base, sheet)) })}</p>}
                 <div className="box shares">
-                  <small>{t('costShare')}</small>
+                  <small>{say('costShare')}</small>
                   {pieces.map((p, i) => <Line key={i} label={LETTERS[i]}>{percent((area(p) / total) * 100)}</Line>)}
                   {spare && <Line label={t('spareName')}>{percent(((spare.w * spare.h) / total) * 100)}</Line>}
                 </div>
               </>
-            ) : !real ? t('sheetFix') : t(pack(all, true, sheet) ? 'fitsTurned' : spare && base ? 'spareNoFit' : 'noFit')}
+            ) : !real ? say('sheetFix') : t(pack(all, true, sheet) ? 'fitsTurned' : spare && base ? 'spareNoFit' : 'noFit')}
           </div>
           {placed && cuts && (
-            <Passes cuts={cuts} used={coverage(placed, sheet)} usedWithout={spare && base ? coverage(base, sheet) : undefined} sheet={sheet} cost={cost} onUse={setPieces} />
+            <Passes material={material} cuts={cuts} used={coverage(placed, sheet)} usedWithout={spare && base ? coverage(base, sheet) : undefined} sheet={sheet} cost={cost} onUse={setPieces} />
           )}
           <OwnSheet plan={plan} material={material} sheet={sheet} placed={placed} labels={labels} cutting={cutting} />
           <button className="outline" disabled={!placed} onClick={save}>{t('save')}</button>
           <button className="outline" disabled={!placed} onClick={share}>{t('sharePlan')}</button>
-          <button className="outline" disabled={!placed} aria-describedby={plan === writePlan(DEMO) ? 'fit-demo' : undefined} onClick={findSheet}>{t('fitFind')}</button>
+          <button className="outline" disabled={!placed} aria-describedby={plan === writePlan(DEMO) ? 'fit-demo' : undefined} onClick={findSheet}>{say('fitFind')}</button>
           {plan === writePlan(DEMO) && <small id="fit-demo">{t('fitDemoPieces')}</small>}
           {plan === writePlan(DEMO) && <button className="outline" onClick={() => go('last-spot')}>{t('seeLastSpot')}</button>}
           <small role="status">{note?.plan === plan && t(note.text)}</small>

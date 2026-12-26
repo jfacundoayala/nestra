@@ -133,7 +133,7 @@ test.each([
   ['un portallaves', 'osb', 'key-rack'], ['algo para colgar las llaves', 'melamine', 'key-rack'], ['a key holder', 'eucalyptus', 'key-rack'], ['llaveros', 'mdf', 'tags'], ['llaveros', 'plywood', 'material'], ['a key ring', 'mdf', 'tags'], ['a key chain', 'plywood', 'material'],
   ['un cajón', 'melamine', 'crate'], ['a toy box', 'melamine', 'crate'], ['una caja', 'melamine', 'crate'], ['a toy box', 'mdf', 'box'], ['un cajón', 'plywood', 'planter'], ['un cajón para mis plantas', 'osb', 'planter'],
   ['algo para la puerta', 'aluminium', 'door-plate'], ['protector para puerta', 'aluminium', 'door-plate'], ['a kick plate', 'aluminium', 'door-plate'], ['número para la puerta', 'aluminium', 'house-number'], ['un cartel para la puerta', 'aluminium', 'painted-sign'],
-  ['una bolsa', 'mdf', 'unknown'],
+  ['una bolsa', 'mdf', 'material'],
   ['un cartel', 'fibercement', 'painted-sign'], ['un cuadro', 'fibercement', 'panels'], ['algo para proteger la mesa', 'granite', 'stone-coasters'],
 ])('%s, of %s: %s', (question, material, why) => {
   expect(ask(question, BIG, material)).toBe(why)
@@ -212,6 +212,35 @@ test('I9: with PVC a question about the laser is answered by us and never by the
   expect([note, notSafe(note), proposals[0]!.idea.slug, best > 0]).toEqual([{ why: 'laser' }, true, 'signs', true])
   // An answer of the AI for that question does not hide the note either: the page never asks for one.
   expect(notSafe(answer('mdf', BIG, false, { question: 'una caja cortada con láser' }).note)).toBe(false)
+})
+
+test.each([
+  ['un estuche', 'denim', 'pouch'], ['a pencil case', 'leather', 'pouch'], ['un rollo para herramientas', 'tarp', 'tool-roll'], ['algo para mis herramientas', 'tarp', 'tool-roll'], ['una bolsa', 'tarp', 'tote'],
+  ['a laptop sleeve', 'fauxleather', 'laptop-sleeve'], ['funda para notebook', 'denim', 'laptop-sleeve'], ['tapa para cuaderno', 'leather', 'notebook-cover'], ['a notebook cover', 'fauxleather', 'notebook-cover'],
+  ['algo para ordenar cables', 'leather', 'cable-wraps'], ['a desk mat', 'leather', 'desk-mat'], ['funda de almohadón', 'denim', 'cushion'], ['a pillow case', 'fauxleather', 'cushion'], ['banderines', 'tarp', 'pennants'], ['bunting', 'denim', 'pennants'],
+])('%s, of %s: the first idea is %s', (question, material, slug) => {
+  // A quarter of a length cut from a roll.
+  const { note, proposals } = answer(material, { w: 1485, h: 685 }, false, { question })
+  expect([note, proposals[0]?.idea.slug]).toEqual([undefined, slug])
+})
+
+test.each([
+  // Each one is refused in its own words, also when it is named while another material is chosen.
+  ['¿lo corto con láser?', 'leather', { why: 'laser', of: 'leather' }], ['¿la corto con láser?', 'tarp', { why: 'laser', of: 'coated' }], ['laser cut it', 'fauxleather', { why: 'laser', of: 'coated' }],
+  ['un bolso de cuerina con láser', 'mdf', { why: 'laser', of: 'coated' }], ['laser cut faux leather', 'mdf', { why: 'laser', of: 'coated' }], ['cortar cuero con láser', 'mdf', { why: 'laser', of: 'leather' }], ['laser cut PVC', 'leather', { why: 'laser' }],
+  ['con una pistola de calor', 'tarp', { why: 'hot', of: 'coated' }], ['a heat gun', 'fauxleather', { why: 'hot', of: 'coated' }], ['doblar lona con calor', 'mdf', { why: 'hot', of: 'coated' }],
+  ['¿cómo lo coso?', 'leather', { why: 'tools' }], ['how do I sew it?', 'tarp', { why: 'tools' }],
+  ['una funda para la parrilla', 'tarp', { why: 'heat' }], ['an oven mitt', 'denim', { why: 'heat' }], ['a lunch bag', 'denim', { why: 'food' }], ['a place mat', 'fauxleather', { why: 'food' }], ['un portabebé', 'denim', { why: 'baby' }], ['a hammock', 'denim', { why: 'weight' }],
+  ['a yoga mat', 'fauxleather', { why: 'unknown' }], ['a wallet', 'leather', { why: 'unknown' }],
+])('%s, of %s: it is refused as %o', (question, material, why) => {
+  const { note } = answer(material, BIG, false, { question })
+  expect(note).toEqual(why)
+  if (why.why !== 'unknown') expect(notSafe(note)).toBe(true)
+})
+
+test('denim may go in a laser cutter, and white glue is not vinyl', () => {
+  expect(answer('denim', BIG, false, { question: '¿lo corto con láser?' }).note?.why).not.toBe('laser')
+  expect(answer('mdf', BIG, false, { question: 'cola vinílica y láser' }).note?.why).not.toBe('laser')
 })
 
 test('whatever is asked for, of any material, has an answer', () => {

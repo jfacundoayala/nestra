@@ -75,6 +75,18 @@ test('the foot of a story comes after the story, so it does not jump when Stella
   await expect(foot).toBeVisible()
 })
 
+test('W8 on Stellar: with site data blocked the page says that it will forget, and she can still get ready to pay', async ({ page }) => {
+  await page.addInitScript(() => {
+    const denied = () => new DOMException('The request was denied.', 'SecurityError')
+    Object.defineProperty(window, 'localStorage', { get() { throw denied() } })
+    Object.defineProperty(navigator, 'locks', { value: { request: async () => { throw denied() } } })
+  })
+  await page.goto('/?lang=es#/last-spot') // a language that nobody kept has to come in the link
+  await expect(page.getByTestId('no-store')).toBeVisible()
+  await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
+  await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeEnabled({ timeout: 60_000 })
+})
+
 test('six people at the same moment get a purchase each', async ({ browser }) => {
   const ids = await Promise.all([1, 2, 3, 4, 5, 6].map(async () => {
     const page = await (await browser.newContext()).newPage()
@@ -126,7 +138,7 @@ test('A16: with a fingerprint she makes her account, pays in and picks up', asyn
   const { nestra, usdc } = net()
   const { touches, recognises } = await phone(page)
   await page.goto('/#/last-spot')
-  await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()
+  await page.getByRole('button', { name: 'Creá tu cuenta de Stellar con tu huella o tu cara' }).click()
   await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeEnabled()
   const visit = await savedVisit(page)
   const emily = nativeToScVal(visit.account.address, { type: 'address' })
@@ -184,7 +196,7 @@ test('W7: on another phone the same fingerprint opens the account and finds the 
   const { nestra } = net()
   const first = await phone(page)
   await page.goto('/#/last-spot')
-  await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()
+  await page.getByRole('button', { name: 'Creá tu cuenta de Stellar con tu huella o tu cara' }).click()
   await page.getByRole('button', { name: 'Depositar 20,00' }).click()
   await expect(page.getByTestId('units')).toHaveText('5')
   const { account, id, secret } = await savedVisit(page)
@@ -216,7 +228,7 @@ test('W7: on another phone the same fingerprint opens the account and finds the 
   await third.receive((await first.kept()).map((one) => ({ ...one, userHandle: btoa('somebody') })))
   await stranger.goto('/#/purchase')
   await stranger.getByRole('button', { name: 'Ya tengo una cuenta' }).click()
-  await expect(stranger.getByText('Esa huella no tiene una cuenta de NESTRA.')).toBeVisible()
+  await expect(stranger.getByText('Esa huella no abrió ninguna cuenta de Stellar acá.')).toBeVisible()
   expect(await stranger.evaluate(() => JSON.parse(localStorage.getItem('nestra-demo-1') ?? '{}').visit)).toBeUndefined()
 })
 
@@ -338,7 +350,7 @@ test('W3: if the network asks her to approve something else, there is no fingerp
   const { rpc: url, usdc } = net()
   const { touches } = await phone(page)
   await page.goto('/#/last-spot')
-  await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()
+  await page.getByRole('button', { name: 'Creá tu cuenta de Stellar con tu huella o tu cara' }).click()
   await expect(page.getByRole('button', { name: 'Depositar 20,00' })).toBeEnabled()
   const visit = await savedVisit(page)
   const thief = new Address(net().demo).toScAddress()
@@ -591,6 +603,9 @@ test('Cut: two people in two browsers share a sheet through its link, and each o
   const before = await usdcOf(joined.buyer)
   await theirs.getByRole('button', { name: 'Cerrar la compra' }).click()
   await expect(theirs).toContainText('Quien abrió la placa hace de comercio', { timeout: 60_000 })
+  // The proof of the closing is written as soon as it is known, and the one of the money given back after it.
+  const { links } = await keptSheet(second)
+  expect([links.close, links.back]).toEqual([expect.stringMatching(/^[0-9a-f]{64}$/), expect.stringMatching(/^[0-9a-f]{64}$/)])
   const change = await usdcOf(joined.buyer) - before
   expect(change).toBeGreaterThan(0n)
   await says.getByRole('button', { name: /^Recuperar/ }).click()

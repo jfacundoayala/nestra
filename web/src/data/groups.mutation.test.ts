@@ -26,5 +26,6 @@ test('the made-up groups keep the units they already ordered', () => {
   expect(Object.fromEntries(GROUPS.map(({ id, joined }) => [id, joined]))).toEqual({
     'tile-mural': 7, 'theater-set': 8, 'design-fair': 9, trophies: 6, 'street-fair': 8, 'city-block': 9, 'house-numbers': 7,
     'plant-boxes': 8, 'photo-show': 6, 'shared-store': 9, 'photo-backdrop': 7, 'pottery-wall': 8,
+    'class-bags': 7, 'book-fair': 9, 'bike-bags': 6, 'craft-fair': 8,
   })
 })

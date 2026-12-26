@@ -129,9 +129,11 @@ export function LastSpot({ go }: { go: Go }) {
               </button>
             ) : (
               <>
-                {/* The way that asks for nothing goes first. Whoever already has an account goes on with it. */}
-                {!account && <button className="cta wide" onClick={() => enter('trial')}>{t('enterTrial')}</button>}
-                {fingerprint && <button className={account ? 'cta wide' : 'outline wide'} onClick={() => enter('fingerprint')}>{t(account ? 'retry' : 'enterFingerprint')}</button>}
+                {/* The way that asks for nothing goes first. Whoever already has an account goes on with it. Both share one row, so that both stay in view. */}
+                <div className="ways">
+                  {!account && <button className="cta" onClick={() => enter('trial')}>{t('enterTrial')}</button>}
+                  {fingerprint && <button className={account ? 'cta' : 'outline'} onClick={() => enter('fingerprint')}>{t(account ? 'retry' : 'enterStellarAccount')}</button>}
+                </div>
                 {fingerprint && !account && <small className="notice">{t('fingerprintHelp')}</small>}
                 <OpenKnown join />
               </>

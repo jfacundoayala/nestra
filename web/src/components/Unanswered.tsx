@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { whenFree } from '../alone'
 import { useLanguage } from '../i18n'
 import { usePending } from '../pending'
 import { TxLink } from './TxLink'
@@ -8,7 +9,11 @@ export function Unanswered({ purchase, busy, ask }: { purchase?: number; busy: b
   const { t } = useLanguage()
   const { sent, kept } = usePending(purchase)
   const [copied, setCopied] = useState<string>()
-  if (!sent || busy) return null
+  // While somebody is still sending it, here or in another tab, its answer is only on its way.
+  const [left, setLeft] = useState<string>()
+  const waiting = sent?.hash
+  useEffect(() => (waiting ? whenFree(() => setLeft(waiting)) : undefined), [waiting])
+  if (!sent || busy || left !== waiting) return null
   const { hash } = sent
   return (
     <div className="box" role="status" data-testid="unanswered">

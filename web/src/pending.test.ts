@@ -11,6 +11,9 @@ const deposit = { contract: NESTRA, method: 'join', args: ['nobody else needs th
 const until = () => Date.now() + 60_000
 const unsure = () => Object.assign(new Error('no answer'), { name: 'Unsure' })
 const inBrowser = () => JSON.parse(saved.get(KEY) ?? '[]') as Record<string, unknown>[]
+/** What another tab does to this one when it writes. */
+let hears: (event: { key: string | null }) => void = () => {}
+Object.assign(globalThis, { window: globalThis, addEventListener: (_: string, hear: typeof hears) => { hears = hear } })
 /** The page, opened again. */
 const page = async () => { vi.resetModules(); return import('./pending') }
 
@@ -86,4 +89,37 @@ test('a browser that saves nothing remembers it while the page is open', async (
   await noting(async (note) => { note(deposit, 'deposited', 7)({ hash: A, until: until() }); throw unsure() }).catch(() => {})
   await noting(async (note) => { note(deposit, 'deposited', 7)({ hash: B, until: until() }); throw unsure() }).catch(() => {})
   expect(pendingIn(7).map(({ hash }) => hash)).toEqual([A, B])
+})
+
+test('what another tab writes does not erase what a full browser left only in this page', async () => {
+  const other = { network: 'testnet', contract: DEMO, method: 'join', purchase: 9, step: 'deposited', hash: B, expiresAt: until(), createdAt: Date.now() }
+  Object.assign(globalThis, { localStorage: { ...storage, setItem: (key: string, value: string) => { if (value.length > (saved.get(key) ?? '[]').length) throw new Error('full'); saved.set(key, value) } } })
+  const { noting, pendingIn, askPending } = await page()
+  await noting(async (note) => { note(deposit, 'deposited', 7)({ hash: A, until: until() }); throw unsure() }).catch(() => {})
+  expect(inBrowser()).toEqual([])
+  saved.set(KEY, JSON.stringify([other]))
+  hears({ key: KEY })
+  expect([pendingIn(7), pendingIn(9)].map((some) => some.map(({ hash }) => hash))).toEqual([[A], [B]])
+  // Another tab knows how its own ended, and this page asks for the one that only it has.
+  saved.set(KEY, '[]')
+  hears({ key: null })
+  expect(pendingIn(9)).toEqual([])
+  await askPending(7, async () => true, () => {})
+  expect(pendingIn(7)).toEqual([])
+})
+
+test('a step kept only in this page is forgotten there too once the browser takes it', async () => {
+  let full = true
+  Object.assign(globalThis, { localStorage: { ...storage, setItem: (key: string, value: string) => { if (full) throw new Error('full'); saved.set(key, value) } } })
+  const { noting, pendingIn, askPending } = await page()
+  await noting(async (note) => { note(deposit, 'deposited', 7)({ hash: A, until: until() }); throw unsure() }).catch(() => {})
+  full = false
+  await noting(async (note) => { note(deposit, 'deposited', 8)({ hash: B, until: until() }); throw unsure() }).catch(() => {})
+  expect(inBrowser().map(({ hash }) => hash)).toEqual([A, B])
+  // Another tab asks for the first one and writes that it ended.
+  saved.set(KEY, JSON.stringify(inBrowser().filter(({ hash }) => hash !== A)))
+  hears({ key: KEY })
+  expect(pendingIn(7)).toEqual([])
+  await askPending(8, async () => true, () => {})
+  expect(inBrowser()).toEqual([])
 })

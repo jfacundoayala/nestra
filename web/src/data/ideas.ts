@@ -49,9 +49,20 @@ const GLASS = ['glass']
 const METAL = ['aluminium']
 /** Cut with a craft knife like cardboard, and never with a laser: it gives off chlorine and hydrogen chloride. */
 const PVC = ['pvc']
+/**
+ * Sewn, riveted or glued, and never sawn. Two of them are plastic and are not heated, and none of the last three goes in a laser cutter. Read in:
+ * - denim: https://sewingsociety.com/tips-for-sewing-denim
+ * - faux leather and leather, whose needle holes stay: https://shopwonderfil.com/sewing-leather-vinyl-cork
+ * - tarpaulin: https://www.derflex.com/how-to-sew-tarp-fabric.html and https://www.derflex.com/cutting-pvc-tarp-fabric.html
+ * - leather by hand: https://www.leatherhouse.eu/saddle-stitch-sewing-leather-by-hand
+ */
+const SOFT = ['denim', 'fauxleather', 'tarp', 'leather']
 const one = (w: number, h: number, count = 1): Piece => ({ w, h, count })
 /** Glue needs a rough face and time to hold polished stone, so the workshop does that too. */
 const STONE_BOOKENDS: [string[], string[]] = [['Pedí en el taller que corten las cuatro partes y peguen cada par en L.', 'Suavizá los bordes con lija al agua mojada.', 'Pegá fieltro debajo para que no se corran ni rayen el mueble.'], ['Ask the workshop to cut the four parts and glue each pair in an L shape.', 'Smooth the edges with wet sandpaper.', 'Stick felt underneath so that they do not slide or scratch the furniture.']]
+/** A pin leaves its hole for ever in what does not close up again, and short stitches tear it like paper. */
+const CLIPS: Both = ['Usá puntada larga y sujetá con clips porque los alfileres dejan agujeros.', 'Use long stitches and hold it with clips because pins leave holes.']
+const BY_HAND: Both = ['Marcá los agujeros a 4 mm del borde con un punzón sobre una tabla y cosé a mano con hilo encerado y dos agujas.', 'Punch the holes 4 mm from the edge with an awl over a board and sew by hand with waxed thread and two needles.']
 
 export const WRITTEN: Written[] = [
   {
@@ -326,12 +337,101 @@ export const WRITTEN: Written[] = [
     },
     versions: () => [[one(250, 120)], [one(200, 100)], [one(150, 90)]],
   },
+  {
+    slug: 'pouch', only: SOFT, purposes: ['gift', 'study', 'sell'], words: 'estuche cartuchera neceser monedero pouch case', holds: 'lapic birome pencil pen maquillaje makeup',
+    title: ['Estuche', 'Pouch'], how: ['Una sola pieza doblada que cierra con un broche. El grande y el mediano son para lápices y el chico para monedas o cables.', 'A single folded piece that closes with a snap. The big and the medium one hold pencils and the small one holds coins or cables.'],
+    steps: [['Cortá el rectángulo y redondeá las dos esquinas de la solapa.', 'Doblá la parte de abajo hacia arriba para formar el bolsillo y dejá arriba una solapa más corta. Marcá dónde se tocan y poné ahí el broche a presión.', `Cosé los dos lados a 5 mm del borde. ${CLIPS[0]}`], ['Cut the rectangle and round the two corners of the flap.', 'Fold the bottom part up to make the pocket and leave a shorter flap at the top. Mark where they meet and put the snap there.', `Sew the two sides 5 mm from the edge. ${CLIPS[1]}`]],
+    own: {
+      denim: [['Cortá el rectángulo y pasale una costura recta a 1 cm de todo el borde. Así se deshilacha solo hasta ahí.', 'Doblá la parte de abajo hacia arriba para formar el bolsillo y dejá arriba una solapa más corta. Marcá dónde se tocan y poné ahí el broche a presión.', 'Cosé los dos lados sobre esa misma línea y sacá los hilos sueltos del borde.'], ['Cut the rectangle and sew a straight line 1 cm from the edge all the way round. It will only fray up to there.', 'Fold the bottom part up to make the pocket and leave a shorter flap at the top. Mark where they meet and put the snap there.', 'Sew the two sides along that same line and pull out the loose threads at the edge.']],
+      leather: [['Cortá el rectángulo sobre una tabla con trincheta y regla de metal.', 'Doblá la parte de abajo hacia arriba para formar el bolsillo y dejá arriba una solapa más corta. Marcá dónde se tocan y poné ahí el broche a presión.', `Pegá apenas los dos lados con adhesivo de contacto. ${BY_HAND[0]}`], ['Cut the rectangle over a board with a craft knife and a metal ruler.', 'Fold the bottom part up to make the pocket and leave a shorter flap at the top. Mark where they meet and put the snap there.', `Glue just the edge of the two sides with contact adhesive. ${BY_HAND[1]}`]],
+    },
+    versions: () => [[one(220, 290)], [one(220, 230)], [one(140, 180)]],
+  },
+  {
+    slug: 'tool-roll', only: SOFT, purposes: ['home', 'gift', 'sell'], words: 'toolroll portaherramienta portapincel', holds: 'herramienta tool pincel brush gubia chisel',
+    title: ['Rollo para herramientas', 'Tool roll'], how: ['Cada herramienta va en su bolsillo y todo se enrolla. También sirve para pinceles.', 'Each tool goes in its own pocket and it all rolls up. It works for brushes too.'],
+    steps: [['Cortá la pieza grande, la tira del bolsillo y la tira para atar.', `Apoyá el bolsillo sobre la parte de abajo de la pieza grande. Cosé los lados y el borde de abajo a 5 mm del borde. ${CLIPS[0]}`, 'Cosé líneas de arriba abajo en el bolsillo según el ancho de cada herramienta. Cosé una punta de la tira a un costado. Para cerrarlo rodeá el rollo con la tira y pasá la punta por debajo.'], ['Cut the big piece, the strip for the pocket and the strip to tie it.', `Lay the pocket on the bottom part of the big piece. Sew the sides and the bottom 5 mm from the edge. ${CLIPS[1]}`, 'Sew lines from top to bottom of the pocket to fit the width of each tool. Sew one end of the strip to one side. To close it, wrap the strip around the roll and tuck the end under.']],
+    own: {
+      denim: [['Cortá la pieza grande, la tira del bolsillo y la tira para atar. Pasales zigzag a los bordes para que no se deshilachen.', 'Doblá 1 cm el borde de arriba del bolsillo y cosé ese doblez. Apoyá el bolsillo sobre la parte de abajo de la pieza grande y cosé los lados y el borde de abajo.', 'Cosé líneas de arriba abajo en el bolsillo según el ancho de cada herramienta. Cosé una punta de la tira a un costado. Para cerrarlo rodeá el rollo con la tira y pasá la punta por debajo.'], ['Cut the big piece, the strip for the pocket and the strip to tie it. Zigzag the edges so they do not fray.', 'Fold the top edge of the pocket 1 cm and sew that fold. Lay the pocket on the bottom part of the big piece and sew the sides and the bottom.', 'Sew lines from top to bottom of the pocket to fit the width of each tool. Sew one end of the strip to one side. To close it, wrap the strip around the roll and tuck the end under.']],
+      leather: [['Cortá la pieza grande, la tira del bolsillo y la tira para atar sobre una tabla con trincheta y regla de metal.', `Pegá apenas los lados y el borde de abajo del bolsillo sobre la pieza grande con adhesivo de contacto. ${BY_HAND[0]}`, 'Cosé igual unas líneas de arriba abajo según el ancho de cada herramienta. Fijá una punta de la tira a un costado con un remache. Para cerrarlo rodeá el rollo con la tira y pasá la punta por debajo.'], ['Cut the big piece, the strip for the pocket and the strip to tie it over a board with a craft knife and a metal ruler.', `Glue just the sides and the bottom edge of the pocket to the big piece with contact adhesive. ${BY_HAND[1]}`, 'Sew lines from top to bottom in the same way to fit the width of each tool. Fix one end of the strip to one side with a rivet. To close it, wrap the strip around the roll and tuck the end under.']],
+    },
+    versions: () => [[one(440, 320), one(440, 150), one(440, 30)], [one(320, 280), one(320, 130), one(380, 30)], [one(260, 220), one(260, 110), one(300, 30)]],
+  },
+  {
+    slug: 'tote', only: SOFT, purposes: ['sell', 'gift', 'study'], words: 'bolso bolsa bolsita tote bag cartera',
+    title: ['Bolso', 'Tote bag'], how: ['Dos paneles y dos manijas. Para llevar cosas livianas.', 'Two panels and two straps. For carrying light things.'],
+    steps: [['Cortá los dos paneles y las dos manijas.', 'Doblá hacia adentro 3 cm del borde de arriba de cada panel y cosé. Doblá los bordes largos de cada manija hacia el centro y cosé los dos lados. Cosé cada manija a un panel con un cuadrado y una X.', `Poné los paneles con la cara buena hacia afuera y cosé los dos lados y el fondo a 1 cm del borde. ${CLIPS[0]}`], ['Cut the two panels and the two straps.', 'Fold in 3 cm of the top edge of each panel and sew it. Fold the long edges of each strap to the middle and sew both sides. Sew each strap to one panel with a square and an X.', `Put the panels together with the good sides out and sew the two sides and the bottom 1 cm from the edge. ${CLIPS[1]}`]],
+    own: {
+      denim: [['Cortá los dos paneles y las dos manijas. Pasales zigzag a los bordes para que no se deshilachen.', 'Doblá hacia adentro 3 cm del borde de arriba de cada panel y cosé. Doblá los bordes largos de cada manija hacia el centro y cosé los dos lados. Cosé cada manija a un panel con un cuadrado y una X.', 'Enfrentá los paneles con la cara buena hacia adentro. Cosé los dos lados y el fondo a 1 cm del borde y dalo vuelta.'], ['Cut the two panels and the two straps. Zigzag the edges so they do not fray.', 'Fold in 3 cm of the top edge of each panel and sew it. Fold the long edges of each strap to the middle and sew both sides. Sew each strap to one panel with a square and an X.', 'Put the panels together with the good sides facing each other. Sew the two sides and the bottom 1 cm from the edge and turn it right side out.']],
+      leather: [['Cortá los dos paneles y las dos manijas sobre una tabla con trincheta y regla de metal.', 'Fijá cada manija a un panel con un cuadrado y una X de costura o con dos remaches en cada punta.', `Pegá apenas los dos lados y el fondo con adhesivo de contacto y la cara buena hacia afuera. ${BY_HAND[0]}`], ['Cut the two panels and the two straps over a board with a craft knife and a metal ruler.', 'Fix each strap to one panel with a sewn square and an X or with two rivets at each end.', `Glue just the edge of the two sides and the bottom with contact adhesive and the good sides out. ${BY_HAND[1]}`]],
+    },
+    // Thin materials make a strap of two layers. Leather is thick enough with one.
+    versions: (mm) => [[380, 420, 600], [300, 340, 500], [220, 260, 400]].map(([w, h, strap]) => [one(w!, h!, 2), one(strap!, mm > 1 ? 30 : 60, 2)]),
+  },
+  {
+    slug: 'laptop-sleeve', only: SOFT, purposes: ['study', 'gift', 'sell'], words: 'funda sleeve case', holds: 'notebook laptop compu tablet',
+    title: ['Funda para notebook', 'Laptop sleeve'], how: ['Para una notebook de 15 o de 14 pulgadas o para una tablet. Cuida de los rayones pero no de los golpes.', 'For a 15 or 14 inch laptop or for a tablet. It protects from scratches but not from knocks.'],
+    steps: [['Medí tu notebook. Cada rectángulo tiene que ser 5 cm más largo y 5 cm más ancho. Cortá los dos.', 'Ponelos con la cara buena hacia afuera y dejá abierto uno de los lados cortos.', `Cosé los otros tres lados a 1 cm del borde. ${CLIPS[0]}`], ['Measure your laptop. Each rectangle has to be 5 cm longer and 5 cm wider. Cut the two.', 'Put them together with the good sides out and leave one of the short sides open.', `Sew the other three sides 1 cm from the edge. ${CLIPS[1]}`]],
+    own: {
+      denim: [['Medí tu notebook. Cada rectángulo tiene que ser 5 cm más largo y 5 cm más ancho. Cortá los dos y pasales zigzag a los bordes.', 'Doblá 1 cm uno de los lados cortos de cada rectángulo y cosé ese doblez. Por ahí entra la notebook.', 'Enfrentalos con la cara buena hacia adentro. Cosé los otros tres lados a 1 cm del borde y dala vuelta.'], ['Measure your laptop. Each rectangle has to be 5 cm longer and 5 cm wider. Cut the two and zigzag the edges.', 'Fold one of the short sides of each rectangle 1 cm and sew that fold. The laptop goes in there.', 'Put them together with the good sides facing each other. Sew the other three sides 1 cm from the edge and turn it right side out.']],
+      leather: [['Medí tu notebook. Cada rectángulo tiene que ser 5 cm más largo y 5 cm más ancho. Cortá los dos sobre una tabla con trincheta y regla de metal.', 'Ponelos con la cara buena hacia afuera y dejá abierto uno de los lados cortos.', `Pegá apenas los otros tres lados con adhesivo de contacto. ${BY_HAND[0]}`], ['Measure your laptop. Each rectangle has to be 5 cm longer and 5 cm wider. Cut the two over a board with a craft knife and a metal ruler.', 'Put them together with the good sides out and leave one of the short sides open.', `Glue just the edge of the other three sides with contact adhesive. ${BY_HAND[1]}`]],
+    },
+    versions: () => [[one(410, 295, 2)], [one(375, 275, 2)], [one(310, 235, 2)]],
+  },
+  {
+    slug: 'notebook-cover', only: SOFT, purposes: ['study', 'gift', 'sell'], words: 'notebookcover forro', holds: 'cuaderno libreta agenda apunte notebook notepad journal planner',
+    title: ['Tapa para cuaderno', 'Notebook cover'], how: ['Para un cuaderno A4, A5 o A6. Se saca y se usa en el próximo.', 'For an A4, A5 or A6 notebook. You can take it off and use it on the next one.'],
+    steps: [['Cortá el rectángulo y apoyale encima el cuaderno abierto.', 'Doblá hacia adentro lo que sobra a los costados. Esas dos solapas sostienen las tapas.', `Sacá el cuaderno y cosé las solapas arriba y abajo a 5 mm del borde. ${CLIPS[0]}`], ['Cut the rectangle and lay the open notebook on it.', 'Fold in what is left over at the sides. Those two flaps hold the covers.', `Take the notebook out and sew the flaps at the top and the bottom 5 mm from the edge. ${CLIPS[1]}`]],
+    own: {
+      denim: [['Cortá el rectángulo y pasale zigzag a todo el borde para que no se deshilache. Apoyale encima el cuaderno abierto.', 'Doblá hacia adentro lo que sobra a los costados. Esas dos solapas sostienen las tapas.', 'Sacá el cuaderno y cosé las solapas arriba y abajo a 5 mm del borde.'], ['Cut the rectangle and zigzag all the edges so they do not fray. Lay the open notebook on it.', 'Fold in what is left over at the sides. Those two flaps hold the covers.', 'Take the notebook out and sew the flaps at the top and the bottom 5 mm from the edge.']],
+      leather: [['Cortá el rectángulo sobre una tabla con trincheta y regla de metal. Apoyale encima el cuaderno abierto.', 'Doblá hacia adentro lo que sobra a los costados. Esas dos solapas sostienen las tapas.', `Sacá el cuaderno y pegá apenas las solapas arriba y abajo con adhesivo de contacto. ${BY_HAND[0]}`], ['Cut the rectangle over a board with a craft knife and a metal ruler. Lay the open notebook on it.', 'Fold in what is left over at the sides. Those two flaps hold the covers.', `Take the notebook out and glue just the edge of the flaps at the top and the bottom with contact adhesive. ${BY_HAND[1]}`]],
+    },
+    // The open notebook with its spine, two flaps and 3 cm more of height.
+    versions: () => [[one(590, 330)], [one(440, 240)], [one(330, 180)]],
+  },
+  {
+    slug: 'cable-wraps', only: SOFT, purposes: ['gift', 'home', 'sell'], words: 'sujetacable cable cargador auricular charger headphone earphone earbud',
+    title: ['Sujetacables', 'Cable wraps'], how: ['Una tira con broche para cada cable enrollado.', 'A strip with a snap for each coiled cable.'],
+    steps: [['Cortá las tiras con tijera o con trincheta y regla de metal. Redondeá las puntas.', 'Cerrá cada tira alrededor del cable y marcá dónde se tocan las puntas.', 'Hacé un agujero en cada marca con un sacabocados y poné las dos partes del broche a presión. Probalo en un recorte primero.'], ['Cut the strips with scissors or with a craft knife and a metal ruler. Round the ends.', 'Close each strip around the cable and mark where the ends meet.', 'Make a hole at each mark with a hole punch and put on the two parts of the snap. Try it on a scrap first.']],
+    own: {
+      denim: [['Cortá las tiras con tijera y pasales una costura recta a 5 mm del borde. Así se deshilachan solo hasta ahí.', 'Cerrá cada tira alrededor del cable y marcá dónde se tocan las puntas.', 'Hacé un agujero en cada marca con un sacabocados y poné las dos partes del broche a presión. Probalo en un recorte primero.'], ['Cut the strips with scissors and sew a straight line 5 mm from the edge. They will only fray up to there.', 'Close each strip around the cable and mark where the ends meet.', 'Make a hole at each mark with a hole punch and put on the two parts of the snap. Try it on a scrap first.']],
+    },
+    versions: () => [10, 6, 4].map((count) => [one(160, 40, count)]),
+  },
+  {
+    slug: 'desk-mat', only: ['fauxleather', 'tarp', 'leather'], purposes: ['study', 'home', 'gift'], words: 'escritorio desk oficina office mousepad mat', holds: 'mesa mesita table',
+    title: ['Protector de escritorio', 'Desk mat'], how: ['Cuida la mesa de los rayones. Los grandes van debajo del teclado y del mouse y el chico debajo del mouse o de un cuaderno.', 'It protects the table from scratches. The big ones go under the keyboard and the mouse and the small one under the mouse or a notebook.'],
+    steps: [['Cortá el rectángulo con trincheta y regla de metal y redondeá las esquinas.', 'Si querés cosé una vuelta a 5 mm del borde como adorno con puntada larga.', 'Apoyalo con la cara buena hacia arriba. No le pongas nada caliente encima.'], ['Cut the rectangle with a craft knife and a metal ruler and round the corners.', 'If you like, sew all the way round 5 mm from the edge as a decoration with long stitches.', 'Lay it with the good side up. Do not put anything hot on it.']],
+    own: {
+      leather: [['Cortá el rectángulo sobre una tabla con trincheta y regla de metal y redondeá las esquinas.', `Si querés cosé una vuelta como adorno. ${BY_HAND[0]}`, 'Apoyalo con la cara buena hacia arriba. No le pongas nada caliente ni mojado encima.'], ['Cut the rectangle over a board with a craft knife and a metal ruler and round the corners.', `If you like, sew all the way round as a decoration. ${BY_HAND[1]}`, 'Lay it with the good side up. Do not put anything hot or wet on it.']],
+    },
+    versions: () => [[one(800, 400)], [one(600, 350)], [one(400, 300)]],
+  },
+  {
+    slug: 'cushion', only: ['denim', 'fauxleather'], purposes: ['home', 'gift', 'sell'], words: 'almohadon cushion cojin pillow funda case',
+    title: ['Funda de almohadón', 'Cushion cover'], how: ['La espalda son dos partes que se cruzan y no lleva cierre. El relleno se compra aparte.', 'The back is two parts that overlap, so it needs no zipper. You buy the filling separately.'],
+    steps: [['Cortá el cuadrado del frente y las dos partes de la espalda.', 'Apoyá las dos partes de la espalda sobre el frente con las caras buenas enfrentadas. En el medio se tienen que cruzar.', `Cosé los cuatro lados a 1 cm del borde. ${CLIPS[0]} Dala vuelta por la abertura y poné el relleno.`], ['Cut the square for the front and the two parts of the back.', 'Lay the two parts of the back on the front with the good sides facing each other. They have to overlap in the middle.', `Sew the four sides 1 cm from the edge. ${CLIPS[1]} Turn it right side out through the opening and put the filling in.`]],
+    own: {
+      denim: [['Cortá el cuadrado del frente y las dos partes de la espalda. Pasales zigzag a los bordes.', 'Doblá 2 cm uno de los lados largos de cada parte de la espalda y cosé ese doblez. Apoyalas sobre el frente con las caras buenas enfrentadas y los dobleces cruzados en el medio.', 'Cosé los cuatro lados a 1 cm del borde. Dala vuelta por la abertura y poné el relleno.'], ['Cut the square for the front and the two parts of the back. Zigzag the edges.', 'Fold one of the long sides of each back part 2 cm and sew that fold. Lay them on the front with the good sides facing each other and the folds overlapping in the middle.', 'Sew the four sides 1 cm from the edge. Turn it right side out through the opening and put the filling in.']],
+    },
+    // The two parts of the back add 14 cm to the front, which is what they overlap.
+    versions: () => [520, 420, 320].map((side) => [one(side, side), one(side, side / 2 + 70, 2)]),
+  },
+  {
+    slug: 'pennants', only: ['denim', 'tarp'], purposes: ['gift', 'home', 'sell'], words: 'banderin guirnalda bunting pennant garland',
+    title: ['Banderines', 'Pennants'], how: ['Una guirnalda para una fiesta, un cuarto o tu puesto.', 'A garland for a party, a bedroom or your market stand.'],
+    steps: [['Cortá los rectángulos. Dejá 3 cm enteros arriba y cortá desde ahí en diagonal hasta el medio del borde de abajo.', 'Doblá esos 3 cm hacia atrás sobre un cordón y cosé el doblez sin agarrar el cordón.', 'Separalos a tu gusto y hacé un nudo en cada punta del cordón.'], ['Cut the rectangles. Leave 3 cm whole at the top and cut from there at an angle to the middle of the bottom edge.', 'Fold those 3 cm back over a cord and sew the fold without catching the cord.', 'Space them as you like and tie a knot at each end of the cord.']],
+    own: {
+      denim: [['Cortá los rectángulos. Dejá 3 cm enteros arriba y cortá desde ahí en diagonal hasta el medio del borde de abajo.', 'Pasá una costura recta a 5 mm de los bordes en diagonal para que se deshilachen solo hasta ahí.', 'Doblá esos 3 cm hacia atrás sobre un cordón y cosé el doblez sin agarrar el cordón. Hacé un nudo en cada punta.'], ['Cut the rectangles. Leave 3 cm whole at the top and cut from there at an angle to the middle of the bottom edge.', 'Sew a straight line 5 mm from the slanted edges so that they only fray up to there.', 'Fold those 3 cm back over a cord and sew the fold without catching the cord. Tie a knot at each end.']],
+    },
+    versions: () => [10, 6, 4].map((count) => [one(120, 180, count)]),
+  },
 ]
 export const SLUGS = WRITTEN.map((idea) => idea.slug)
 
 /** Nobody cuts these at home: the shop, the workshop or the glass shop does. */
 export const cutByShop = (material: string) => [...STONE, ...GLASS, ...METAL].includes(material)
-export { noLaser } from './laser'
+export { noHeat, noLaser } from './laser'
 
 /** What each material is worked with. */
 export const TOOLS: Record<string, Both> = {
@@ -349,6 +449,10 @@ export const TOOLS: Record<string, Both> = {
   glass: ['Los cortes los hace la vidriería y también pule los bordes. No lo cortes en casa. Usá guantes si un borde está sin pulir. Se pega con silicona para vidrio y se pinta con pintura para vidrio.', 'The glass shop cuts it and polishes the edges. Do not cut it at home. Wear gloves if an edge is not polished. Glue it with silicone for glass and paint it with glass paint.'],
   aluminium: ['Los cortes los hace el taller con guillotina. Los bordes quedan filosos. Usá guantes y limalos. Para pintar lijá suave, limpiá con alcohol y pasá primer para aluminio.', 'The workshop cuts it with a guillotine. The edges come out sharp. Wear gloves and file them. To paint it, sand lightly, clean it with alcohol and apply aluminium primer.'],
   pvc: ['Nunca lo cortes con láser porque suelta gases tóxicos. Trincheta y regla de metal en varias pasadas. Adhesivo para PVC con la ventana abierta. La cola vinílica no lo pega.', 'Never cut it with a laser because it gives off toxic gases. Craft knife and metal ruler in several light passes. PVC adhesive with the window open. White glue does not hold it.'],
+  denim: ['Tijera bien afilada. Máquina de coser con aguja para denim. También se cose a mano con aguja gruesa. Lavalo antes de cortar porque se achica y destiñe.', 'Sharp scissors. Sewing machine with a denim needle. You can also sew it by hand with a thick needle. Wash it before you cut it because it shrinks and its color runs.'],
+  fauxleather: ['Nunca la cortes con láser porque suelta gases tóxicos. Tijera o trincheta con regla de metal. Clips y puntada larga para coserla. También sirven los remaches o un adhesivo para vinilo. Probalo antes en un recorte.', 'Never cut it with a laser because it gives off toxic gases. Scissors or a craft knife with a metal ruler. Clips and long stitches to sew it. Rivets or a vinyl adhesive also work. Try it on a scrap first.'],
+  tarp: ['Nunca la cortes con láser porque suelta gases tóxicos. Tijera o trincheta con regla de metal. Clips, aguja gruesa y puntada larga para coserla. También sirven los remaches o un adhesivo para vinilo. Probalo antes en un recorte.', 'Never cut it with a laser because it gives off toxic gases. Scissors or a craft knife with a metal ruler. Clips, a thick needle and long stitches to sew it. Rivets or a vinyl adhesive also work. Try it on a scrap first.'],
+  leather: ['Nunca lo cortes con láser porque puede soltar gases tóxicos. Trincheta y regla de metal en varias pasadas sobre una tabla. Punzón, hilo encerado y dos agujas para coserlo a mano. También sirven los remaches o el adhesivo de contacto.', 'Never cut it with a laser because it can give off toxic gases. Craft knife and metal ruler in several passes over a board. An awl, waxed thread and two needles to sew it by hand. Rivets or contact adhesive also work.'],
 }
 /** What each material is for and how it behaves, and what we show first of all that can be made with it. */
 export const USES: Record<string, { good: Both; care: Both; first: string[] }> = {
@@ -408,11 +512,27 @@ export const USES: Record<string, { good: Both; care: Both; first: string[] }> =
     good: ['Para carteles, maquetas y cajas.', 'For signs, scale models and boxes.'], first: ['signs', 'model-base', 'box', 'garden-labels', 'organizer'],
     care: ['Es liviano y el agua no lo daña. Nunca lo cortes con láser porque suelta gases tóxicos.', 'It is light and water does it no harm. Never cut it with a laser because it gives off toxic gases.'],
   },
+  denim: {
+    good: ['Para bolsos, estuches y fundas de almohadón.', 'For tote bags, pouches and cushion covers.'], first: ['tote', 'pouch', 'cushion', 'pennants', 'tool-roll'],
+    care: ['Es firme y se cose bien. Se deshilacha en los bordes y se achica en el primer lavado.', 'It is strong and easy to sew. It frays at the edges and shrinks in the first wash.'],
+  },
+  fauxleather: {
+    good: ['Para tapas de cuaderno, fundas de notebook y protectores de escritorio.', 'For notebook covers, laptop sleeves and desk mats.'], first: ['notebook-cover', 'laptop-sleeve', 'desk-mat', 'pouch', 'cushion'],
+    care: ['Se limpia con un paño húmedo. Nunca la cortes con láser porque suelta gases tóxicos.', 'You can clean it with a damp cloth. Never cut it with a laser because it gives off toxic gases.'],
+  },
+  tarp: {
+    good: ['Para bolsos, rollos para herramientas y banderines.', 'For tote bags, tool rolls and pennants.'], first: ['tote', 'tool-roll', 'pennants', 'pouch', 'desk-mat'],
+    care: ['El agua no la pasa y se limpia con un paño. Nunca la cortes con láser porque suelta gases tóxicos.', 'Water does not go through it and you can wipe it clean. Never cut it with a laser because it gives off toxic gases.'],
+  },
+  leather: {
+    good: ['Para sujetacables, tapas de cuaderno y estuches.', 'For cable wraps, notebook covers and pouches.'], first: ['cable-wraps', 'notebook-cover', 'pouch', 'tool-roll', 'desk-mat'],
+    care: ['Es muy firme y se cose a mano. Nunca lo cortes con láser porque puede soltar gases tóxicos.', 'It is very strong and you can sew it by hand. Never cut it with a laser because it can give off toxic gases.'],
+  },
 }
 const thickness = (material: string) => MATERIALS.find((m) => m.id === material)?.mm ?? 3
 export const suits = (idea: Pick<Written, 'only'>, material: string) => idea.only.includes(material)
 /** The materials that are worked in the same way, and so share their ideas. PVC is a board too, with a few ideas of its own. */
-const alikeTo = (material: string) => [STONE, GLASS, METAL].find((group) => group.includes(material)) ?? [...BOARDS, 'plywood', 'melamine', 'osb', ...PVC]
+const alikeTo = (material: string) => [STONE, GLASS, METAL, SOFT].find((group) => group.includes(material)) ?? [...BOARDS, 'plywood', 'melamine', 'osb', ...PVC]
 export const suitsAlike = (idea: Pick<Written, 'only'>, material: string) => alikeTo(material).some((one) => suits(idea, one))
 /** Two parts of the same size are one line in the list. */
 const joined = (pieces: Piece[]) => pieces.reduce<Piece[]>((list, piece) => {

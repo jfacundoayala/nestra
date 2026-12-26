@@ -1,8 +1,8 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
-import { noLaser } from '../data/laser'
-import { MATERIALS, sampleOf, type Offer } from '../data/offers'
+import { toxicOf, type Toxic } from '../data/laser'
+import { isSoft, MATERIALS, sampleOf, unitOf, type Offer } from '../data/offers'
 import { toggle, useStore } from '../store'
 
 export const Line = ({ label, children }: { label: ReactNode; children: ReactNode }) => (
@@ -73,7 +73,21 @@ export const Sample = ({ material, tag }: { material: string; tag: string }) => 
 export function useMaterialName() {
   const { english } = useLanguage()
   return (id: string) =>
-    MATERIALS.find((m) => m.id === id)?.name[english ? 1 : 0] ?? id
+    // The thickness stays with its unit, so no line ends in the middle of a size.
+    MATERIALS.find((m) => m.id === id)?.name[english ? 1 : 0].replace(/ mm$/, '\u00a0mm') ?? id
+}
+
+const SOFT = {
+  cutLead: 'cutLeadSoft', sheetSize: 'sheetSizeSoft', sheetDemo: 'sheetDemoSoft', sheetFromDemo: 'sheetFromDemoSoft', sheetWidth: 'sheetWidthSoft', sheetHeight: 'sheetHeightSoft',
+  sheetBad: 'sheetBadSoft', sheetFix: 'sheetFixSoft', onSheet: 'onSheetSoft', covered: 'coveredSoft', costShare: 'costShareSoft', passesLine: 'passesLineSoft', passesOne: 'passesOneSoft',
+  fitFind: 'fitFindSoft', ownTitle: 'ownTitleSoft', ownPrices: 'ownPricesSoft', ownSpots: 'ownSpotsSoft', ownOpen: 'ownOpenSoft', ownOpenSim: 'ownOpenSimSoft',
+} as const satisfies Partial<Record<TextKey, TextKey>>
+/** What Cut says of the thing that is cut: a sheet, or a length of fabric or the useful rectangle of a hide. */
+export function useSheetText(material: string) {
+  const { t } = useLanguage()
+  if (!isSoft(material)) return t
+  const one = t(unitOf(material) === 'hide' ? 'oneHide' : 'oneLength')
+  return (key: TextKey, values: Record<string, string | number> = {}) => t((SOFT as Partial<Record<TextKey, TextKey>>)[key] ?? key, { one, ...values })
 }
 
 export const sizeText = ({ w, h }: { w: number; h: number }) => `${w} × ${h} mm`
@@ -127,15 +141,17 @@ export function MaterialField({ value, onChange }: { value: string; onChange: (i
   )
 }
 
+const NO_LASER = { pvc: ['noLaserTitle', 'noLaser'], coated: ['noLaserCoatedTitle', 'noLaserCoated'], leather: ['noLaserLeatherTitle', 'noLaserLeather'] } as const satisfies Record<Toxic, [TextKey, TextKey]>
 /**
- * PVC gives off toxic gases under a laser, so it is said wherever the page speaks of cutting it (rule I9).
+ * PVC, faux leather, tarpaulin and leather can give off toxic gases under a laser, so it is said wherever the page speaks of cutting them (rule I9).
  * `short` is for a card or a list. Nothing for any other material.
  */
 export function NoLaser({ material, short }: { material: string; short?: boolean }) {
   const { t } = useLanguage()
-  if (!noLaser(material)) return null
+  const toxic = toxicOf(material)
+  if (!toxic) return null
   if (short) return <small className="warn" data-testid="no-laser">{t('noLaserShort')}</small>
-  return <p className="box no-laser" data-testid="no-laser"><b>{t('noLaserTitle')}</b> {t('noLaser')}</p>
+  return <p className="box no-laser" data-testid="no-laser"><b>{t(NO_LASER[toxic][0])}</b> {t(NO_LASER[toxic][1])}</p>
 }
 
 export const offerPlace = (offer: Offer, t: ReturnType<typeof useLanguage>['t']) =>

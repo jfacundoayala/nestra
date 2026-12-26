@@ -8,6 +8,7 @@ export const FAMILIES: { name: Both; of: string[] }[] = [
   { name: ['Metal', 'Metal'], of: ['aluminium'] },
   { name: ['Cartón', 'Cardboard'], of: ['greyboard'] },
   { name: ['Piedra, cerámica y cemento', 'Stone, ceramic and cement'], of: ['marble', 'granite', 'ceramic', 'fibercement'] },
+  { name: ['Telas y cueros', 'Fabric and leather'], of: ['denim', 'fauxleather', 'tarp', 'leather'] },
 ]
 
 /*
@@ -25,6 +26,13 @@ export const FAMILIES: { name: Both; of: string[] }[] = [
  * - big stone slabs: https://www.hse.gov.uk/stonemasonry/handling-storage-slabs.htm
  * - how glass is carried and stored: https://www.windowanddoor.com/article/best-practices-safely-handling-glass
  *   and https://glassmagazine.com/article/glass-handling-safety
+ * - faux leather and vinyl do not go in a laser cutter: https://www.colorado.edu/ehs/laboratory-research-safety/laser-safety/laser-cutters
+ * - the toxic chromium of leather under a laser, and that most of it is tanned with it "even if nothing says so": https://wiki.happylab.at/w/Nicht_geeignete_Materialien/en
+ * - tightly woven cotton can be cut with a laser: https://ideate.cmu.edu/resources/equipment/laser-cutters/material-selection.html
+ * - denim shrinks and its color runs in the first wash, and it frays: https://sewingsociety.com/tips-for-sewing-denim
+ * - contact adhesive with fresh air and away from flames: https://doh.wa.gov/community-and-environment/contaminants/art-hazards/adhesives
+ * - vinyl keeps water out and its seams do not: https://www.derflex.com/how-to-sew-tarp-fabric.html
+ * - a hide is not a rectangle, and it is not even: https://coyotebayleather.com/blogs/craftslover/how-much-of-a-leather-hide-can-you-actually-use
  */
 type Tip = Both
 const DUST: Tip = ['Usá mascarilla. El polvo de madera no se respira.', 'Wear a dust mask. Do not breathe in wood dust.']
@@ -35,6 +43,10 @@ const FUMES: Tip = ['El láser hace humo. Tiene que tener el extractor prendido.
 const BLADE: Tip = ['Dejá la otra mano lejos del filo.', 'Keep your other hand away from the blade.']
 const STONE_DUST: Tip = ['No lo cortes ni lo lijes en seco. Ese polvo daña los pulmones.', 'Do not cut it or sand it dry. That dust harms the lungs.']
 const HEAVY: Tip = ['No muevas una pieza grande sin ayuda.', 'Do not move a big piece without help.']
+
+const GLUE: Tip = ['Usá el adhesivo con la ventana abierta y lejos del fuego.', 'Use the adhesive with the window open and away from flames.']
+/** The plastic ones, like PVC. */
+const NO_HEAT: Tip = ['Tampoco la calientes. También puede soltar gases tóxicos.', 'Do not heat it either. It can give off toxic gases too.']
 
 /** What each material is like, how to work with it safely on top of its tools, and how to keep it so that it is still useful. */
 export const CARE: Record<string, { like: Both; safe: Tip[]; keep: Tip }> = {
@@ -118,6 +130,30 @@ export const CARE: Record<string, { like: Both; safe: Tip[]; keep: Tip }> = {
     like: ['Es un cartón firme y liviano. La humedad lo arruina.', 'It is a firm and light cardboard. Moisture ruins it.'],
     safe: [BLADE],
     keep: ['Guardalo acostado y en un lugar seco.', 'Store it flat and somewhere dry.'],
+  },
+  denim: {
+    like: ['Es algodón firme que viene en rollo. Lo que se comparte es un paño cortado de ese rollo. En el primer lavado se achica y destiñe.', 'It is strong cotton that comes on a roll. What people share is a length cut from that roll. In the first wash it shrinks and its color runs.'],
+    safe: [['Recomendamos cortarlo con tijera. Si un taller usa láser tiene que tener el extractor prendido.', 'We recommend cutting it with scissors. If a workshop uses a laser its extractor has to be on.'], BLADE],
+    // https://www.archives.gov/publications/prologue/2016/summer/preserve-textiles.html
+    keep: ['Guardalo enrollado en un lugar seco y oscuro.', 'Store it rolled up somewhere dry and dark.'],
+  },
+  fauxleather: {
+    like: ['Es una tela cubierta de plástico que viene en rollo. Lo que se comparte es un paño cortado de ese rollo. No se deshilacha tanto como el denim.', 'It is fabric covered with plastic and it comes on a roll. What people share is a length cut from that roll. It does not fray as much as denim.'],
+    safe: [NO_HEAT, GLUE, BLADE],
+    // https://kiwibagineers.co.nz/pages/how-to-store-care-for-and-clean-vinyl-and-pu-faux-leather
+    keep: ['Guardala enrollada con el derecho hacia adentro y en un lugar seco y oscuro. Los dobleces dejan marca.', 'Store it rolled up with the good side in, somewhere dry and dark. Folds leave a mark.'],
+  },
+  tarp: {
+    like: ['Es una malla de hilos entre dos capas de plástico y viene en rollo. Lo que se comparte es un paño cortado de ese rollo. El agua no la pasa pero entra por las costuras si no las sellás.', 'It is a mesh of threads between two layers of plastic and it comes on a roll. What people share is a length cut from that roll. Water does not go through it but it gets in at the seams unless you seal them.'],
+    safe: [NO_HEAT, GLUE, BLADE],
+    // https://humphrys.com/resources/product-guides/how-to-clean-vinyl-tarps
+    keep: ['Guardala bien seca y a la sombra. Si queda húmeda le salen manchas de moho.', 'Store it fully dry and out of the sun. If it stays damp it gets mold stains.'],
+  },
+  leather: {
+    like: ['Es piel de vaca curtida. Cada cuero tiene un borde irregular y no es parejo en toda su superficie. Lo que se comparte es solo el rectángulo útil marcado dentro de medio cuero.', 'It is tanned cow skin. Each hide has an irregular outline and is not even all over. What people share is only the straight useful rectangle marked inside half a hide.'],
+    safe: [['Cortá sobre una tabla y en varias pasadas suaves.', 'Cut over a board and in several light passes.'], GLUE, BLADE],
+    // https://www.canada.ca/en/conservation-institute/services/conservation-preservation-publications/canadian-conservation-institute-notes/care-alum-vegetable-mineral-leather.html
+    keep: ['Guardalo sin doblar y lejos del sol, del calor y de la humedad.', 'Store it without folds and away from sun, heat and damp.'],
   },
 }
 

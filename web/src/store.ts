@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { savedSpots } from './data/shops'
 import { savedHistory, track, type Bought } from './purchase/history'
-import { forgetOwn, ownPending } from './ownStore'
+import { forgetOwn, ownLoose, ownPending } from './ownStore'
 import { network } from './stellar/network'
 
 /** Where Emily is in the purchase. With a deployment, the contract answers this. */
@@ -104,6 +104,22 @@ if (typeof window !== 'undefined') {
     data = load() ?? data
     screens.forEach((draw) => draw())
   })
+}
+
+const PROBE = 'nestra-probe'
+let lasts: boolean | undefined
+/** Whether this browser keeps what the page writes, asked by writing something. Some private windows do not. */
+export function remembers(): boolean {
+  if (lasts === undefined) {
+    try {
+      localStorage.setItem(PROBE, '1')
+      localStorage.removeItem(PROBE)
+      lasts = true
+    } catch {
+      lasts = false
+    }
+  }
+  return kept && lasts && !ownLoose()
 }
 
 function follow(draw: () => void) {

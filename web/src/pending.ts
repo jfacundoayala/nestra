@@ -35,7 +35,8 @@ const isPending = (one: Partial<Pending> | null): one is Pending =>
   !!one && ['network', 'contract', 'method', 'step', 'hash'].every((name) => typeof one[name as keyof Pending] === 'string') && ['string', 'undefined'].includes(typeof one.buyer) && [one.purchase, one.expiresAt, one.createdAt].every(Number.isFinite)
 
 let list: Pending[] | undefined
-let kept = true
+/** What the browser refused to write down: only this page has it, and it lasts as long as the page. */
+let loose: Pending[] = []
 const screens = new Set<() => void>()
 
 function load(): Pending[] {
@@ -47,14 +48,17 @@ function load(): Pending[] {
   }
 }
 const all = () => (list ??= load())
+const without = (some: Pending[], others: Pending[]) => some.filter(({ hash }) => !others.some((one) => one.hash === hash))
+/** What the browser keeps, where another tab may have written meanwhile, and what only this page has. */
+const together = () => { const saved = load(); return [...saved, ...without(loose, saved)] }
 
 function write(change: (now: Pending[]) => Pending[]) {
-  list = change(kept ? load() : all()) // another tab may have written meanwhile
+  list = change(together())
   try {
     localStorage.setItem(KEY, JSON.stringify(list))
-    kept = true
+    loose = []
   } catch {
-    kept = false // then it lasts as long as the page
+    loose = without(list, load())
   }
   screens.forEach((draw) => draw())
 }
@@ -97,7 +101,7 @@ export async function askPending(purchase: number | undefined, happened: (sent: 
 if (typeof window !== 'undefined') {
   addEventListener('storage', ({ key }) => {
     if (key !== null && key !== KEY) return
-    list = load()
+    list = together()
     screens.forEach((draw) => draw())
   })
 }
@@ -107,5 +111,6 @@ function follow(draw: () => void) {
 }
 /** The last thing without an answer in this purchase, and whether the browser keeps it after closing the page. */
 export function usePending(purchase?: number) {
-  return { sent: pendingIn(purchase, useSyncExternalStore(follow, all)).at(-1), kept }
+  const sent = pendingIn(purchase, useSyncExternalStore(follow, all)).at(-1)
+  return { sent, kept: !sent || !loose.includes(sent) }
 }

@@ -1,5 +1,5 @@
 import { SHEET, type Size } from '../layout/pack'
-import { isStone, MATERIALS, type Offer } from './offers'
+import { MATERIALS, unitOf, type Offer, type Unit } from './offers'
 
 /** The turn sheet of a material: the same piece turned a little more in each frame, in rows from left to right. */
 export const FRAMES = 36
@@ -43,9 +43,12 @@ export const pinched = (view: View, was: Point, now: Point, other: Point) => zoo
 /** The thickness a material states, in millimetres. */
 export const thickOf = (material: string) => MATERIALS.find(({ id }) => id === material)?.mm
 
+const ALL = { sheet: 'viewSheet', slab: 'viewSlab', length: 'viewLength', hide: 'viewHide' } as const satisfies Record<Unit, string>
+/** An order of several sheets, of several lengths or of several pieces of hide. */
+const EACH = { sheet: 'viewEach', slab: 'viewEach', length: 'viewEachLength', hide: 'viewEachHide' } as const satisfies Record<Unit, string>
 /** What the measurements next to the picture are of: all of what people share, one unit of an order, or the piece on offer. */
-export function shownOf({ kind, material, size, row, group }: Offer): { size: Size; what: 'viewTile' | 'viewSlab' | 'viewSheet' | 'viewEach' | 'viewPiece' } {
+export function shownOf({ kind, material, size, row, group }: Offer): { size: Size; what: 'viewTile' | (typeof ALL)[Unit] | (typeof EACH)[Unit] | 'viewPiece' } {
   if (row?.box || group?.tiles) return { size, what: 'viewTile' }
-  if (row || kind === 'spot') return { size: row?.sheet ?? SHEET, what: isStone(material) ? 'viewSlab' : 'viewSheet' }
-  return { size, what: group ? 'viewEach' : 'viewPiece' }
+  if (row || kind === 'spot') return { size: row?.sheet ?? SHEET, what: ALL[unitOf(material)] }
+  return { size, what: group ? EACH[unitOf(material)] : 'viewPiece' }
 }

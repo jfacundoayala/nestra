@@ -71,6 +71,19 @@ test('what was sent before a reload is not called lost while it can still get in
   expect(await happened({ hash: 'h', until: Date.now() })).toBe(false)
 })
 
+test('an end that a wrong clock left hours away does not keep the page waiting, and it is not taken for a no', async () => {
+  const asking = vi.spyOn(at, 'getTransaction').mockResolvedValue(status('NOT_FOUND'))
+  const look = () => happened({ hash: 'h', until: Date.now() + 3_600_000 }).catch((error: Error) => error)
+  let answer: unknown
+  void look().then((got) => { answer = got })
+  await vi.advanceTimersByTimeAsync(85_000)
+  expect(answer).toBeUndefined()
+  await vi.advanceTimersByTimeAsync(10_000)
+  expect(answer).toBeInstanceOf(Unsure)
+  asking.mockResolvedValue(status('SUCCESS'))
+  expect(await look()).toBe(true)
+})
+
 /** A phone that is put away: the page stops and the clock goes on. */
 const asleep = (ms: number) => { vi.setSystemTime(Date.now() + ms) }
 

@@ -21,6 +21,10 @@ export const MATERIALS = [
   { id: 'glass', mm: 4, name: ['Vidrio float · 4 mm', 'Float glass · 4 mm'] },
   { id: 'aluminium', mm: 1, name: ['Chapa de aluminio · 1 mm', 'Aluminium sheet · 1 mm'], also: 'aluminum' },
   { id: 'pvc', mm: 3, name: ['PVC espumado · 3 mm', 'Foamed PVC board · 3 mm'], also: 'foamex sintra foamboard' },
+  { id: 'denim', mm: 1, name: ['Denim · 1 mm', 'Denim · 1 mm'], also: 'tela fabric gabardina algodon jean canvas cotton cloth', soft: true },
+  { id: 'fauxleather', mm: 1, name: ['Cuerina · 1 mm', 'Faux leather · 1 mm'], also: 'ecocuero leatherette', soft: true },
+  { id: 'tarp', mm: 1, name: ['Lona vinílica · 1 mm', 'Vinyl tarpaulin · 1 mm'], also: 'toldo awning banner', soft: true },
+  { id: 'leather', mm: 2, name: ['Cuero vacuno · 2 mm', 'Cow leather · 2 mm'], also: 'hide', soft: true },
 ] as const
 /** What a search finds it by, whatever language the page is in: people look for "foam board" and "aluminium" in Spanish too. */
 export const calledBy = (id: string) => MATERIALS.filter((m) => m.id === id).map((m) => [...m.name, 'also' in m ? m.also : ''].join(' ')).join()
@@ -74,8 +78,14 @@ const EXAMPLES: Offer[] = [
 
 /** In English these are sold as slabs and not as sheets. */
 export const isStone = (id: string) => MATERIALS.some((m) => m.id === id && 'stone' in m)
+/** Sewn and not sawn. Three of them come in rolls, and leather is a hide. */
+export const isSoft = (id: string) => MATERIALS.some((m) => m.id === id && 'soft' in m)
+/** What people share of a material: a sheet, a slab of stone, a length cut from a roll, or the straight part of a hide. */
+export type Unit = 'sheet' | 'slab' | 'length' | 'hide'
+export const unitOf = (id: string): Unit => (isStone(id) ? 'slab' : id === 'leather' ? 'hide' : isSoft(id) ? 'length' : 'sheet')
+const OPEN = { sheet: 'openSheet', slab: 'openSlab', length: 'openLength', hide: 'openHide' } as const satisfies Record<Unit, TextKey>
 
-const fromRow = (row: Row): Offer => ({ id: row.id, kind: 'row', material: row.material, size: pieceIn(row, mineOf(row)).size, tag: row.box ? 'openBox' : isStone(row.material) ? 'openSlab' : 'openSheet', shop: row.shop, row })
+const fromRow = (row: Row): Offer => ({ id: row.id, kind: 'row', material: row.material, size: pieceIn(row, mineOf(row)).size, tag: row.box ? 'openBox' : OPEN[unitOf(row.material)], shop: row.shop, row })
 
 const fromGroup = (group: Group): Offer => ({ id: group.id, kind: 'group', material: group.material, size: group.size, tag: 'openGroup', group })
 

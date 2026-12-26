@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /** Every screen of the simulation, in the sizes we look at and in both languages (docs/test-guide.md). */
-const SCREENS = ['home', 'cut', 'bulk', 'bulk/theater-set', 'explore', 'inspire', 'inspire/mdf-three', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'agent', 'glossary', 'compare', 'happened', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'cut/pvc/400x300x2/1220x2440', 'join/xx', 'order/x', 'nowhere']
+const SCREENS = ['home', 'cut', 'bulk', 'bulk/theater-set', 'explore', 'inspire', 'inspire/mdf-three', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'agent', 'glossary', 'compare', 'happened', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'sheet/denim-four', 'sheet/leather-four', 'bulk/bike-bags', 'cut/pvc/400x300x2/1220x2440', 'join/xx', 'order/x', 'nowhere']
 const SIZES = [[1440, 900], [1280, 800], [960, 720], [768, 1024], [390, 844], [360, 800], [320, 640]] as const
 
 /** What is wrong with the screen that is drawn now. Nothing when it is fine. */

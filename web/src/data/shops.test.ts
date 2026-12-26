@@ -112,6 +112,7 @@ test('Explore counts what is open of each material: its orders and how many of t
   expect(open.map(({ material, orders, taken, spots }) => `${material} ${orders} ${taken}/${spots}`)).toEqual([
     'mdf 3 4/8', 'plywood 2 4/6', 'melamine 2 4/7', 'eucalyptus 2 5/7', 'fibercement 2 4/6', 'osb 1 1/3', 'aluminium 2 3/6', 'ceramic 2 4/7', 'marble 2 4/6', 'granite 1 2/3',
     'acrylic 2 3/6', 'glass 2 4/6', 'greyboard 1 3/4', 'pvc 2 4/7',
+    'denim 2 4/6', 'fauxleather 1 2/4', 'tarp 2 4/7', 'leather 2 4/6',
   ])
   // Every sheet of the shops is counted once, and the one on Stellar with them.
   expect(open.reduce((sum, { orders }) => sum + orders, 0)).toBe(ROWS.length + 1)

@@ -5,7 +5,7 @@ import type { TextKey } from '../i18n/texts'
 import { SHEET, type Placed, type Size } from '../layout/pack'
 import { sizeText } from './Basics'
 
-const SAYS = { sheet: 'planSheet', slab: 'planSlab', box: 'planBox', piece: 'planPiece' } as const satisfies Record<string, TextKey>
+const SAYS = { sheet: 'planSheet', slab: 'planSlab', length: 'planLength', hide: 'planHide', box: 'planBox', piece: 'planPiece' } as const satisfies Record<string, TextKey>
 export type PlanOf = keyof typeof SAYS
 
 /** The plan in words, for who cannot see it: the sheet, and each piece with its name and size. Equal ones are counted. */

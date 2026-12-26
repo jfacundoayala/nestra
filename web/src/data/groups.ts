@@ -4,7 +4,7 @@ import type { Tier } from '../purchase/prices'
 import { pieceIn, ROWS } from './shops'
 
 type Both = [string, string]
-/** People who order whole sheets, or whole boxes, of one material together. */
+/** People who order whole sheets, lengths or boxes of one material together. */
 export interface Group {
   id: string
   material: string
@@ -84,6 +84,22 @@ const CASES: Pick<Group, 'id' | 'material' | 'title' | 'who' | 'joined'>[] = [
   {
     id: 'pottery-wall', material: 'fibercement', joined: 8, title: ['Pared nueva para un taller de cerámica', 'New wall for a pottery studio'],
     who: ['Dos talleres cubren la pared de las piletas porque esta placa aguanta la humedad.', 'Two studios are covering the wall by their sinks because this board stands up well to damp.'],
+  },
+  {
+    id: 'class-bags', material: 'denim', joined: 7, title: ['Bolsos para una materia de diseño', 'Bags for a design class'],
+    who: ['Un curso de diseño cose un bolso por persona y le hace los bolsillos a su manera.', 'In a design class each person is sewing a bag with pockets of their own.'],
+  },
+  {
+    id: 'book-fair', material: 'fauxleather', joined: 9, title: ['Tapas de cuadernos para una feria editorial', 'Notebook covers for a book fair'],
+    who: ['Tres editoriales chicas hacen tapas para los cuadernos que venden.', 'Three small publishers are making covers for the notebooks they sell.'],
+  },
+  {
+    id: 'bike-bags', material: 'tarp', joined: 6, title: ['Bolsos que aguantan la lluvia para un club de ciclismo', 'Bags that stand the rain for a cycling club'],
+    who: ['Los socios cosen bolsos y rollos para llevar las herramientas de la bici. Sellan las costuras para que no entre agua.', 'The members are sewing bags and rolls to carry their bike tools. They seal the seams to keep the water out.'],
+  },
+  {
+    id: 'craft-fair', material: 'leather', joined: 8, title: ['Llaveros y estuches para una feria de artesanos', 'Keychains and pouches for a craft fair'],
+    who: ['Cuatro talleres cosen estuches y con los recortes hacen llaveros.', 'Four workshops are sewing pouches and making keychains from the scraps.'],
   },
 ]
 

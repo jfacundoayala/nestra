@@ -213,10 +213,9 @@ export function useOwn() {
       const signs = (what === 'confirm' || what === 'report') && visit.account?.address === buyer
       const say = saying(what === 'close' ? ['doingClose', 'doingBack'] : signs ? approved(ANSWERS[what]) : [])
       if (what === 'ready') say('doingReady')
-      const links = await noting(async (note) => what === 'close' || what === 'back' ? closeOwn(visit, id, buyer, say, note)
-        : { [what]: what === 'ready' ? await readyOwn(shop!, id, note) : await sayOwn(visit, id, buyer, what, say, note) })
-      const sent = Object.fromEntries(Object.entries(links).filter(([, hash]) => hash))
-      write((was) => was && { ...was, links: { ...was.links, ...sent } })
+      const did = (step: OwnAct, hash: string) => write((was) => was && { ...was, links: { ...was.links, [step]: hash } })
+      await noting(async (note) => what === 'close' || what === 'back' ? closeOwn(visit, id, buyer, did, say, note)
+        : did(what, what === 'ready' ? await readyOwn(shop!, id, note) : await sayOwn(visit, id, buyer, what, say, note)))
     }), DONE[what])
     await look()
   })

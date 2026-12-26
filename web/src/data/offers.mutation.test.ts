@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { allOffers, HAND_OVER, isStone, pageOf, topOf, type Offer } from './offers'
+import { allOffers, HAND_OVER, isSoft, isStone, pageOf, topOf, unitOf, type Offer } from './offers'
 
 test('the surface picture exists only for a material of the list', () => {
   expect(topOf('mdf')).toBe('url(/materials/mdf-top.webp)')
@@ -10,6 +10,13 @@ test('marble and granite are stone, wood is not', () => {
   expect(isStone('marble')).toBe(true)
   expect(isStone('granite')).toBe(true)
   expect(isStone('mdf')).toBe(false)
+})
+
+test('fabric is shared by the length and leather by its useful part, and each open order says which', () => {
+  expect(['mdf', 'marble', 'denim', 'fauxleather', 'tarp', 'leather'].map(unitOf)).toEqual(['sheet', 'slab', 'length', 'length', 'length', 'hide'])
+  expect(['denim', 'leather', 'mdf', 'granite'].map(isSoft)).toEqual([true, true, false, false])
+  const tag = (id: string) => allOffers([]).find((offer) => offer.id === id)!.tag
+  expect(['mdf-three', 'granite-three', 'denim-four', 'leather-two', 'tiles-three'].map(tag)).toEqual(['openSheet', 'openSlab', 'openLength', 'openHide', 'openBox'])
 })
 
 test('each kind of offer opens its own page', () => {

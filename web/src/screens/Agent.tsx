@@ -33,6 +33,7 @@ export function Agent({ order, go }: { order?: string; go: Go }) {
       {!network ? (
         <>
           <p>{t('agentNeedsNetwork')}</p>
+          <p>{t('agentTwoWays')}</p>
           {/* Nothing can be done here without the network, so there is always a way on. */}
           <div className="actions">
             {realToo && <a className="cta" href={link('#/agent', false)}>{t('agentGoReal')}</a>}
@@ -86,6 +87,7 @@ function Invite({ go }: { go: Go }) {
   return (
     <>
       <p>{t('agentExtra')}</p>
+      <p>{t('agentTwoWays')}</p>
       <small className="notice" data-testid="real-practice">{t('agentRealPractice')}</small>
       {account ? <Limit go={go} /> : (
         <div className="panel agent">

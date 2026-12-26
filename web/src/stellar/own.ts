@@ -169,18 +169,21 @@ export async function takeAgain(visit: Visit, { id, seat, buyer, deposit }: { id
   await payAndTake(same, await newBank(deposit), id, seat, deposit, tell, say, note)
 }
 
-/** Closes the purchase if nobody did and gives the person what is theirs: the change, or everything if the sheet did not fill. */
-export async function closeOwn(visit: Visit, id: number, buyer: string, say = quiet, note = unnoted): Promise<{ close?: string; back?: string }> {
+/**
+ * Closes the purchase if nobody did and gives the person what is theirs: the change, or everything if the sheet did not fill.
+ * `tell` hears of each step as the network confirms it, so the proof of the first one does not depend on how the second one ends.
+ */
+export async function closeOwn(visit: Visit, id: number, buyer: string, tell: (step: 'close' | 'back', hash: string) => void, say = quiet, note = unnoted): Promise<void> {
   const payer = keyOf(visit)
   await fund(payer.publicKey())
   const { status } = (await readOwn(id, buyer)).told
   if (status === 'Open') say('doingClose')
-  const sent = async (call: Call, step: string) => (await send(payer, call, { leaving: note(call, step, id, buyer) })).hash
-  const close = status === 'Open' ? await sent(ownCalls.settle(id), 'close') : undefined
+  const does = async (call: Call, step: 'close' | 'back') => tell(step, (await send(payer, call, { leaving: note(call, step, id, buyer) })).hash)
+  if (status === 'Open') await does(ownCalls.settle(id), 'close')
   const waiting = BigInt((await readOwn(id, buyer)).told.waiting)
-  if (!waiting) return { close }
+  if (!waiting) return
   say('doingBack', { amount: waiting })
-  return { close, back: await sent(ownCalls.claim(id, buyer), 'back') }
+  await does(ownCalls.claim(id, buyer), 'back')
 }
 
 /** The example shop says the pieces are ready. Only the browser that opened the sheet has its key. */

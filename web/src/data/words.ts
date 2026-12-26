@@ -46,7 +46,7 @@ export const WORDS: readonly { title: Both; words: readonly { word: Both; means:
     words: [
       { word: ['Stellar', 'Stellar'], means: ['La red pública donde queda anotado cada paso. Hoy usamos su red de prueba.', 'The public network where each step is recorded. Today we use its test network.'] },
       { word: ['Programa en Stellar', 'Program on Stellar'], means: ['Las reglas que guardan el dinero. Nadie puede cambiarlas y eso incluye a NESTRA.', 'The rules that hold the money. Nobody can change them and that includes NESTRA.'] },
-      { word: ['Cuenta de NESTRA', 'NESTRA account'], means: ['La que abrís con tu huella o tu cara y sin contraseña.', 'The one you open with your fingerprint or face and no password.'] },
+      { word: ['Cuenta de Stellar', 'Stellar account'], means: ['La que abrís con tu huella o tu cara y sin contraseña.', 'The one you open with your fingerprint or face and no password.'] },
       { word: ['Agente de IA', 'AI agent'], means: ['Un programa que ya usás y que puede tomar un lugar por vos dentro del tope que vos le des.', 'A program you already use that can take a spot for you within the limit you give it.'] },
       { word: ['Simulación', 'Simulation'], means: ['Algo que pasa solo en tu navegador. No usa Stellar ni dinero.', 'Something that happens only in your browser. It uses no Stellar and no money.'] },
     ],
