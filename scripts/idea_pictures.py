@@ -3,11 +3,16 @@ The pictures of Inspire: every written idea, finished, in every material.
 They are our own renders, made to look like photos. The light of the room and the printed photos
 come from the free (CC0) files that Blender brings, so there are no photo rights to ask for.
 
-    blender -b --factory-startup -P scripts/idea_pictures.py -- <folder> [idea] [material]
+    blender -b --factory-startup -P scripts/idea_pictures.py -- <folder> [idea] [material] [--scans FOLDER]
+
+With --scans, denim and leather also take the light and dark places of two photographs of real ones,
+denim_fabric_04 and leather_white from https://polyhaven.com (CC0, 1K JPG, one folder each).
+They stay out of the repository. Without the folder, every surface is drawn here.
 
 One unit is 100 mm, so the parts have the sizes of web/src/data/ideas.ts.
 """
 import functools
+import glob
 import math
 import os
 import random
@@ -22,7 +27,11 @@ from mathutils import Matrix, Vector, noise as cloud
 LILAC, YELLOW, GREEN, BRICK, INK, CREAM, BLUE = '#8d7f9b', '#c0954a', '#54695b', '#803629', '#2a2120', '#e9e1d0', '#4f6c86'
 BONE, CLAY, STONE, KRAFT = '#d6ccba', '#996247', '#857f73', '#b08a60'
 THICK = {'mdf': .03, 'eucalyptus': .15, 'greyboard': .02, 'acrylic': .03, 'ceramic': .08, 'marble': .2,
-         'plywood': .18, 'melamine': .18, 'osb': .09, 'fibercement': .08, 'granite': .2, 'glass': .04, 'pvc': .03, 'aluminium': .01}
+         'plywood': .18, 'melamine': .18, 'osb': .09, 'fibercement': .08, 'granite': .2, 'glass': .04, 'pvc': .03, 'aluminium': .01,
+         'denim': .01, 'fauxleather': .01, 'tarp': .01, 'leather': .02}
+FAUX, TARP = '#184a38', '#cc9500'  # bottle green and yellow, so that nobody takes one for the other
+THREAD = {'denim': '#d08a3a', 'fauxleather': '#e4dcc6', 'tarp': '#f1efe8', 'leather': '#ead9bb'}
+SCANS = None  # the folder of the photographs of real surfaces, if there is one
 SKIES = os.path.join(bpy.utils.system_resource('DATAFILES'), 'studiolights', 'world')
 WALL = 1.2  # how far the wall is when something hangs on it
 SIZE, SAMPLES, MARGIN = (1200, 900), 64, .075
@@ -38,7 +47,8 @@ def rgb(code):
 # ---------------------------------------------------------------- materials
 
 class Nodes:
-    def __init__(self, name):
+    def __init__(self, name, source='Object'):
+        self.source = source  # 'UV' goes along a piece that bends
         self.mat = bpy.data.materials.new(name)
         self.mat.use_nodes = True
         self.tree = self.mat.node_tree
@@ -73,7 +83,7 @@ class Nodes:
 
     def spot(self, *scale, turn=0.):
         around, place = self.add('ShaderNodeVectorRotate', rotation_type='Z_AXIS', Angle=turn), self.add('ShaderNodeMapping', Scale=scale)
-        self.link(self.where.outputs['Object'], around.inputs['Vector'])
+        self.link(self.where.outputs[self.source], around.inputs['Vector'])
         self.link(around.outputs[0], place.inputs['Vector'])
         self.link(self.apart.outputs[0], place.inputs['Location'])
         return place.outputs['Vector']
@@ -367,6 +377,8 @@ def strands(size=2048, wide=5.):
 
 def sheet_material(kind, calm=False):
     """`calm` is a stone without polish and with finer grains, to write on it."""
+    if kind in SOFT:
+        return soft_material(kind)
     n, high = Nodes(kind), THICK[kind]
     noise, blend, sums, rough = n.noise, n.blend, n.sums, .5
     flat = sums('GREATER_THAN', sums('ABSOLUTE', n.axis('Z', 'Normal')), .7)
@@ -754,6 +766,8 @@ def mug(at, turn=-140):
             c = Vector((.35 + .24 * max(-.05, math.cos(a)), 0, .42 + .235 * math.sin(a) + .02 * math.cos(a)))
             out, thick = Vector((math.cos(a), 0, math.sin(a))), 1 + .35 * abs(math.sin(a)) ** 4
             rings.append([shape.verts.new(c + out * .034 * thick * math.cos(j * math.tau / m) + Vector((0, 1, 0)) * .062 * thick * math.sin(j * math.tau / m)) for j in range(m)])
+            for v in rings[-1]:  # it ends inside the wall, so nothing comes out into the coffee
+                v.co.x = max(v.co.x, math.sqrt(.374 ** 2 - v.co.y ** 2))
         for a, b in zip(rings, rings[1:]):
             for j in range(m):
                 shape.faces.new((a[j], a[(j + 1) % m], b[(j + 1) % m], b[j]))
@@ -1989,9 +2003,678 @@ def crumbs(places, material, parent=None):
     return thing
 
 
+# ------------------------------------------------- fabric and leather
+
+def soft_material(kind, side='front'):
+    """Fabric, faux leather, tarpaulin or leather, seen on its good side, on its `back` or where it was cut (`edge`). It is laid along the piece, so it bends with it."""
+    n = Nodes(kind if side == 'front' else f'{kind} {side}', 'UV')
+    noise, blend, sums, between = n.noise, n.blend, n.sums, n.between
+    at = n.add('ShaderNodeSeparateXYZ')
+    n.link(n.spot(1., 1., 1.), at.inputs['Vector'])
+    across, along = at.outputs[0], at.outputs[1]
+    worn, fuzz = noise((1., 1., 1.), Scale=1.3, Detail=6., Roughness=.6), noise((1., 1., 1.), Scale=70., Detail=5., Roughness=.75)
+
+    def threads(source, wide):
+        """Rounded threads side by side, from 0 in the gap to 1 in the middle."""
+        return sums('DIVIDE', sums('PINGPONG', source, wide / 2), wide / 2)
+    if kind == 'denim':
+        slub, weft = noise((55., 1.1, 1.), Scale=1., Detail=4., Roughness=.7), threads(along, .013)
+        twill = between(threads(sums('ADD', across, sums('MULTIPLY', along, .8)), .034), 0., 1., .42, .95)
+        if side == 'edge':
+            return n.finish(n.ramp(fuzz, (.35, '#aab3bd'), (.6, '#e6e7e6')), .95)
+        dark, pale = ('#1c3350', '#7392b4') if side == 'front' else ('#7f94ab', '#c6d0d9')
+        tone = blend(dark, pale, sums('MULTIPLY', twill, between(weft, .35, .95, .2, .8)))
+        tone = blend(tone, n.ramp(slub, (.34, '#8f9cab'), (.52, '#ffffff'), (.68, '#ffffff')), .8, 'MULTIPLY')
+        tone = blend(tone, pale, sums('MULTIPLY', between(slub, 0., .5, .6, .74), between(worn, .4, 1.)))
+        n.bump(sums('ADD', twill, sums('MULTIPLY', slub, .8)), .5, .006)
+        n.main.inputs['Sheen Weight'].default_value, n.main.inputs['Specular IOR Level'].default_value = .12, .2
+        scan = scanned(n, 'denim_fabric_04', 4.)
+        if scan:
+            tone = blend(tone, n.ramp(scan, (.32, '#a9b2bd'), (.52, '#ffffff')), .8, 'MULTIPLY')
+        return n.finish(blend(tone, n.ramp(worn, (.3, '#c3c8cf'), (.68, '#ffffff')), .8, 'MULTIPLY'), .92)
+    if kind == 'fauxleather':
+        if side != 'front':  # a thin knitted cloth holds the plastic
+            knit = sums('MULTIPLY', threads(across, .022), threads(along, .03))
+            n.bump(knit, .6, .006)
+            return n.finish(blend('#a89c86', '#d9cfba', knit), .95)
+        pebbles, far = n.add('ShaderNodeTexVoronoi', Scale=34., feature='SMOOTH_F1', Randomness=.85), n.add('ShaderNodeTexVoronoi', Scale=34., feature='DISTANCE_TO_EDGE', Randomness=.85)
+        for cell in (pebbles, far):
+            n.link(n.spot(1., 1., 1.), cell.inputs['Vector'])
+        grain = between(far.outputs['Distance'], 0., 1., 0., .3)
+        n.bump(grain, .5, .008)
+        n.main.inputs['Coat Weight'].default_value, n.main.inputs['Coat Roughness'].default_value = .18, .3
+        tone = blend(n.ramp(grain, (0, '#c2b8b0'), (.5, '#ffffff')), FAUX, 1., 'MULTIPLY')
+        return n.finish(blend(tone, n.ramp(worn, (.3, '#e2ddd8'), (.68, '#ffffff')), .6, 'MULTIPLY'), between(grain, .52, .34, 0., 1.))
+    if kind == 'tarp':
+        mesh_ = sums('MAXIMUM', between(threads(across, .042), 0., 1., .45, .8), between(threads(along, .042), 0., 1., .45, .8))
+        if side == 'edge':  # the net of threads inside the plastic
+            return n.finish(blend(TARP, '#e4e2da', mesh_), .7)
+        n.bump(sums('ADD', sums('MULTIPLY', mesh_, .35), worn), .16, .01)
+        n.main.inputs['Coat Weight'].default_value, n.main.inputs['Coat Roughness'].default_value = .25, .16
+        tone = blend(TARP, n.ramp(mesh_, (0, '#e3e3df'), (1, '#ffffff')), .8, 'MULTIPLY')
+        tone = tone if side == 'front' else blend(tone, '#dddbd2', .14)
+        return n.finish(blend(tone, n.ramp(worn, (.3, '#dfdfdb'), (.7, '#ffffff')), .5, 'MULTIPLY'), .34)
+    # The skin of a cow: no two places are equal, and it keeps some marks of its life.
+    if side == 'edge':
+        return n.finish(n.ramp(noise((3., 40., 3.), Scale=2., Detail=6., Roughness=.7), (.32, '#6b4527'), (.65, '#b98a5b')), .95)
+    if side == 'back':
+        n.bump(fuzz, .7, .012)
+        n.main.inputs['Sheen Weight'].default_value = .25
+        return n.finish(blend(n.ramp(fuzz, (.32, '#97724d'), (.6, '#c59e72')), n.ramp(worn, (.3, '#d6cdc2'), (.66, '#ffffff')), .8, 'MULTIPLY'), 1.)
+    skin_, crease = n.add('ShaderNodeTexVoronoi', Scale=40., feature='DISTANCE_TO_EDGE'), noise((1.6, 5., 1.), turn=.5, Scale=3., Detail=7., Roughness=.65, Distortion=1.2)
+    bent = n.add('ShaderNodeMix', data_type='RGBA', blend_type='LINEAR_LIGHT')
+    wobble = n.add('ShaderNodeTexNoise', Scale=14., Detail=4.)
+    n.link(n.spot(1., 1., 1.), wobble.inputs['Vector'])
+    bent.inputs[0].default_value = .03
+    n.link(n.spot(1., 1.25, 1.), bent.inputs[6])
+    n.link(wobble.outputs['Color'], bent.inputs[7])
+    n.link(bent.outputs[2], skin_.inputs['Vector'])
+    grain = sums('MULTIPLY', between(skin_.outputs['Distance'], 0., 1., 0., .22), between(worn, .35, 1.))
+    n.main.inputs['Specular IOR Level'].default_value = .35
+    n.bump(sums('ADD', sums('MULTIPLY', grain, .5), crease), .45, .012)
+    tone = n.ramp(noise((1., 1., 1.), Scale=1.9, Detail=8., Roughness=.68), (.28, '#74461c'), (.5, '#915a25'), (.72, '#ab7434'))
+    tone = blend(tone, n.ramp(crease, (.32, '#b9a593'), (.55, '#ffffff')), .55, 'MULTIPLY')
+    tone = blend(tone, n.ramp(grain, (0, '#c9b7a6'), (.5, '#ffffff')), .6, 'MULTIPLY')
+    pore = scanned(n, 'leather_white', 3.)
+    if pore:
+        tone = blend(tone, n.ramp(pore, (.42, '#a18d7b'), (.56, '#ffffff')), .8, 'MULTIPLY')
+    tone = blend(tone, '#6d4224', between(noise((1., 1., 1.), Scale=17., Detail=2.), 0., .6, .7, .76))
+    return n.finish(tone, between(crease, .66, .52))
+
+
+def scanned(n, name, wide):
+    """How light the photograph of a real surface is, `wide` units from side to side. None if it is not here."""
+    found = glob.glob(f'{SCANS}/{name}/*_diff*.jpg')
+    if not found:
+        return None
+    texture, grey = n.add('ShaderNodeTexImage', image=bpy.data.images.load(found[0], check_existing=True)), n.add('ShaderNodeSeparateColor', mode='HSV')
+    n.link(n.spot(1 / wide, 1 / wide, 1.), texture.inputs['Vector'])
+    n.link(texture.outputs['Color'], grey.inputs[0])
+    return n.sums('POWER', grey.outputs[2], 1 / 2.2)
+
+
+def sides_of(board):
+    """The same material on its back and where it was cut."""
+    return [bpy.data.materials.get(f'{board.name} {side}') or soft_material(board.name, side) for side in ('back', 'edge')]
+
+
+def bent(shape, rows=60, columns=60):
+    """A piece of fabric: `shape` says where each point of it goes, with both ways from 0 to 1."""
+    v, u = np.mgrid[0:1:rows * 1j, 0:1:columns * 1j]
+    return np.stack(np.broadcast_arrays(*shape(u, v), u)[:3], -1).astype(float)
+
+
+def long(points):
+    """How far each point of a line is from its start."""
+    return np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
+
+
+def wavy(points, much, small, seed=0.):
+    """Soft waves, as nothing sewn is flat."""
+    return points + np.array([[Vector((0, 0, much * cloud.fractal(Vector(p) * small + Vector((seed, seed * 2, 0)), .7, 2., 3))) for p in row] for row in points])
+
+
+def skin(points, board, parent=None, hidden=False):
+    """The fabric itself, with its two sides and its cut edge. `hidden` is a hem: the cut edge is folded inside."""
+    rows, columns = points.shape[:2]
+    spots = np.arange(rows * columns).reshape(rows, columns)
+    data = bpy.data.meshes.new('skin')
+    data.from_pydata(points.reshape(-1, 3).tolist(), [], np.stack([spots[:-1, :-1], spots[:-1, 1:], spots[1:, 1:], spots[1:, :-1]], -1).reshape(-1, 4).tolist())
+    u, v = np.meshgrid(long(points[rows // 2]), long(points[:, columns // 2]))
+    order = np.empty(len(data.loops), np.int32)
+    data.loops.foreach_get('vertex_index', order)
+    data.uv_layers.new(name='flat').data.foreach_set('uv', np.stack([u, v], -1).reshape(-1, 2)[order].astype(np.float32).ravel())
+    data.shade_smooth()
+    back, edge = sides_of(board)
+    for material in (board, back, board if hidden else edge):
+        data.materials.append(material)
+    thing = bpy.data.objects.new('skin', data)
+    bpy.context.collection.objects.link(thing)
+    thing.parent = parent
+    body = thing.modifiers.new('thick', 'SOLIDIFY')
+    body.thickness, body.offset, body.material_offset, body.material_offset_rim = max(.014, THICK[board.name]), 0, 1, 2
+    return thing
+
+
+def spots_on(points, u, v, lift=0.):
+    """Points on a bent piece, `lift` over its good side."""
+    rows, columns = points.shape[:2]
+    x, y = np.clip(np.asarray(u, float), 0, 1) * (columns - 1.0001), np.clip(np.asarray(v, float), 0, 1) * (rows - 1.0001)
+    i, j = x.astype(int), y.astype(int)
+    a, b = (x - i)[..., None], (y - j)[..., None]
+    p, q, r, s = points[j, i], points[j, i + 1], points[j + 1, i], points[j + 1, i + 1]
+    out = np.cross(q - p + s - r, r - p + s - q)
+    return (p * (1 - a) + q * a) * (1 - b) + (r * (1 - a) + s * a) * b + out / np.maximum(np.linalg.norm(out, axis=-1, keepdims=True), 1e-9) * lift
+
+
+def stitches(points, board, *lines, parent=None, size=1., under=False):
+    """Seams: small dashes of thread along lines of the piece, each one a list of corners from 0 to 1."""
+    verts, faces, half, count = [], [], THICK[board.name] / 2, 0
+    for line in lines:
+        corners_ = np.array(line, float)
+        uv = np.concatenate([a + (b - a) * np.linspace(0, 1, 300)[:, None] for a, b in zip(corners_, corners_[1:])])
+        way = spots_on(points, uv[:, 0], uv[:, 1], (max(.007, half) + .001) * (-1 if under else 1))
+        up = way - spots_on(points, uv[:, 0], uv[:, 1])
+        up /= np.linalg.norm(up, axis=1, keepdims=True)
+        far = long(way)
+        for start in np.arange(.02, far[-1] - .05 * size, .064 * size):
+            steps = start + np.linspace(0, .042, 6) * size
+            middle, lift = (np.stack([np.interp(steps, far, part[:, k]) for k in range(3)], 1) for part in (way, up))
+            ahead = middle[-1] - middle[0]
+            side = np.cross(ahead / np.linalg.norm(ahead), lift)
+            for c, l, s, fat in zip(middle, lift, side, (.35, .85, 1, 1, .85, .35)):
+                for a in range(6):
+                    verts.append(c + (l * math.sin(a * math.tau / 6) * .7 + s * math.cos(a * math.tau / 6)) * .0085 * size * fat)
+            faces += [(count + k * 6 + a, count + k * 6 + (a + 1) % 6, count + k * 6 + 6 + (a + 1) % 6, count + k * 6 + 6 + a) for k in range(5) for a in range(6)]
+            faces += [tuple(range(count, count + 6)), tuple(range(count + 30, count + 36))]
+            count += 36
+    data = bpy.data.meshes.new('thread')
+    data.from_pydata([tuple(v) for v in verts], [], faces)
+    data.shade_smooth()
+    data.materials.append(bpy.data.materials.get('thread') or named(plain(THREAD[board.name], .7, .1), 'thread'))
+    thing = bpy.data.objects.new('thread', data)
+    bpy.context.collection.objects.link(thing)
+    thing.parent = parent
+    return thing
+
+
+def named(material, name):
+    material.name = name
+    return material
+
+
+def fray(points, board, sides, parent=None, many=45):
+    """The loose white threads of a cut in denim. The other materials do not have any."""
+    if board.name != 'denim':
+        return
+    curve = bpy.data.curves.new('fray', 'CURVE')
+    curve.dimensions, curve.bevel_depth, curve.bevel_resolution = '3D', .0026, 1
+    for side in sides:
+        rows = {'l': points[:, 0::1], 'r': points[:, ::-1], 'b': points.transpose(1, 0, 2), 't': points[::-1].transpose(1, 0, 2)}[side]
+        far = long(rows[:, 0])
+        for _ in range(int(far[-1] * many)):
+            at = HAND.uniform(0, far[-1])
+            k = min(len(far) - 2, max(0, int(np.searchsorted(far, at)) - 1))
+            root, inner, ahead = Vector(rows[k, 0] + (rows[k + 1, 0] - rows[k, 0]) * HAND.random()), Vector(rows[k, 1]), Vector(rows[k + 1, 0] - rows[k, 0]).normalized()
+            out, size = (Vector(rows[k, 0]) - inner).normalized(), HAND.uniform(.015, .055)
+            line = curve.splines.new('POLY')
+            line.points.add(3)
+            lean, drop = HAND.gauss(0, .6), HAND.uniform(-.15, .25)
+            for point, t in zip(line.points, (-.3, .3, .7, 1)):
+                point.co = (*(root + (out + ahead * lean * t + Vector((0, 0, drop * t))) * size * t), 1)
+    curve.materials.append(plain('#d9dcdc', .95, .1))
+    thing = bpy.data.objects.new('fray', curve)
+    bpy.context.collection.objects.link(thing)
+    thing.parent = parent
+
+
+def rounding(far, r):
+    """How much a round corner of radius `r` takes from the width, `far` from the end."""
+    return r - np.sqrt(np.maximum(r * r - (r - np.minimum(far, r)) ** 2, 0))
+
+
+def strap(path, side, wide, board, parent=None, raw=False):
+    """A long narrow strip along `path`. `side` is the way of its width, one for all or one for each point. `raw` ends are cut round."""
+    path, r = np.array([tuple(p) for p in path], float), wide * .3
+    far, side = long(path), np.broadcast_to(np.array(side, float), path.shape)
+    if raw:  # with round corners
+        steps = np.unique(np.concatenate([np.linspace(0, far[-1], len(path)), r * np.linspace(0, 1, 8) ** 2, far[-1] - r * np.linspace(0, 1, 8) ** 2]))
+        path, side = (np.stack([np.interp(steps, far, part[:, k]) for k in range(3)], 1) for part in (path, side))
+        far = steps
+    half = wide / 2 - (rounding(np.minimum(far, far[-1] - far), r) if raw else 0 * far)
+    points = path[:, None] + (side * half[:, None])[:, None] * np.linspace(-1, 1, 9)[None, :, None]
+    skin(points, board, parent)
+    edge = .045 / wide
+    stitches(points, board, [(edge, .01), (edge, .99)], [(1 - edge, .01), (1 - edge, .99)], parent=parent, size=.8)
+    if raw:
+        fray(points, board, 'lrbt', parent, 30)
+    return points
+
+
+def snap(at, parent=None, turn=(0, 0, 0), size=1.):
+    """A metal button that closes with a click."""
+    one = turned(eased([(0, 0), (.085, 0), (.092, .012), (.082, .03), (.066, .034), (.058, .026), (.03, .03), (0, .032)], 3), steel('#c7c3ba', .24), at, 40, parent)
+    one.rotation_euler, one.scale = [math.radians(a) for a in turn], [size] * 3
+
+
+def puffed(w, h, sewn, air, pins, wall, stiff=1., frames=60):
+    """Two rectangles sewn together at the sides `sewn` (l, r, b, t), with something soft inside. Blender lets them fall and fold as cloth does.
+    It gives back the front, that looks to -y, and the back. `pins` are places from 0 to 1 that hang from something, and `wall` is how far the wall is."""
+    columns, rows = int(w * 17), int(h * 17)
+    ids, verts, faces, hung = {}, [], [], []
+    for side in (0, 1):
+        for j in range(rows):
+            for i in range(columns):
+                closed = (i == 0 and 'l' in sewn) or (i == columns - 1 and 'r' in sewn) or (j == 0 and 'b' in sewn) or (j == rows - 1 and 't' in sewn)
+                key = 0 if closed else side, i, j
+                if key not in ids:
+                    u, v = i / (columns - 1), j / (rows - 1)
+                    ids[key] = len(verts)
+                    verts.append(((u - .5) * w, 0 if closed else (side * 2 - 1) * (.03 + .1 * math.sin(math.pi * u)), v * h))
+                    if any(abs(u - a) * w < .16 and abs(v - b) * h < .1 for a, b in pins):
+                        hung.append(ids[key])
+                ids[side, i, j] = ids[key]
+        for j in range(rows - 1):
+            for i in range(columns - 1):
+                spots = [ids[side, i, j], ids[side, i + 1, j], ids[side, i + 1, j + 1], ids[side, i, j + 1]]
+                faces.append(spots[::-1] if side else spots)
+    data = bpy.data.meshes.new('puffed')
+    data.from_pydata(verts, [], faces)
+    thing = bpy.data.objects.new('puffed', data)
+    bpy.context.collection.objects.link(thing)
+    fall = thing.modifiers.new('cloth', 'CLOTH')
+    cloth_, hits = fall.settings, fall.collision_settings
+    cloth_.quality, cloth_.mass, cloth_.air_damping = 8, .3, 3
+    cloth_.tension_stiffness = cloth_.compression_stiffness = cloth_.shear_stiffness = 20 * stiff
+    cloth_.bending_stiffness = .5 * stiff
+    cloth_.use_pressure, cloth_.uniform_pressure_force = True, air
+    hits.use_collision, hits.distance_min = True, .02
+    thing.vertex_groups.new(name='pins').add(hung, 1, 'REPLACE')
+    cloth_.vertex_group_mass = 'pins'
+    behind = box(40, 40, .5, plain('#ffffff'), (0, wall + .5, 0), (90, 0, 0))
+    behind.modifiers.clear()
+    behind.modifiers.new('hit', 'COLLISION')
+    behind.collision.thickness_outer = .02
+    scene = bpy.context.scene
+    fall.point_cache.frame_end = scene.frame_end = frames
+    for frame in range(1, frames + 1):
+        scene.frame_set(frame)
+    found = thing.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    where = np.empty(len(found.vertices) * 3, np.float32)
+    found.vertices.foreach_get('co', where)
+    where = where.reshape(-1, 3).astype(float)
+    for old in (thing, behind):
+        bpy.data.objects.remove(old)
+    scene.frame_set(1)
+    front, back = (np.array([[where[ids[side, i, j]] for i in range(columns)] for j in range(rows)]) for side in (0, 1))
+    return front, back[:, ::-1]
+
+
+def cushion(board, high):
+    """It leans on the wall, on a wooden bench."""
+    lean = math.radians(17)
+
+    def half(way):
+        def shape(u, v):
+            a, b = np.sin((u * 2 - 1) * math.pi / 2) * way, np.sin((v * 2 - 1) * math.pi / 2)  # more points near the seam
+            fat = .82 * ((1 - a * a) * (1 - b * b)) ** .5
+            pull = .2 * np.exp(-((1 - np.abs(a)) / .13)), .2 * np.exp(-((1 - np.abs(b)) / .13))  # small folds that start at the seam
+            fat = fat * (1 + pull[0] * np.sin(b * 17 + 2 * np.sin(b * 5 + way)) + pull[1] * np.sin(a * 15 + 2 * np.sin(a * 6 + 1 + way)))
+            sag = 1 + .035 * (1 - b) / 2
+            return a * 2 * sag * (1 - .075 * (1 - b * b) ** .8), -way * fat, b * 2 * (1 - .07 * (1 - a * a) ** .8)
+        points = bent(shape, 110, 110)
+        soft = np.array([[cloud.fractal(Vector(p) * .8 + Vector((way * 3, 0, 1)), .7, 2., 3) for p in row] for row in points])
+        points[..., 1] += .08 * soft * np.minimum(np.abs(points[..., 1]) / .5, 1)
+        return points
+
+    def rests(points):
+        x, y, z = np.moveaxis(points, -1, 0)
+        return np.stack([x, y * math.cos(lean) + z * math.sin(lean), z * math.cos(lean) - y * math.sin(lean)], -1)
+    front, back = rests(half(1)), rests(half(-1))
+    low, wall = min(front[..., 2].min(), back[..., 2].min()) + .07, back[..., 1].max()
+    all_ = group((-.35, 0, 0), -6)
+    for points in (front, back):
+        points[..., 2] = np.maximum(points[..., 2] - low, .01)
+        skin(points, board, all_).modifiers.clear()  # closed, so only its outside is seen
+    room(wall + .16)
+    pile = group((2.75, .1, 0), 9)
+    book(1.5, 2.1, .3, CREAM, (0, 0, 0), pile)
+    book(1.35, 1.9, .24, BRICK if board.name != 'fauxleather' else YELLOW, (-.03, .03, .305), pile, 9)
+    mug((2.72, .06, .545))
+    look((-1.0, -9.5, 3.7), (.3, -.2, 1.7), 66, .8)
+    light()
+
+
+def tote(board, high):
+    """It hangs from a rail with hooks, with some things inside."""
+    around(box(60, .1, 40, plaster(), (0, WALL + .05, -5)))
+    around(box(40, 40, .1, planks(), (0, 0, -9)))
+    wood, brass = sheet_material('eucalyptus'), steel('#b89658', .24)
+    top, middle = 6.0, WALL - .52
+    rail = box(4.9, .55, .16, wood, (.35, WALL, top), (90, 0, 0), radius=.06, soft=.012)
+    pegs = (-1.45, .35, 2.15)
+    for x in pegs:
+        turned([(0, 0), (.13, 0), (.13, .02), (.05, .035), (.05, .72), (.085, .74), (.1, .79), (.085, .84), (0, .85)], brass, (x - .35, 0, .16), 40, rail)
+    all_ = group((pegs[1], middle, top - 5.7))
+    grips = .3, .7
+    front, back = puffed(3.6, 3.9, 'lrb', 1.1, [(u, 1) for u in grips], wall=.42, stiff={'leather': 2.2, 'tarp': 1.8}.get(board.name, 1.))
+    for points in (front, back):
+        skin(points, board, all_, hidden=board.name == 'denim')
+    if board.name != 'leather':  # the hem
+        stitches(front, board, [(.012, .945), (.988, .945)], [(.012, .957), (.988, .957)], parent=all_, size=1.2)
+    if board.name != 'denim':  # denim is sewn inside out, so its seams do not show
+        stitches(front, board, [(.026, .99), (.026, .024), (.974, .024), (.974, .99)], parent=all_, size=1.2)
+    for points, near, turn in ((front, -.2, 1), (back, .1, -1)):
+        a, b = (grips if turn > 0 else grips[::-1])
+        path = [spots_on(points, a, v, .012 + high) for v in (.84, .88, .92, .96, 1.)]
+        foot, other = np.array(path), np.array([spots_on(points, b, v, .012 + high) for v in (1., .96, .92, .88, .84)])
+        hook = np.array([0, near, 5.7 + .075])
+        s = 1 if foot[0, 0] < 0 else -1
+        rise = [foot[-1] * (1 - t) + (hook - [s * .1, 0, .13]) * t for t in (.3, .6, .88)]
+        fall = [other[0] * (1 - t) + (hook + [s * .1, 0, -.13]) * t for t in (.88, .6, .3)]
+        path = np.array([tuple(p) for p in eased([*foot, *rise, hook, *fall, *other], 8)])
+        far = long(path) / long(path)[-1]
+        spin = np.radians(np.interp(far, [0, .2, .46, .54, .8, 1], [0, 0, 80, 100, 180, 180]))
+        side = np.stack([np.cos(spin) * s, -np.sin(spin) * turn, spin * 0], -1) * turn * s
+        points_ = strap(path, side, .3, board, all_)
+        if turn > 0:
+            cut = .3 / long(path)[-1]
+            for lo, hi in ((.006, cut), (1 - cut, .994)):
+                stitches(points_, board, [(.15, lo), (.85, lo), (.85, hi), (.15, hi), (.15, lo)], [(.15, lo), (.85, hi)], [(.85, lo), (.15, hi)], parent=all_, size=.8)
+    bunch((pegs[2], WALL - .16 - .5, top + .02 - .05 + .02), 24, (steel('#bdbbb6', .26), steel('#b7975c', .28)), plain(BRICK, .5, .1))
+    look((1.7, -11.5, 4.6), (.2, .8, 3.4), 66, .9)
+    light()
+
+
+def pouch(board, high):
+    """One rectangle folded in three: the front, the back and the flap."""
+    room()
+    all_ = group((-.12, .12, 0), 14)
+    wide, deep, fat = 2.3, 1.3, .36
+    reach = deep / 2
+
+    narrow, tip, r = wide / 2 - .15, -.16, .3  # half of the flap, where it ends and its round corners
+
+    def end(x):
+        return tip + rounding(narrow - np.abs(x), r)
+
+    def shape(u, v):
+        part = np.minimum((v * 3).astype(int), 2)  # 0 flap, 1 below, 2 front
+        t = v * 3 - part
+        ease = .5 - .5 * np.cos(math.pi * t)
+        side = -np.cos(math.pi * u)  # from -1 to 1, with more points near the sides
+        last = end(side * narrow)
+        flap = last + (reach - last) * np.sin(t * math.pi / 2)
+        y = np.select([part == 0, part == 1], [flap, reach - deep * ease], -reach + (deep - .025) * (1 - np.cos(t * math.pi / 2)))
+        cut = np.clip((reach - y) / .025, 0, 1)  # the flap is narrower than the rest, from the fold on
+        x = side * np.where(part == 0, wide / 2 + (narrow - wide / 2) * cut * cut * (3 - 2 * cut), wide / 2)
+        round_ = np.maximum(1 - np.abs(2 * x / wide) ** 5, 0) ** .65 * np.maximum(1 - np.abs(y / reach) ** 3.2, 0) ** .55
+        up = cut * (.012 + .015 * side ** 6 + .075 * side ** 2 * np.clip(1 - (y - tip) / .7, 0, 1) ** 2)  # only the button holds it
+        z = .3 * fat * (1 - round_) + np.select([part == 0, part == 1], [.05 * cut + fat * round_ + up, 0 * u], .025 + fat * round_)
+        pull = 1 - .035 * np.maximum(1 - np.abs(y / reach) ** 2, 0)
+        return x * pull, y, z + .01
+    points = wavy(bent(shape, 180, 130), .035, 2.1, 3.)
+    points[..., 2] = np.maximum(points[..., 2], .008)
+    skin(points, board, all_)
+
+    def on_flap(x, y):
+        return math.acos(-x / narrow) / math.pi, math.asin((y - end(x)) / (reach - end(x))) * 2 / math.pi / 3
+    e, inner = math.acos(1 - 2 * .065 / wide) / math.pi, .055
+    turn = [math.radians(a) for a in range(0, 91, 9)]
+    corner = [(narrow - r + (r - inner) * math.cos(a), tip + r - (r - inner) * math.sin(a)) for a in turn]
+    hem = [(narrow - inner, reach - .09), *corner]
+    stitches(points, board, [on_flap(x, y) for x, y in (*hem, *[(-x, y) for x, y in reversed(hem)])], [(e, .675), (e, .985)], [(1 - e, .675), (1 - e, .985)], parent=all_)
+    fray(points[:54], board, 'blr', all_)
+    snap(tuple(spots_on(points, .5, .06, .008)), all_, (9, 0, 0))
+    pencil(1.55, YELLOW if board.name != 'tarp' else BRICK, (.62, -1.14, .036), None, (90, 0, 112))
+    pencil(1.3, INK, (.05, -.86, .036), None, (90, 0, 104))
+    box(.42, .2, .12, plain('#e4dfd6', .7), (-.95, -1.02, 0), (0, 0, 28), radius=.03, soft=.015)
+    look((.7, -3.7, 3.9), (.05, -.1, .12), 70, 1.1)
+    light()
+
+
+def screwdriver(long_, r, color, parent, at, turn):
+    one = turned(eased([(0, .0), (r * .7, .01), (r, .08), (r * .92, .3), (r, .62), (r * .8, .74), (r * .5, .8), (r * .5, .82)], 5), plain(color, .3), at, 40, parent)
+    one.rotation_euler = math.radians(90), 0, math.radians(turn)
+    turned([(.03, .8), (.03, long_), (0, long_)], steel(), n=20, parent=one)
+
+
+def tool_roll(board, high):
+    """Half open: the pockets hold the tools, and the other end is still rolled."""
+    room()
+    all_, left, right, front, back = group((0, 0, 0), 24), -2.35, 1.35, -1.35, 1.25
+    flat, turns, r = right - left, 2.1, .4
+    around_ = turns * math.tau * r * .82
+
+    def ground(u, v):
+        s = u * (flat + around_)
+        a = np.maximum(s - flat, 0) / (r * .82)
+        far = r * (1 - .36 * a / (turns * math.tau))
+        x = np.where(s < flat, left + s, right + far * np.sin(a))
+        z = np.where(s < flat, 0, r - far * np.cos(a))
+        lift = .06 * np.maximum(1 - s / .5, 0) ** 2  # the free end does not lie quite flat
+        return x, back - (back - front) * v + .03 * a / math.tau, z + lift + .012
+    points = bent(ground, 40, 260)
+    skin(points, board, all_)
+    stitches(points, board, [(.004, .03), (.996, .03)], [(.012, .03), (.012, .97)], parent=all_, size=1.15, under=True)
+    tools = [(-1.95, .105), (-1.35, .15), (-.72, .13), (-.12, .1), (.42, .07), (.88, .06)]
+    mouth = .02
+
+    def pockets(u, v):
+        x, y = left + .06 + u * (right - .22 - left), front + (mouth - front) * v
+        rise = np.clip((y - front) / .32, 0, 1)
+        rise = rise * rise * (3 - 2 * rise)
+        lumps = sum((2 * t + .02) * np.exp(-np.abs((x - at) / (t * 1.45 + .03)) ** 3) for at, t in tools)
+        gape = .05 * np.maximum(v - .8, 0) * 5 * np.abs(np.sin(x * 9))
+        return x, y, .032 + lumps * rise + gape * .4
+    points = wavy(bent(pockets, 60, 260), .022, 2.6, 1.)
+    points[..., 2] = np.maximum(points[..., 2], .034)
+    points[..., 2] = .036 + (points[..., 2] - .036) * np.clip(np.linspace(0, 1, 260) / .04, 0, 1)  # its first side is sewn flat
+    points[..., 2] += .06 * np.maximum(1 - (points[..., 0] - left) / .5, 0) ** 2  # and goes up with the free end
+    skin(points, board, all_)
+    span = right - .22 - left
+
+    def at_x(x):
+        return (x - left - .06) / span
+    seams = [(a[0] + b[0]) / 2 for a, b in zip(tools, tools[1:])]
+    stitches(points, board, *[[(at_x(x), .01), (at_x(x), .985)] for x in seams], [(.012, .03), (.988, .03)], [(.012, .01), (.012, .985)], [(.985, .01), (.985, .985)], [(.012, .95), (.985, .95)], parent=all_, size=1.1)
+    screwdriver(1.75, .105, BRICK, all_, (tools[0][0], .95, .13), 0)
+    wood, iron = plain('#c59c6c', .5, .1), steel('#aaa8a4', .32)
+    brush = group((tools[1][0], 0, .1), parent=all_)  # a flat brush, with its hairs out
+    box(.2, 1.0, .07, wood, (0, -.45, 0), radius=.08, soft=.02, parent=brush)
+    box(.3, .3, .09, iron, (0, .2, -.01), soft=.012, parent=brush)
+    hair = Nodes('hair')
+    lines = hair.noise((40., .8, 40.), Scale=2., Detail=5., Roughness=.7)
+    hair.bump(lines, .8, .01)
+    box(.29, .48, .08, hair.finish(hair.ramp(lines, (.35, '#2c211a'), (.65, '#6d5440')), .8), (0, .57, -.005), soft=.02, parent=brush)
+    key = [(math.cos(math.radians(a)) * .2, math.sin(math.radians(a)) * .2 + .72) for a in range(118, 423, 12)]  # a spanner
+    jaw = [(.1, .72 + .2 * math.sin(math.radians(62))), (.085, .66), (0, .62), (-.085, .66), (-.1, .72 + .2 * math.sin(math.radians(118)))]
+    head = [p for p in key if p[1] > .57 or abs(p[0]) > .085]
+    low = [i for i in range(len(head) - 1) if head[i][0] < 0 <= head[i + 1][0] and head[i][1] < .72][0]
+    solid([*head[:low + 1], (-.085, .5), (-.085, -.9), (.085, -.9), (.085, .5), *head[low + 1:], *jaw[1:-1]], .06, iron, (tools[2][0], 0, .1), soft=.012, parent=all_)
+    screwdriver(1.6, .09, YELLOW, all_, (tools[3][0], .78, .12), 0)
+    one = pencil(1.75, GREEN if board.name != 'fauxleather' else BLUE, (tools[4][0], -.95, .075), all_, (-90, 0, 0))
+    one.scale = 1.2, 1.2, 1
+    box(.17, 1.7, .025, steel('#c2c0bb', .35), (tools[5][0], -.1, .06), soft=.004, parent=all_)
+    r_, y = r + .025, -.05  # the strap that closes it
+    path = [(right + math.cos(math.radians(a)) * r_, y + .0006 * a, .012 + r + math.sin(math.radians(a)) * r_) for a in range(100, -61, -20)]
+    path += [(right + .42, y - .08, .02), (right + .75, y - .14, .025), (right + 1.05, y - .26, .05), (right + 1.3, y - .42, .02), (right + 1.55, y - .5, .06)]
+    strap(np.array([tuple(p) for p in eased(path, 6)]), (0, -1, 0), .24, board, all_)
+    look((1.2, -5.6, 6.2), (.1, -.05, .1), 66, 1.1)
+    light()
+
+
+def laptop_sleeve(board, high):
+    """The computer comes half out of it."""
+    room()
+    all_, wide, deep, fat = group((0, .1, 0), -25), 3.45, 2.55, .2
+    left, inside = -2.05, board.name == 'denim'  # denim is sewn inside out, so its seams do not show
+
+    def panel(up):
+        def shape(u, v):
+            v = .5 - .5 * np.cos(v * math.pi)  # more points near the seams
+            x, y = left + u * wide, -deep / 2 + v * deep
+            seam = np.clip(np.minimum(np.minimum(x - left, deep / 2 - y), y + deep / 2) / (.18 if inside else .24), 0, 1)
+            fill = np.sin(seam * math.pi / 2) ** (.6 if inside else 1.3)
+            gape = .07 * np.clip((x - left - wide + .8) / .8, 0, 1) ** 2 * np.sin(np.clip(v, 0, 1) * math.pi)
+            return x + .05 * np.sin(v * math.pi) * np.clip(u * 3 - 2, 0, 1), y, fat / 2 + .02 + up * (THICK[board.name] / 2 * (not inside) + (fat / 2 + .02) * fill + gape * (up > 0))
+        return bent(shape, 90, 120)
+    top, below = (wavy(panel(up), .055, 1.5, 6.) for up in (1, -1))
+    for points in (top, below[:, ::-1]):
+        points[..., 2] = np.maximum(points[..., 2], .008)
+        skin(points, board, all_, hidden=inside)
+    if inside:
+        stitches(top, board, [(.972, .09), (.972, .91)], parent=all_, size=1.15)
+    else:
+        stitches(top, board, [(.99, .87), (.03, .87), (.03, .13), (.99, .13)], parent=all_, size=1.15)
+    grey, dark = steel('#b4b6b9', .36), plain('#1b1b1d', .5)
+    machine = group((left + .3, -.02, .035), parent=all_)
+    x = 3.15 / 2 + 1.05
+    box(3.15, 2.06, .085, grey, (x, 0, 0), radius=.14, soft=.02, parent=machine)
+    box(3.1, 2.01, .012, dark, (x, 0, .085), radius=.13, soft=.002, parent=machine)
+    box(3.15, 2.06, .06, grey, (x, 0, .097), radius=.14, soft=.02, parent=machine)
+    note = lying(.95, .66, .1, pages(), (-2.35, -1.75, 0), None, 20)
+    lying(.97, .68, .012, cloth(LILAC), (0, 0, .1), note)
+    pencil(1.1, BRICK, (-1.55, -2.12, .036), None, (90, 0, 118))
+    look((1.1, -5.4, 5.8), (.1, -.1, .1), 68, 1.1)
+    light()
+
+
+def notebook_cover(board, high):
+    """The front is a bit open, so that one sees how the notebook goes inside the fold."""
+    room()
+    all_, wide, tall, thick = group((-.2, .1, 0), 17), 1.62, 2.25, .26
+    bend = np.linspace(0, wide, 80)
+    angle = np.radians(27) * np.minimum(bend / .55, 1) ** 1.3 - np.radians(9) * bend / wide
+    step = np.diff(bend, prepend=0)
+    lid = np.stack([np.cumsum(np.cos(angle) * step), np.cumsum(np.sin(angle) * step)], 1)
+    out = np.stack([-np.sin(angle), np.cos(angle)], 1)
+    spine = [(-.02 - (thick / 2 + .03) * math.sin(a), thick / 2 + .02 + (thick / 2 + .03) * math.cos(a)) for a in np.linspace(.15, math.pi - .15, 24)]
+    lid = lid + [-.02, thick + .05]
+    fold = np.stack([lid[-1] + out[-1] * -.02 + (lid[-1] - lid[-2]) / np.linalg.norm(lid[-1] - lid[-2]) * .02 * s for s in (1,)])
+    inside = (lid - out * .042)[::-1][:int(80 * .42)]
+    path = np.concatenate([inside[::-1], fold, lid[::-1], spine, [(x, .008) for x in np.linspace(.02, wide, 40)], [(wide + .02, .025)], [(x, .042) for x in np.linspace(wide, wide * .6, 20)]])
+    y = np.linspace(-tall / 2, tall / 2, 70)
+    points = np.stack([np.broadcast_to(path[:, None, 0], (len(path), 70)), np.broadcast_to(y, (len(path), 70)), np.broadcast_to(path[:, None, 1], (len(path), 70))], -1).copy()
+    lifted = np.clip((points[..., 0] - .2) / wide, 0, 1) * (points[..., 2] > thick)
+    points[..., 2] += lifted * .06 * np.sin(points[..., 1] * 2.1 + .6)
+    skin(points, board, all_)
+    first, last = len(inside), len(inside) + 1 + len(lid)
+    a, b, e = (first + 2) / len(path), (last - 2) / len(path), .022
+    stitches(points, board, [(e, b), (e, a), (1 - e, a), (1 - e, b)], parent=all_, size=1.1)
+    stitches(points, board, [(e, .004), (e, a - .01)], [(1 - e, .004), (1 - e, a - .01)], parent=all_, size=1.1)
+    box(wide - .1, tall - .14, thick - .05, pages(), ((wide - .1) / 2, 0, .055), soft=.008, parent=all_)
+    box(wide - .1, tall - .14, .006, paper('#f3efe6'), ((wide - .1) / 2, 0, thick + .006), soft=.001, parent=all_)
+    ink = plain('#8fa3b5', .8)
+    for k in range(20):
+        box(wide - .3, .004, .001, ink, ((wide - .1) / 2, .85 - k * .095, thick + .0125), soft=.0002, parent=all_)
+    pencil(1.6, YELLOW if board.name != 'tarp' else BRICK, (2.0, -1.0, .036), None, (90, 0, 156))
+    mug((-1.35, .95, 0), 160)
+    look((3.0, -4.6, 3.1), (.35, .05, .25), 70, 1.1)
+    light()
+
+
+def cable_coil(at, turn, color, r, parent=None, loops=7):
+    """A cable tied up: many turns, none over the last one."""
+    all_, line = group(at, turn, parent), []
+    for i in range(loops * 60 + 1):
+        a, k = i * math.tau / 60 - math.pi / 2, i / 60
+        far = r * 1.7
+        off = .1 * cloud.noise((k * 1.7, math.cos(a) * .6, 4.2)) * 1.5
+        rise = .06 + r * 1.6 + .11 * cloud.noise((k * 1.3 + 9, math.sin(a) * .6, 1.)) * 1.6
+        grow = 1 + off
+        line.append((math.cos(a) * .82 * grow, math.sin(a) * .55 * grow, max(r, rise - .02)))
+    wire(line, r, plain(color, .5, .05), all_)
+    tail = [line[-1], (.35, -.62, .1), (.8, -.66, r), (1.12, -.5, r), (1.35, -.52, r)]
+    wire(eased(tail, 8), r, plain(color, .5, .05), all_)
+    plug = box(.17, .3, .09, plain('#e6e3dc' if color == CREAM else '#26262a', .35), (1.47, -.55, .0), (0, 0, 82), radius=.03, soft=.02, parent=all_)
+    box(.12, .13, .05, steel(), (0, .2, .02), soft=.004, parent=plug)
+    return all_
+
+
+def cable_wraps(board, high):
+    room()
+    for (x, y, turn), color in zip(((-1.55, 1.2, 9), (1.1, 1.2, -7), (-.85, -1.0, -6)), (CREAM, INK, BRICK if board.name in ('denim', 'tarp') else BLUE)):
+        coil = cable_coil((x, y, 0), turn, color, .045)
+        near = -.55
+        path = [(near - .82, .03), (near - .62, .04), (near - .4, .06), (near - .24, .16), (near - .08, .285), (near + .1, .29), (near + .235, .19), (near + .24, .08), (near + .1, .01), (near - .15, .008), (near - .4, .012), (near - .62, .012), (near - .8, .01)]
+        strap([(-.05, a, b) for a, b in [tuple(p)[:2] for p in eased([(a, b, 0) for a, b in path], 8)]], (1, 0, 0), .42, board, coil, raw=True)
+        snap((-.05, near - .56, .055), coil, (4, 0, 0), 1.15)
+    path = [(-.85, .22), (-.72, .1), (-.5, .03), (-.2, .012), (.2, .012), (.5, .05), (.72, .16), (.84, .32)]  # one that nobody uses yet
+    free = group((1.62, -1.42, 0), 24)
+    strap([(a, 0, b) for a, b in [tuple(p)[:2] for p in eased([(a, b, 0) for a, b in path], 8)]], (0, -1, 0), .42, board, free, raw=True)
+    snap((-.55, 0, .055), free, (0, 18, 0), 1.15)
+    look((.9, -4.8, 5.4), (0, -.1, .1), 70, 1.1)
+    light()
+
+
+def desk_mat(board, high):
+    """A desk seen from the chair. One corner comes up, and there one sees its back."""
+    room()
+    all_, wide, deep, r, start = group((0, 0, 0), -15), 7., 3.5, .3, 2.72
+
+    def shape(u, v):
+        y = np.sin((v - .5) * math.pi) * deep / 2
+        x = (u - .5) * (wide - 2 * rounding(deep / 2 - np.abs(y), .22))
+        d = (x - y) / math.sqrt(2)
+        far = np.maximum(d - start, 0)
+        a = np.minimum(far / r, math.radians(165))
+        flat = far - a * r
+        gone = r * np.sin(a) + flat * np.cos(a) - far
+        wave = .02 * np.maximum(np.sin(x * 1.3 + 1), 0) * np.clip((y + deep / 2 - 2.9) / .6, 0, 1)
+        return x + gone / math.sqrt(2), y - gone / math.sqrt(2), .012 + r * (1 - np.cos(a)) + flat * np.sin(a) + wave
+    points = bent(shape, 130, 220)
+    skin(points, board, all_)
+    e, f = .075 / wide, .096
+    stitches(points, board, [(e, f), (1 - e, f), (1 - e, 1 - f), (e, 1 - f), (e, f)], parent=all_, size=1.7)
+    stitches(points, board, [(1 - e, f), (1 - e, .3)], [(1 - e, f), (.8, f)], parent=all_, size=1.7, under=True)
+    base, key, pale = plain('#c9c6bf', .4, .02), plain('#efece4', .45, .02), plain(STONE, .5, .02)
+    board_ = group((-1.0, .12, .024), 0, all_)
+    box(2.95, 1.14, .06, base, radius=.07, soft=.02, parent=board_)
+    keys = {}
+    for row, spans in enumerate((((1.25,), (1.,), (1.,), (5.2,), (1.,), (1.,), (1.25,), (1.3,)), tuple((s,) for s in (1.9, *[1.] * 10, 2.1)), tuple((s,) for s in (1.6, *[1.] * 11, 1.4)), tuple((s,) for s in (1.3, *[1.] * 11, 1.7)), tuple((1.,) for _ in range(14)))):
+        total, x = sum(s[0] for s in spans), -1.4
+        for k, (s,) in enumerate(spans):
+            w = s / total * 2.8
+            if (row, s) not in keys:
+                keys[row, s] = one = box(w - .03, .175, .05, pale if k == 0 and row else key, radius=.025, soft=.012, parent=board_)
+                one.location = x + w / 2, -.42 + row * .21, .058
+            else:
+                again(keys[row, s], (x + w / 2, -.42 + row * .21, .058), turn=(0, 0, 0))
+            x += w
+    mouse = ball(.34, plain('#efece4', .35, .02), (1.15, .1, .08), all_, flat=.34)
+    mouse.scale = .6, 1, 1
+    box(.035, .11, .03, plain('#55524d', .5), (1.15, .3, .155), radius=.015, soft=.008, parent=all_)
+    book(1.05, 1.5, .16, YELLOW if board.name != 'tarp' else CREAM, (2.55, .7, .024), all_, -9)
+    pencil(1.2, BRICK, (2.2, .1, .22), all_, (90, 0, 192))
+    look((.9, -8.0, 8.4), (0, -.1, 0), 68, 1.2)
+    light()
+
+
+def pennants(board, high):
+    """A row of little flags on a cord, over a shelf."""
+    shelf(2.35, 1.6)
+    left, right, tall, sag = -3.1, 3.1, 3.75, .62
+
+    def cord_at(x):
+        return tall - sag * (1 - (2 * (x - left) / (right - left) - 1) ** 2)
+    front = WALL - .13
+    wire([(x, front, cord_at(x)) for x in np.linspace(left, right, 80)], .016, plain(CREAM, .95, .3))
+    for x in (left, right):
+        turned([(0, 0), (.05, 0), (.05, .03), (.02, .04), (.02, .12), (.045, .13), (.045, .16), (0, .165)], steel('#b89658', .24), (x, WALL, cord_at(x)), 32).rotation_euler = math.radians(90), 0, 0
+    many, wide, drop = 6, .88, 1.12
+    for k in range(many):
+        middle = left + .25 + (k + .5) * (right - left - .5) / many
+        tilt, curl, twist = HAND.gauss(0, .03), HAND.uniform(.05, .13) * HAND.choice((-1, 1)), HAND.uniform(-.09, .09)
+
+        def shape(u, v):
+            a = np.minimum(v / .07, 1) * math.pi * 1.35  # it goes over the cord and down
+            far = np.maximum(v - .07, 0) / .93
+            half = (u - .5) * wide * np.maximum(1 - far, .012)
+            top = cord_at(middle + (u - .5) * wide)
+            y = front + .034 * np.cos(a) - .02 * far - curl * (2 * u - 1) ** 2 * (1 - far) * np.minimum(far * 4, 1) - .16 * far ** 2 + twist * (2 * u - 1) * far * (1 - far) * 2
+            return middle + half + tilt * far, y, top * (1 - far) + cord_at(middle) * far + .034 * np.sin(a) * (v < .07) - .03 * np.minimum(far * 30, 1) - far * drop
+        points = bent(shape, 90, 40)[::-1]
+        points[..., 1] = np.minimum(points[..., 1], WALL - .02)
+        pale = k % 2 and board.name == 'denim'  # the other side of the same fabric
+        if pale:
+            points = points[:, ::-1]
+        skin(points, board)
+        fray(points, board, 'lr', None, 40)
+        stitches(points, board, [(.03, .905), (.97, .905)], size=1.1, under=bool(pale))
+        if board.name == 'denim':  # it frays only up to this seam
+            inner = [(.05 / wide / (1 - t), 1 - (.07 + .93 * t)) for t in np.linspace(.06, .82, 20)]
+            stitches(points, board, inner, [(1 - a, b) for a, b in inner], under=bool(pale))
+    book(1.45, 2.0, .26, GREEN if board.name == 'denim' else CREAM, (-1.9, .38, 0), turn=90)
+    book(1.3, 1.8, .2, CREAM if board.name == 'denim' else BLUE, (-1.86, .36, .265), turn=84)
+    look((.9, -9.5, 2.9), (0, 1.1, 1.7), 62)
+    light()
+
+
 THIN = ('mdf', 'greyboard', 'acrylic')
 SHEETS = ('mdf', 'eucalyptus', 'greyboard', 'acrylic')
 STONES = ('ceramic', 'marble', 'fibercement', 'granite')
+SOFT = ('denim', 'fauxleather', 'tarp', 'leather')
 SCENES = {
     'model-base': (model_base, (*SHEETS, 'melamine', 'pvc')), 'coasters': (coasters, (*SHEETS, 'plywood')), 'signs': (signs, (*SHEETS, 'pvc')),
     'panels': (panels, (*SHEETS, 'osb', 'pvc', 'aluminium', 'fibercement')), 'relief': (relief, SHEETS),
@@ -2007,6 +2690,9 @@ SCENES = {
     'garden-labels': (garden_labels, ('pvc', 'aluminium')), 'glass-coasters': (glass_coasters, ('glass',)), 'terrarium': (terrarium, ('glass',)),
     'key-rack': (key_rack, ('eucalyptus', 'plywood', 'melamine', 'osb')), 'crate': (crate, ('melamine',)),
     'door-plate': (door_plate, ('aluminium',)),
+    'pouch': (pouch, SOFT), 'tool-roll': (tool_roll, SOFT), 'tote': (tote, SOFT), 'laptop-sleeve': (laptop_sleeve, SOFT),
+    'notebook-cover': (notebook_cover, SOFT), 'cable-wraps': (cable_wraps, SOFT), 'desk-mat': (desk_mat, ('fauxleather', 'tarp', 'leather')),
+    'cushion': (cushion, ('denim', 'fauxleather')), 'pennants': (pennants, ('denim', 'tarp')),
 }
 
 
@@ -2032,7 +2718,7 @@ def render(idea, build, kind, folder):
     bpy.ops.render.render()
     scene.render.image_settings.file_format = 'WEBP'
     file = f'{folder}/{idea}-{kind}.webp'
-    for quality in range(84, 40, -6):  # wood and grains make big files
+    for quality in range(84, 28, -6):  # wood, grains and threads make big files
         scene.render.image_settings.quality = quality
         bpy.data.images['Render Result'].save_render(file, scene=scene)
         if os.path.getsize(file) < 60_000:
@@ -2040,7 +2726,12 @@ def render(idea, build, kind, folder):
 
 
 def main():
+    global SCANS
     folder, *only = sys.argv[sys.argv.index('--') + 1:]
+    if '--scans' in only:
+        at = only.index('--scans')
+        _, SCANS = only[at:at + 2]
+        del only[at:at + 2]
     folder = os.path.abspath(folder)  # Blender would look for it at the top of the disk
     for idea, (build, kinds) in SCENES.items():
         for kind in kinds:
