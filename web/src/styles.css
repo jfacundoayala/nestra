@@ -881,7 +881,7 @@ main { overflow-wrap: anywhere; }
 .canvas { padding: 58px 62px; background: radial-gradient(#d9d9d9 1px, transparent 1.2px) 0 0 / 22px 22px, var(--panel); }
 .measured { position: relative; width: 100%; margin: auto; }
 .measured .plan { max-width: none; overflow: visible; }
-.plan.textured { background: none; outline: 1px dashed #77777c; outline-offset: 0; border-radius: 0; }
+.plan.textured { background: none; box-shadow: none; outline: 1px dashed #77777c; outline-offset: 0; border-radius: 0; }
 .textured .piece { overflow: visible; background-color: var(--box); box-shadow: 0 0 0 1px #0000004d; cursor: pointer; }
 .textured .piece.chosen { z-index: 1; box-shadow: 0 0 0 3px var(--brand); }
 .textured .piece > span { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--ink); border-radius: 50%; background: #fff; color: var(--ink); font: 600 1.125rem var(--title); }
@@ -931,7 +931,13 @@ main { overflow-wrap: anywhere; }
 }
 /* The name of each measure is read once, over the first row. The fields of the others keep it for who cannot see them. */
 .cut-parts .piece-row ~ .piece-row:not([aria-label='Repuesto'], [aria-label='Spare']) > label { font-size: 0; }
-.cut-parts .piece-row input { font-size: 1rem; margin-top: 7px; }
+.cut-parts .piece-row input { font-size: 1rem; margin-top: 7px; appearance: textfield; }
+.cut-parts .piece-row input::-webkit-inner-spin-button { appearance: none; margin: 0; }
 .cut-parts .piece-row ~ .piece-row:not([aria-label='Repuesto'], [aria-label='Spare']) input { margin-top: 0; }
 .cut-parts .piece-row .warn { font-size: 0.75rem; }
 @media (min-width: 851px) { nav img { width: 25px; height: 25px; } }
+/* Trying to cheat: the small line goes under the answer, and the link under both. */
+.cheats .box small { display: block; margin-top: 8px; overflow-wrap: anywhere; }
+.cheats .proofs { margin: 8px 0 0; }
+/* With the letters at twice the size a price still fits on one line of a small phone. */
+.cheats h2 { font-size: min(clamp(1.16rem, 2vw, 1.6rem), 9vw); }

@@ -242,4 +242,4 @@ If the agent names its user as the owner, only that person can confirm the picku
 
 ## Tests
 
-81 tests pass in `nestra`. That makes 114 contract tests. The web has 1,158 unit tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every pull request and every push to main. Commands, Safari counts and the claim map are in [Testing](testing.md). Every public claim and its proof is in [claims](claims.md).
+81 tests pass in `nestra`. That makes 114 contract tests. The web has 1,179 unit tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every pull request and every push to main. Commands, Safari counts and the claim map are in [Testing](testing.md). Every public claim and its proof is in [claims](claims.md).

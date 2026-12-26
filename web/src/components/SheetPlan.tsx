@@ -66,7 +66,7 @@ export function SheetPlan({ placed, label, className, sheet = SHEET, material = 
     piece.onpointerup = piece.onpointercancel = () => { piece.onpointermove = null }
   }
   return (
-    <div {...told} className={`plan ${textured ? 'textured' : material}`} style={{ aspectRatio: sheet.w / sheet.h, maxWidth: tall && (tall * sheet.w) / sheet.h, ...(!textured && { backgroundImage: topOf(material), backgroundSize: 'cover' }) }}>
+    <div {...told} className={`plan ${material} ${textured ? 'textured' : ''}`} style={{ aspectRatio: sheet.w / sheet.h, maxWidth: tall && (tall * sheet.w) / sheet.h, ...(!textured && { backgroundImage: topOf(material), backgroundSize: 'cover' }) }}>
       {placed.map((p, i) => (
         <div
           key={i}

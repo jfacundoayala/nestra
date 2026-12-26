@@ -4,16 +4,18 @@ import { useLanguage } from '../i18n'
 
 /** Each layer of the picture, its outline and the word that finds it in Explore. */
 const layers = [
-  ['stackAcrylic', 'M35 254L52 239 538 154 551 161 551 170 392 378 35 275Z', ['acrílico', 'acrylic']],
-  ['eucalyptusWood', 'M40 210L242 44 539 129 539 154 390 333 40 237Z', ['eucalipto', 'eucalyptus']],
-  // One board that three people share: its three parts are the same material, so they are one layer with one name.
-  ['stackMdf', 'M44 205L225 50 380 88 236 262 44 210ZM238 262L322 171 465 207 465 213 388 305ZM335 129L406 61 529 91 529 102 465 173 335 141Z', ['MDF', 'MDF']],
+  ['stackLeather', 'M378.5 6L375.9 3.7L372.8 3.2L344 4.6L313.9 5.3L43.2 5.6L40.4 6.7L38.5 8.9L37.8 11.1L37.3 237.9L38.5 240.6L40.2 242.2L43.1 243L105.5 238.6L192.5 230.8L201.8 229.6L210.2 227.8L216.4 225.5L221.9 222.4L376.7 82.9L378 79.2L379.4 17.9L379.4 8.4Z', ['cuero', 'leather']],
+  ['eucalyptusWood', 'M213.3 226.8L213.3 324L296.1 324L296.1 287.4L428.8 287.4L428.8 324L557.9 324L557.9 79.2L378.1 79.2L377.3 82.1L375.9 84L229 216.5L221.9 222.5Z', ['eucalipto', 'eucalyptus']],
+  ['stackMdf', 'M11.9 207.3L11.9 389L85.1 389L85.1 347.8L296.1 347.8L296.1 324L213.3 324L213.3 226.8L205.2 229.1L192.5 230.9L105.5 238.7L43.1 243.1L39.8 242L38.2 240.3L37.2 237.9L37.5 207.3Z', ['MDF', 'MDF']],
+  ['stackMelamine', 'M586.3 292L557.9 292L557.9 324L428.8 324L428.8 421.1L388.1 421.1L388.1 528.1L168 528.1L168 584.9L586.3 584.9Z', ['melamina', 'melamine']],
+  ['stackClear', 'M85.1 347.8L85.1 528.1L388.1 528.1L388.1 421.1L296.1 421.1L296.1 347.8Z', ['acrílico', 'acrylic']],
+  ['stackRed', 'M296.1 287.4L296.1 421.1L428.8 421.1L428.8 287.4Z', ['acrílico', 'acrylic']],
 ] as const
 
 /** What Explore looks for when it opens from this picture. */
 export const SEARCH = 'nestra-search'
 
-/** The stack of materials on the home page. Picture and look by Lucía Paz. */
+/** The materials on the home page. Composition by Lucía Paz, rendered by scripts/home_picture.py. */
 export function StackArt({ go }: { go: Go }) {
   const { t, english } = useLanguage()
   const [label, show] = useState('')
@@ -22,11 +24,11 @@ export function StackArt({ go }: { go: Go }) {
   return (
     <div className="materials" onPointerLeave={e => { if (e.pointerType === 'mouse') show('') }}
       onKeyDown={e => { if (e.key === 'Escape') close() }}>
-      <svg viewBox="0 0 600 400" onPointerMove={e => {
+      <svg viewBox="0 0 600 600" onPointerMove={e => {
         // Touch browsers capture the initial target even when the finger crosses layers.
         show(document.elementFromPoint(e.clientX, e.clientY)?.getAttribute('data-material') ?? '')
       }} onPointerDown={close}>
-        <image href="/materials.webp" width="600" height="400" />
+        <image href="/materials.webp" width="600" height="600" />
         {layers.map((layer) => {
           const [key, d] = layer
           return (

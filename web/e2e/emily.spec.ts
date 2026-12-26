@@ -52,7 +52,7 @@ test('A12: no screen is wider than a 360 px phone, in both languages', async ({ 
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
   for (const language of ['es', 'en']) {
-    for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'agent', 'glossary', 'compare', 'happened', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'sheet/fibercement-four', 'sheet/glass-four', 'sheet/aluminium-four', 'sheet/pvc-four', 'offer/pvc', 'inspire/pvc-four', 'cut/pvc/400x300x2/1220x2440']) {
+    for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'cheat', 'agent', 'glossary', 'compare', 'happened', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'sheet/fibercement-four', 'sheet/glass-four', 'sheet/aluminium-four', 'sheet/pvc-four', 'offer/pvc', 'inspire/pvc-four', 'cut/pvc/400x300x2/1220x2440']) {
       await page.evaluate((to) => { location.hash = `/${to}` }, screen)
       await expect(page.locator('main h1')).toBeVisible()
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
@@ -66,7 +66,7 @@ test('A12: no screen is wider than a 360 px phone, in both languages', async ({ 
 test('A12: with the letters at twice the size, everything still fits', async ({ page }) => {
   await page.goto('/')
   await page.addStyleTag({ content: 'html { font-size: 200% }' })
-  for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'agent', 'glossary', 'compare', 'happened', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'sheet/fibercement-four', 'sheet/glass-four', 'sheet/aluminium-four', 'sheet/pvc-four', 'offer/pvc', 'inspire/pvc-four', 'cut/pvc/400x300x2/1220x2440']) {
+  for (const screen of ['home', 'cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'cheat', 'agent', 'glossary', 'compare', 'happened', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'sheet/fibercement-four', 'sheet/glass-four', 'sheet/aluminium-four', 'sheet/pvc-four', 'offer/pvc', 'inspire/pvc-four', 'cut/pvc/400x300x2/1220x2440']) {
     await page.evaluate((to) => { location.hash = `/${to}` }, screen)
     await expect(page.locator('main h1')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), screen).toBeLessThanOrEqual(0)
@@ -711,6 +711,33 @@ test('W12: the run goes on while the visitor looks at something else, fits on a 
   await expect(lines).toHaveCount(10)
 })
 
+test('W13: in the simulation the page says that cheating proves nothing, and shows no answer', async ({ page }) => {
+  await page.goto('/#/judge')
+  await page.locator('main').getByRole('button', { name: 'Intentá hacer trampa' }).click()
+  const title = page.getByRole('heading', { level: 1, name: 'Intentá hacer trampa' })
+  await expect(title).toBeFocused()
+  const main = page.locator('main')
+  await expect(main).toContainText('Esto es una simulación y acá hacer trampa no prueba nada. El que tiene que decir que no es el contrato de verdad.')
+  await expect(main.locator('li')).toHaveText([
+    'Quedarte con el lugar de otra persona', 'Tomar el lugar libre pagando 1,00 USDC en vez de 20,00 USDC', 'Pagar con la plata de alguien que no firmó',
+    'Cobrar dos veces la misma devolución', 'Hacer que el comercio cobre dos veces el mismo pedido', 'Cerrar la compra antes de su fecha',
+  ])
+  await expect(main).toContainText('node scripts/judge.mjs')
+  // Nothing to tap but the way back, and no no that nobody said.
+  await expect(main.getByRole('button')).toHaveText(['← Volver'])
+  await expect(main).not.toContainText(/El contrato dijo que no|Error \d|preguntas van al contrato/)
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  await page.setViewportSize({ width: 320, height: 640 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  // The other two ways in.
+  await page.goto('/#/what-if')
+  await main.getByRole('button', { name: 'Intentá hacer trampa' }).click()
+  await expect(title).toBeVisible()
+  await page.goto('/#/')
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Intentá hacer trampa' }).click()
+  await expect(title).toBeVisible()
+})
+
 test('A18: a part dragged onto another, or out of the sheet, is refused', async ({ page }) => {
   await page.goto('/#/what-if')
   const panel = page.getByTestId('OnTop')
@@ -1148,7 +1175,7 @@ test('A material of the home picture opens Explore with that material searched, 
 test('Materials can be identified and dismissed with the keyboard', async ({ page }) => {
   await page.goto('/')
   const art = page.locator('.materials')
-  for (const name of ['Acrílico', 'Madera de eucalipto', 'MDF']) {
+  for (const name of ['Cuero', 'Madera de eucalipto', 'MDF', 'Melamina', 'Acrílico transparente', 'Acrílico rojo']) {
     await art.getByRole('button', { name }).focus()
     await expect(art.locator('output')).toHaveText(name)
     await page.keyboard.press('Escape')
@@ -2100,7 +2127,7 @@ test('N3: the pieces of Cut go along to Explore, and each open place of that mat
   // One piece of the size of the last spot: straight there, turned in a third of a sheet.
   await carry('mdf/460x304')
   await expect(panel.getByRole('heading', { name: '¿Entra mi pieza?' })).toBeVisible()
-  await expect(panel).toContainText('Tus piezas de Cut: MDF · 3 mm · A 460 × 304 mm')
+  await expect(panel).toContainText('Tus piezas de Cortes: MDF · 3 mm · A 460 × 304 mm')
   await expect(panel).toContainText('Que la superficie alcance no quiere decir que entren.')
   await expect(panel).toContainText('Pagás el lugar entero aunque tu pieza sea más chica.')
   await expect(panel).toContainText('El taller tiene que confirmar el plano antes de cortar.')
@@ -2319,7 +2346,7 @@ test('N1: with a budget only what the guide admits for the use is offered, never
 
 test('Audit: the home says what a sheet is, and the glossary has the sheet, the cut and the spot', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.hero h1')).toHaveText('Comprá lo justo. Mejores precios.Menos desperdicio.')
+  await expect(page.locator('.hero h1')).toHaveText('Comprá lo justo. Mejores precios. Menos desperdicio.')
   await expect(page.locator('.hero')).toContainText('Lo que te sobra puede ser justo lo que alguien más busca. Compartí la placa y pagá solo por tu pieza.')
   await expect(page.locator('.hero')).toContainText('En la demo pagás 66 % menos que por la tabla entera.')
   // Each section has a name in each language, and in Spanish it also says what it is.
@@ -2479,7 +2506,7 @@ test('The two pieces of the isotype fit once when the board is complete, and are
 })
 
 test('The four sections have their picture in the bar and in their box of the home, at a size that is seen', async ({ page }) => {
-  for (const [width, bar, box] of [[1280, 32, 72], [390, 30, 60]] as const) {
+  for (const [width, bar, box] of [[1280, 25, 72], [390, 30, 60]] as const) {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/')
     for (const name of ['cut', 'bulk', 'explore', 'inspire']) for (const [where, size] of [['nav', bar], ['.services', box]] as const) {
@@ -2707,7 +2734,7 @@ test('Audit: the plan of Cut becomes a shared sheet that somebody else can join,
   // Drawn as one place for each person, although two pieces go in the open one.
   await expect(own.locator('.plan .piece')).toHaveText(['Vos', 'B + C'])
   await expect(own.locator('.plan .piece.open')).toHaveCount(1)
-  await expect(own.getByText('Es lo máximo que puede costar ese lugar. Incluye su parte del corte, con los precios de corte de arriba, y el 4 % de servicio.')).toBeVisible()
+  await expect(own.getByText('Es lo máximo que puede costar ese lugar. Incluye su parte del corte, con los precios de corte de Costos, y el 4 % de servicio.')).toBeVisible()
   // Somebody has to be left for the other spot, and somebody has to be them.
   const pick = (label: string) => own.getByLabel(label)
   const open = own.getByRole('button', { name: 'Simular esta placa' })
@@ -2720,12 +2747,16 @@ test('Audit: the plan of Cut becomes a shared sheet that somebody else can join,
   await expect(own.locator('.plan .piece')).toHaveText(['Vos', 'A', 'B'])
   await expect(own.locator('.plan .piece.open.color-0')).toHaveCount(2)
   // Without a price per pass there is no cutting in the deposit, and the note does not say there is.
+  await part(page, 'Costos')
   await page.getByLabel('Precio por pasada (en USDC de prueba)').fill('')
+  await part(page, 'Compartir placa')
   await expect(deposit).toHaveText('6,99 USDC')
-  await expect(own.getByText('Es lo máximo que puede costar ese lugar con el 4 % de servicio. No incluye corte porque arriba no hay un costo de corte calculado.', { exact: true })).toBeVisible()
+  await expect(own.getByText('Es lo máximo que puede costar ese lugar con el 4 % de servicio. No incluye corte porque en Costos no hay un costo de corte calculado.', { exact: true })).toBeVisible()
   await expect(own.getByText(/Incluye su parte del corte/)).toHaveCount(0)
   // The cutting is the one of the page: another price per pass is another deposit.
+  await part(page, 'Costos')
   await page.getByLabel('Precio por pasada (en USDC de prueba)').fill('1')
+  await part(page, 'Compartir placa')
   await expect(deposit).toHaveText('8,15 USDC')
   await fits()
 
@@ -2766,6 +2797,7 @@ test('Audit: the plan of Cut becomes a shared sheet that somebody else can join,
 
   // What the contract would refuse is said here, and then there is nothing to tap.
   await page.goto('/#/cut/mdf/690x760')
+  await part(page, 'Compartir placa')
   await expect(own.getByText('Para compartir una placa hacen falta de 2 a 40 piezas. Tu plano tiene 1.')).toBeVisible()
   await expect(own.getByRole('button')).toHaveCount(0)
   // A link needs the network, and here it says so instead of inventing a purchase.
@@ -2773,6 +2805,7 @@ test('Audit: the plan of Cut becomes a shared sheet that somebody else can join,
   await expect(page.getByText('Compartir una placa por link necesita la red de prueba de Stellar.')).toBeVisible()
   // Copies of one piece are told apart by their number.
   await page.goto('/#/cut/mdf/150x100x2,300x200')
+  await part(page, 'Compartir placa')
   await expect(own.locator('.own-pick label')).toHaveText([' A1 · 150 × 100 mm', ' A2 · 150 × 100 mm', ' B · 300 × 200 mm'])
   expect(asked).toEqual([])
   expect(errors).toEqual([])
@@ -2803,7 +2836,7 @@ test('The demo says it is one once, on the first screen, and the foot of every s
   // Starting over says who it is for.
   await expect(page.locator('footer').getByRole('button', { name: 'Reiniciar demo para otra persona' })).toHaveAttribute('title', 'Empieza de nuevo para que otra persona la pruebe desde cero.')
   for (const [says, change] of [['Simulación en tu navegador · Sin dinero real', 'View in English'], ['Simulation in your browser · No real money', 'Ver en español']] as const) {
-    for (const screen of ['cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'agent', 'glossary', 'happened', 'sheet/mdf-three', 'home']) {
+    for (const screen of ['cut', 'bulk', 'explore', 'inspire', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'cheat', 'agent', 'glossary', 'happened', 'sheet/mdf-three', 'home']) {
       await page.evaluate((to) => { location.hash = `/${to}` }, screen)
       await expect(page.locator('main h1')).toBeVisible()
       await expect(page.getByTestId('pretend'), screen).toHaveCount(0)

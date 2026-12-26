@@ -179,9 +179,9 @@ export async function trustUsdc(signer: Keypair): Promise<string> {
 /** The contract itself said no. Any other error is the network, and says nothing about the money. */
 export class NoAnswer extends Error { override name = 'NoAnswer' }
 
-/** Asks the contract something. Signs nothing and costs nothing. */
-export async function read<T>(reader: string, call: Call): Promise<T> {
-  const answer = await server.simulateTransaction(build(new Account(reader, '0'), call))
+/** Asks the contract something. Signs nothing and costs nothing. `enforce`: a signature that is missing is a no, and not taken as given. */
+export async function read<T>(reader: string, call: Call, signatures?: 'enforce'): Promise<T> {
+  const answer = await server.simulateTransaction(build(new Account(reader, '0'), call), undefined, signatures)
   if (!rpc.Api.isSimulationSuccess(answer) || !answer.result) throw new NoAnswer(`${call.method}: no answer`, { cause: 'error' in answer ? answer.error : undefined })
   return scValToNative(answer.result.retval) as T
 }

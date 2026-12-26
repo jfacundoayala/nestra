@@ -49,6 +49,7 @@ With more time ([full guide](docs/test-guide.md)):
 
 - **[Watch it run by itself](https://nestramarket.vercel.app/?lang=en#/judge)** and tap **Start**. A program plays one order that works and one that fails.
 - **[What if something goes wrong?](https://nestramarket.vercel.app/?lang=en#/what-if)** Tap **Let the shop miss the deadline**. Emily gets her 20.00 back and the shop is not paid.
+- **[Try to cheat](https://nestramarket.vercel.app/?lang=en#/cheat)** and tap **Try the six**. The live contract refuses each one and says why.
 - **[Cut](https://nestramarket.vercel.app/?lang=en#/cut).** Enter your pieces, go to **Share sheet** and tap **Open this sheet on Stellar testnet**. A second account takes the rest if you open your link in a private window.
 
 ## What is real and what is simulated
@@ -217,7 +218,7 @@ It prints a local address, usually `http://localhost:5173`. Open `http://localho
 (cd contracts/nestra && cargo test --locked)
 ```
 
-The main contract has 81 tests and all the contracts have 114. The web has 1,158 unit tests and 107 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
+The main contract has 81 tests and all the contracts have 114. The web has 1,179 unit tests and 108 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
 
 ## AI and prior work
 
@@ -227,7 +228,7 @@ Lucía Paz and Juan Facundo Ayala made NESTRA with the help of AI tools. We used
 
 **What Raven changed in NESTRA.** It helped us check what already existed on Stellar before choosing the idea. It answered how long a USDC allowance lasts, which became the limit you give an agent. It showed how to find a returning fingerprint account without depending on an indexer. It is also where our plan to [pay in pesos](docs/roadmap.md#from-pesos-to-usdc-and-back) started.
 
-NESTRA follows a web prototype Lucía made, whose code is not here. She designed the logo, colors, type and screens and drew the first stack of materials of the home page. [Brand files](docs/brand).
+NESTRA follows a web prototype Lucía made, whose code is not here. She designed the logo, colors, type and screens and composed the picture of materials of the home page. The picture itself is a 3D render. [Brand files](docs/brand).
 
 ## Team
 
