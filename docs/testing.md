@@ -16,7 +16,7 @@ The counts on this page are for the current code. [CI](https://github.com/jfacun
 | Web unit tests (`npm test`) | 1,181 passed | CI job **Web (types, tests, build and simulated demo)** |
 | Simulated browser demo, Chromium | 108 passed | Same web job, `VITE_NETWORK=none` |
 | Simulated browser demo, WebKit | 103 passed | Same web job, Safari's engine |
-| Chain and agent browser tests | 28 passed | CI job **Whole demo on a Stellar network of its own** |
+| Chain and agent browser tests | 29 passed | CI job **Whole demo on a Stellar network of its own** |
 | Lost answers, slow network and long waits | 14 passed | By hand on testnet, because they cut the network on purpose. `trouble.spec.ts` and four tests of `waits.spec.ts` |
 
 `mailbox` and `person` have no unit tests of their own. Clippy still checks them. The tests of `gate` and `permit` run the compiled `mailbox` and the tests of `demo` run the compiled `person`. The published-site workflow is separate: [Published site](https://github.com/jfacundoayala/nestra/actions/workflows/published-site.yml). It makes real purchases on testnet against the published site every Monday and when we publish. On 25 December 2026 it had 25 tests and [all of them passed](https://github.com/jfacundoayala/nestra/actions/runs/51844157707).

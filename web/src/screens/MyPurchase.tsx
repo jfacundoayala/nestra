@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Go } from '../App'
 import { Line, Page, Steps } from '../components/Basics'
+import { AccountLink } from '../components/MyAccount'
 import { OpenKnown } from '../components/OpenKnown'
 import { useProgress } from '../components/Progress'
 import { Trouble } from '../components/Trouble'
@@ -55,7 +56,6 @@ function Decisions() {
 function Proofs() {
   const { t } = useLanguage()
   const { step, visit } = useStore()
-  const { account } = useVisit()
   const { english } = useLanguage()
   const [cost, setCost] = useState<bigint>()
   useEffect(() => {
@@ -68,7 +68,7 @@ function Proofs() {
       <b>{t('proof')}</b>
       {done.map(([step, name]) => <TxLink key={step} hash={visit!.links[step]}>{t(name)}</TxLink>)}
       {cost !== undefined && <small data-testid="cost">{t('networkCost', { xlm: (Number(cost) / 1e7).toLocaleString(english ? 'en' : 'es', { minimumFractionDigits: 3, maximumFractionDigits: 3 }), n: done.length })}</small>}
-      {account && <a data-testid="account" href={`${network.explorer}/contract/${account}`} target="_blank" rel="noreferrer">{t('myAccount')} {account.slice(0, 4)}…{account.slice(-4)} ↗</a>}
+      <AccountLink />
     </div>
   )
 }

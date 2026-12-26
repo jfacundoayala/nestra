@@ -365,6 +365,8 @@ export const TEXTS = {
     'Only your fingerprint or face can approve a payment. Before we ask for it we check that the payment is exactly what you tapped.',
   ],
   myAccount: ['Mi cuenta de Stellar', 'My Stellar account'],
+  accountOpen: ['Tu cuenta está abierta en este navegador.', 'Your account is open in this browser.'],
+  homeTouch: ['También podés entrar con tu huella o tu cara. Sin billetera ni contraseña.', 'You can also sign in with your fingerprint or face. No wallet and no password.'],
   openKnown: ['Ya tengo una cuenta', 'I already have an account'],
   opening: ['Abriendo tu cuenta…', 'Opening your account…'],
   openKnownHelp: ['Se abre con la misma huella o cara. Lo probamos con una huella simulada y todavía no en un teléfono real.', 'It opens with the same fingerprint or face. We tested it with a simulated fingerprint and not yet on a real phone.'],

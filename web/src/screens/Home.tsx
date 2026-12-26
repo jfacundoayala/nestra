@@ -9,6 +9,8 @@ import { SEARCH, StackArt } from '../components/StackArt'
 import { LESS_THAN_WHOLE } from '../data/gain'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
+import { useStore } from '../store'
+import { useVisit } from '../visit'
 
 const TILES: [Screen, TextKey, TextKey][] = [['cut', 'cutName', 'cutTile'], ['bulk', 'bulkName', 'bulkTile'], ['explore', 'exploreName', 'exploreTile'], ['inspire', 'inspireName', 'inspireTile']]
 
@@ -31,6 +33,15 @@ function Seek({ go }: { go: Go }) {
   )
 }
 
+/** That no wallet is needed. The last spot offers it only before a purchase is ready, and My project always does. */
+function Touch() {
+  const { t } = useLanguage()
+  const { real, account, fingerprint } = useVisit()
+  const { visit } = useStore()
+  if (!real || account || !fingerprint) return null
+  return <p className="touch"><a href={visit?.id === undefined ? '#/last-spot' : '#/project'}>{t('homeTouch')}</a></p>
+}
+
 export function Home({ go }: { go: Go }) {
   const { t } = useLanguage()
   return (
@@ -45,6 +56,7 @@ export function Home({ go }: { go: Go }) {
             <button className="outline" onClick={() => go('explore')}>{t('seeOpen')}</button>
           </div>
           <small className="notice">{t('playEmily')}</small>
+          <Touch />
         </div>
         <StackArt go={go} />
         <Seek go={go} />

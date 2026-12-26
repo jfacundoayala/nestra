@@ -156,8 +156,8 @@ export function App() {
         )}
         {/* On the network it is one quiet line at the top of the pages where people arrive, with the words of the foot. */}
         {network && ['home', 'last-spot', 'judge'].includes(screen) && <p className="pretend" role="note" data-testid="on-testnet"><span>{t('testnetDemo')}</span>{screen !== 'judge' && <a href="#/judge">{t('judgeLink')}</a>}</p>}
-        {/* Where somebody can leave a deposit that this browser would forget. */}
-        {network && ['last-spot', 'cut', 'join', 'agent'].includes(screen.split('/')[0]!) && !keeps && <p className="pretend" role="note" data-testid="no-store"><span>{t('noStore')}</span></p>}
+        {/* Where somebody can leave a deposit, or make an account, that this browser would forget. */}
+        {network && ['last-spot', 'cut', 'join', 'agent', 'project'].includes(screen.split('/')[0]!) && !keeps && <p className="pretend" role="note" data-testid="no-store"><span>{t('noStore')}</span></p>}
         <Suspense fallback={<p className="wait" role="status">{t('loading')}</p>}><Current screen={screen} go={go} /><Arrived screen={screen} shown={shown} /></Suspense>
       </main>
       <footer>
