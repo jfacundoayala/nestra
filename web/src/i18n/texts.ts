@@ -395,7 +395,7 @@ export const TEXTS = {
   whoHolds: ['¿Dónde está mi plata?', 'Where is my money?'],
   holdsYou: ['La tenés vos. Todavía no pusiste nada.', 'With you. You have not deposited anything yet.'],
   holdsDeposit: ['Tus {deposit} están apartados en un programa de Stellar. No los tiene NESTRA ni el comercio.', 'A program on Stellar holds your {deposit}. Neither NESTRA nor the shop has this money.'],
-  holdsClosed: ['El programa tiene {cost} para tu pieza y {refund} que ya podés recuperar.', 'The program holds {cost} for your piece and {refund} that you can get back now.'],
+  holdsClosed: ['El programa tiene {refund} que ya podés recuperar. Los otros {cost} son para tu pieza.', 'The program holds {refund} that you can get back now. The other {cost} is for your piece.'],
   holdsCost: ['Tus {refund} ya volvieron a vos. El programa guarda {cost} hasta que confirmes el retiro o termine el plazo para avisar un problema.', 'You got {refund} back. The program holds {cost} until you confirm the pickup or the time to report a problem ends.'],
   holdsReported: ['El programa guarda tus {cost}. El árbitro solo puede pagarle al comercio o devolverte la plata.', 'The program holds your {cost}. The arbiter can only pay the shop or give the money back to you.'],
   holdsPaid: [

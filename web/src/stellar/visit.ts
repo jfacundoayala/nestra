@@ -95,8 +95,8 @@ export async function advance(visit: Visit, step: keyof typeof EMILY_DOES, say =
   const { doing, values, signed } = EMILY_DOES[step]
   // Paying in, reporting and confirming need her approval. Anyone can send the rest.
   if (visit.account && signed) return sendAs(visit.account, visit.secret, call, { money: step === 'deposited' ? pay(visit.account.address, net.nestra, EMILY_DEPOSIT) : undefined, doing, values, say, leaving })
-  // She may have taken her change before the purchase came undone, so the contract says how much is left.
-  say(doing, step === 'returned' ? { amount: await read<bigint>(payerOf(visit), call) } : values)
+  // She may have taken her change before the purchase came undone, or it came undone with the page open. The contract says how much is left.
+  say(doing, call.method === 'claim' ? { amount: await read<bigint>(payerOf(visit), call) } : values)
   return (await send(Keypair.fromSecret(visit.secret), call, { leaving })).hash
 }
 
@@ -105,6 +105,12 @@ export async function finish(visit: Visit) {
   const payer = Keypair.fromSecret(visit.secret)
   await send(payer, { contract: net.demo, method: 'finish', args: [u32(visit.id!)] })
   void send(payer, { contract: net.demo, method: 'tidy', args: [] }).catch(console.error)
+}
+
+/** The purchase closed before she paid in, so she can never join it. Her spot and the closing come from the same answer. */
+export async function shut(visit: Visit): Promise<boolean> {
+  const { shared, status, deadline } = await read<Campaign>(payerOf(visit), { contract: net.nestra, method: 'get', args: [u32(visit.id!)] })
+  return shared[0]!.seats[EMILY]!.buyer !== buyerOf(visit) && (status[0] !== 'Open' || Date.now() >= Number(deadline) * 1000)
 }
 
 /** Where Emily stands, as the contract tells it. */
