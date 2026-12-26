@@ -3,15 +3,15 @@
 <p align="center"><b>Buy together. Pay only for your part.</b></p>
 <p align="center"><b>One small piece can unlock a lower price for everyone.</b><br>One board, several people and a piece of a different size for each.</p>
 <p align="center">
-  <a href="https://nestramarket.vercel.app"><img alt="Try the demo" src="https://img.shields.io/badge/Try_the_demo-193A86?style=for-the-badge"></a>&nbsp;
-  <a href="https://nestramarket.vercel.app/video/nestra-demo-en.mp4"><img alt="Watch the video" src="https://img.shields.io/badge/Watch_the_video-14473C?style=for-the-badge"></a>&nbsp;
-  <a href="docs/technical-overview.md"><img alt="Technical overview" src="https://img.shields.io/badge/Technical_overview-14473C?style=for-the-badge"></a>
+  <a href="https://nestramarket.vercel.app"><img alt="Try the demo" src="https://img.shields.io/badge/Try_the_demo-6A1528?style=for-the-badge"></a>&nbsp;
+  <a href="https://nestramarket.vercel.app/video/nestra-demo-en.mp4"><img alt="Watch the video" src="https://img.shields.io/badge/Watch_the_video-1B1B1D?style=for-the-badge"></a>&nbsp;
+  <a href="docs/technical-overview.md"><img alt="Technical overview" src="https://img.shields.io/badge/Technical_overview-1B1B1D?style=for-the-badge"></a>
 </p>
 <p align="center">
   <a href="https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml"><img alt="The contracts on Stellar are built from this code" src="https://github.com/jfacundoayala/nestra/actions/workflows/verify-contracts.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-14473C"></a>
-  <a href="https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ"><img alt="The contract on Stellar testnet" src="https://img.shields.io/badge/contract-on_Stellar_testnet-193A86"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1B1B1D"></a>
+  <a href="https://stellar.expert/explorer/testnet/contract/CDPDANCHNY6O6YGKH32OCAA5G4WV2O6MXEUT63NLHA56TRMCAPTM5RMQ"><img alt="The contract on Stellar testnet" src="https://img.shields.io/badge/contract-on_Stellar_testnet-6A1528"></a>
 </p>
 
 **You need a piece of wood the size of a tray. The shop sells boards bigger than a door.** You pay for the whole board, it does not fit in your car and the rest ends up behind a closet. With NESTRA several people buy that board together. Each one makes one trip, takes home only their piece and pays only for that.
@@ -49,7 +49,7 @@ With more time ([full guide](docs/test-guide.md)):
 
 - **[Watch it run by itself](https://nestramarket.vercel.app/?lang=en#/judge)** and tap **Start**. A program plays one order that works and one that fails.
 - **[What if something goes wrong?](https://nestramarket.vercel.app/?lang=en#/what-if)** Tap **Let the shop miss the deadline**. Emily gets her 20.00 back and the shop is not paid.
-- **[Cut](https://nestramarket.vercel.app/?lang=en#/cut).** Mark your pieces and tap **Open this sheet on Stellar testnet**. A second account takes the rest if you open your link in a private window.
+- **[Cut](https://nestramarket.vercel.app/?lang=en#/cut).** Enter your pieces, go to **Share sheet** and tap **Open this sheet on Stellar testnet**. A second account takes the rest if you open your link in a private window.
 
 ## What is real and what is simulated
 
@@ -82,7 +82,7 @@ After `npm ci` in `web` it also compares what the contract holds with what it ow
 | Criterion | More proof |
 |---|---|
 | **Working product** (30) | [CI](https://github.com/jfacundoayala/nestra/actions/runs/51842942887) played the demo on its own Stellar network at commit `2ee6406` |
-| **Innovation** (25) | [The only one we found](#what-is-new) after searching 1,067 other entries. [The rule](contracts/nestra/src/lib.rs#L324-L341) and [its test](contracts/nestra/src/test.rs#L768) |
+| **Innovation** (25) | [One sheet with several owners](#what-is-new) counts as one unit of a bigger order. It is about [a real trade and not about finance](#blockchain-for-the-real-economy). [The rule](contracts/nestra/src/lib.rs#L324-L341) and [its test](contracts/nestra/src/test.rs#L768) |
 | **Real market** (25) | A calculated [17.5% to 41% less](#does-it-save-with-real-prices) than the same piece cut alone, at published prices. [Our cofounder lived the problem](#the-problem) |
 | **Code quality** (20) | The tests caught 149 of the [151 faults we put in the contracts](docs/audits/broken-rules.md) and another check covers the other two. GitHub [matched the six contracts on testnet with this code](https://github.com/jfacundoayala/nestra/actions/runs/51842942854) |
 
@@ -111,9 +111,33 @@ At prices Argentine shops publish a quarter of a full shared sheet would cost **
 
 **Against the whole sheet.** The 5.5 mm MDF costs ARS 34,099 a sheet and your quarter ARS 13,221, which is 61% less. Each m² costs more (ARS 11,432 against 7,167) but you skip 3.60 m² you did not need.
 
+## Blockchain for the real economy
+
+**Most projects build finance for people who already use crypto. We chose a board shop.** We read the 1,150 other entries of this hackathon that were listed on 26 December 2026 and noted the main subject of each one.
+
+| Main subject | Entries |
+|---|---:|
+| Payments, wallets and spending limits | 674 |
+| Escrow for work and services | 137 |
+| Lending, yield, trading and other finance | 136 |
+| Tools for developers | 109 |
+| Public services and other subjects | 66 |
+| Trade in physical goods | 24 |
+| Not enough text to tell | 4 |
+
+**Seven of every ten are mainly payments, wallets or finance. Fewer than 1 in 20 have a physical good, a trade or a place at their centre.** That work is useful and NESTRA needs payments too. But one more wallet does not bring in somebody who never needed one. [How we counted](docs/technical-overview.md#how-we-counted-the-subjects).
+
+**This is our position.** Blockchain will reach the real economy when it solves a problem that people already have outside finance.
+
+- **New places.** We come from Chaco. With Corrientes, Formosa and Misiones it forms the northeast of Argentina. We see [a big opportunity](docs/pilot.md#why-here) in regions like ours.
+- **New trades.** Board shops, cutting workshops, carpenters and design students live far from decentralized finance. We want them inside as part of the chain of value and not as an audience.
+- **A role for each one.** The shop sells a full sheet, the workshop cuts it and each buyer takes a part. The contract holds the money and pays each one for their work. Nobody has to learn what DeFi is.
+
+No shop has agreed yet. [The pilot](docs/pilot.md) is how we would find out if we are right.
+
 ## What is new
 
-**NESTRA is the only one we found that organizes one purchase where each person takes a part of a different size, and the full sheet then counts as one unit of a bigger order.** So a full sheet can lower the price for people they never met. It is made to save money, time and space.
+**NESTRA organizes one purchase where each person takes a part of a different size, and the full sheet then counts as one unit of a bigger order.** So a full sheet can lower the price for people they never met. It is made to save money, time and space.
 
 We searched the 1,067 other entries of this hackathon listed on 25 December 2026 and the Stellar projects we could list. Several let people buy together. [How we searched](docs/technical-overview.md#what-is-new). The list keeps growing. This command searches the names and descriptions of today.
 

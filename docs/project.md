@@ -20,7 +20,7 @@ The story of NESTRA, from the problem to the team. The [technical overview](tech
 
 **Buy together. Pay only for your part.** NESTRA organizes a purchase that several people make together, where each person takes a part of a different size. It is made to save money, time and space. A contract on Stellar holds the money until each one picks up their piece.
 
-It is [the only one we found](#9-what-is-new) where the full shared sheet then counts as one unit of a bigger order. A shared board of wood is our first example. The same contract works for acrylic, stone, glass, metal, fabric or leather.
+The full shared sheet then [counts as one unit of a bigger order](#9-what-is-new). A shared board of wood is our first example. The same contract works for acrylic, stone, glass, metal, fabric or leather.
 
 The name comes from *nesting*, the craft of fitting parts on a sheet so that little is wasted. A *nest* is also where different things come together, and in Spanish NESTRA sounds like *nuestra*, "ours".
 
@@ -121,7 +121,9 @@ Group buying already exists, and there everybody usually gets the same thing. In
 
 So the person who takes the last spot can lower the price for people they never met. It happens when the full sheet takes the group past one of the shop's price steps. In the demo it does, 43.68 → 40.56 per sheet.
 
-We searched for others that do this and found none. That is a search with limits and not a proof. [How we searched, the rule in the code and its tests](technical-overview.md#what-is-new).
+[The rule in the code, its tests and what else we looked at](technical-overview.md#what-is-new).
+
+It is also about a real trade. Most entries of this hackathon are mainly payments, wallets or finance. We think that blockchain will reach the real economy through shops, workshops and places that finance does not know. [Our position](../README.md#blockchain-for-the-real-economy).
 
 As an extra, your own AI agent can take that spot while you are not looking, within a limit you sign. [Agents](agents.md).
 

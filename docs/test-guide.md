@@ -65,7 +65,7 @@ Open **[Cut](https://nestramarket.vercel.app/?lang=en#/cut)** and enter from 2 t
 
 | Do this | You should see |
 |---|---|
-| Mark which pieces are yours, choose how long the sheet stays open and tap **Open this sheet on Stellar testnet** | Each step with its transaction. An example shop opens your plan as a sheet with two spots, the contract checks that the pieces do not overlap, an example buyer takes the other sheet and you deposit for your spot |
+| Go to **Share sheet**, mark which pieces are yours, choose how long the sheet stays open and tap **Open this sheet on Stellar testnet** | Each step with its transaction. An example shop opens your plan as a sheet with two spots, the contract checks that the pieces do not overlap, an example buyer takes the other sheet and you deposit for your spot |
 | Look at **What the contract stored, read back from Stellar** | Two spots, your pieces and the rest, with your deposit in yours |
 | Send the link, or open it in a private window, and tap **Take my spot and deposit …** | The second person sees the plan and the page checks that the area of each spot matches the contract. Their deposit fills the sheet and the price drops from 43.68 to 40.56 for everyone |
 | Tap **Close the purchase** in either one, then **Take back …** in the other one | Closing also returns the change of whoever closes. Each person gets back what was left. [One of ours](transactions.md#your-own-plan-in-cut) |

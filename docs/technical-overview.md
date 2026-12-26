@@ -66,13 +66,13 @@ You can cause several of these yourself in the demo, and report a problem from *
 
 ## What is new
 
-**NESTRA is the only one we found that organizes one purchase where each person takes a part of a different size and the full unit then counts as one unit of a bigger order.** In other group purchases people usually get the same thing. Here one unit can belong to several people. Each one has a spot with its own size, its own share of the price and its own cutting cost.
+**NESTRA organizes one purchase where each person takes a part of a different size and the full unit then counts as one unit of a bigger order.** In other group purchases people usually get the same thing. Here one unit can belong to several people. Each one has a spot with its own size, its own share of the price and its own cutting cost.
 
 The idea is proven in another industry. Circuit board makers [put orders from several customers on one panel](https://www.eurocircuits.com/blog/the-history-of-order-pooling/). There one company sets the price and handles the money. We bring it to materials that people who do not know each other buy together, and a contract holds the money.
 
-**How we searched.** On 25 December 2026 we searched the list of this hackathon by keyword. It had 1,067 other entries. A program searched every name and description and the README of 1,045 of them. Several let people buy together. In at least one a buyer can take several equal shares of one item. We found none where one unit belongs to several buyers with different pieces and then counts as one unit of a larger order. [`node scripts/unique.mjs`](../scripts/unique.mjs) repeats the search of names and descriptions on today's list. It does not repeat the search of the READMEs, and an unusual wording can escape both.
+**How we searched.** On 25 December 2026 we searched the list of this hackathon by keyword. It had 1,067 other entries. A program searched every name and description and the README of 1,045 of them. Several let people buy together. In at least one a buyer can take several equal shares of one item. The group purchases we read count whole units or equal shares. In NESTRA one unit belongs to several buyers with pieces of different sizes. [`node scripts/unique.mjs`](../scripts/unique.mjs) repeats the search of names and descriptions on today's list. It does not repeat the search of the READMEs, and an unusual wording can escape both.
 
-**On Stellar.** The same day we scanned the title, tagline and summary of the 1,007 projects in the Lumenloop directory and searched Stellar Raven's repositories and past hackathon builds. The group-buying projects we found count whole units. The directory scan was complete. The repository search was ranked and not complete. So "the only one" means the only one we found, on that date and in those lists. [Two other kinds of group buying next to NESTRA](questions.md#13-group-buying-already-exists-on-stellar-what-is-different).
+**On Stellar.** The same day we scanned the title, tagline and summary of the 1,007 projects in the Lumenloop directory and searched Stellar Raven's repositories and past hackathon builds. The group-buying projects we found count whole units. The directory scan was complete. The repository search was ranked and not complete. We did not look at every shop or app in the world. [Two other kinds of group buying next to NESTRA](questions.md#13-group-buying-already-exists-on-stellar-what-is-different).
 
 | What | Where |
 |---|---|
@@ -92,6 +92,17 @@ What that adds, in our calculation with published prices of melamine. A quarter 
 | Who holds the money | Often one of the buyers | The contract |
 | If one person is missing | The others pay more or cancel | The people on that sheet can take their money back and the rest of the order can go on |
 | Price for quantity | Stops at that purchase | The sheet joins a larger order |
+
+### How we counted the subjects
+
+The [table of the README](../README.md#blockchain-for-the-real-economy) comes from the public list of this hackathon as it was on 26 December 2026, with 1,150 entries besides ours.
+
+- **What we read.** The name, the tagline and the start of the README of each entry. We did not try each product.
+- **How.** Each entry got one main subject with written rules. AI tools did the reading twice, separately, and both gave the same subject to 86.6% of the entries. A third reading settled the rest.
+- **What to keep in mind.** The border between payments and wallets is soft, so we add them up. An agent that pays counts as payments and an agent with a spending limit counts as wallets. Escrow for work is apart. With it the share of money projects goes from 70% (810) to 82% (947).
+- **Physical goods.** 24 entries are mainly about trading them and 36 if every doubtful case counts. Under any main subject 42 entries, or 3.7%, have a physical good, a trade or a place at their centre.
+
+This is a count of subjects. It says nothing about the quality of anybody's work.
 
 ## Economics
 

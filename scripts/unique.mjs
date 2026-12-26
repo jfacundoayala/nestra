@@ -1,11 +1,11 @@
-// Searches the public list of entries of Stellar Hacks: Full Orbit for anything
-// that does what NESTRA does. It backs the sentence in the README about being the
-// only one we found. Nothing to install, no key, and it changes nothing.
+// Searches the public list of entries of Stellar Hacks: Full Orbit for subjects
+// close to NESTRA: material that is cut and people who buy together.
+// Nothing to install, no key, and it changes nothing.
 //
 //   node scripts/unique.mjs
 //
-// It reads names and descriptions. A strange wording can escape it, so the claim
-// says "we found" and carries a date. Exit code 2 means that the list did not answer.
+// It reads names and descriptions, so an unusual wording can escape it.
+// Exit code 2 means that the list did not answer.
 
 const LIST = 'https://stellarlight.xyz/api/hackathons/stellar-hacks-full-orbit'
 const PAGE = 'https://stellarlight.xyz/hackathons/stellar-hacks-full-orbit'

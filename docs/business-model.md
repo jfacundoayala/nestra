@@ -25,9 +25,9 @@ If the group does not fill up, the shop does not deliver or the money is returne
 | What each person gets | Usually the same thing | Whatever they agree on | A part of the size they need |
 | Who finds the others | The site | One of the friends | The site |
 | Who holds the money | Usually the company | One of the friends | A contract that nobody can change |
-| Can one unit shared by several people lower the price of a bigger order | We found none that does it | Only among themselves | Yes, when it is full |
+| Can one unit shared by several people lower the price of a bigger order | Not in the ones we read | Only among themselves | Yes, when it is full |
 
-**We found nobody else who organizes this.** That has limits. We searched the 1,067 other entries of this hackathon and the Stellar projects we could list, on 25 December 2026. We did not search every shop or app in the world. Circuit board makers already put orders from several customers on one panel. [How we searched and what we found](technical-overview.md#what-is-new).
+**This is what we compared.** We searched the 1,067 other entries of this hackathon and the Stellar projects we could list, on 25 December 2026. We did not search every shop or app in the world. Circuit board makers already put orders from several customers on one panel. [How we searched and what we found](technical-overview.md#what-is-new).
 
 ## Who it is for, and what each group brings
 
