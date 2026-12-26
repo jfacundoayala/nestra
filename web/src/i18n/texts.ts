@@ -1301,9 +1301,10 @@ export const TEXTS = {
   joinNoCut: ['No incluye el corte. Quien abrió la compra no pudo calcular su costo.', 'Cutting is not included. Whoever opened the purchase could not work out its cost.'],
   joinCut: ['De eso, el corte con su servicio', 'Of that, the cutting with its service fee'],
   joinAlready: [
-    'Ya tenés un lugar en esta placa. Si depositaste en otro dispositivo seguila desde ahí.',
-    'You already have a spot in this sheet. If you deposited on another device follow it there.',
+    'Ya tenés un lugar en esta placa. Podés seguir tu compra desde acá.',
+    'You already have a spot in this sheet. You can follow your purchase from here.',
   ],
+  joinFollow: ['Ver mi lugar', 'See my spot'],
   joinYours: [
     'Esta placa la abriste vos. Mandale el link a otra persona o abrilo en una ventana privada.',
     'You opened this sheet. Send the link to someone else or open it in a private window.',

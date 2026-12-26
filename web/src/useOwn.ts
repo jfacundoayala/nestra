@@ -3,6 +3,7 @@ import { alone, Elsewhere } from './alone'
 import { keepOwn, keptOwn, forgetOwn, ownPending, watchOwn } from './ownStore'
 import { askPending, noting, pendingIn, type Note } from './pending'
 import { ANSWERS, approved, type Say } from './purchase/doing'
+import type { FoundSheet } from './purchase/join'
 import { askAfter, cannotGetIn, closesAt, holds, mayForget, type KeptSheet, type OwnAct } from './purchase/own'
 import { DISPUTED, PAID } from './purchase/states'
 import type { StepResult } from './stellar/own'
@@ -52,7 +53,8 @@ export function useOwn() {
     // An answer that took longer than a newer one says nothing new. One from the future comes from a clock that was put right.
     write((was) => !was || was.id !== mine.id || ((was.asked ?? 0) > asked && was.asked! <= Date.now()) ? was : {
       ...was, deadline, stored, told, asked,
-      ...(stored.some((spot) => spot.mine) && !was.done.includes('take') && { done: [...was.done, 'take'] }),
+      // The spot is theirs, also when the deposit that got in left from another device and the one from here was refused.
+      ...(stored.some((spot) => spot.mine) && { unsent: undefined, ...(!was.done.includes('take') && { done: [...was.done, 'take'] }) }),
       ...(returned !== undefined && { returned: String(returned) }),
       // Somebody else has their spot, and it never changes hands. So their deposit is not there and cannot get in.
       ...(stored[was.seat]?.limit !== undefined && !stored.some((spot) => spot.mine) && { unsent: true }),
@@ -112,7 +114,8 @@ export function useOwn() {
   const closes = own && closesAt(own)
   useEffect(() => {
     if (closes === undefined || closes <= Date.now()) return
-    const timer = setTimeout(() => setNow(Date.now()), closes - Date.now())
+    // Somebody may have filled the sheet in its last minute, so the contract is asked before saying that nobody did.
+    const timer = setTimeout(() => void refresh().catch(() => {}).then(() => setNow(Date.now())), closes - Date.now())
     return () => clearTimeout(timer)
   }, [closes])
   // The other person acts from another phone, so the page keeps asking until there is nothing left to wait for.
@@ -220,6 +223,15 @@ export function useOwn() {
     await look()
   })
 
+  /** A sheet where their account has a spot, opened or joined from another device or before this browser lost its memory. */
+  const follow = (sheet: FoundSheet) => run(async () => {
+    const asked = Date.now()
+    const { returned, ...read } = await (await stellar()).readOwn(sheet.id, sheet.buyer)
+    await alone(async () => {
+      if (!ownPending(network!.nestra)) write(() => ({ nestra: network!.nestra, links: {}, done: ['take'], ...sheet, ...read, asked, ...(returned !== undefined && { returned: String(returned) }) }))
+    })
+  })
+
   const again = () => {
     forgive()
     if (network) forgetOwn(network.nestra) // it looks at what is kept now, not at what is on the screen
@@ -227,7 +239,7 @@ export function useOwn() {
   }
 
   return {
-    own, busy, doing, problem, now, write, begin, retry, act, again,
+    own, busy, doing, problem, now, write, begin, follow, retry, act, again,
     /** Asked by hand. It goes through `check`, so a doubt that could not be written when the page opened is written now. */
     refresh: () => run(check),
     /** The date of the offer is past for sure. */

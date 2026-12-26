@@ -7,7 +7,7 @@ import { Trouble } from '../components/Trouble'
 import { labelsOf, readPlan } from '../data/plan'
 import { useKeepFocus } from '../focus'
 import { useLanguage } from '../i18n'
-import { joinProblem, readJoin, writeJoin, type Offered } from '../purchase/join'
+import { foundIn, joinProblem, readJoin, writeJoin, type Offered } from '../purchase/join'
 import { withFee } from '../purchase/money'
 import { costFor, DELIVERY_SECS, depositFor, groupsOf, holds, MINE, momentOf, OWN_TIERS, THEIRS } from '../purchase/own'
 import { network } from '../stellar/network'
@@ -54,8 +54,9 @@ export function Join({ from, go }: { from: string; go: Go }) {
   if (own && !forgettable) return page(<><p>{t('joinAnother')}</p><button className="cta" onClick={() => go(own.joined && own.id !== undefined && own.mine ? writeJoin(own.id, own.mine, own.plan) : 'cut')}>{t('joinSeeAnother')}</button></>)
   if (offer === undefined && !busy) return page(<>{drawing}<p role="status" ref={place} tabIndex={-1}>{t('joinAsking')}</p></>)
   if (offer === 'silent') return page(<>{drawing}<p role="alert" ref={place} tabIndex={-1}>{t('joinSilent')}</p><button className="cta" onClick={look}>{t('retry')}</button></>)
-  // They finished with it here, or their account is on another device: the contract gives one spot to each person.
-  if (typeof offer === 'object' && offer.yours) return page(<>{drawing}<p role="status" ref={place} tabIndex={-1}>{t('joinAlready')}</p>{cut}</>)
+  // They finished with it here, or they deposited from another device or before this browser lost its memory.
+  const found = typeof offer === 'object' && foundIn(link, pieces, offer)
+  if (found) return page(<>{drawing}<p role="status" ref={place} tabIndex={-1}>{t('joinAlready')}</p><Trouble problem={problem} busy={busy} /><button className="cta" disabled={busy} onClick={() => void mine.follow(found)}>{t('joinFollow')}</button></>)
   const wrong = offer === 'none' ? 'joinNone' : offer && joinProblem(link, offer, Date.now())
   if (wrong || !offer || offer === 'none') return page(<><p role={wrong && 'alert'} ref={place} tabIndex={-1}>{t(wrong || 'joinAsking')}</p>{wrong && cut}</>)
 

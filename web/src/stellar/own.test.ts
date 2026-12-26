@@ -240,9 +240,9 @@ test('the offer behind a link says which spots are taken, and a purchase that do
 test('the offer says when whoever asks already has a spot in it, with the browser key or with an account', async () => {
   const visit = visitor()
   sent.campaign = campaign({ second: keyOf(visit) })
-  expect(await readOffer(41, visit)).toMatchObject({ yours: true })
-  expect(await readOffer(41, visitor())).toMatchObject({ yours: false })
-  expect(await readOffer(41, { ...visitor(), account: { address: person, credential: 'x' } })).toMatchObject({ yours: true })
+  expect(await readOffer(41, visit)).toMatchObject({ yours: { seat: 1, buyer: keyOf(visit), limit: expect.stringMatching(/^\d+$/) } })
+  expect(await readOffer(41, visitor())).not.toHaveProperty('yours')
+  expect(await readOffer(41, { ...visitor(), account: { address: person, credential: 'x' } })).toMatchObject({ yours: { seat: 0, buyer: person, limit: '75' } })
 })
 
 test('two people who open a sheet at the same moment: the one the network rejects tries again, unless nobody answered', async () => {
