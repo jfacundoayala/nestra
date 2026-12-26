@@ -95,7 +95,8 @@ export async function advance(visit: Visit, step: keyof typeof EMILY_DOES, say =
   const { doing, values, signed } = EMILY_DOES[step]
   // Paying in, reporting and confirming need her approval. Anyone can send the rest.
   if (visit.account && signed) return sendAs(visit.account, visit.secret, call, { money: step === 'deposited' ? pay(visit.account.address, net.nestra, EMILY_DEPOSIT) : undefined, doing, values, say, leaving })
-  say(doing, values)
+  // She may have taken her change before the purchase came undone, so the contract says how much is left.
+  say(doing, step === 'returned' ? { amount: await read<bigint>(payerOf(visit), call) } : values)
   return (await send(Keypair.fromSecret(visit.secret), call, { leaving })).hash
 }
 
@@ -123,7 +124,8 @@ export async function readStep(visit: Visit): Promise<Step> {
   if (campaign.status[0] !== 'Failed' && quote !== withFee(snapshot(joined).price)) throw new Error(`the contract says ${quote}`)
   if (!joined) return 'none'
   if (campaign.status[0] === 'Open') return 'deposited'
-  if (seat.state === PAID) return 'picked'
+  // Once the time to report is over, anyone can have the shop paid, even before she takes her change.
+  if (seat.state === PAID) return waiting ? 'closed' : 'picked'
   // Everything she put in comes back: nobody delivered, the arbiter agreed with her, or nobody decided in time.
   if (seat.returned + waiting === seat.limit) return waiting ? 'undone' : 'returned'
   if (seat.state === DISPUTED) return 'reported'

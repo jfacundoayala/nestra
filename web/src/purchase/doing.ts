@@ -34,6 +34,7 @@ export const EMILY_DOES: Record<Exclude<Step, 'none' | 'undone'>, { doing: TextK
   deposited: { doing: 'doingDeposit', values: { deposit: EMILY_DEPOSIT }, signed: true },
   closed: { doing: 'doingClose' },
   refunded: { doing: 'doingBack', values: { amount: EMILY_REFUND } },
+  /** At most. `advance` says what the contract still has for her. */
   returned: { doing: 'doingBack', values: { amount: EMILY_DEPOSIT } },
   ready: { doing: 'doingReady' },
   reported: { doing: 'doingReport', signed: true },

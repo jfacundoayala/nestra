@@ -74,6 +74,23 @@ test('W2: a purchase that came undone never looks ready to pick up', async () =>
   expect(await step()).toBe('returned')
 })
 
+test('if the shop is paid before she takes her change, she can still take it', async () => {
+  // Anyone can call `release` once the time to report is over, even if she has not come back yet.
+  spot('Settled', PAID, 0n, EMILY_REFUND, 9n)
+  expect(await step()).toBe('closed')
+  spot('Settled', PAID, EMILY_REFUND, 0n, 9n)
+  expect(await step()).toBe('picked')
+})
+
+test('while everything comes back, the page names what is on its way and not what she put in', async () => {
+  for (const [returned, left] of [[EMILY_REFUND, REST], [0n, EMILY_DEPOSIT]] as const) {
+    spot('Settled', REFUNDED, returned, left, 9n)
+    const say = vi.fn()
+    await advance(visit, 'returned', say)
+    expect(say.mock.calls).toEqual([['doingBack', { amount: left }]])
+  }
+})
+
 test('each step of Emily is written down before it leaves, with a fingerprint and without one', async () => {
   const noted: unknown[] = []
   const note = ({ contract: where, method }: { contract: string; method: string }, step: string, purchase: number, buyer?: string) => ({ hash }: { hash: string }) => { noted.push([where, method, step, purchase, buyer, hash]) }
