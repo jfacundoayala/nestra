@@ -13,7 +13,7 @@ test('up to 500 different questions are remembered, and the 501st starts the mem
   const ask = vi.fn(async () => ({ ideas: [GOOD] }))
   let hour = 0
   const asked = async (w: number, n: number) => {
-    if (n % 150 === 0) vi.setSystemTime(++hour * 3_600_000)
+    if (n % 30 === 0) vi.setSystemTime(++hour * 3_600_000)
     return handle(post({ ...question, w: 1000 + w }, 'ip' + (n % 50)), ask)
   }
   for (let i = 0; i < 500; i++) expect((await asked(i, i)).status).toBe(200)
@@ -73,7 +73,7 @@ test('Gemini gets its model, a strict schema, 8000 tokens and 25 seconds, and a 
   await expect(askGemini(question, ai as never)).rejects.toThrow('the AI stopped: incomplete')
 })
 
-test('Groq gets its model, no reasoning, 4000 tokens and 25 seconds, and an error status is an error', async () => {
+test('Groq gets its model, no reasoning, 1500 tokens and 25 seconds, and an error status is an error', async () => {
   vi.stubEnv('GROQ_API_KEY', 'test-key')
   const timeout = vi.spyOn(AbortSignal, 'timeout')
   const bodies: Record<string, unknown>[] = []
@@ -83,7 +83,7 @@ test('Groq gets its model, no reasoning, 4000 tokens and 25 seconds, and an erro
     return { ok, status: ok ? 200 : 500, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ ideas: [GOOD] }) } }] }) }
   }
   await askGroq(question, send as never)
-  expect(bodies[0]).toMatchObject({ model: 'openai/gpt-oss-120b', include_reasoning: false, max_completion_tokens: 4000 })
+  expect(bodies[0]).toMatchObject({ model: 'openai/gpt-oss-120b', include_reasoning: false, max_completion_tokens: 1500 })
   expect(timeout).toHaveBeenCalledWith(25_000)
   ok = false
   await expect(askGroq(question, send as never)).rejects.toThrow('Groq answered 500')

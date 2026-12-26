@@ -60,7 +60,7 @@ vi.mock('../src/stellar/client', () => {
   class NoAnswer extends Error {}
   const same = (value: unknown) => value
   return {
-    NoAnswer, address: same, u32: same, i128: same, fund: async () => {}, server: { httpClient: { post: async () => {} } },
+    NoAnswer, address: same, u32: same, i128: same, fund: async () => {}, server: { httpClient: { interceptors: { request: { use: () => 0 } } } },
     // Circle's test USDC, the asset the live site asks for: the official client knows it as a dollar.
     net: { gate: 'gate', nestra: 'nestra', demo: 'demo', usdc: 'CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA', usdcIssuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5', rpc: '', friendbot: 'https://friendbot.test', explorer: '' },
     read: async (_: string, { contract, method }: { contract: string; method: string }) => {

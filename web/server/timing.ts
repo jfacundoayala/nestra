@@ -25,14 +25,13 @@ export async function during<T>(phase: Phase, work: () => Promise<T>): Promise<T
 }
 export const note = (what: Partial<Timing>) => { Object.assign(current.getStore() ?? {}, what) }
 
-/** Counts each question that goes to Stellar, also when it is asked again. */
-export function countCalls(client: { post: (...args: any[]) => Promise<any> }) {
-  const post = client.post.bind(client)
-  client.post = (...args) => {
+/** Counts each question that goes to Stellar, also when stellar/client.ts asks it again: every one that leaves passes here. */
+export function countCalls(client: { interceptors: { request: { use: (before: (config: any) => any) => unknown } } }) {
+  client.interceptors.request.use((config) => {
     const timing = current.getStore()
     if (timing) timing.rpc_count++
-    return post(...args)
-  }
+    return config
+  })
 }
 
 /** Answers and writes the line, also when it went wrong. */

@@ -66,7 +66,7 @@ vi.mock('../src/stellar/client', () => {
   class NoAnswer extends Error {}
   const same = (value: unknown) => value
   return {
-    NoAnswer, address: same, u32: same, i128: same, fund: async () => {}, server: { httpClient: { post: async () => {} } },
+    NoAnswer, address: same, u32: same, i128: same, fund: async () => {}, server: { httpClient: { interceptors: { request: { use: () => 0 } } } },
     // Circle's test USDC, the asset the live site asks for: the official client knows it as a dollar.
     net: { gate: 'gate', nestra: 'nestra', demo: 'demo', usdc: 'CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA', usdcIssuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5', rpc: '', friendbot: 'https://friendbot.test', explorer: '' },
     read: async (_: string, { method }: { method: string }) => {
@@ -409,5 +409,5 @@ test('the list says what an agent needs before it can pay, and the 402 says why 
     expect.stringMatching(/20\.00 USDC of test USDC: https:\/\/faucet\.circle\.com/),
   ])
   const { status, body } = await get()
-  expect([status, body.error]).toEqual([402, 'Payment required. The deposit is 20.00 USDC, above the default limit of 1 dollar per payment of the official x402 client: see howToPay at https://nestra.test/api/agents'])
+  expect([status, body.error]).toEqual([402, 'Payment required, with x402 v2: the payment goes in the header PAYMENT-SIGNATURE, not in X-PAYMENT. The deposit is 20.00 USDC, above the default limit of 1 dollar per payment of the official x402 client: see howToPay at https://nestra.test/api/agents'])
 })

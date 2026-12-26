@@ -37,6 +37,21 @@ test('I9: an idea of the AI that puts PVC under a laser never gets out, and the 
   expect(ask).toHaveBeenCalledTimes(2)
 })
 
+test('I9: an idea of the AI that puts faux leather, tarpaulin or leather under a laser never gets out, and the AI is told how they are worked', async () => {
+  const ask = vi.fn(async () => ({ ideas: [{ ...GOOD, titleEs: 'Bolso', howEs: 'Cortalo con láser.' }, GOOD] }))
+  // The tests of this file share the forty questions of an hour, and these ones have their own.
+  vi.resetModules()
+  const { handle } = await import('./inspire')
+  expect(readIdeas(await (await handle(post({ ...question, material: 'leather' }, 'soft'), ask)).json()).map((i) => i.title[0])).toEqual(['Repisa'])
+  expect(readIdeas(await (await handle(post({ ...question, material: 'tarp' }, 'soft'), ask)).json()).map((i) => i.title[0])).toEqual(['Repisa'])
+  for (const asked of [{ ...question, material: 'leather', question: 'laser cut it' }, { ...question, question: 'cortar cuerina con láser' }, { ...question, material: 'tarp', question: 'pistola de calor' }]) expect((await handle(post(asked, 'soft'), ask)).status).toBe(422)
+  expect(ask).toHaveBeenCalledTimes(2)
+  const { ai, sent } = fakeGemini({ type: 'text', text: JSON.stringify({ ideas: [GOOD] }) })
+  await askGemini({ ...question, material: 'leather' }, ai)
+  expect(sent[0]!.body.input).toBe('Material: Cow leather · 2 mm. Piece: 300 × 200 mm.')
+  expect(sent[0]!.body.system_instruction).toMatch(/seam allowance\. Never use a laser on faux leather, tarpaulin or leather, and never heat faux leather or tarpaulin/)
+})
+
 test('the AI knows both new materials by their name', async () => {
   const { ai, sent } = fakeGemini({ type: 'text', text: JSON.stringify({ ideas: [GOOD] }) })
   for (const material of ['aluminium', 'pvc']) await askGemini({ ...question, material }, ai)
@@ -178,7 +193,7 @@ test.each<[string, () => Response]>([
   ['malformed JSON', groqSays('{"ideas": [')],
   ['a cut answer', groqSays(JSON.stringify({ ideas: [GOOD] }), 'length')],
   ['an empty body', () => Response.json({})],
-  ['an HTTP error', () => Response.json({ error: { message: 'Rate limit reached' } }, { status: 429 })],
+  ['an HTTP error', () => Response.json({ error: { message: 'Internal error' } }, { status: 500 })],
 ])('I3: with Groq, %s is an error, so the web shows the written ideas', async (_, answer) => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.stubEnv('GROQ_API_KEY', 'test-groq')
@@ -188,6 +203,19 @@ test.each<[string, () => Response]>([
   expect([reply.status, await reply.json()]).toEqual([502, { error: 'The AI did not answer' }])
   // The key is never written down, not even in the log.
   expect(JSON.stringify(log.mock.calls)).not.toContain('test-groq')
+  log.mockRestore()
+})
+
+test('I3: when Groq has no room for us, the page gets no error and shows the written ideas', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  vi.stubEnv('GROQ_API_KEY', 'test-groq')
+  const { send } = fakeGroq(() => Response.json({ error: { message: 'Rate limit reached' } }, { status: 429, headers: { 'retry-after': '7' } }))
+  const ask = (asked: Parameters<typeof askGroq>[0]) => askGroq(asked, send)
+  const reply = await handle(post({ ...question, h: 235 }, 'groq'), ask)
+  expect([reply.status, await reply.json()]).toEqual([200, []])
+  // It is not remembered as an answer: the next question asks again.
+  await handle(post({ ...question, h: 235 }, 'groq'), ask)
+  expect(send).toHaveBeenCalledTimes(2)
   log.mockRestore()
 })
 
