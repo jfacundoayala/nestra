@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/logo.png" width="104" alt="NESTRA"></p>
 <h1 align="center">NESTRA</h1>
 <p align="center"><b>Buy together. Pay only for your part.</b></p>
-<p align="center"><b>One small piece can unlock a lower price for everyone.</b><br>One board, several people and a piece of a different size for each.</p>
+<p align="center"><b>One small piece can unlock a lower price for everyone.</b><br>Buy what you need. Better prices. Less waste.</p>
 <p align="center">
   <a href="https://nestramarket.vercel.app"><img alt="Try the demo" src="https://img.shields.io/badge/Try_the_demo-6A1528?style=for-the-badge"></a>&nbsp;
   <a href="https://nestramarket.vercel.app/video/nestra-demo-en.mp4"><img alt="Watch the video" src="https://img.shields.io/badge/Watch_the_video-1B1B1D?style=for-the-badge"></a>&nbsp;
@@ -83,7 +83,7 @@ After `npm ci` in `web` it also compares what the contract holds with what it ow
 | Criterion | More proof |
 |---|---|
 | **Working product** (30) | [CI](https://github.com/jfacundoayala/nestra/actions/runs/51842942887) played the demo on its own Stellar network at commit `2ee6406` |
-| **Innovation** (25) | [One sheet with several owners](#what-is-new) counts as one unit of a bigger order. It is about [a real trade and not about finance](#blockchain-for-the-real-economy). [The rule](contracts/nestra/src/lib.rs#L324-L341) and [its test](contracts/nestra/src/test.rs#L768) |
+| **Innovation** (25) | [Group buying for material that gets cut](#what-is-new). A full shared sheet counts as one unit of a bigger order. It takes blockchain to [shops and workshops](#blockchain-for-the-real-economy). [The rule](contracts/nestra/src/lib.rs#L324-L341) and [its test](contracts/nestra/src/test.rs#L768) |
 | **Real market** (25) | A calculated [17.5% to 41% less](#does-it-save-with-real-prices) than the same piece cut alone, at published prices. [Our cofounder lived the problem](#the-problem) |
 | **Code quality** (20) | The tests caught 149 of the [151 faults we put in the contracts](docs/audits/broken-rules.md) and another check covers the other two. GitHub [matched the six contracts on testnet with this code](https://github.com/jfacundoayala/nestra/actions/runs/51842942854) |
 
@@ -114,33 +114,25 @@ At prices Argentine shops publish a quarter of a full shared sheet would cost **
 
 ## Blockchain for the real economy
 
-**Most projects build finance for people who already use crypto. We chose a board shop.** We read the 1,150 other entries of this hackathon that were listed on 26 December 2026 and noted the main subject of each one.
+**NESTRA takes blockchain to board shops, cutting workshops and the people who buy from them.** Payments, wallets and finance are the most common and typical subjects of this hackathon. That is natural, because they are the base of decentralized finance. NESTRA builds on that same base. Orders are paid in USDC and a contract holds the money. What we add is a different place to use it, which is buying material.
 
-| Main subject | Entries |
-|---|---:|
-| Payments, wallets and spending limits | 674 |
-| Escrow for work and services | 137 |
-| Lending, yield, trading and other finance | 136 |
-| Tools for developers | 109 |
-| Public services and other subjects | 66 |
-| Trade in physical goods | 24 |
-| Not enough text to tell | 4 |
-
-**Seven of every ten are mainly payments, wallets or finance. Fewer than 1 in 20 have a physical good, a trade or a place at their centre.** That work is useful and NESTRA needs payments too. But one more wallet does not bring in somebody who never needed one. [How we counted](docs/technical-overview.md#how-we-counted-the-subjects).
-
-**This is our position.** Blockchain will reach the real economy when it solves a problem that people already have outside finance.
+**This is our position.** Blockchain will reach the real economy when it also solves problems that people have in their daily work.
 
 - **New places.** We come from Chaco. With Corrientes, Formosa and Misiones it forms the northeast of Argentina. We see [a big opportunity](docs/pilot.md#why-here) in regions like ours.
-- **New trades.** Board shops, cutting workshops, carpenters and design students live far from decentralized finance. We want them inside as part of the chain of value and not as an audience.
+- **New trades.** Board shops, cutting workshops, carpenters and design students can be part of decentralized finance. We want them inside the chain of value and not as an audience.
 - **A role for each one.** The shop sells a full sheet, the workshop cuts it and each buyer takes a part. The contract holds the money and pays each one for their work. Nobody has to learn what DeFi is.
 
 No shop has agreed yet. [The pilot](docs/pilot.md) is how we would find out if we are right.
 
 ## What is new
 
-**NESTRA organizes one purchase where each person takes a part of a different size, and the full sheet then counts as one unit of a bigger order.** So a full sheet can lower the price for people they never met. It is made to save money, time and space.
+**Buy what you need. Better prices. Less waste.** NESTRA is group buying for material that shops sell in big sizes. People buy together and pay less. What one person does not need goes to somebody else in the group instead of being wasted.
 
-We searched the 1,067 other entries of this hackathon listed on 25 December 2026 and the Stellar projects we could list. Several let people buy together. [How we searched](docs/technical-overview.md#what-is-new). The list keeps growing. This command searches the names and descriptions of today.
+**Group buying is a well-known idea and almost nobody in this hackathon is working on it.** Of the 1,150 other entries listed on 26 December 2026 we found four about buying something together. None of the four is about material that gets cut. [How we searched](docs/technical-overview.md#what-is-new).
+
+**How NESTRA does it.** Each person can take a part of a different size. When a shared sheet is full it counts as one unit of a bigger order. That is how one small piece can lower the price for people they never met.
+
+The list keeps growing. This command searches the names and descriptions of today.
 
 ```sh
 node scripts/unique.mjs
@@ -209,16 +201,18 @@ You need Node 24 and no keys.
 cd web && npm ci && npm run dev
 ```
 
-It prints a local address, usually `http://localhost:5173`. Open `http://localhost:5173/#/last-spot` and tap **Try it without an account**. The page talks to the contracts already on Stellar testnet, so it needs internet. To watch one order that works and one that fails, open `#/judge` and tap **Start**. Add `?simulation` before the `#` to use no network.
+It prints a local address, usually `http://localhost:5173`. If yours has another number use that one. Open `http://localhost:5173/#/last-spot` and tap **Try it without an account**. The page talks to the contracts already on Stellar testnet, so it needs internet. To watch one order that works and one that fails, open `#/judge` and tap **Start**. Add `?simulation` before the `#` to use no network. There the first button is **Deposit 20.00 USDC**, because no account is needed.
 
 ## Tests
+
+The web tests need Node 24 and the contract tests need Rust 1.99.1.
 
 ```sh
 (cd web && npm ci && npm test)
 (cd contracts/nestra && cargo test --locked)
 ```
 
-The main contract has 81 tests and all the contracts have 114. The web has 1,179 unit tests and 108 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
+The main contract has 81 tests and all the contracts have 114. The web has 1,181 unit tests and 108 simulated browser tests. CI repeats them on every push. The 33 tests of the other contracts need `sh contracts/build.sh` first, with Stellar CLI 30.0.1. [All the commands](docs/testing.md) · [Every claim with its proof](docs/claims.md)
 
 ## AI and prior work
 

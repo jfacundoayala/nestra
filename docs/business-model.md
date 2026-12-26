@@ -1,6 +1,6 @@
 # Business model
 
-**NESTRA organizes a purchase that several people make together, where each person takes a part of a different size. It is made to save them money, time and space. It earns 4% from the buyer and 4% from the seller, only when an order is paid.** It can be one sheet for four people or ten sheets for several workshops.
+**With NESTRA people buy material together, pay less and waste less. Each one takes and pays only for the part they need. It earns 4% from the buyer and 4% from the seller, only when an order is paid.** It can be one sheet for four people or ten sheets for several workshops.
 
 This is our longest document. Every number has its source next to it. If you have two minutes read these.
 
@@ -27,7 +27,7 @@ If the group does not fill up, the shop does not deliver or the money is returne
 | Who holds the money | Usually the company | One of the friends | A contract that nobody can change |
 | Can one unit shared by several people lower the price of a bigger order | Not in the ones we read | Only among themselves | Yes, when it is full |
 
-**This is what we compared.** We searched the 1,067 other entries of this hackathon and the Stellar projects we could list, on 25 December 2026. We did not search every shop or app in the world. Circuit board makers already put orders from several customers on one panel. [How we searched and what we found](technical-overview.md#what-is-new).
+**This is what we compared.** We searched the other entries of this hackathon on 25 and 26 December 2026 and the Stellar projects we could list. We did not search every shop or app in the world. Circuit board makers already put orders from several customers on one panel. [How we searched and what we found](technical-overview.md#what-is-new).
 
 ## Who it is for, and what each group brings
 

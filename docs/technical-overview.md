@@ -1,6 +1,6 @@
 # Technical overview
 
-NESTRA organizes a purchase that several people make together, where each person takes a part of a different size. Each one pays only for that part, and when the last one joins the price can drop for everyone. A contract on Stellar holds the money until the pickup.
+**Buy what you need. Better prices. Less waste.** With NESTRA people buy material together. Each one pays only for the part they need and what they do not need goes to somebody else in the group. When the last one joins the price can drop for everyone. A contract on Stellar holds the money until the pickup.
 
 This page is for a judge who wants the depth behind the short README. It has the economics, the architecture, the contract rules, the security model and an honest split between what is real and what is simulated. The story of the project is in [the project, from start to finish](project.md).
 
@@ -66,13 +66,15 @@ You can cause several of these yourself in the demo, and report a problem from *
 
 ## What is new
 
-**NESTRA organizes one purchase where each person takes a part of a different size and the full unit then counts as one unit of a bigger order.** In other group purchases people usually get the same thing. Here one unit can belong to several people. Each one has a spot with its own size, its own share of the price and its own cutting cost.
+**NESTRA is group buying made to pay less and waste less material.** In other group purchases people usually get the same thing. Here each one buys the size they need, so one unit can belong to several people. Each spot has its own size, its own share of the price and its own cutting cost. The full unit then counts as one unit of a bigger order.
 
 The idea is proven in another industry. Circuit board makers [put orders from several customers on one panel](https://www.eurocircuits.com/blog/the-history-of-order-pooling/). There one company sets the price and handles the money. We bring it to materials that people who do not know each other buy together, and a contract holds the money.
 
-**How we searched.** On 25 December 2026 we searched the list of this hackathon by keyword. It had 1,067 other entries. A program searched every name and description and the README of 1,045 of them. Several let people buy together. In at least one a buyer can take several equal shares of one item. The group purchases we read count whole units or equal shares. In NESTRA one unit belongs to several buyers with pieces of different sizes. [`node scripts/unique.mjs`](../scripts/unique.mjs) repeats the search of names and descriptions on today's list. It does not repeat the search of the READMEs, and an unusual wording can escape both.
+**How we searched.** On 25 December 2026 we searched the list of this hackathon by keyword. It had 1,067 other entries. A program searched every name and description and the README of 1,045 of them. In at least one of those entries a buyer can take several equal shares of one item. The group purchases we read count whole units or equal shares. In NESTRA one unit belongs to several buyers with pieces of different sizes. [`node scripts/unique.mjs`](../scripts/unique.mjs) repeats the search of names and descriptions on today's list. It does not repeat the search of the READMEs, and an unusual wording can escape both.
 
-**On Stellar.** The same day we scanned the title, tagline and summary of the 1,007 projects in the Lumenloop directory and searched Stellar Raven's repositories and past hackathon builds. The group-buying projects we found count whole units. The directory scan was complete. The repository search was ranked and not complete. We did not look at every shop or app in the world. [Two other kinds of group buying next to NESTRA](questions.md#13-group-buying-already-exists-on-stellar-what-is-different).
+**Group buying in this hackathon.** On 26 December 2026 the list had 1,150 other entries. We searched every name and description, and the README of 1,103 of them, for group orders, shared or joint purchases and supplier minimums in English, Spanish and Indonesian. AI tools then read each match. Four are about people or shops buying something together. We left out the ones that split a bill or save money in a group, and the ones that fund a goal. None of the four mentions material that gets cut.
+
+**On Stellar.** On 25 December we scanned the title, tagline and summary of the 1,007 projects in the Lumenloop directory and searched Stellar Raven's repositories and past hackathon builds. The group-buying projects we found there count whole units. The directory scan was complete. The repository search was ranked and not complete. We did not look at every shop or app in the world. [Two other kinds of group buying next to NESTRA](questions.md#13-group-buying-already-exists-on-stellar-what-is-different).
 
 | What | Where |
 |---|---|
@@ -95,11 +97,21 @@ What that adds, in our calculation with published prices of melamine. A quarter 
 
 ### How we counted the subjects
 
-The [table of the README](../README.md#blockchain-for-the-real-economy) comes from the public list of this hackathon as it was on 26 December 2026, with 1,150 entries besides ours.
+Payments, wallets and finance are the most common and typical subjects of this hackathon. That is natural, because they are the base of decentralized finance. The table comes from the public list of the hackathon as it was on 26 December 2026, with 1,150 entries besides ours. It supports [our position](../README.md#blockchain-for-the-real-economy).
+
+| Main subject | Entries |
+|---|---:|
+| Payments, wallets and spending limits | 674 |
+| Escrow for work and services | 137 |
+| Lending, yield, trading and other finance | 136 |
+| Tools for developers | 109 |
+| Public services and other subjects | 66 |
+| Trade in physical goods | 24 |
+| Not enough text to tell | 4 |
 
 - **What we read.** The name, the tagline and the start of the README of each entry. We did not try each product.
 - **How.** Each entry got one main subject with written rules. AI tools did the reading twice, separately, and both gave the same subject to 86.6% of the entries. A third reading settled the rest.
-- **What to keep in mind.** The border between payments and wallets is soft, so we add them up. An agent that pays counts as payments and an agent with a spending limit counts as wallets. Escrow for work is apart. With it the share of money projects goes from 70% (810) to 82% (947).
+- **What to keep in mind.** The border between payments and wallets is soft, so we add them up. An agent that pays counts as payments and an agent with a spending limit counts as wallets. Escrow for work is apart. Payments, wallets and other finance add up to 810 entries (70%). With escrow they are 947 (82%).
 - **Physical goods.** 24 entries are mainly about trading them and 36 if every doubtful case counts. Under any main subject 42 entries, or 3.7%, have a physical good, a trade or a place at their centre.
 
 This is a count of subjects. It says nothing about the quality of anybody's work.
@@ -242,4 +254,4 @@ If the agent names its user as the owner, only that person can confirm the picku
 
 ## Tests
 
-81 tests pass in `nestra`. That makes 114 contract tests. The web has 1,179 unit tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every pull request and every push to main. Commands, Safari counts and the claim map are in [Testing](testing.md). Every public claim and its proof is in [claims](claims.md).
+81 tests pass in `nestra`. That makes 114 contract tests. The web has 1,181 unit tests. [CI](https://github.com/jfacundoayala/nestra/actions/workflows/ci.yml) repeats them on every pull request and every push to main. Commands, Safari counts and the claim map are in [Testing](testing.md). Every public claim and its proof is in [claims](claims.md).

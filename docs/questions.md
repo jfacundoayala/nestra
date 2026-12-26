@@ -108,4 +108,4 @@ Yes, it exists. Here are two kinds we found. We read one project of each on 26 D
 
 **What they do better.** The first lets a buyer leave early and pays the seller against a pickup code. Its arbiter can also split a disputed amount. It charges no fee and NESTRA takes 4% from each side. The second works out how many units reach a cheaper price without going over any buyer's budget. Nobody's money waits in the middle.
 
-**What we found only in NESTRA.** One unit is divided into parts of different sizes and the full unit then counts as one unit of a bigger order. [How we searched](technical-overview.md#what-is-new). Leaving early and a pickup code are on our [roadmap](roadmap.md#finish-what-is-open).
+**What NESTRA adds.** It is made to pay less and to waste less material. One unit is divided into parts of different sizes and the full unit then counts as one unit of a bigger order. [How we searched](technical-overview.md#what-is-new). Leaving early and a pickup code are on our [roadmap](roadmap.md#finish-what-is-open).

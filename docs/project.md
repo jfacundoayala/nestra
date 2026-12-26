@@ -18,7 +18,7 @@ The story of NESTRA, from the problem to the team. The [technical overview](tech
 
 ## 1. In one sentence
 
-**Buy together. Pay only for your part.** NESTRA organizes a purchase that several people make together, where each person takes a part of a different size. It is made to save money, time and space. A contract on Stellar holds the money until each one picks up their piece.
+**Buy what you need. Better prices. Less waste.** With NESTRA people buy material together and each one pays only for the part they need. It is made to save money, time and space. A contract on Stellar holds the money until each one picks up their piece.
 
 The full shared sheet then [counts as one unit of a bigger order](#9-what-is-new). A shared board of wood is our first example. The same contract works for acrylic, stone, glass, metal, fabric or leather.
 
@@ -118,13 +118,15 @@ Stellar has the pieces this needs. Circle issues USDC on it, an account can open
 
 ## 9. What is new
 
-Group buying already exists, and there everybody usually gets the same thing. In NESTRA **one unit can belong to several people**. Each spot has its own owner, its own size, its own share of the price and its own cutting cost. The unit joins the larger group only when all of them have paid.
+NESTRA is group buying made to **pay less and waste less material**. Group buying is a well-known idea, and there everybody usually gets the same thing. Almost nobody in this hackathon is working on it. [We found four entries out of 1,150](technical-overview.md#what-is-new).
+
+In NESTRA each person buys the size they need, so one unit can belong to several people. Each spot has its own owner, its own size, its own share of the price and its own cutting cost. The unit joins the larger group only when all of them have paid.
 
 So the person who takes the last spot can lower the price for people they never met. It happens when the full sheet takes the group past one of the shop's price steps. In the demo it does, 43.68 → 40.56 per sheet.
 
 [The rule in the code, its tests and what else we looked at](technical-overview.md#what-is-new).
 
-It is also about a real trade. Most entries of this hackathon are mainly payments, wallets or finance. We think that blockchain will reach the real economy through shops, workshops and places that finance does not know. [Our position](../README.md#blockchain-for-the-real-economy).
+It also takes blockchain to a trade. Payments, wallets and finance are the most common and typical subjects of this hackathon and the base of decentralized finance. NESTRA builds on them. We think blockchain will also reach the real economy through shops, workshops and regions like ours. [Our position](../README.md#blockchain-for-the-real-economy).
 
 As an extra, your own AI agent can take that spot while you are not looking, within a limit you sign. [Agents](agents.md).
 
