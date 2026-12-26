@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/logo.png" width="104" alt="NESTRA"></p>
 <h1 align="center">NESTRA</h1>
 <p align="center"><b>Buy together. Pay only for your part.</b></p>
-<p align="center"><b>One small piece can unlock wholesale prices for everyone.</b><br>One board, several people and a piece of a different size for each.</p>
+<p align="center"><b>One small piece can unlock a lower price for everyone.</b><br>One board, several people and a piece of a different size for each.</p>
 <p align="center">
   <a href="https://nestramarket.vercel.app"><img alt="Try the demo" src="https://img.shields.io/badge/Try_the_demo-193A86?style=for-the-badge"></a>&nbsp;
   <a href="https://nestramarket.vercel.app/video/nestra-demo-en.mp4"><img alt="Watch the video" src="https://img.shields.io/badge/Watch_the_video-14473C?style=for-the-badge"></a>&nbsp;
@@ -146,13 +146,14 @@ It is never automatic. You ask with a button and your money can only go to you. 
 | The arbiter never answers | You, everything you paid | [Refund](https://stellar.expert/explorer/testnet/tx/666158ea6011c60ee09ddf8342fcb3ae66336c86805e352d02981d8a879bb0dc) |
 | The shop says it is ready and you stay silent past the deadline | The shop and the workshop, even if nothing came | [Test](contracts/nestra/src/test.rs#L176) |
 
-On the test network our team is the arbiter. Before mainnet the arbiter has to be independent and the time to report a problem longer. That needs a new contract. [Every rule and deadline](docs/contract.md).
+On the test network our team is the arbiter. That [has to change before mainnet](#path-to-mainnet). [Every rule and deadline](docs/contract.md).
 
 ### Why Stellar
 
 - **Low cost.** The five steps of the finished order above cost [0.035 XLM in fees](docs/business-model.md#what-it-costs-to-run), less than one US cent. This is what that run cost and not a fixed price. Another run cost 0.015. Opening the account is extra. [The full answer, with the costs and who pays them](docs/why-stellar.md).
 - **A stable amount.** Circle issues USDC [on Stellar itself](https://developers.stellar.org/docs/tokens/cross-chain-transfers), so a deposit can wait for days in dollars.
 - **No secret words.** The account opens with a fingerprint or face. We tested it in desktop browsers with a simulated fingerprint. Real phones are [still to be tested](docs/roadmap.md#finish-what-is-open).
+- **New on Stellar in 2026.** NESTRA uses three pieces that went live this year. With [Protocol 26](https://developers.stellar.org/docs/tokens/stellar-asset-contract#creating-trustlines-from-a-contract) a new test account can receive USDC and get its order ready [in one transaction](https://stellar.expert/explorer/testnet/tx/1f62bc08cfdbb8327d584872140490164d7b9cd8307bf71853528ae735e2707a). With [Protocol 27](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0071-02.md) each fingerprint approval also signs the address of its account. With [x402 on Stellar](https://stellar.org/blog/foundation-news/x402-on-stellar) an outside agent can pay its deposit with no network fee.
 
 **A small extra.** Your own AI agent can take the last spot while you sleep, with a budget you sign or with x402 from its own test USDC. NESTRA has no agent of its own. The demo's practice agent is a program and not an AI. [Agents](docs/agents.md).
 
@@ -165,6 +166,15 @@ Anyone who needs less than shops sell at a time. The same contract works for woo
 **Why a shop would join.** It sells a full sheet to people who today would not buy one. The money is deposited before it cuts, no leftover stays in the shop and it gets paid at the pickup. [The reasons and the limits](docs/business-model.md#why-would-a-shop-say-yes).
 
 **How we earn.** 4% from the buyer and 4% from the seller, only when an order is paid. [Business model](docs/business-model.md).
+
+## Path to mainnet
+
+None of this is built yet. Real money comes only after the pilot. [Roadmap](docs/roadmap.md#stages).
+
+- **Outside review.** A security audit by an outside team and a legal review.
+- **A new contract.** It has an independent arbiter and more time to report a problem.
+- **Network fees paid for the buyer.** Today a throwaway account in the browser pays them with test money. Real buyers need a service that pays them.
+- **Pesos.** People pay in pesos through a licensed partner and never see USDC. We have no agreement with any partner.
 
 ## How to run it
 
