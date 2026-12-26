@@ -88,7 +88,7 @@ You can cause several of these yourself in the demo, and report a problem from *
 | **[What if something goes wrong?](https://nestramarket.vercel.app/#/what-if)** | Make the order fail and watch the money come back | Real transactions on testnet |
 | **[Try to cheat](https://nestramarket.vercel.app/#/cheat)** | Ask the contract for six things that nobody should get, and read why it refuses | The live contract on testnet answers. Nothing is signed or sent |
 | **[Cut](https://nestramarket.vercel.app/#/cut)** | See how your pieces fit on a sheet, and share the plan with a link | Calculated by the page. If you ask, it opens your plan as a real shared sheet on testnet with an example shop |
-| **[Inspire](https://nestramarket.vercel.app/#/inspire)** | Choose one of our 18 materials by its picture. It tells you what it is like, how to work with it safely and how not to waste it. Then it shows what you could make, with the cuts and the steps | The page checks that every idea fits. The published site picks from the ideas we wrote and the pictures are 3D examples. [More](inspire.md) |
+| **[Inspire](https://nestramarket.vercel.app/#/inspire)** | Choose one of our 18 materials by its picture. It tells you what it is like, how to work with it safely and how not to waste it. Then it shows what you could make, with the cuts and the steps | The page checks that every idea fits. The ideas come from our own list and from an AI and the pictures are 3D examples. [More](inspire.md) |
 | **[Shops with open sheets](https://nestramarket.vercel.app/#/explore)** | Eight made-up shops that sell boards, ceramic tile, stone, acrylic, glass, aluminium sheet, foamed PVC, cardboard, fabric, faux leather, tarpaulin and leather. In each one 2, 3 or 4 people are filling a sheet, a slab, a length of fabric or a box. You take a spot, see your price and watch it fill up | Simulated, and it says so on the screen. The sums are the same as the contract's |
 | **[Bulk](https://nestramarket.vercel.app/#/bulk)** | Sixteen example group orders, one for each of sixteen materials. A theater set, a tile mural at a school, bags for a design class. When the group reaches 10 units each one costs less. The screen ends with three purchases that other people made together without us | The orders are simulated, and it says so on the screen. The three purchases at the end are real and have no relation with NESTRA |
 | **[Explore](https://nestramarket.vercel.app/#/explore) and the Material library** | Open spots, shops and leftover pieces, searched by material, by size and by budget. You can post a leftover of your own | Simulated, and it says so on the screen |
@@ -118,7 +118,7 @@ Stellar has the pieces this needs. Circle issues USDC on it, an account can open
 
 ## 9. What is new
 
-NESTRA is group buying made to **pay less and waste less material**. Group buying is a well-known idea. Usually everybody in the group gets the same thing.
+NESTRA is group buying made to **pay less and waste less material**. Group buying is a well-known idea but not such a common one to build. We chose it because it starts from everyday life. Usually everybody in the group gets the same thing.
 
 In NESTRA each person buys the size they need, so one unit can belong to several people. Each spot has its own owner, its own size, its own share of the price and its own cutting cost. The unit joins the larger group only when all of them have paid.
 

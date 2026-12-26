@@ -28,13 +28,13 @@ The ideas come in a chat. They fit a posted piece, a size you need or a leftover
 - It refuses anything that touches food, is for a baby, goes next to a flame or has to hold weight, such as a chair or a shelf.
 - For a hot mug on a glass coaster it warns that ordinary glass can crack.
 
-The published site uses the 42 ideas we wrote. There are at least six for every material, and each piece in the market has a button that says how many fit in it. If the server has an API key, an AI adds its own ideas and the same code checks that they fit.
+The published site uses the 42 ideas we wrote and an AI. There are at least six for every material, and each piece in the market has a button that says how many fit in it. The AI adds its own ideas and the same code checks that they fit. Without an API key in the server only the written ideas appear.
 
 ![Inspire shows three things you could make with a piece of MDF, each one with a picture of the finished object and its cutting plan](images/inspire.webp)
 
 Inspire needs no key for the written ideas. For ideas made by AI set `GEMINI_API_KEY` or `GROQ_API_KEY` in the environment or in `web/.env.local`, which git ignores. [Publishing](publishing.md) has the other settings. Each server asks the AI at most 40 new questions an hour. Past that, or if the provider has no room, the page shows the ideas we wrote.
 
-The pictures of the finished objects are 3D examples we made, not photos. Inspire's AI has only been tested with made-up answers, not with a real one yet. The published site matches your question by keywords. If it has no idea to suggest, it says so.
+The pictures of the finished objects are 3D examples we made, not photos. The tests of Inspire's AI use made-up answers. On 26 December 2026 we also asked the published site for a pencil box and a door sign in MDF and it answered with ideas of the AI. The written ideas match your question by keywords. If it has no idea to suggest, it says so.
 
 The safety and storage tips come from safety agencies, makers and trade guides. Their links are next to each tip in [`web/src/data/care.ts`](../web/src/data/care.ts), and [`web/src/data/care.test.ts`](../web/src/data/care.test.ts) checks that no material is left without them.
 

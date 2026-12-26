@@ -59,7 +59,7 @@ With more time ([full guide](docs/test-guide.md)):
 | Deposits, refunds and payments in the last spot, **Cut**, **Watch it run by itself** and **What if something goes wrong?** | People, shops, workshops, demo prices and the notice that the goods are ready |
 | The limit you give an agent | **Bulk** and **Explore**, except the last spot at Taller Norte |
 
-All the money is test money. No shop has agreed to anything yet. **Inspire** is a specialised assistant that picks from the 42 ideas we wrote for your material. Its pictures of materials and finished objects are 3D renders. The photo of VÉRTICE below is real. [Known limits](docs/technical-overview.md#known-limits).
+All the money is test money. No shop has agreed to anything yet. **Inspire** is a specialised assistant. It suggests what to make with your material from the 42 ideas we wrote and from an AI. It only shows what fits in your piece. Its pictures of materials and finished objects are 3D renders. The photo of VÉRTICE below is real. [Known limits](docs/technical-overview.md#known-limits).
 
 ## Verify the evidence
 
@@ -140,7 +140,7 @@ No shop has agreed yet. [The pilot](docs/pilot.md) is how we would find out if w
 
 **Buy what you need. Better prices. Less waste.** NESTRA is group buying for materials that shops sell in big sizes. People buy together and pay less. What one person does not need goes to somebody else in the group instead of being wasted.
 
-**Group buying is a well-known idea.** Usually everybody in the group gets the same thing. In NESTRA each person can take a part of a different size. When a shared sheet is full it counts as one unit of a bigger order. That is how one small piece can lower the price for people they never met.
+**Group buying is a well-known idea but not such a common one to build.** We chose it because it starts from something people do in everyday life, which is buying materials. We also give it our own turn. Usually everybody in the group gets the same thing and in NESTRA each person can take a part of a different size. When a shared sheet is full it counts as one unit of a bigger order. That is how one small piece can lower the price for people they never met.
 
 We looked for similar ideas in this hackathon and on Stellar and we tell [what we found](docs/technical-overview.md#what-is-new). This command searches the list of today.
 
@@ -241,6 +241,6 @@ NESTRA follows a web prototype Lucía made, whose code is not here. She designed
 - **Lucía Paz** studies Industrial Design and Business Administration. She brought the idea after having this problem with her own materials for university. She is the creative side of the team and leads design, graphics, product and sales.
 - **Juan Facundo Ayala** studies Law. He leads the engineering and all the technical side and works on product and sales. He is a Stellar Ambassador and founded [chaco.dev](https://chaco.dev.ar), a developer community in Chaco.
 
-**Why us.** One of us lived the problem and the other can build the answer. Industrial Design, Graphic Design and Architecture students buy materials for their projects, so the first people we want to reach study next to Lucía. We divide the work and talk about every decision. In December 2026 another project of ours was selected for an Instaward from the Stellar Argentina chapter. It is [UMBRAL](https://github.com/jfacundoayala/umbral).
+**Why us.** One of us lived the problem and together we are building the solution. Industrial Design, Graphic Design and Architecture students buy materials for their projects, so the first people we want to reach study next to Lucía. We divide the work and talk about every decision. In December 2026 another project of ours was selected for an Instaward from the Stellar Argentina chapter. It is [UMBRAL](https://github.com/jfacundoayala/umbral).
 
 [Hard questions](docs/questions.md) · [Glossary](docs/glossary.md) · [Docs index](docs/README.md) · [Third-party code](THIRD_PARTY.md)

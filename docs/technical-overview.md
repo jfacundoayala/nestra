@@ -245,7 +245,7 @@ If the agent names its user as the owner, only that person can confirm the picku
 - Today an order is opened by the demo, by the Cut screen with a throwaway account as an example shop, or from the command line.
 - If a buyer picks up and never says so, the shop's payment waits until someone asks the contract for it. Anyone can do it once the time to report a problem is over.
 - You pay in USDC. Opening the account needs no wallet app. Paying in pesos is on the [roadmap](roadmap.md).
-- Inspire matches your question by keywords against the 42 ideas we wrote. If it has no idea to suggest, it says so.
+- Inspire suggests ideas of an AI that fit your piece. If the AI does not answer, it matches your question by keywords against the 42 ideas we wrote. If it has no idea to suggest, it says so.
 - The limit for an agent controls how much it spends and in which shop. [Agents](agents.md#with-a-limit).
 - The published demo depends on the public test network, which can be slow or get reset. Then the page offers [the same demo as a simulation](https://nestramarket.vercel.app/?simulation&lang=en#/last-spot).
 - Lucía's three teammates and one person outside the team told her they would use NESTRA. The pilot starts after the hackathon. [Field notes](field-notes.md).

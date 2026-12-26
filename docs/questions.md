@@ -114,4 +114,4 @@ Yes, it exists. Here are two kinds we found. We read one project of each on 26 D
 
 **Why now and why here.** The northeast of Argentina is young, sells more abroad and has new places to start a technology company. We want blockchain and Stellar to be part of that change from the start. The growth is not even and Chaco's economy barely grew in 2025. [The data and its limits](pilot.md#why-here).
 
-**Why us.** Lucía studies Industrial Design and had this problem with her own materials. Juan Facundo leads the engineering. We live in the city where we would start. [The team](../README.md#team).
+**Why us.** One of us lived the problem and together we are building the solution. We live in the city where we would start. [The team](../README.md#team).
