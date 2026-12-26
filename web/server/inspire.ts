@@ -76,6 +76,19 @@ export async function askGemini(question: Question, ai = gemini()): Promise<unkn
 /** The provider has no room for us now. It is not a fault: the page shows the written ideas, as without a key. */
 class Busy extends Error {}
 
+// Groq may echo the prompt or generated text. Only log labels we know in advance.
+function groqLabel(value: unknown, allowed: string[]) {
+  return typeof value === 'string' && allowed.includes(value) ? value : 'unknown'
+}
+
+async function groqFailure(answer: Response) {
+  const detail = (await answer.json().catch(() => null))?.error
+  const type = groqLabel(detail?.type, ['invalid_request_error', 'authentication_error', 'server_error', 'rate_limit_error'])
+  const code = groqLabel(detail?.code, ['json_validate_failed', 'unsupported_parameter', 'invalid_value', 'invalid_api_key', 'model_not_found', 'model_decommissioned', 'context_length_exceeded', 'invalid_json_schema'])
+  const param = groqLabel(detail?.param, ['model', 'messages', 'reasoning_effort', 'include_reasoning', 'max_completion_tokens', 'response_format', 'response_format.json_schema'])
+  return { code, summary: `Groq answered ${answer.status} type=${type} code=${code} param=${param}` }
+}
+
 /**
  * The second AI: Groq, through its OpenAI-compatible address, with the same strict schema.
  * Anything but a complete answer throws, and the page shows the written ideas.
@@ -84,24 +97,34 @@ class Busy extends Error {}
 export async function askGroq(question: Question, send: typeof fetch = fetch): Promise<unknown> {
   const key = process.env.GROQ_API_KEY
   if (!key) throw new Error('no key for Groq')
-  const answer = await send(GROQ_URL, {
+  const signal = AbortSignal.timeout(25_000)
+  const request = (count: number) => send(GROQ_URL, {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
     body: JSON.stringify({
       model: GROQ_MODEL,
-      messages: [{ role: 'system', content: rules(4) }, { role: 'user', content: said(question) }],
+      messages: [{ role: 'system', content: rules(count) }, { role: 'user', content: said(question) }],
       reasoning_effort: 'low',
       include_reasoning: false,
       max_completion_tokens: 1500,
       response_format: { type: 'json_schema', json_schema: { name: 'ideas', strict: true, schema: SCHEMA } },
     }),
-    signal: AbortSignal.timeout(25_000),
+    signal,
   })
+  let answer = await request(4)
+  // Only a failed generation gets one shorter attempt, within the original deadline.
+  if (answer.status === 400) {
+    const { code, summary } = await groqFailure(answer)
+    if (code !== 'json_validate_failed' || signal.aborted) throw new Error(summary)
+    console.warn(summary)
+    answer = await request(2)
+  }
   if (answer.status === 429) throw new Busy('Groq answered 429')
-  if (!answer.ok) throw new Error(`Groq answered ${answer.status}`)
-  const choice = (await answer.json())?.choices?.[0]
-  if (choice?.finish_reason !== 'stop') throw new Error(`Groq stopped: ${choice?.finish_reason}`)
-  return JSON.parse(choice.message?.content ?? '')
+  if (!answer.ok) throw new Error((await groqFailure(answer)).summary)
+  const choice = (await answer.json().catch(() => null))?.choices?.[0]
+  if (choice?.finish_reason !== 'stop') throw new Error(`Groq stopped: ${groqLabel(choice?.finish_reason, ['length', 'content_filter', 'tool_calls'])}`)
+  try { return JSON.parse(choice.message?.content ?? '') }
+  catch { throw new Error('Groq returned invalid JSON') }
 }
 
 /** Which AI answers. With both keys it is Gemini, unless INSPIRE_PROVIDER says groq. With none, nobody. */
