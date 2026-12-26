@@ -4,6 +4,7 @@ import type { TextKey } from '../i18n/texts'
 import { writeJoin } from '../purchase/join'
 import { withFee } from '../purchase/money'
 import { allBack, GROUP_DEPOSIT, holds, JOIN_STEPS, MINE, momentOf, OWN_STEPS, OWN_TIERS, sayOf, sureAt, type OwnAct, type OwnStep } from '../purchase/own'
+import { usePast } from '../past'
 import { network } from '../stellar/network'
 import type { Own } from '../useOwn'
 import { Invite } from './Invite'
@@ -17,11 +18,13 @@ const STEP: Record<OwnStep, TextKey> = { shop: 'ownStepShop', create: 'ownStepCr
 const ACT: [OwnAct, TextKey][] = [['close', 'ownDidClose'], ['back', 'ownDidBack'], ['ready', 'proofReady'], ['report', 'proofReported'], ['confirm', 'proofPicked']]
 
 /** A sheet of this browser in the contract, from its first step until the person has their pieces or their money back. */
-export function OwnTold({ mine: { own, busy, doing, problem, now, closed, opening, forgettable, retry, act, again, refresh }, left }: { mine: Own; /** They are done with it and it is gone from this browser. */ left: () => void }) {
+export function OwnTold({ mine: { own, busy, doing, problem, closed, opening, forgettable, retry, act, again, refresh }, left }: { mine: Own; /** They are done with it and it is gone from this browser. */ left: () => void }) {
   const { t, amount, clock, link } = useLanguage()
   const progress = useProgress()
   const moment = own && momentOf(own, closed)
   const say = useKeepFocus<HTMLParagraphElement>(busy ? 'busy' : `${moment} ${own?.returned} ${problem}`)
+  // From that moment on the contract does not take a problem any more.
+  const late = usePast(own?.told?.reviewUntil || undefined)
   if (!own) return null
   const taken = holds(own)
   const { told } = own
@@ -79,8 +82,8 @@ export function OwnTold({ mine: { own, busy, doing, problem, now, closed, openin
           {moment === 'change' && !allBack(own) && <small>{t('whyTwo')}</small>}
           {moment === 'making' && own.shop && button('ready', 'ownReady')}
           {(moment === 'ready' || moment === 'reported') && button('confirm', moment === 'ready' ? 'pickedUp' : 'solved')}
-          {moment === 'ready' && now < told!.reviewUntil * 1000 && button('report', 'agentComplain', 'outline')}
-          {moment === 'ready' && <small>{t('ownSilent', { time: clock(told!.reviewUntil) })}</small>}
+          {moment === 'ready' && !late && button('report', 'agentComplain', 'outline')}
+          {moment === 'ready' && <small>{t(late ? 'silentOver' : 'ownSilent', { time: clock(told!.reviewUntil) })}</small>}
         </div>
       )}
       {network && !taken && !busy && !opening && !forgettable && (

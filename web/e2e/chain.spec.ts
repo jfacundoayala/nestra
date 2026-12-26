@@ -24,6 +24,27 @@ async function ask(contract: string, method: string, ...args: xdr.ScVal[]) {
 const to = (address: string) => (url: URL) => url.href.startsWith(address)
 const savedVisit = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('nestra-demo-1')!).visit)
 
+test('a problem is no longer offered once the contract stops taking it, also with the page open', async ({ page }) => {
+  const { nestra, demo, rpc: url } = net()
+  const until = 1_800_000_000
+  await page.clock.install({ time: (until - 60) * 1000 })
+  // Only the page and the date that the contract gave before. Nothing is asked or sent.
+  await page.route(to(url), (route) => route.abort())
+  const visit = { nestra, demo, secret: Keypair.random().secret(), id: 1, links: {}, reviewUntil: until }
+  await page.addInitScript((saved) => localStorage.setItem('nestra-demo-1', saved), JSON.stringify({ step: 'ready', visit }))
+  await page.goto('/#/purchase')
+  const problem = page.getByRole('button', { name: 'Hay un problema' })
+  const over = page.getByText('El plazo para avisar un problema ya terminó.')
+  await expect(problem).toBeVisible()
+  await expect(over).toHaveCount(0)
+  await page.clock.fastForward(61_000)
+  await expect(over).toBeVisible()
+  await expect(problem).toHaveCount(0)
+  await expect(page.getByTestId('holds')).toContainText('hasta que confirmes el retiro o alguien pida')
+  // She can still say that she picked it up.
+  await expect(page.getByRole('button', { name: 'Ya lo retiré' })).toBeVisible()
+})
+
 test('A1 on Stellar: what the screen says is what the contract says', async ({ page }) => {
   const { demo, explorer, nestra, usdc } = net()
   await page.goto('/')

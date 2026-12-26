@@ -20,6 +20,8 @@ export interface Campaign {
   workshop?: string | null
   shared: { seats: Seat[] }[]
 }
+/** What `get_config` says, only the part a page needs. `arbiter_secs`: how long the arbiter has once the time to report a problem ends. */
+export interface Config { arbiter_secs: bigint }
 /** What a person can do with their USDC here: pay it, or let a contract use some until a date. */
 export const pay = (from: string, to: string, amount: bigint): Call => ({ contract: net.usdc, method: 'transfer', args: [address(from), address(to), i128(amount)] })
 export const allowance = (from: string, to: string, limit: bigint, until: number): Call => ({ contract: net.usdc, method: 'approve', args: [address(from), address(to), i128(limit), u32(until)] })

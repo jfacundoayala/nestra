@@ -239,7 +239,7 @@ export function useOwn() {
   }
 
   return {
-    own, busy, doing, problem, now, write, begin, follow, retry, act, again,
+    own, busy, doing, problem, write, begin, follow, retry, act, again,
     /** Asked by hand. It goes through `check`, so a doubt that could not be written when the page opened is written now. */
     refresh: () => run(check),
     /** The date of the offer is past for sure. */

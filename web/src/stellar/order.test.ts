@@ -27,7 +27,8 @@ beforeEach(() => Object.assign(answers, { gateSays: mailbox, buyer: mailbox, sta
 test('G10: an order of ours is shown with its owner and its moment', async () => {
   expect(await readAgentOrder(mailbox)).toMatchObject({ owner: person, moment: 'waiting' })
   answers.reviewUntil = 1n
-  expect((await readAgentOrder(mailbox)).moment).toBe('ready')
+  // The page needs the date, because the contract takes no problem from then on.
+  expect(await readAgentOrder(mailbox)).toMatchObject({ moment: 'ready', reviewUntil: 1 })
   answers.state = 2
   expect((await readAgentOrder(mailbox)).moment).toBe('paid')
 })

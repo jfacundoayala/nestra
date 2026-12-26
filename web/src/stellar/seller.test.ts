@@ -1,7 +1,8 @@
 import { expect, test, vi } from 'vitest'
 import { EMILY, MOST_EACH, snapshot, STOCK, TIERS } from '../purchase/demo'
 import { money } from '../purchase/money'
-import { heard, NOT_DEMO, simulatedSeen } from '../purchase/seller'
+import { heard, NOT_DEMO, sellerSide, simulatedSeen } from '../purchase/seller'
+import { DISPUTED, REFUNDED } from '../purchase/states'
 import type { Step } from '../store'
 
 /** What the contract answers. The real one is in e2e/chain.spec.ts. */
@@ -11,7 +12,7 @@ vi.mock('./client', () => ({
   read: async (_: string, { method }: { method: string }) => {
     contract.asked.push(method)
     if (contract.down) throw new Error('the network did not answer')
-    return contract.campaign
+    return method === 'get_config' ? { arbiter_secs: 400n } : contract.campaign
   },
 }))
 const { readSeller } = await import('./seller')
@@ -44,10 +45,11 @@ test('what the contract says is what the simulation shows at each step', async (
     expect(await seller(step), step).toEqual({
       ...simulatedSeen(step), shop: 'demo', workshop: 'workshop', deadline: 1000,
       deliverBy: ['none', 'deposited'].includes(step) ? 0 : 1100, reviewUntil: ['ready', 'reported', 'picked'].includes(step) ? 1300 : 0,
+      changes: ['closed', 'refunded'].includes(step) ? 1100 : step === 'reported' ? 1700 : undefined,
     })
   }
   // It only ever asks. Nothing is sent.
-  expect(new Set(contract.asked)).toEqual(new Set(['get']))
+  expect(new Set(contract.asked)).toEqual(new Set(['get', 'get_config']))
 })
 
 test('a purchase that is not the one of the demo is not shown with the numbers of the demo', async () => {
@@ -79,6 +81,26 @@ test('a shop that never said ready in time is paid nothing', async () => {
   // Once it said ready, that date does not count any more.
   expect((await seller('ready', {}, 5000)).status).toBe('Settled')
   expect((await seller('deposited', {}, 5000)).status).toBe('Open')
+})
+
+test('a problem the arbiter never decided goes back to its buyer, and the shop stops counting on it', async () => {
+  const emily = async (seconds: number) => { const seen = await seller('reported', {}, seconds); return { state: seen.states[4], changes: seen.changes, side: sellerSide(seen) } }
+  // The time to report ends at 1300 and this arbiter has 400 seconds more.
+  for (const waiting of [1300, 1699]) {
+    const { state, changes, side } = await emily(waiting)
+    expect([state, changes, side.moment], String(waiting)).toEqual([DISPUTED, 1700, 'reported'])
+    expect(side.shop.onHold > 0n && side.workshop.onHold > 0n && side.nestra.onHold > 0n).toBe(true)
+  }
+  const { side: before } = await emily(1699)
+  for (const over of [1700, 1701]) {
+    const { state, changes, side } = await emily(over)
+    expect([state, changes, side.moment], String(over)).toEqual([REFUNDED, undefined, 'ready'])
+    expect([side.shop.onHold, side.workshop.onHold, side.nestra.onHold]).toEqual([0n, 0n, 0n])
+    // The other four are not touched, and the money is still in the program until she asks for it.
+    expect([side.shop.due, side.held]).toEqual([before.shop.due, before.held])
+    // Her whole part goes back: what is left of her 20.00 after the 5.32 she already took.
+    expect(side.change - before.change).toBe(money('14.6848'))
+  }
 })
 
 test('a network that does not answer is not an answer', async () => {

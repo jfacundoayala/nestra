@@ -12,6 +12,7 @@ import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { EMILY_DEAL, EMILY_DEPOSIT, EMILY_REFUND } from '../purchase/demo'
 import type { EMILY_DOES } from '../purchase/doing'
+import { usePast } from '../past'
 import { network } from '../stellar/network'
 import { buyAgain, useStore, type Step } from '../store'
 import { useVisit } from '../visit'
@@ -77,6 +78,8 @@ export function MyPurchase({ go }: { go: Go }) {
   const { step, visit } = useStore()
   const { real, busy, doing, problem, advance, ask } = useVisit()
   const progress = useProgress()
+  // From that moment on the contract does not take a problem any more.
+  const late = usePast(visit?.reviewUntil)
   const say = useKeepFocus<HTMLParagraphElement>(busy ? 'busy' : `${step} ${problem}`)
   if (step === 'none') {
     return (
@@ -95,12 +98,12 @@ export function MyPurchase({ go }: { go: Go }) {
       <div className="panel" aria-live="polite">
         <p className="say" ref={say} tabIndex={-1}>{t(text, values)}</p>
         {(step === 'ready' || step === 'reported') && <small>{t('confirmWarning')}</small>}
-        {step === 'ready' && <small>{t('silentPays')}</small>}
+        {step === 'ready' && <small>{t(late ? 'silentOver' : 'silentPays')}</small>}
         {step === 'closed' && <small>{t('whyTwo')}</small>}
         <Trouble problem={problem} busy={busy} />
         <Unanswered purchase={visit?.id} busy={busy} ask={ask} />
         {button && next && <button className="cta wide" disabled={busy} onClick={() => advance(next)}>{busy ? progress(doing) : t(button, values)}</button>}
-        {step === 'ready' && <button className="outline wide" disabled={busy} onClick={() => { if (confirm(t('agentComplainAsk'))) advance('reported') }}>{t('agentComplain')}</button>}
+        {step === 'ready' && !late && <button className="outline wide" disabled={busy} onClick={() => { if (confirm(t('agentComplainAsk'))) advance('reported') }}>{t('agentComplain')}</button>}
         {step === 'picked' && (
           <div className="box split">
             <b>{t('whoGotPaid', values)}</b>

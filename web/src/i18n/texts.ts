@@ -323,6 +323,7 @@ export const TEXTS = {
   confirmWarning: ['Al confirmar cobran el comercio y el taller. No se puede deshacer.', 'The shop and the workshop get paid when you confirm. You cannot undo this.'],
   // Rule E7. Staying silent costs the buyer, so it is said where they decide.
   silentPays: ['Si no decís nada, cuando termina el plazo para avisar un problema cualquiera puede hacer que se le pague al comercio.', 'If you say nothing, once the time to report a problem ends anyone can have the shop paid.'],
+  silentOver: ['El plazo para avisar un problema ya terminó. Cualquiera puede hacer que se le pague al comercio.', 'The time to report a problem is over. Anyone can have the shop paid.'],
   pickedUp: ['Ya lo retiré', 'I picked it up'],
   reported: ['Avisaste un problema. El comercio no cobra hasta que decida el árbitro. Podés recuperar todo si no decide a tiempo.', 'You reported a problem. The shop will not be paid until the arbiter decides. You can take everything back if the arbiter does not decide in time.'],
   decisions: ['Así decidió el árbitro en otras dos compras de prueba', 'What the arbiter decided in two other test orders'],
@@ -407,6 +408,7 @@ export const TEXTS = {
   holdsDeposit: ['Tus {deposit} están apartados en un programa de Stellar. No los tiene NESTRA ni el comercio.', 'A program on Stellar holds your {deposit}. Neither NESTRA nor the shop has this money.'],
   holdsClosed: ['El programa tiene {refund} que ya podés recuperar. Los otros {cost} son para tu pieza.', 'The program holds {refund} that you can get back now. The other {cost} is for your piece.'],
   holdsCost: ['Tus {refund} ya volvieron a vos. El programa guarda {cost} hasta que confirmes el retiro o termine el plazo para avisar un problema.', 'You got {refund} back. The program holds {cost} until you confirm the pickup or the time to report a problem ends.'],
+  holdsLate: ['Tus {refund} ya volvieron a vos. El programa guarda {cost} hasta que confirmes el retiro o alguien pida que se le pague al comercio.', 'You got {refund} back. The program holds {cost} until you confirm the pickup or somebody asks for the shop to be paid.'],
   holdsReported: ['El programa guarda tus {cost}. El árbitro solo puede pagarle al comercio o devolverte la plata.', 'The program holds your {cost}. The arbiter can only pay the shop or give the money back to you.'],
   holdsPaid: [
     'Ya pagaste tu pieza. Del programa salieron {out} para el comercio y el taller. El servicio de NESTRA queda apartado en el programa. En esta demo hace de comercio otro programa de prueba nuestro. No queda nada tuyo guardado.',
@@ -453,8 +455,8 @@ export const TEXTS = {
   sellerTitle: ['Lado del comercio', 'The shop’s side'],
   sellerSee: ['Ver el lado del comercio', 'See the shop’s side'],
   sellerLead: [
-    'Este comercio de ejemplo vende placas enteras. La plata queda apartada antes de cortar. El comercio y el taller reciben la plata cuando cada persona confirma el retiro. Si alguien no dice nada, cualquiera puede pedir ese pago cuando termina el plazo para avisar un problema.',
-    'This example shop sells whole sheets. The money is held before anything is cut. The shop and the workshop get paid when each buyer confirms the pickup. If a buyer says nothing, anyone can trigger that payment once the time to report a problem ends.',
+    'En este ejemplo un grupo le compra 5 placas al comercio. Cuatro van enteras y la quinta la comparten tres personas. La plata queda apartada antes de cortar. El comercio y el taller reciben la plata cuando cada persona confirma el retiro. Si alguien no dice nada, cualquiera puede pedir ese pago cuando termina el plazo para avisar un problema.',
+    'In this example a group buys 5 sheets from the shop. Four go whole and three people share the fifth. The money is held before anything is cut. The shop and the workshop get paid when each buyer confirms the pickup. If a buyer says nothing, anyone can trigger that payment once the time to report a problem ends.',
   ],
   sellerMadeUp: ['Ejemplo con un comercio, un taller y personas inventados', 'An example with a made-up shop, workshop and buyers'],
   sellerStepPosted: ['Publicado', 'Posted'],
@@ -511,6 +513,7 @@ export const TEXTS = {
   sellerDelivers: ['Entrega', 'Ready'],
   sellerWithin: ['Hasta {n} días después de la fecha de cierre publicada', 'Within {n} days of the posted closing date'],
   sellerPicks: ['Lo eligió el comercio', 'Chosen by the shop'],
+  sellerPlusFee: ['Son los precios del comercio. Quien compra ve {first} y {next} porque ya incluyen su {n} %.', 'These are the shop’s prices. Buyers see {first} and {next} because their {n}% is already included.'],
   sellerFeeSide: ['{n} % de cada lado', '{n}% from each side'],
   proofOpened: ['Publicación y primeros depósitos', 'Order posted and first deposits'],
   sellerAutomatic: ['El comercio y el taller también.', 'So are the shop and the workshop.'],

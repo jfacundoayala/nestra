@@ -67,8 +67,8 @@ export function VisitProvider({ children }: { children: ReactNode }) {
   async function look(mine: Visit): Promise<Step> {
     const { readStep } = await stellar()
     const read = async () => {
-      const step = await readStep(mine)
-      update(inThat(mine, (now) => ({ step, visit: { ...now, ...(!pendingIn(mine.id).length && { paying: undefined }) } })))
+      const { step, reviewUntil } = await readStep(mine)
+      update(inThat(mine, (now) => ({ step, visit: { ...now, reviewUntil, ...(!pendingIn(mine.id).length && { paying: undefined }) } })))
       return step
     }
     const step = await read()
@@ -176,9 +176,10 @@ export function VisitProvider({ children }: { children: ReactNode }) {
           problem = error
         }
         // Also after an error: the network may have done it all the same, and then there is nothing to tell.
-        const now = await readStep(mine).catch(() => done)
+        const told = await readStep(mine).catch(() => undefined)
+        const now = told?.step ?? done
         if (problem && now === next) await settle(mine).catch(() => {}) // the contract has it, so only its proof is missing
-        if (now) update(inThat(mine, (was) => ({ step: now, visit: { ...was, ...(!pendingIn(mine.id).length && { paying: undefined }) } })))
+        if (now) update(inThat(mine, (was) => ({ step: now, visit: { ...was, ...(told && { reviewUntil: told.reviewUntil }), ...(!pendingIn(mine.id).length && { paying: undefined }) } })))
         if (problem && now !== next) throw problem
       })
     },

@@ -1,13 +1,14 @@
 import { Keypair } from '@stellar/stellar-sdk'
 import { EMILY, MOST_EACH, snapshot, STOCK, TIERS } from '../purchase/demo'
 import { NOT_DEMO, type Seen } from '../purchase/seller'
+import { DISPUTED, REFUNDED } from '../purchase/states'
 import { net, read, u32 } from './client'
-import type { Campaign } from './contract'
+import type { Campaign, Config } from './contract'
 
 /** The purchase as the contract has it, for the shop's side. It asks and never sends anything. */
 
 /** Dates are in seconds, and 0 until the contract sets them. */
-export interface Chain extends Seen { shop: string; workshop: string; deadline: number; deliverBy: number; reviewUntil: number }
+export interface Chain extends Seen { shop: string; workshop: string; deadline: number; deliverBy: number; reviewUntil: number; /** When this answer stops being true by itself, because the shop or the arbiter ran out of time. */ changes?: number }
 
 /** The contract answered, with a purchase that is not the one our sums are for. */
 export class NotDemo extends Error { override name = NOT_DEMO }
@@ -15,7 +16,8 @@ export class NotDemo extends Error { override name = NOT_DEMO }
 const same = (found: unknown[], ours: unknown[]) => found.length === ours.length && found.every((one, i) => one === ours[i])
 
 export async function readSeller(purchase: number, now = Date.now()): Promise<Chain> {
-  const c = await read<Campaign>(Keypair.random().publicKey(), { contract: net.nestra, method: 'get', args: [u32(purchase)] })
+  const reader = Keypair.random().publicKey()
+  const c = await read<Campaign>(reader, { contract: net.nestra, method: 'get', args: [u32(purchase)] })
   const { orders, seats } = snapshot(true)
   const found = c.shared[0]?.seats ?? []
   const status = (['Open', 'Settled', 'Failed'] as const).find((one) => one === c.status[0])
@@ -26,12 +28,17 @@ export async function readSeller(purchase: number, now = Date.now()): Promise<Ch
     && same(found.flatMap((seat) => [BigInt(seat.plan.weight), seat.plan.work]), seats.flatMap((seat) => [seat.weight, seat.work]))
     && found.every((seat, i) => (seat.buyer ? seat.limit === seats[i]!.deposit : i === EMILY))
   if (!ours) throw new NotDemo(`purchase ${purchase} is not the one of the demo`)
-  // Closed and never said ready in time: the contract gives everything back, whatever each state says.
-  const late = status === 'Settled' && c.review_until === 0n && BigInt(Math.floor(now / 1000)) >= c.deliver_by
   const all = [...c.orders, ...found]
+  // Two dates undo a sale without anybody writing it in the contract: never said ready in time, and a problem the arbiter did not decide in time.
+  const making = status === 'Settled' && c.review_until === 0n
+  const ends = making ? c.deliver_by
+    : all.some((one) => one.state === DISPUTED) ? c.review_until + (await read<Config>(reader, { contract: net.nestra, method: 'get_config', args: [] })).arbiter_secs
+    : undefined
+  const over = ends !== undefined && BigInt(Math.floor(now / 1000)) >= ends
   return {
-    status: late ? 'Failed' : status, ready: c.review_until !== 0n, emilyIn: !!found[EMILY]!.buyer,
-    states: all.map((one) => one.state), returned: all.map((one) => one.returned),
+    status: making && over ? 'Failed' : status, ready: c.review_until !== 0n, emilyIn: !!found[EMILY]!.buyer,
+    states: all.map((one) => (over && one.state === DISPUTED ? REFUNDED : one.state)), returned: all.map((one) => one.returned),
     shop: c.supplier, workshop: c.workshop!, deadline: Number(c.deadline), deliverBy: Number(c.deliver_by), reviewUntil: Number(c.review_until),
+    changes: ends === undefined || over ? undefined : Number(ends),
   }
 }

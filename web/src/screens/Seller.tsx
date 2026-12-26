@@ -11,9 +11,10 @@ import { useKeepFocus } from '../focus'
 import { useLanguage } from '../i18n'
 import type { TextKey } from '../i18n/texts'
 import { DELIVERY_DAYS, MOST_EACH, OPEN_DAYS, PIECES, STOCK, TIERS } from '../purchase/demo'
-import { SELLER_FEE_BPS, type Money } from '../purchase/money'
+import { BUYER_FEE_BPS, SELLER_FEE_BPS, withFee, type Money } from '../purchase/money'
 import { EMILY_AT, emilyUndone, heard, sellerSide, simulatedSeen, whole, type Asked, type Moment, type Position } from '../purchase/seller'
 import { DISPUTED, PAID, REFUNDED } from '../purchase/states'
+import { usePast } from '../past'
 import { network } from '../stellar/network'
 import type { Chain } from '../stellar/seller'
 import { useStore, type Step } from '../store'
@@ -78,6 +79,10 @@ export function Seller({ go }: { go: Go }) {
     const timer = setTimeout(() => { looks.current++; again(true) }, LOOK_AGAIN)
     return () => clearTimeout(timer)
   }, [chain])
+
+  // If a date passes with the page open, the contract already says something else.
+  const old = usePast(chain?.changes)
+  useEffect(() => { if (old) again(true) }, [old])
 
   const stateOf = (one: Position) =>
     one.state === PAID ? t('sellerPaidUp', { cost: amount(one.deal?.cost ?? 0n) }) : t(side?.moment === 'undone' || one.state === REFUNDED ? 'sellerBack' : one.state === DISPUTED ? 'sellerOnHold' : 'sellerHeld')
@@ -176,6 +181,7 @@ export function Seller({ go }: { go: Go }) {
             <div><dt>{t('workshop')}</dt><dd>{t('sellerPicks')}</dd></div>
             <div><dt>{t('sellerService')}</dt><dd>{t('sellerFeeSide', { n: Number(SELLER_FEE_BPS) / 100 })}</dd></div>
           </dl>
+          <small className="notice">{t('sellerPlusFee', { first: amount(withFee(TIERS[0]!.price)), next: amount(withFee(TIERS[1]!.price)), n: Number(BUYER_FEE_BPS) / 100 })}</small>
           <small className="notice">{SHOPS[0]!.name} · {cutPlace(SHOPS[0]!)}</small>
         </div>
         {network?.explorer && purchase !== undefined && (
