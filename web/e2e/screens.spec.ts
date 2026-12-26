@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /** Every screen of the simulation, in the sizes we look at and in both languages (docs/test-guide.md). */
-const SCREENS = ['home', 'cut', 'bulk', 'bulk/theater-set', 'explore', 'inspire', 'inspire/mdf-three', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'agent', 'glossary', 'compare', 'happened', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'cut/pvc/400x300x2/1220x2440', 'join/xx', 'order/x', 'nowhere']
+const SCREENS = ['home', 'cut', 'bulk', 'bulk/theater-set', 'explore', 'inspire', 'inspire/mdf-three', 'last-spot', 'purchase', 'seller', 'project', 'post', 'what-if', 'judge', 'agent', 'glossary', 'compare', 'happened', 'offer/eucalyptus', 'shop/dos-tablas', 'sheet/tiles-three', 'sheet/denim-four', 'sheet/leather-four', 'bulk/bike-bags', 'cut/pvc/400x300x2/1220x2440', 'join/xx', 'order/x', 'nowhere']
 const SIZES = [[1440, 900], [1280, 800], [960, 720], [768, 1024], [390, 844], [360, 800], [320, 640]] as const
 
 /** What is wrong with the screen that is drawn now. Nothing when it is fine. */
@@ -112,6 +112,19 @@ test('nothing jumps while a screen arrives', async ({ page, browserName }) => {
       // 0.1 is where the measure stops calling a page stable.
       expect(await page.evaluate(() => (window as unknown as { jumped: () => number }).jumped()), `${screen} at ${width} px`).toBeLessThan(0.1)
     }
+  }
+})
+
+test('on a low window the price of the last spot is seen whole above the button that stays at the foot', async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1366, 768], [1440, 900]] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto('about:blank')
+    await page.goto('/#/last-spot')
+    const [price, button] = [page.getByTestId('emily'), page.getByRole('button', { name: 'Depositar 20,00' })]
+    await expect(price).toBeVisible()
+    const [row, foot] = [(await price.boundingBox())!, (await button.boundingBox())!]
+    expect(row.y + row.height, `${width} × ${height}`).toBeLessThanOrEqual(foot.y - 12)
+    expect(foot.y + foot.height).toBeLessThanOrEqual(height)
   }
 })
 

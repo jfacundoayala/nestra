@@ -21,6 +21,7 @@ export const SHOPS: Shop[] = [
   { id: 'luz-clara', name: 'Luz Clara', sells: ['Acrílicos y vidrios', 'Acrylic and glass'], cut: { where: 'near', metres: 350 }, km: 5 },
   { id: 'papel-y-punto', name: 'Papel y Punto', sells: ['Cartón y PVC para maquetas', 'Cardboard and PVC for models'], cut: { where: 'same' }, km: 1 },
   { id: 'obra-seca', name: 'Obra Seca', sells: ['Placas para obra y chapa de aluminio', 'Boards for building and aluminium sheet'], cut: { where: 'same' }, km: 3 },
+  { id: 'corte-y-pliegue', name: 'Corte y Pliegue', sells: ['Telas, cuerina, lona y cuero', 'Fabric, faux leather, tarpaulin and leather'], cut: { where: 'same' }, km: 3 },
 ]
 /** The farthest a workshop may be from the shop, in metres, for its offers to be listed. */
 export const NEAR = 500
@@ -30,7 +31,7 @@ export const cutsNear = ({ cut }: Pick<Shop, 'cut'>) => cut.where !== 'near' || 
 type Part = Omit<Placed, 'piece'>
 /** One person's part. Without a name, the spot is open. */
 interface Spot { who?: string; parts: Part[] }
-/** A sheet, a slab or a box of tiles that several people are filling. */
+/** A sheet, a slab, a length of fabric or a box of tiles that several people are filling. */
 export interface Row {
   id: string
   shop: string
@@ -57,6 +58,11 @@ const CARD: Size = { w: 1000, h: 700 }
 /** These two are whole sheets as a shop publishes them (docs/business-model.md), lying down like the others. */
 const ALUMINIUM: Size = { w: 2000, h: 1000 }
 const PVC: Size = { w: 2440, h: 1220 }
+/** Three metres cut from a roll, as wide as the roll. */
+const LENGTH: Size = { w: 3000, h: 1500 }
+const FAUX: Size = { w: 3000, h: 1400 }
+/** The straight part that is useful, marked inside half a hide. The rest of the hide is not shared. */
+const HIDE: Size = { w: 1500, h: 800 }
 /** Twelve tiles of 300 × 300 mm. */
 const TILES: Size = { w: 1250, h: 940 }
 
@@ -99,6 +105,13 @@ export const ROWS: Row[] = [
   { id: 'card-four', shop: 'papel-y-punto', material: 'greyboard', sheet: CARD, price: money('9'), cut: money('0.5'), spots: shared(['Kate', 'Finn', 'Dora'], quarters(CARD)) },
   { id: 'pvc-four', shop: 'papel-y-punto', material: 'pvc', sheet: PVC, price: money('44'), cut: money('2'), spots: shared(['Lena', 'Omar', 'Judy'], quarters(PVC)) },
   { id: 'pvc-three', shop: 'papel-y-punto', material: 'pvc', sheet: PVC, price: money('44'), cut: money('2'), spots: shared(['Stan'], thirds(PVC)) },
+  { id: 'denim-four', shop: 'corte-y-pliegue', material: 'denim', sheet: LENGTH, price: money('30'), cut: money('1'), spots: shared(['Rita', 'Dan', 'Elsa'], quarters(LENGTH)) },
+  { id: 'denim-two', shop: 'corte-y-pliegue', material: 'denim', sheet: LENGTH, price: money('30'), cut: money('1'), spots: shared(['Toby'], halves(LENGTH)) },
+  { id: 'fauxleather-four', shop: 'corte-y-pliegue', material: 'fauxleather', sheet: FAUX, price: money('21'), cut: money('1'), spots: shared(['Cleo', 'Ian'], quarters(FAUX)) },
+  { id: 'tarp-four', shop: 'corte-y-pliegue', material: 'tarp', sheet: LENGTH, price: money('27'), cut: money('1'), spots: shared(['Burt', 'Wren', 'Otto'], quarters(LENGTH)) },
+  { id: 'tarp-three', shop: 'corte-y-pliegue', material: 'tarp', sheet: LENGTH, price: money('27'), cut: money('1'), spots: shared(['Fay'], thirds(LENGTH)) },
+  { id: 'leather-four', shop: 'corte-y-pliegue', material: 'leather', sheet: HIDE, price: money('130'), cut: money('4'), spots: shared(['Ada', 'Neil', 'Peg'], quarters(HIDE)) },
+  { id: 'leather-two', shop: 'corte-y-pliegue', material: 'leather', sheet: HIDE, price: money('130'), cut: money('4'), spots: shared(['Gus'], halves(HIDE)) },
 ]
 
 /** Who comes in the simulation, after you. */

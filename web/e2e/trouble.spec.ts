@@ -25,7 +25,7 @@ const deposit = (page: Page) => page.getByRole('button', { name: 'Depositar 20,0
 async function withFingerprint(page: Page) {
   const finger = await phone(page)
   await page.goto('/#/last-spot')
-  await page.getByRole('button', { name: 'Entrar con tu huella o tu cara' }).click()
+  await page.getByRole('button', { name: 'Creá tu cuenta de Stellar con tu huella o tu cara' }).click()
   await expect(deposit(page)).toBeEnabled()
   return finger
 }
@@ -55,6 +55,56 @@ test('with a fingerprint and a network that stops answering, the button comes ba
   await expect(page.getByRole('alert')).toContainText('No pudimos confirmarlo en Stellar', { timeout: 120_000 })
   await expect(deposit(page)).toBeEnabled()
   expect(touches.count).toBe(0)
+})
+
+test('a deposit whose page closed before the answer came is asked for by its number, and nobody pays twice', async ({ page }) => {
+  await page.goto('/#/last-spot')
+  await page.getByRole('button', { name: 'Probar sin crear una cuenta' }).click()
+  await expect(deposit(page)).toBeEnabled()
+  const journal = () => page.evaluate(() => JSON.parse(localStorage.getItem('nestra-pending') ?? '[]') as { hash: string; step: string }[])
+  let [sent, taken] = [0, false]
+  // The network takes the deposit, and from then on nothing gets in or out.
+  await page.route(toNetwork, async (route) => {
+    if (sent) return route.abort()
+    if (asks(route) !== 'sendTransaction') return route.continue()
+    sent++
+    await route.fetch()
+    taken = true
+    return route.abort()
+  })
+  await deposit(page).click()
+  await expect.poll(() => taken).toBe(true)
+  const [written] = await journal()
+  expect(written).toMatchObject({ step: 'deposited', hash: expect.stringMatching(/^[0-9a-f]{64}$/) })
+  await page.reload()
+  const unanswered = page.getByTestId('unanswered')
+  await expect(unanswered).toBeVisible({ timeout: 90_000 })
+  await expect(unanswered.getByRole('link')).toHaveAttribute('href', new RegExp(`/tx/${written!.hash}$`))
+  await page.unroute(toNetwork)
+  await unanswered.getByRole('button', { name: 'Preguntar otra vez' }).click()
+  await expect(page.getByTestId('units')).toHaveText('5')
+  await expect(unanswered).toHaveCount(0)
+  await expect.poll(async () => (await savedVisit(page)).links.deposited).toBe(written!.hash)
+  await expect.poll(journal).toEqual([])
+})
+
+test('while another tab is still sending a step this one says nothing of it, and if that tab closes it does', async ({ page, context }) => {
+  const hash = 'ab'.repeat(32)
+  const visit = { nestra: net.nestra, demo: net.demo, secret: Keypair.random().secret(), id: 1, links: {} }
+  const sent = { network: net.network, contract: net.nestra, method: 'take', purchase: 1, step: 'deposited', hash, expiresAt: Date.now() + 60_000, createdAt: Date.now() }
+  await context.route(toNetwork, (route) => route.abort())
+  const other = await context.newPage()
+  await other.goto('/#/glossary')
+  await other.evaluate(([visit, sent]) => {
+    localStorage.setItem('nestra-demo-1', JSON.stringify({ step: 'none', visit }))
+    localStorage.setItem('nestra-pending', JSON.stringify([sent]))
+    void navigator.locks.request('nestra', () => new Promise(() => {})) // it is in the middle of sending
+  }, [visit, sent] as const)
+  await page.goto('/#/last-spot')
+  await expect(deposit(page)).toBeEnabled()
+  await expect(page.getByTestId('unanswered')).toHaveCount(0)
+  await other.close()
+  await expect(page.getByTestId('unanswered').getByRole('link')).toHaveAttribute('href', new RegExp(`/tx/${hash}$`))
 })
 
 test('an account whose creation has no answer is looked up, and nobody is asked for a second fingerprint', async ({ page }) => {

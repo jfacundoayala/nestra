@@ -16,7 +16,7 @@ There is no admin key. The arbiter can only act on an order with a reported prob
 
 The arbiter is [fixed](../contracts/nestra/src/lib.rs#L78) in this testnet contract. Before mainnet that has to change. It needs a new contract with an independent arbiter and longer dispute windows. It does not exist yet.
 
-**Proof.** [`resolve`](../contracts/nestra/src/lib.rs#L778) and [its test](../contracts/nestra/src/test.rs#L191). GitHub [checks that the code cannot be replaced](https://github.com/jfacundoayala/nestra/actions/runs/51732581974).
+**Proof.** [`resolve`](../contracts/nestra/src/lib.rs#L778) and [its test](../contracts/nestra/src/test.rs#L191). GitHub [checks that the code cannot be replaced](https://github.com/jfacundoayala/nestra/actions/runs/51842942854).
 
 ## 3. How is it proved that the shop delivered?
 
@@ -35,11 +35,11 @@ In the first stage of [the pilot](pilot.md) each person pays the shop directly i
 
 For later we built an account that opens with a fingerprint or face. It is a contract, so [it can hold USDC](https://developers.stellar.org/docs/tokens/stellar-asset-contract) without a trustline. The way [from pesos to USDC](roadmap.md#from-pesos-to-usdc-and-back) and a service to pay the network fees are on the roadmap.
 
-**Proof.** [A deposit from such an account](https://stellar.expert/explorer/testnet/tx/b04f4d8a5e03266743b22586269ec4779c3607eb1aee66651fd279d32791f2ed) and [test `A16`](../web/e2e/chain.spec.ts#L107). A browser simulated both fingerprints.
+**Proof.** [A deposit from such an account](https://stellar.expert/explorer/testnet/tx/b04f4d8a5e03266743b22586269ec4779c3607eb1aee66651fd279d32791f2ed) and [test `A16`](../web/e2e/chain.spec.ts#L137). A browser simulated both fingerprints.
 
 ## 5. Why Stellar and not a payment app plus a group chat?
 
-**Why a contract.** With an app one person or company holds everybody's money while the price is changing. For strangers a contract holds it with rules fixed beforehand. The refund works without our site, but it takes [a command in a terminal](transactions.md#taking-money-back-without-our-site).
+**Why a contract.** With an app one person or company holds everybody's money while the price is changing. For strangers a contract holds it with rules fixed beforehand. The refund works without our site, but it takes [one or two commands in a terminal](transactions.md#taking-money-back-without-our-site).
 
 | What sharing a sheet needs | A payment app and a group chat | The contract |
 |---|---|---|
@@ -70,7 +70,7 @@ The contract does not check the shares. The workshop signs them, and in Cut that
 
 **The same spot.** Stellar runs transactions that write the same data [one after another](https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/persisting-data#footprints-and-parallel-contention). The contract refuses the later deposit and its USDC does not move. If it reached the ledger its sender still pays [part of the network fee](https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering).
 
-**Overlapping pieces.** The contract does not block the sale. It has a check, `check_layout`, that Cut [sends first](../web/src/stellar/own.ts#L140). A workshop outside our page could skip it.
+**Overlapping pieces.** The contract does not block the sale. It has a check, `check_layout`, that Cut [sends first](../web/src/stellar/own.ts#L148). A workshop outside our page could skip it.
 
 **Proof.** Tests of [the spot](../contracts/nestra/src/test.rs#L816) and [the plan](../contracts/nestra/src/test.rs#L538).
 

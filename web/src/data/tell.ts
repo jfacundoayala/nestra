@@ -15,6 +15,12 @@ type Both = [string, string]
  * - marble and granite: https://stonereference.com/comparisons/granite-vs-marble
  * - ceramic and porcelain tile: https://tcnatile.com/resource-center/faq/porcelain-vs-non-porcelain
  * - fiber cement and drywall: https://www.wall-ceiling-factory.com/blog/gypsum-board-vs-cement-board
+ * - denim, its diagonal and its white back: https://www.textileschool.com/298/denim-fabrics and https://en.wikipedia.org/wiki/Denim
+ * - denim frays: https://sewingsociety.com/tips-for-sewing-denim
+ * - leather and faux leather, by the pattern, the edge and the back: https://cuir-et-couture.fr/en/leather/leather-or-faux-leather
+ *   and https://ashfordedit.co.uk/how-to-tell-if-leather-is-real
+ * - the mesh between the two layers of vinyl tarpaulin: https://www.derflex.com/what-is-pvc-tarpaulin-composition-manufacturing-benefits.html
+ * - cotton canvas and vinyl: https://www.cottoncanvas.com/canvas-tarp-vs-poly-tarp-vs-vinyl
  */
 export const TELL: Record<string, { face: Both; edge: Both; other: Both }> = {
   mdf: {
@@ -86,5 +92,25 @@ export const TELL: Record<string, { face: Both; edge: Both; other: Both }> = {
     face: ['Gris, mate y un poco áspera.', 'Gray, matte and a little rough.'],
     edge: ['Es gris y duro de lado a lado.', 'It is gray and hard all the way through.'],
     other: ['La placa de yeso es más liviana y tiene papel en las dos caras.', 'Drywall is lighter and has paper on both faces.'],
+  },
+  denim: {
+    face: ['Tiene líneas finas en diagonal. El revés es más claro.', 'It has fine diagonal lines. The back is lighter.'],
+    edge: ['Se deshilacha y muestra hilos blancos.', 'It frays and shows white threads.'],
+    other: ['La lona de algodón no tiene líneas en diagonal.', 'Cotton canvas has no diagonal lines.'],
+  },
+  fauxleather: {
+    face: ['Tiene un dibujo parejo que se repite.', 'It has an even pattern that repeats.'],
+    edge: ['Se ve una tela debajo de una capa de plástico.', 'You can see fabric under a layer of plastic.'],
+    other: ['El cuero muestra fibras en el borde y su revés parece gamuza.', 'Leather shows fibers at the edge and its back looks like suede.'],
+  },
+  tarp: {
+    face: ['Es plástico liso de un solo color.', 'It is smooth plastic of one color.'],
+    edge: ['Se ve una malla de hilos entre dos capas de plástico.', 'You can see a mesh of threads between two layers of plastic.'],
+    other: ['La lona de algodón es una tela y deja pasar el aire.', 'Cotton canvas is a cloth and lets air through.'],
+  },
+  leather: {
+    face: ['Tiene poros y marcas que nunca se repiten igual.', 'It has pores and marks that never repeat exactly.'],
+    edge: ['Muestra fibras de lado a lado.', 'It shows fibers all the way through.'],
+    other: ['La cuerina muestra una tela en el borde y su dibujo se repite.', 'Faux leather shows fabric at the edge and its pattern repeats.'],
   },
 }

@@ -1,6 +1,9 @@
 import type { Size } from '../layout/pack'
-import { fitIn, forMaterial, needs, noLaser, suits, suitsAlike, turnOf, WRITTEN, type Idea, type Proposal, type Purpose } from './ideas'
+import { fitIn, forMaterial, needs, suits, suitsAlike, turnOf, WRITTEN, type Idea, type Proposal, type Purpose } from './ideas'
+import { toxicOf, type Toxic } from './laser'
+import { isSoft } from './offers'
 
+type Named = Exclude<Toxic, 'pvc'>
 type Unsafe = 'weight' | 'food' | 'heat' | 'baby'
 /** What the person wants to make. Both are optional. */
 export interface Wish { purpose?: Purpose; question?: string }
@@ -9,9 +12,11 @@ export type Note =
   | { why: 'small'; idea: Idea; size: Size }
   | { why: 'material'; idea: Idea; materials: string[] }
   | { why: 'cuts'; idea: Idea }
-  | { why: Unsafe | 'hot' | 'crack' | 'price' | 'tools' | 'unknown' }
+  | { why: Unsafe | 'crack' | 'price' | 'tools' | 'unknown' }
+  /** `of` is what they named or what they have, when it is not PVC, because each one is refused in its own words. */
+  | { why: 'hot'; of?: Named }
   /** `also` is what is not safe about the thing itself. Both are said, so nobody makes it with a craft knife instead. */
-  | { why: 'laser'; also?: Unsafe }
+  | { why: 'laser'; also?: Unsafe; of?: Named }
 /** The first `best` proposals answer what they asked for. */
 export interface Answer { proposals: Proposal[]; best: number; note?: Note }
 
@@ -45,10 +50,10 @@ const FOR: Record<Purpose, string> = {
 const WARE = 'picar plato bandeja vaso cubierto cuchar tenedor cortante asad budin panera frutera tupper bowl chopping plate tray spoon fork bakeware'
 /** What we do not propose, and why. */
 const NOT_SAFE: [Unsafe, string][] = [
-  ['baby', 'bebe bebit beba cuna sonajero chupete mordillo nacido corralito baby babies playpen crib rattle pacifier teether newborn toddler'],
+  ['baby', 'bebe bebit beba babero bib portabebe cuna sonajero chupete mordillo nacido corralito baby babies playpen crib rattle pacifier teether newborn toddler'],
   ['food', `${WARE} comida vianda almuerzo desayuno merienda galleta torta tarta pan pizza queso frut verdura especias especiero yerb golosin bombon chocolat alfajor caramelos food lunch breakfast dinner snack cookie sandwich sanguch medialuna empanada pochoclo popcorn sweets bread baking bake cake cupcake cheese meat fruit vegetable spice candy candies serving`],
   ['heat', 'lampara vela portavela velador fuego parrilla horno hornalla anafe estufa chimenea cenicero salpicad candelabr candeler sahum portasahum inciens portainciens posafuente apoyafuente apoyaolla olla sarten pava posapava apoyapava lamp candle fire oven stove cooktop grill ashtray incens burner trivet kettle'],
-  ['weight', 'silla sillon banco banqueta mesa escalera peldano rampa repisa estante cama hamaca columpio perchero mueble shelving chair stool bench table ladder stair ramp shelf shelves bed swing furniture'],
+  ['weight', 'silla sillon banco banqueta mesa escalera peldano rampa repisa estante cama hamaca hammock columpio perchero mueble shelving chair stool bench table ladder stair ramp shelf shelves bed swing furniture'],
 ]
 /** These go near food without touching it: a sign for the cake stall or a label for the cookie jar. Not when they come on something that holds it. */
 const BESIDE = 'cartel letrero etiqueta llavero posavaso apoyavaso reloj cuadro mural guirnalda banderin sign label tag keyring keychain coaster clock painting garland bunting'
@@ -71,13 +76,18 @@ const FOR_A_PERSON = /\b(sit|sitting|stand|standing|step|climb)( up)? on\b(?! (m
 /** In English the thing comes last: "a key hook shelf" is a shelf and "a table clock" is a clock. In "a box under my bed" the bed is only where it goes. */
 const IS_LAST = /((?:\b(?!(?:an?|the|my|and|or|under|over|above|near|by)\b)\w+ )+)(?:(?:chair|stool|bench|table|ladder|stair|ramp|shelf|shelve|bed|swing|lamp|candle)(?:e?s)?|furniture|candle holders?)\W*$/
 /** PVC gives off toxic gases under a laser and when it is heated (rule I9), also when it is named while another material is chosen. */
-const PVC = 'pvc foamex sintra espumado foamed foamboard'
+const TOXIC: [Toxic, string][] = [
+  ['pvc', 'pvc foamex sintra espumado foamed foamboard'],
+  // "Cola vinílica" is white glue, so it is not one of these.
+  ['coated', 'cuerina ecocuero leatherette lona vinilo vinyl tarp'],
+  ['leather', 'cuero leather'],
+]
 /** As people write it, with the name of a well-known machine. */
 const LASER = 'laser lazer lasser glowforge'
 const HOT = 'calor calent calient soplete heat hot torch'
 const PRICE = 'precio cuesta cuanto price cost'
 /** How it is cut, glued or painted. The page answers with the tools of the material. */
-const HOW = /\b(como|con que|puedo|se puede|how|can i|what)\b.*\b(cort(o|a|ar|arlo|arla)|peg(o|a|ar|arlo|arla)|pint(o|a|ar|arlo|arla)|lij(o|a|ar|arlo|arla)|(agujere|perfor)\w+|herramientas?|cut|glue|paint|sand|drill|tools?)\b/
+const HOW = /\b(como|con que|puedo|se puede|how|can i|what)\b.*\b(cort(o|a|ar|arlo|arla)|peg(o|a|ar|arlo|arla)|pint(o|a|ar|arlo|arla)|lij(o|a|ar|arlo|arla)|cos(o|e|er|erlo|erla)|(agujere|perfor)\w+|herramientas?|cut|glue|paint|sand|sew|drill|tools?)\b/
 const EASY = 'facil rapido simple sencill easy quick fast'
 const WHOLE = /sin (hacer )?cort|no (puedo|quiero|se) cort|(no|without) cut/
 
@@ -122,11 +132,15 @@ export function answer(material: string, sheet: Size, noCuts: boolean, { purpose
 
   function noteFor(): Note | undefined {
     const also = unsafe()
-    const pvc = noLaser(material) || has(words, PVC)
+    // What they name comes before what they have.
+    const toxic = [...TOXIC.filter(([, list]) => has(words, list)).map(([kind]) => kind), toxicOf(material)].filter((kind) => !!kind) as Toxic[]
+    const itsKind = (kind: Toxic) => (kind === 'pvc' ? {} : { of: kind })
     // First of all: it is what harms whoever is about to cut.
-    if (pvc && has(words, LASER)) return { why: 'laser', also }
+    if (toxic[0] && has(words, LASER)) return { why: 'laser', also, ...itsKind(toxic[0]) }
     if (also) return { why: also }
-    if (pvc && has(words, HOT)) return { why: 'hot' }
+    // Leather only shrinks with heat.
+    const melts = toxic.find((kind) => kind !== 'leather')
+    if (melts && has(words, HOT)) return { why: 'hot', ...itsKind(melts) }
     const glassy = (slug: string) => wanted.some((idea) => idea.slug === slug && suits(idea, material))
     if (glassy('glass-coasters') && HOT_DRINK.test(said) && !COLD.test(said)) return { why: 'crack' }
     if (glassy('terrarium') && ANIMAL.test(said)) return { why: 'unknown' }
@@ -141,7 +155,8 @@ export function answer(material: string, sheet: Size, noCuts: boolean, { purpose
   /** Food and babies are refused whatever it is called: a box for cookies is one of our boxes and is not safe for them. */
   function unsafe(): Unsafe | undefined {
     const [risky, risks] = [wordsOf(said.replace(SOUNDS, ' ')), thingsIn(said.replace(SOUNDS, ' '))]
-    const oursIn = (list: string[]) => WRITTEN.filter((idea) => has(list, idea.words))
+    // The bag or the cushion of a fabric does not make a shelf for them safe in wood.
+    const oursIn = (list: string[]) => WRITTEN.filter((idea) => (isSoft(material) || !idea.only.every(isSoft)) && has(list, idea.words))
     const ours = oursIn(things)
     // "A table with a box" is a table, and "a shelf of soaps" a shelf. "A box for the table" is a box.
     const head = said.replace(SOUNDS, ' ').replace(/\b(con|with|de|del|of)\b.*/, ' ')
@@ -178,6 +193,16 @@ const named = (question: string) => question
   .replace(/\btabl(a|ita)s?( \w+){0,4} (para|de) (cortar|pan)\b/g, 'tabla de picar')
   .replace(/\bcutting (board|block)s?\b|\bboards?( \w+){0,2} for cutting( on)?(?=\W*$)/g, 'chopping board')
   .replace(/\bfoam[ -]?boards?\b/g, 'foamboard')
+  // What looks like leather and is plastic on a fabric.
+  .replace(/\b(faux|fake|vegan|synthetic|artificial|imitation) leather\b|\bcuero (sintetico|ecologico|vegano|artificial)\b|\b(simil|eco) ?cuero\b/g, 'cuerina')
+  // "Una tapa" alone is a lid. In Argentina a "notebook" is a laptop, and "a notebook cover" is for one of paper.
+  .replace(/\b(tapa|funda|forro)s? (para|de) ((el|la|los|las|mi|mis|un|una) )?(cuaderno|libreta|agenda)s?\b|\b(notebook|journal|planner) covers?\b|\bcovers? for ((my|the|a) )?(notebook|journal|planner)s?\b/g, 'notebookcover')
+  .replace(/\blaptop (cover|bag|pouch)(e?s)?\b/g, 'laptop sleeve')
+  .replace(/\brollos? (para|de) ((los|las|mis) )?(herramientas?|pinceles|gubias)\b|\b(tool|brush) rolls?\b/g, 'toolroll')
+  // A place mat goes under the food, and the other mats go on the floor.
+  .replace(/\bplace ?mats?\b/g, 'plate').replace(/\b(yoga|bath|door|play|floor) ?mats?\b/g, 'alfombra')
+  // It is not something for the wall.
+  .replace(/\bwallets?\b/g, 'billetera')
   .replace(/\bta[ -]?te[ -]?ti\b|\btres en raya\b/g, 'tateti').replace(/\btic[ -]?tac[ -]?toe\b/g, 'tictactoe')
   // "Un tablero" and "un juego de mesa" are not tables. "A key ring" does not hang on the wall, and "un llavero de pared" does.
   .replace(/\btabler(o|ito)s?\b/g, 'tablon').replace(/\b(juegos?) de mesa\b/g, '$1').replace(/\bkey[ -](chain|ring)(s?)\b/g, 'key$1$2')
@@ -208,6 +233,9 @@ const named = (question: string) => question
   .replace(/\b(flor(es)?|hojas?) (secas?|prensadas?)\b|\b(dried|pressed) (flowers?|leaves|leaf)\b/g, 'portarretrato').replace(/\bpaper ?weights?\b/g, 'pisapapeles').replace(/\bcounter ?tops?\b/g, 'table')
   // What a hot pot goes on.
   .replace(/\bhot (pan|pot|plate|dish)(e?s)?\b|\b(frying|cooking|sauce) ?pans?\b|\b(apoya|posa) (olla|pava|fuente)s?\b/g, 'trivet')
+  // What touches a hot pot, and what covers a stove. They are refused as the pot and the stove are.
+  .replace(/\bagarraderas?\b|\bmanoplas?\b|\bguantes? (de|para) (el )?horno\b|\b(oven|pot|kitchen) ?(mitt|glove|holder)s?\b|\bbolsas? de agua caliente\b|\bhot water bottles?\b/g, 'trivet')
+  .replace(/\bfundas? (para|de) ((el|la|mi) )?(parrilla|horno|estufa|anafe|cocina|hornalla|plancha)s?\b|\b(grill|stove|oven|bbq|barbecue|iron) covers?\b/g, 'stove shield')
   // What protects the wall from the stove.
   .replace(/\bheat[ -]?shields?\b|\b(splash ?back|backsplash)(es|s)?\b/g, 'stove shield')
   // "Step by step" holds nobody.
@@ -220,7 +248,7 @@ function leastOf(material: string) {
   return ours.reduce((least, idea) => (area(idea) < area(least) ? idea : least))
 }
 /** Words that ask for nothing in particular: "¿qué puedo hacer con esto?" */
-const COMMON = /^(que|puedo|puede|podria|quiero|quisiera|hacer|hago|crear|armar|algo|alguna?|cosas?|ideas?|para|esto|este|esta|material|sobra|sobrante|pieza|chic[oa]|grande|lind[oa]s?|bonit[oa]s?|util|necesito|sugerencias?|ayuda|ayudame|mostrame|decime|what|make|made|could|would|want|with|this|that|some|something|anything|thing|things|have|like|please|small|nice|pretty|cool|know|show|give|help|need|suggestions?|useful|leftover|offcut|piece|vidrio|glass|madera|wood|eucalipto|eucalyptus|carton|cardboard|acrilico|acrylic|ceramicos?|tiles?|marmol|marble|granito|granite|fenolico|plywood|melamina|melamine|placa|cemento|cement|board|sheet|chapas?|aluminio|alumini?um|metal|espumado|foamed|foam|foamex|foamboard|sintra|plastico|plastic|papel(es)?|papers?|hojas?)$/
+const COMMON = /^(que|puedo|puede|podria|quiero|quisiera|hacer|hago|crear|armar|algo|alguna?|cosas?|ideas?|para|esto|este|esta|material|sobra|sobrante|pieza|chic[oa]|grande|lind[oa]s?|bonit[oa]s?|util|necesito|sugerencias?|ayuda|ayudame|mostrame|decime|what|make|made|could|would|want|with|this|that|some|something|anything|thing|things|have|like|please|small|nice|pretty|cool|know|show|give|help|need|suggestions?|useful|leftover|offcut|piece|vidrio|glass|madera|wood|eucalipto|eucalyptus|carton|cardboard|acrilico|acrylic|ceramicos?|tiles?|marmol|marble|granito|granite|fenolico|plywood|melamina|melamine|placa|cemento|cement|board|sheet|chapas?|aluminio|alumini?um|metal|espumado|foamed|foam|foamex|foamboard|sintra|plastico|plastic|telas?|jean|denim|cuerina|ecocuero|cuero|vacuno|lonas?|vinilic[ao]|vinilo|vinyl|fabric|cloth|canvas|faux|leather|leatherette|tarp|tarpaulin|hide|panos?|rollos?|length|roll|papel(es)?|papers?|hojas?)$/
 
 /** True when it is better not to ask the AI either: what is not safe, and how a material is worked, that has its own checked answer. */
 export const notSafe = (note?: Note) => note?.why === 'tools' || note?.why === 'laser' || note?.why === 'hot' || note?.why === 'crack' || NOT_SAFE.some(([why]) => why === note?.why)

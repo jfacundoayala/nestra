@@ -4,6 +4,7 @@ import { net, send } from '../src/stellar/client'
 import { pay, unitsSold } from '../src/stellar/contract'
 import { prepare } from '../src/stellar/visit'
 import { campaignOf, inLine, kept, payer, secret } from './agent-server'
+import { during, note } from './timing'
 
 /** The one purchase with an open spot that agents see. It prepares another when that one is taken. */
 
@@ -25,15 +26,27 @@ const returnDeposit = () => send(payer, pay(payer.publicKey(), net.demo, EMILY_D
 
 /** The servers come and go. Each new one looks here before it prepares another purchase. */
 const SHARED = `open-purchase-${net.nestra}`
-export async function openPurchase() {
-  if (kept.open !== undefined && (await isFree(kept.open))) return kept.open
-  return inLine(async () => {
-    kept.open = (await getCache().get(SHARED).catch(() => undefined)) as number | undefined ?? kept.open
-    if (kept.open === undefined || !(await isFree(kept.open))) {
-      kept.open = await prepare({ nestra: net.nestra, demo: net.demo, secret, links: {} })
-      await getCache().set(SHARED, kept.open, { ttl: 20 * 86_400 }).catch(console.error)
-      await returnDeposit()
-    }
-    return kept.open
-  })
+async function find(): Promise<number> {
+  const shared = await during('cache_read_ms', () => getCache().get(SHARED).catch(() => undefined)) as number | undefined
+  const known = kept.open = shared ?? kept.open
+  if (known !== undefined && (await during('is_free_ms', () => isFree(known)))) {
+    note({ cache_hit: true })
+    return known
+  }
+  const open = kept.open = await during('prepare_ms', () => prepare({ nestra: net.nestra, demo: net.demo, secret, links: {} }))
+  await getCache().set(SHARED, open, { ttl: 20 * 86_400 }).catch(console.error)
+  await returnDeposit()
+  return open
+}
+
+/** Preparing one takes several transactions. Whoever asks meanwhile waits for the same one. Another server does not know of it. */
+let finding: Promise<number> | undefined
+export async function openPurchase(): Promise<number> {
+  const known = kept.open
+  if (known !== undefined && (await during('is_free_ms', () => isFree(known)))) {
+    note({ cache_hit: true })
+    return known
+  }
+  if (finding) note({ joined: true })
+  return (finding ??= inLine(find).finally(() => { finding = undefined }))
 }

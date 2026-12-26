@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Notes for programs and agents
+# https://nestramarket.vercel.app/llms.txt
+
+Sitemap: https://nestramarket.vercel.app/sitemap.xml

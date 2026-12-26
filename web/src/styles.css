@@ -61,7 +61,13 @@ nav img { width: 32px; height: 32px; }
   nav button { padding: 9px 7px; gap: 5px; }
   nav img { width: 26px; height: 26px; }
   header .actions { flex-wrap: nowrap; }
+  header .actions:has(.account) { gap: 6px; }
+  header .actions:has(.account) > * { padding: 10px 8px; }
 }
+/* On a phone it would take a line of its own. */
+@media (max-width: 850px) { header .account { display: none; } }
+/* On a small computer the end of the address is enough. */
+@media (max-width: 1199px) { header .account span { display: none; } }
 footer { flex-wrap: wrap; font: 0.8125rem var(--text); color: var(--soft-ink); padding: 25px 0; }
 /* A finger needs 24 px to land on a link. */
 footer a { display: inline-block; min-height: 24px; line-height: 24px; }
@@ -154,7 +160,8 @@ label.which { display: block; }
 .library { background: var(--green); }
 .library .cta { justify-self: start; }
 .actions + .two { margin-top: 18px; }
-.publish { margin-top: 12px; }
+.publish, .see-found { margin-top: 12px; }
+.see-found { display: block; }
 .cta + .notice, .notice + .outline, .notice + .small { margin-top: 10px; }
 .known { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
 .known small { flex: 1 1 200px; margin: 0; }
@@ -250,6 +257,9 @@ td span { font-size: 0.8125rem; color: var(--soft-ink); }
 .box.split { display: grid; gap: 4px; }
 .box.split small { margin-top: 8px; line-height: 1.45; }
 .last-spot .cta { margin-top: 6px; }
+.ways { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-top: 6px; background: var(--paper); }
+.last-spot .ways > * { margin: 0; padding: 4px 10px; line-height: 1.25; }
+.last-spot .ways > .outline { font-size: 0.8125rem; }
 
 .steps { list-style: none; padding: 0; margin: 22px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr)); gap: 6px; font-size: 0.8125rem; text-align: center; }
 .steps li { display: grid; justify-items: center; align-content: start; gap: 6px; color: var(--soft-ink); }
@@ -392,6 +402,10 @@ progress { accent-color: var(--wood); }
 .plan.glass { background: linear-gradient(115deg, #ffffff00 22%, #ffffffb3 30% 33%, #ffffff00 41% 62%, #ffffff8c 67% 69%, #ffffff00 77%), #dfeee4; box-shadow: inset 0 0 0 1px #4f8a7199; }
 .plan.aluminium { background: repeating-linear-gradient(0deg, #ffffff40 0 1px, transparent 1px 3px), linear-gradient(105deg, #b3b7ba, #d6d9db 45%, #bbbfc2); }
 .plan.pvc { background: #fcfcfa; box-shadow: inset 0 0 0 1px #39221c59; }
+.plan.denim { background: repeating-linear-gradient(63deg, #7f9dbc59 0 1px, transparent 1px 4px), #24405f; }
+.plan.fauxleather { background: radial-gradient(ellipse 3px 2px at 40% 40%, #ffffff1f 90%, transparent) 0 0 / 9px 7px, radial-gradient(ellipse 2px 3px at 65% 60%, #0b2a2033 90%, transparent) 0 0 / 7px 11px, #1f5a45; }
+.plan.tarp { background: repeating-linear-gradient(0deg, #ffffff24 0 1px, transparent 1px 5px), repeating-linear-gradient(90deg, #7a570029 0 1px, transparent 1px 5px), #d9a11e; }
+.plan.leather { background: radial-gradient(ellipse 5px 3px at 30% 40%, #5b331640 90%, transparent) 0 0 / 23px 17px, radial-gradient(ellipse 3px 4px at 65% 60%, #ffffff1f 90%, transparent) 0 0 / 19px 29px, #a96f40; }
 .plan.marble { background: linear-gradient(118deg, #ffffff00 22%, #9c999544 23% 24%, #ffffff00 26% 58%, #9c999533 59% 60%, #ffffff00 63%), #eceae6; }
 /* The chat: what Inspire says on the left, and what the person says on the right. */
 .says { justify-self: start; max-width: min(100%, 520px); padding: 12px 16px; border-radius: var(--radius); background: var(--box); font-size: 0.9375rem; line-height: 1.45; color: var(--ink); animation: rise .3s backwards; }
@@ -491,11 +505,13 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
   article { margin: 24px auto; }
   .ideas { grid-template-columns: minmax(0, 1fr); }
   /* What to do next is always at hand, before and after paying. */
-  .last-spot > .side > .cta { position: sticky; bottom: calc(73px + env(safe-area-inset-bottom)); z-index: 1; box-shadow: 0 0 0 9px var(--paper), -33px 0 0 9px var(--paper), 33px 0 0 9px var(--paper); }
+  .last-spot > .side > :is(.cta, .ways) { position: sticky; bottom: calc(73px + env(safe-area-inset-bottom)); z-index: 1; box-shadow: 0 0 0 9px var(--paper), -33px 0 0 9px var(--paper), 33px 0 0 9px var(--paper); }
   .last-spot .plan { max-width: 270px; }
   /* Here the button may stay in view along the whole screen, also with big letters. */
   .last-spot > .side { display: contents; }
   article.last-spot { margin-top: 8px; }
+  /* After the drop its room is for the new prices, and the foot goes on saying it. */
+  main:has(> .last-spot.complete) > .pretend:not(:has(a)) { display: none; }
   /* With the letters at twice the size. */
   .small { white-space: normal; }
   nav, .counter { flex-wrap: wrap; }
@@ -545,11 +561,21 @@ article > [role='group'], article > label { display: block; margin-bottom: 14px;
   .last-spot { max-width: 1040px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-content: start; margin: 32px auto; }
   .last-spot > * { grid-column: 2; min-width: 0; }
   /* The next step stays at the foot of the window while its place is further down. */
-  .last-spot > .side > .cta { position: sticky; bottom: 12px; z-index: 1; box-shadow: 0 0 0 12px var(--paper); }
+  .last-spot > .side > :is(.cta, .ways) { position: sticky; bottom: 12px; z-index: 1; box-shadow: 0 0 0 12px var(--paper); }
   .last-spot > .plan { grid-column: 1; grid-row: 1 / span 2; max-width: none; align-self: start; position: sticky; top: 24px; }
   .last-spot h1 { font-size: 2.875rem; }
   .last-spot .back { margin-right: 14px; line-height: 52px; }
   .about { margin: 0; text-align: left; }
+}
+/* On a low window what she pays is seen whole above the button that stays at the foot. */
+@media (min-width: 851px) and (max-height: 790px) {
+  article.last-spot { margin-top: 10px; }
+  .last-spot h1 { font-size: 2.25rem; }
+  .last-spot .back { line-height: 40px; }
+  .last-spot .see { margin-top: 2px; }
+  .last-spot .counter { margin: 6px 0; }
+  .last-spot .counter > b { font-size: 2.625rem; }
+  .last-spot td small { display: inline; margin-right: 8px; }
 }
 /* Showing a wait only after a while is not movement, so it stays. */
 @media (prefers-reduced-motion: reduce) { *:not(.wait, .late), ::before, ::after { animation: none !important; transition: none !important; } }
@@ -669,6 +695,12 @@ main { overflow-wrap: anywhere; }
 .mode + p { margin: 8px 0 12px; }
 .shared { margin: 12px 0; }
 .shared .open-row { padding: 12px; border: 1px solid #39221c26; background: var(--box); text-align: left; }
+/* Purchases people shared on their own, side by side when there is room. */
+.by-hand { gap: 12px; margin-top: 30px; }
+.by-hand h2 { margin: 0; }
+.by-hand ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.by-hand li { display: grid; grid-template-rows: auto 1fr auto; gap: 6px; justify-items: start; font-size: 0.9375rem; line-height: 1.45; }
+@media (min-width: 851px) { .by-hand .link { min-height: 24px; line-height: 24px; } }
 /* A real sample of the material fills the picture. */
 .picture.sample-of img { width: 100%; height: 100%; object-fit: cover; }
 .count { display: grid; gap: 4px; }

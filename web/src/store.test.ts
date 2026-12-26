@@ -1,11 +1,11 @@
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { ROWS } from './data/shops'
 import { EMILY_DEAL, EMILY_DEPOSIT } from './purchase/demo'
 import { savedHistory, track } from './purchase/history'
 import { keepOwn, keptOwn } from './ownStore'
 import type { KeptSheet } from './purchase/own'
 import { network } from './stellar/network'
-import { buyAgain, forget, inThat, latest, restart, update, type Visit } from './store'
+import { buyAgain, forget, inThat, latest, remembers, restart, update, type Visit } from './store'
 
 const visit = (id?: number): Visit => ({ nestra: 'nestra', demo: 'demo', secret: 'secret', id, links: {} })
 const saved = (one?: Visit) => ({ step: 'none' as const, visit: one, list: [], favourites: [], held: [], posts: [], taken: {}, history: [], trips: {} })
@@ -129,4 +129,49 @@ test('starting over keeps the key a deposit of Cut has to come back to, and only
   keepOwn({ ...sheet, returned: '5' })
   restart()
   expect([latest().visit, keptOwn(nestra)]).toEqual([undefined, undefined])
+})
+
+test('a browser that keeps nothing says so before anybody pays, and one that keeps things is left as it was', async () => {
+  expect(remembers()).toBe(true)
+  expect(kept.size).toBe(0)
+  vi.resetModules()
+  const no = () => { throw new Error('denied') }
+  Object.assign(globalThis, { localStorage: { getItem: () => null, setItem: no, removeItem: no } })
+  expect((await import('./store')).remembers()).toBe(false)
+})
+
+test('a browser with room for a letter and not for the sheet of Cut says that it keeps nothing', () => {
+  const { nestra } = network!
+  const sheet: KeptSheet = { nestra, plan: '', pieces: [], seat: 0, deposit: '5', id: 41, buyer: 'G', deadline: 1000, links: {}, done: [] }
+  const small = { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => { if (value.length > 5) throw new Error('full'); kept.set(key, value) }, removeItem: (key: string) => void kept.delete(key) }
+  expect(remembers()).toBe(true)
+  Object.assign(globalThis, { localStorage: small })
+  keepOwn(sheet)
+  expect([remembers(), keptOwn(nestra)]).toEqual([false, sheet])
+  keepOwn(undefined)
+  expect(remembers()).toBe(true)
+  // The same with what the page itself saves.
+  update({ list: ['a long cut'] })
+  expect(remembers()).toBe(false)
+})
+
+test('what another tab writes does not erase the purchase that a full browser left only in this page', async () => {
+  let hears: (event: { key: string | null }) => void = () => {}
+  Object.assign(globalThis, { window: globalThis, addEventListener: (_: string, hear: typeof hears) => { hears = hear } })
+  vi.resetModules()
+  const page = await import('./store')
+  page.update({ list: ['from before'] })
+  const [key, before] = [...kept.entries()][0]!
+  const works = localStorage.setItem
+  localStorage.setItem = () => { throw new Error('full') }
+  page.update({ visit: { ...visit(7), nestra: network!.nestra, demo: network!.demo } })
+  kept.set(key, before)
+  hears({ key })
+  expect(page.latest().visit?.id).toBe(7)
+  // With room again both tabs share what is saved.
+  localStorage.setItem = works
+  page.update({ list: ['mine'] })
+  kept.set(key, JSON.stringify({ ...JSON.parse(kept.get(key)!), list: ['theirs'] }))
+  hears({ key })
+  expect(page.latest()).toMatchObject({ list: ['theirs'], visit: { id: 7 } })
 })

@@ -1,5 +1,5 @@
 import type { TextKey } from '../i18n/texts'
-import type { Size } from '../layout/pack'
+import { MAX_PIECES, type Size } from '../layout/pack'
 import { money, withFee, type Money } from './money'
 import { seatDeal, unitPrice, type Seat, type Tier } from './prices'
 import { DISPUTED, PAID } from './states'
@@ -22,8 +22,8 @@ export const GROUP_DEPOSIT = withFee(OWN_TIERS[0]!.price)
 export const DELIVERY_SECS = 3600
 /** Two spots: the pieces of whoever opens the sheet and the rest, for whoever comes with the link. */
 export const [MINE, THEIRS] = [0, 1]
-/** `MAX_PIECES` of the contract (contracts/nestra/src/sheet.rs). */
-export const [MIN_PIECES, MAX_PIECES] = [2, 40]
+export { MAX_PIECES }
+export const MIN_PIECES = 2
 /**
  * How long a sheet can stay open, in minutes. Whoever opens it chooses: a quarter of an hour
  * to try how it closes, a day or a week. A real shop would set its own date, and the contract

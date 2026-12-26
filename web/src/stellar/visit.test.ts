@@ -7,12 +7,15 @@ import type { Step } from '../store'
 const contract = vi.hoisted(() => ({ campaign: {} as object, quote: 0n as bigint | undefined, claim: 0n, down: '', /** What goes wrong each time something is sent. */ fails: [] as Error[], sent: 0, /** The USDC of the demo and whether the exchange sells more. */ pot: 9_000_0000000n, noExchange: false }))
 class NoAnswer extends Error {}
 class Unsure extends Error {}
-vi.mock('./account', () => ({}))
+/** What is about to leave, said the moment before. */
+interface Options { leaving?: (sent: { hash: string; until: number }) => void }
+vi.mock('./account', () => ({ sendAs: async (_account: object, _payer: string, _call: object, { leaving }: Options) => { leaving?.({ hash: 'signed', until: 9 }); return 'signed' } }))
 vi.mock('./find', () => ({}))
 vi.mock('./client', () => ({
   address: (value: string) => value, u32: (value: number) => value, i128: (value: bigint) => value, net: { nestra: 'nestra' }, NoAnswer, Unsure, variant: (value: string) => value, fund: async () => {},
   buyUsdc: async () => { if (contract.noExchange) throw new Error('the exchange sold nothing') },
-  send: async () => {
+  send: async (_signer: object, _call: object, { leaving }: Options = {}) => {
+    leaving?.({ hash: 'hash', until: 9 })
     contract.sent++
     const error = contract.fails.shift()
     if (error) throw error
@@ -25,7 +28,7 @@ vi.mock('./client', () => ({
     return { get: contract.campaign, quote: contract.quote, claim: contract.claim }[method]
   },
 }))
-const { newKey, prepare, readStep } = await import('./visit')
+const { advance, newKey, prepare, readStep } = await import('./visit')
 
 const visit = { nestra: 'nestra', demo: 'demo', secret: newKey(), account: { address: 'emily', credential: '' }, id: 7, links: {} }
 const [HELD, DISPUTED, PAID, REFUNDED] = [0, 1, 2, 3]
@@ -69,6 +72,15 @@ test('W2: a purchase that came undone never looks ready to pick up', async () =>
   }
   spot('Settled', REFUNDED, EMILY_DEPOSIT, 0n, 9n)
   expect(await step()).toBe('returned')
+})
+
+test('each step of Emily is written down before it leaves, with a fingerprint and without one', async () => {
+  const noted: unknown[] = []
+  const note = ({ contract: where, method }: { contract: string; method: string }, step: string, purchase: number, buyer?: string) => ({ hash }: { hash: string }) => { noted.push([where, method, step, purchase, buyer, hash]) }
+  contract.fails = [Object.assign(new Error('no answer'), { name: 'Unsure' })]
+  await expect(advance({ ...visit, account: undefined }, 'closed', undefined, note)).rejects.toThrow('no answer')
+  expect(await advance(visit, 'deposited', undefined, note)).toBe('signed')
+  expect(noted).toEqual([['nestra', 'settle', 'closed', 7, expect.any(String), 'hash'], ['nestra', 'take', 'deposited', 7, 'emily', 'signed']])
 })
 
 test('a network that does not answer is not an answer', async () => {

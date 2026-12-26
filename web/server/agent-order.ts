@@ -85,7 +85,7 @@ export async function takeSpot(request: Request, url: URL) {
     return json(402, required, { 'PAYMENT-REQUIRED': encodePaymentRequiredHeader(required), ...headers })
   }
   const header = request.headers.get('PAYMENT-SIGNATURE')
-  if (!header) return mustPay(`${before}Payment required. ${ABOVE_DEFAULT}: see howToPay at ${url.origin}/api/agents`)
+  if (!header) return mustPay(`${before}Payment required, with x402 v2: the payment goes in the header PAYMENT-SIGNATURE, not in X-PAYMENT. ${ABOVE_DEFAULT}: see howToPay at ${url.origin}/api/agents`)
   let payment: PaymentPayload
   try {
     payment = decodePaymentSignatureHeader(header)

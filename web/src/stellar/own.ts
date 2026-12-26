@@ -1,5 +1,6 @@
 import { Keypair, nativeToScVal, xdr } from '@stellar/stellar-sdk'
 import type { Placed, Size } from '../layout/pack'
+import { unnoted } from '../pending'
 import type { Offered } from '../purchase/join'
 import { ANSWERS, quiet, type Say } from '../purchase/doing'
 import { UNIT, withFee, type Money } from '../purchase/money'
@@ -13,6 +14,8 @@ import { layoutCall } from './layout'
 import { refused } from './refused'
 import { sendInTurn } from './turn'
 import { buyerOf, payerOf } from './who'
+
+export { happened } from './client'
 
 /**
  * Somebody's own cut plan, opened in the contract as a shared sheet (the button of Cut).
@@ -105,17 +108,19 @@ export async function readOffer(id: number, visit?: Visit): Promise<Offered | un
 /**
  * The person's test USDC and then their spot, the only step they approve. The whole deposit is
  * brought each time. What the account already holds may be the 20 USDC the demo of the last spot
- * gave it, and spending them here would leave that deposit without money.
+ * gave it, and spending them here would leave that deposit without money. `note` writes the spot
+ * down before it leaves: it is the only one of these steps that moves what belongs to the person.
  */
-async function payAndTake(visit: Visit, bank: Keypair, id: number, seat: number, deposit: Money, tell: Tell, say: Say) {
+async function payAndTake(visit: Visit, bank: Keypair, id: number, seat: number, deposit: Money, tell: Tell, say: Say, note: typeof unnoted) {
   const [payer, buyer] = [keyOf(visit), buyerOf(visit)]
   say('ownStepMoney')
   await fund(payer.publicKey())
   if (!visit.account) await trustUsdc(payer)
   tell('money', { hash: (await send(bank, pay(bank.publicKey(), buyer, deposit))).hash, buyer })
   const take = ownCalls.take(id, 0, seat, buyer, deposit)
+  const leaving = note(take, 'take', id, buyer)
   if (!visit.account) say('doingDeposit', { deposit })
-  tell('take', { hash: visit.account ? await sendAs(visit.account, visit.secret, take, { money: pay(buyer, net.nestra, deposit), doing: 'doingDeposit', values: { deposit }, say }) : (await send(payer, take)).hash })
+  tell('take', { hash: visit.account ? await sendAs(visit.account, visit.secret, take, { money: pay(buyer, net.nestra, deposit), doing: 'doingDeposit', values: { deposit }, say, leaving }) : (await send(payer, take, { leaving })).hash })
 }
 
 /** A new test account with test USDC from the network's market. The test network gives each account its XLM only once. */
@@ -127,7 +132,7 @@ async function newBank(atLeast: Money): Promise<Keypair> {
 }
 
 /** One step after another, and `tell` hears of each as the network confirms it. Only the last one moves the person's USDC. */
-export async function openOwn(visit: Visit, { sheet, placed, seats, deposit, minutes }: OwnPlan, tell: Tell, say = quiet): Promise<void> {
+export async function openOwn(visit: Visit, { sheet, placed, seats, deposit, minutes }: OwnPlan, tell: Tell, say = quiet, note = unnoted): Promise<void> {
   const shop = Keypair.random()
   const me = shop.publicKey()
   await fund(me)
@@ -145,46 +150,54 @@ export async function openOwn(visit: Visit, { sheet, placed, seats, deposit, min
 
   const bank = await newBank(deposit + GROUP_DEPOSIT)
   tell('group', { hash: (await send(bank, ownCalls.join(id, bank.publicKey(), GROUP_DEPOSIT))).hash })
-  await payAndTake(visit, bank, id, MINE, deposit, tell, say)
+  await payAndTake(visit, bank, id, MINE, deposit, tell, say, note)
 }
 
 /** The second person takes the spot that was left. */
-export async function joinOwn(visit: Visit, id: number, deposit: Money, tell: Tell, say = quiet): Promise<void> {
-  await payAndTake(visit, await newBank(deposit), id, THEIRS, deposit, tell, say)
+export async function joinOwn(visit: Visit, id: number, deposit: Money, tell: Tell, say = quiet, note = unnoted): Promise<void> {
+  await payAndTake(visit, await newBank(deposit), id, THEIRS, deposit, tell, say, note)
 }
 
 /**
  * Once more, when the page was closed before the deposit was sent or its answer got lost.
  * If the first one did arrive, the contract refuses the second: the spot has an owner.
  */
-export async function takeAgain(visit: Visit, { id, seat, buyer, deposit }: { id: number; seat: number; buyer: string; deposit: Money }, tell: Tell, say = quiet): Promise<void> {
+export async function takeAgain(visit: Visit, { id, seat, buyer, deposit }: { id: number; seat: number; buyer: string; deposit: Money }, tell: Tell, say = quiet, note = unnoted): Promise<void> {
   // They may have opened a NESTRA account after it. The browser still has the key that paid.
   const same = visit.account?.address === buyer ? visit : { ...visit, account: undefined }
   if (buyerOf(same) !== buyer) throw new Error('that deposit was from another account')
-  await payAndTake(same, await newBank(deposit), id, seat, deposit, tell, say)
+  await payAndTake(same, await newBank(deposit), id, seat, deposit, tell, say, note)
 }
 
-/** Closes the purchase if nobody did and gives the person what is theirs: the change, or everything if the sheet did not fill. */
-export async function closeOwn(visit: Visit, id: number, buyer: string, say = quiet): Promise<{ close?: string; back?: string }> {
+/**
+ * Closes the purchase if nobody did and gives the person what is theirs: the change, or everything if the sheet did not fill.
+ * `tell` hears of each step as the network confirms it, so the proof of the first one does not depend on how the second one ends.
+ */
+export async function closeOwn(visit: Visit, id: number, buyer: string, tell: (step: 'close' | 'back', hash: string) => void, say = quiet, note = unnoted): Promise<void> {
   const payer = keyOf(visit)
   await fund(payer.publicKey())
   const { status } = (await readOwn(id, buyer)).told
   if (status === 'Open') say('doingClose')
-  const close = status === 'Open' ? (await send(payer, ownCalls.settle(id))).hash : undefined
+  const does = async (call: Call, step: 'close' | 'back') => tell(step, (await send(payer, call, { leaving: note(call, step, id, buyer) })).hash)
+  if (status === 'Open') await does(ownCalls.settle(id), 'close')
   const waiting = BigInt((await readOwn(id, buyer)).told.waiting)
-  if (!waiting) return { close }
+  if (!waiting) return
   say('doingBack', { amount: waiting })
-  return { close, back: (await send(payer, ownCalls.claim(id, buyer))).hash }
+  await does(ownCalls.claim(id, buyer), 'back')
 }
 
 /** The example shop says the pieces are ready. Only the browser that opened the sheet has its key. */
-export const readyOwn = async (shop: string, id: number) => (await send(Keypair.fromSecret(shop), ownCalls.deliver(id))).hash
+export async function readyOwn(shop: string, id: number, note = unnoted) {
+  const call = ownCalls.deliver(id)
+  return (await send(Keypair.fromSecret(shop), call, { leaving: note(call, 'ready', id) })).hash
+}
 
 /** Only the buyer can say that they picked it up or that something is wrong. */
-export async function sayOwn(visit: Visit, id: number, buyer: string, what: 'confirm' | 'report', say = quiet): Promise<string> {
+export async function sayOwn(visit: Visit, id: number, buyer: string, what: 'confirm' | 'report', say = quiet, note = unnoted): Promise<string> {
   const call = what === 'confirm' ? ownCalls.confirm(id, buyer) : ownCalls.dispute(id, buyer)
   const doing = ANSWERS[what]
-  if (visit.account?.address === buyer) return sendAs(visit.account, visit.secret, call, { doing, say })
+  const leaving = note(call, what, id, buyer)
+  if (visit.account?.address === buyer) return sendAs(visit.account, visit.secret, call, { doing, say, leaving })
   say(doing)
-  return (await send(keyOf(visit), call)).hash
+  return (await send(keyOf(visit), call, { leaving })).hash
 }

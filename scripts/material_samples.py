@@ -1,5 +1,5 @@
 """
-The pictures of the 14 materials: offcuts on a table by a window, each one arranged
+The pictures of the 18 materials: offcuts on a table by a window, each one arranged
 the way a shop would show it. Four files for each material:
 
     <id>.webp        960x640    the photo for the cards
@@ -12,9 +12,9 @@ the way a shop would show it. Four files for each material:
 
 The renders are ours. With --scans, some surfaces use photographs of real ones, all of them
 CC0 (free to use, no credit needed): Wood087, Chipboard004, Marble012, Granite002A, Metal009,
-Paper006, Concrete034 and GlazedTerracotta002 from https://ambientcg.com, and plywood and
-okoume_veneer from https://polyhaven.com, in 1K JPG and one folder each. They stay out of the
-repository. Without the folder, every surface is drawn here.
+Paper006, Concrete034 and GlazedTerracotta002 from https://ambientcg.com, and plywood,
+okoume_veneer, denim_fabric_04 and leather_white from https://polyhaven.com, in 1K JPG and one
+folder each. They stay out of the repository. Without the folder, every surface is drawn here.
 
 One unit is 100 mm, so each board has its real thickness.
 """
@@ -34,7 +34,8 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Matrix, Vector, noise
 
 THICK = {'mdf': .03, 'eucalyptus': .15, 'greyboard': .02, 'acrylic': .03, 'ceramic': .08, 'marble': .2, 'plywood': .18,
-         'melamine': .18, 'osb': .09, 'fibercement': .08, 'granite': .2, 'glass': .04, 'aluminium': .01, 'pvc': .03}
+         'melamine': .18, 'osb': .09, 'fibercement': .08, 'granite': .2, 'glass': .04, 'aluminium': .01, 'pvc': .03,
+         'denim': .01, 'fauxleather': .01, 'tarp': .01, 'leather': .02}
 SCANS = None  # the folder of the scans, if there is one
 
 
@@ -205,6 +206,25 @@ def felt(many, long, bend=.35, size=2048, seed=1):
     return sheet
 
 
+@functools.cache
+def weave(over, yarns=256, px=8, seed=1):
+    """Cloth: each thread that goes up passes over `over` of those that go across and under one, so 3 is the twill of jeans.
+    Where the upright thread is on top, the height and the tone of each thread. It repeats without a seam."""
+    rng = np.random.default_rng(seed)
+    at = np.arange(yarns * px)
+    x, y = np.meshgrid(at, at)
+    u, v = (x % px + .5) / px - .5, (y % px + .5) / px - .5
+    step = (x // px + y // px) % (over + 1)
+    upright = step > 0
+    long = np.sin(math.pi * np.clip((step - 1 + v + .5) / over, 0, 1))
+    high = np.where(upright, np.cos(u * math.pi) * (.6 + .4 * long), np.cos(v * math.pi) * (.35 + .4 * np.cos(u * math.pi)))
+    # No thread is even: it gets thicker and thinner along the way.
+    slub = np.fft.irfft(np.fft.rfft(rng.normal(0, 1, (yarns, yarns * px))) * np.exp(-(np.fft.rfftfreq(yarns * px) * 90) ** 2), yarns * px)
+    slub = slub / slub.std() * .6 + rng.normal(0, .8, (yarns, 1))
+    tone = np.where(upright, slub[x // px, y], slub[y // px, x])
+    return upright.astype(np.float32), high.astype(np.float32), np.clip(.5 + tone * .17, 0, 1).astype(np.float32)
+
+
 def streaks(rng, w=2048, h=512):
     """The lines of the grain of wood, along x."""
     lines = np.zeros((h, w), np.float32)
@@ -277,7 +297,7 @@ def wood_rings(look, pith=(-.9, -1.4), knot=None, every=.045):
     return old / every, inside
 
 
-# ---------------------------------------------------------------- the 14 materials: the face, the edge and, if they differ, the end and the back
+# ---------------------------------------------------------------- the 18 materials: the face, the edge and, if they differ, the end and the back
 
 def mdf():
     face, edge = Look('mdf', .6, Sheen_Weight=.1), Look('mdf edge', .95, Sheen_Weight=.3)
@@ -584,6 +604,120 @@ def pvc():
     bubble = cell.step(.55, .1) * .7 + big.step(.35, .05) * .5
     edge.set(Base_Color=edge.mix(bubble * .5, '#f0f0ec', '#b9b9b3')).relief(bubble * -1., .006)
     return {'face': face, 'edge': edge}
+
+
+def cloth(look, over, thread, turn=0., name='cloth'):
+    """A weave laid on a look, each thread `thread` units wide: which one is on top, the height and the tone."""
+    loose = look.node('ShaderNodeVectorMath', {0: look.noise(5, 3, out='Color'), 3: thread * 3}, operation='SCALE')
+    where = look.node('ShaderNodeVectorMath', {0: look.uv, 1: loose}, operation='ADD').moved(turn=turn)
+    return [look.picture(as_image(f'{name} {n}', part, raw=True), thread * 256, where) for n, part in enumerate(weave(over))]
+
+
+def denim():
+    """Blue threads along it and white ones across. On the back it is the other way round."""
+    looks = {}
+    for part in ('face', 'back'):
+        look = Look('denim ' + part, .95, Sheen_Weight=.03, Specular_IOR_Level=.2)
+        blue, high, tone = cloth(look, 3, .0042, 90, 'denim ' + part)
+        if part == 'back':
+            blue = 1 - blue.step(.2, .8) * .85
+        worn = look.noise(2.2, 6, .65)
+        dye = look.ramp(tone * .75 + worn * .25, (.2, '#08152c'), (.5, '#112c50'), (.8, '#234d7a'))
+        scan = look.scan('denim_fabric_04', 3.1, strength=.5, where=look.uv.moved(turn=90))
+        if scan:
+            dye = look.mix(.8, dye, look.ramp(look.light(scan[0]), (.06, '#8f9aa8'), (.13, '#dfe6ee'), (.24, '#ffffff')), 'MULTIPLY')
+        white = look.ramp(tone, *(((.2, '#3b5c82'), (.8, '#7391b0')) if part == 'face' else ((.2, '#a3b0bf'), (.8, '#dfe3e6'))))
+        look.set(Base_Color=look.mix(high.step(.55, .1) * .55, look.mix(blue, white, dye), '#0a1c3a')).relief(high, .0022, scan and scan[1])
+        looks[part] = look
+    looks['edge'] = Look('denim edge', 1.)
+    fuzz = looks['edge'].noise(160, 4, .7)
+    looks['edge'].set(Base_Color=looks['edge'].ramp(fuzz, (.35, '#4a6d96'), (.5, '#a9bccf'), (.6, '#eceae4'))).relief(fuzz, .006)
+    return looks
+
+
+def backing(name, tint, shade):
+    """The cloth that holds a skin of plastic from behind."""
+    look = Look(name, .95, Sheen_Weight=.3)
+    _, high, tone = cloth(look, 1, .006, name=name)
+    look.set(Base_Color=look.mix(high.step(.6, .1) * .7, look.ramp(tone, (.1, shade), (.7, tint)), shade)).relief(high, .003)
+    return look
+
+
+def fauxleather():
+    """Plastic pressed with a grain that is the same everywhere, over a thin cloth."""
+    face = Look('faux leather', .4, Coat_Weight=.25, Coat_Roughness=.25)
+    bend = face.node('ShaderNodeVectorMath', {0: face.noise(24, 3, out='Color'), 3: .03}, operation='SCALE')
+    there = face.node('ShaderNodeVectorMath', {0: face.where.moved((1, 1, 0)), 1: bend}, operation='ADD')
+    groove = face.cells(46, there, 'Distance', feature='DISTANCE_TO_EDGE').step(.0, .22)
+    fine = face.cells(120, there, 'Distance', feature='DISTANCE_TO_EDGE').step(.0, .2)
+    high = groove * .8 + fine * .2
+    scan = face.scan('leather_white', 2.2, strength=.3)
+    tone = face.mix(high.step(.55, .05) * .6, '#134434', '#071f17')
+    if scan:
+        tone = face.mix(.5, tone, face.ramp(face.light(scan[0]), (.18, '#a0a0a0'), (.34, '#ffffff')), 'MULTIPLY')
+    face.set(Base_Color=tone, Roughness=high * -.14 + .5).relief(high, .0045, scan and scan[1])
+    edge = Look('faux leather edge', .95)
+    fuzz = edge.noise(130, 4, .7)
+    skin = (edge.uv.axes[1] + (fuzz - .5) * .002).step(.0055, .0062)
+    edge.set(Base_Color=edge.mix(skin, edge.ramp(fuzz, (.35, '#9a907e'), (.6, '#e9e2d2')), '#134434')).relief(fuzz * (1 - skin), .006)
+    return {'face': face, 'edge': edge, 'back': backing('faux leather back', '#ddd5c5', '#a89e8b')}
+
+
+def tarp():
+    """Two skins of vinyl with a mesh of threads in between, that one can guess from outside."""
+    face = Look('tarp', .5, Specular_IOR_Level=.05, Coat_Weight=.45, Coat_Roughness=.12)
+    every = .024
+    x, y, _ = face.uv.axes
+    across, along = (abs((v / every).sum('FRACT') - .5).step(.42, .16) for v in (x, y))
+    mesh = across.sum('MAXIMUM', along)
+    soft = face.noise(3., 4, .5)
+    tone = face.mix(mesh * .26, face.mix(soft, '#b08000', '#ba8800'), '#cb9c0a')
+    face.set(Base_Color=tone, Roughness=face.noise(40, 4, .6) * .10 + .45).relief(mesh * .5 + soft * 6, .0009)
+    edge = Look('tarp edge', .7)
+    at, up, _ = edge.uv.axes
+    cut = ((at / every).sum('FRACT') - .5) * every
+    thread = (cut * cut * .35 + (up - .005) * (up - .005)).sum('SQRT').step(.0036, .0026)
+    fuzz = edge.noise(170, 4, .7)
+    edge.set(Base_Color=edge.mix(thread, '#ab8000', edge.ramp(fuzz, (.3, '#a8a49a'), (.6, '#f4f2ea')))).relief(thread * fuzz, .005)
+    return {'face': face, 'edge': edge}
+
+
+def leather(tint='#ffffff'):
+    """The skin of a cow: a grain that is never the same twice, with folds and marks of its life, and suede behind.
+    `tint` makes a second hide darker than the first."""
+    face = Look('leather', .62)
+    flat = face.where.moved((1, 1, 0))
+    drift = face.node('ShaderNodeVectorMath', {0: face.noise(4, 5, .6, out='Color'), 3: .10}, operation='SCALE')
+    there = face.node('ShaderNodeVectorMath', {0: flat, 1: drift}, operation='ADD')
+    coarse, fine = (face.cells(scale, there, 'Distance', feature='DISTANCE_TO_EDGE').step(.0, .34) for scale in (52, 105))
+    kind = face.noise(1.3, 4, .6).step(.38, .62)
+    grain = coarse * kind + fine * (1 - kind)
+    creases = face.noise(2.6, 7, .62, 1.2, where=flat.moved((.45, 1.5, 1), 24))
+    crease = abs(creases - .5).step(.012, .0) * face.noise(1.7, 3).step(.48, .66)
+    pores = face.cells(95, out='Distance').step(.22, .08) * face.noise(6, 3).step(.4, .6)
+    cloud = face.noise(1.1, 7, .62)
+    tone = face.ramp(cloud * .7 + face.noise(9, 6, .7) * .3, (.32, '#653c22'), (.48, '#845533'), (.62, '#99683f'), (.78, '#b07f52'))
+    scan = face.scan('leather_white', 3.4, strength=.8)
+    if scan:
+        tone = face.mix(.75, tone, face.ramp(face.light(scan[0]), (.16, '#8d8178'), (.27, '#e6dfd8'), (.36, '#ffffff')), 'MULTIPLY')
+    # A scratch from a wire fence that healed, far from the middle so the picture from above does not have it, and the bites of insects.
+    x, y, _ = flat.moved(turn=17).axes
+    scar = abs(y + face.noise(2.4, 3) * .5 - .47).step(.012, .002) * abs(x - 6.).step(.62, .3) * face.noise(9, 3).step(.36, .5)
+    bite = face.cells(3.1, out='Distance').step(.08, .02) * face.cells(3.1).step(.60, .62)
+    tone = face.mix(grain.step(.75, .0) * .34, tone, '#51290f')
+    tone = face.mix(crease * .22 + pores * .3, tone, '#46230d')
+    tone = face.mix(scar * .3 + bite * .06, tone, '#d9a878')
+    face.set(Base_Color=face.mix(1., tone, tint, 'MULTIPLY'), Roughness=cloud * .2 + .52).relief(grain * .55 - crease * .35 - pores * .4 + scar * .7 + bite * .5, .0036, scan and scan[1])
+
+    edge, back = Look('leather edge', .97), Look('leather suede', 1., Sheen_Weight=.12, Sheen_Tint='#e8c49a')
+    up = edge.uv.axes[1]
+    fibre = edge.noise(95, 6, .75, 1.5, where=edge.uv.moved((.5, 1.3, 1)))
+    skin = (up + (fibre - .5) * .004).step(.0155, .0172)
+    edge.set(Base_Color=edge.mix(skin * .8, edge.ramp(fibre, (.32, '#7d5535'), (.5, '#b98a5f'), (.66, '#dcb68c')), '#6b3a1b')).relief(fibre, .014)
+    nap = back.picture(as_image('nap', felt(150000, (8, 60), 1., seed=31), raw=True), 1.5)
+    brushed = back.noise(2.8, 6, .65, .8)
+    back.set(Base_Color=back.ramp(nap * .35 + brushed * .65, (.28, '#96694a'), (.5, '#c09168'), (.72, '#dcb48c'))).relief(nap + back.noise(60, 4, .7) * .6, .007)
+    return {'face': face, 'edge': edge, 'back': back}
 
 
 # ---------------------------------------------------------------- the pieces
@@ -969,6 +1103,223 @@ def bowed(looks, high, w, d, radius, shift=(0, 0), corner=0.):
     return piece(shape, looks, shift, move)
 
 
+# ---------------------------------------------------------------- what is soft: rolls and turned corners
+
+def ribbon(w, *parts):
+    """Take a sheet along a line seen from its side: how far it goes and how many degrees it turns up on the way, part by part."""
+    line, x, z, angle, gone = [], 0., 0., 0., -w / 2
+    for long, degrees in parts:
+        turned = math.radians(degrees)
+        line.append((gone, x, z, angle, turned / long))
+        x += long * (math.sin(angle + turned) - math.sin(angle)) / turned if degrees else long * math.cos(angle)
+        z += long * (math.cos(angle) - math.cos(angle + turned)) / turned if degrees else long * math.sin(angle)
+        gone, angle = gone + long, angle + turned
+    middle = (min(p[1] for p in line) + max(p[1] for p in line)) / 2
+
+    def move(co):
+        start, x, z, angle, curve = next((p for p in reversed(line) if co.x >= p[0]), line[0])
+        far = co.x - start
+        now = angle + far * curve
+        x += (math.sin(now) - math.sin(angle)) / curve if curve else far * math.cos(angle)
+        z += (math.cos(angle) - math.cos(now)) / curve if curve else far * math.sin(angle)
+        return Vector((x - middle - co.z * math.sin(now), co.y, z + co.z * math.cos(now)))
+    return move
+
+
+def spiral(w, first, last, many=160):
+    """The parts of a roll for `ribbon`, from its outer radius to the inner one."""
+    radii = np.linspace(first, last, many)
+    return [(w / many, math.degrees(w / many / r)) for r in radii]
+
+
+def uneven(most, seed=0.):
+    """Something soft that somebody smoothed with the hand: nearly flat, and not a board."""
+    def move(co):
+        return co + Vector((0, 0, most * (noise.fractal(Vector((co.x, co.y, seed)) * 1.3, 1., 2., 2) + .8)))
+    return move
+
+
+def stacked(w, long, folds, every=.13):
+    """Cloth folded to and fro, `long` units each time. Its own weight closes it: a layer rests on the one below,
+    and only next to the fold it stays open, more in one place than in another."""
+    def much(x, y, seed, scale=1.6):
+        return min(1., max(0., noise.noise(Vector((x * scale, y * scale, seed * 7.3))) + .5))
+
+    def end(n, y):
+        """Which end of the stack the layer n folds at, and it is never right above the one below."""
+        return (1 if n % 2 == 0 else -1) * (long / 2 + .035 * (much(0, y, n + 20, .8) - .5) - .012 * n)
+
+    def loop(n, y):
+        return .055 + .05 * much(0, y, n + 40, 1.1)
+
+    def height(n, x, y):
+        z = .012 + .014 * much(x, y, 60, .9)
+        for k in range(n):
+            far = min(1., abs(end(k, y) - x) / .75)
+            rest = .013 + .016 * much(x, y, k + 80) * min(1., far * 3)
+            z += rest + (loop(k, y) - rest) * (1 - far * far * (3 - 2 * far))
+        return z
+
+    def middle(at, y):
+        n = min(folds, int(at // (long + every)))
+        gone = at - n * (long + every)
+        way = 1 if n % 2 == 0 else -1
+        first = end(n - 1, y) if n else -long / 2
+        if gone <= long or n == folds:
+            x = first + (end(n, y) - first) * gone / long
+            return Vector((x, y, height(n, x, y)))
+        angle, x = math.pi * (gone - long) / every, end(n, y)
+        low, high = height(n, x, y), height(n + 1, x, y)
+        return Vector((x + way * math.sin(angle) * (high - low) / 2, y, (low + high) / 2 - math.cos(angle) * (high - low) / 2))
+
+    def move(co):
+        at = co.x + w / 2
+        before, after = middle(max(0., at - .004), co.y), middle(at + .004, co.y)
+        along = (after - before).normalized()
+        side = .02 * math.sin(at * .9 + 1.)  # nobody folds it perfectly square
+        return middle(max(0., at), co.y) + Vector((-along.z * (co.z - .005), side, along.x * (co.z - .005)))
+    return move
+
+
+def then(*moves):
+    def move(co):
+        for one in moves:
+            co = one(co)
+        return co
+    return move
+
+
+# The soft pieces: how wide and deep, and how each one lies on the table. They look as in a shop: smooth, cut straight and with one corner turned to show the back.
+SOFT = {
+    # Folded as on a shelf. The last layer is short, so it shows the pale back next to the good side.
+    'denim': (10.9, 1.6, stacked(10.9, 1.95, 5)),
+    'fauxleather': (2.9, 2., then(bend(.92, .11, 168, -40), uneven(.016, 5.))),
+    # It comes out of its own roll.
+    'tarp': (9.1, 1.9, then(bend(3.55, .13, 160, -140), ribbon(9.1, (2.1, 0), *spiral(7., .36, .16)), uneven(.02, 4.))),
+    'leather': (3.3, 2.5, uneven(.03, 7.)),
+    'leather-second': (2.05, 1.3, then(bend(.62, .18, 140, -38), uneven(.014, 9.))),
+}
+
+
+def sheet(name, looks, high, shift=(0, 0), cell=.03, points=None):
+    """A soft piece, cut straight unless it has an outline of its own."""
+    w, d, move = SOFT[name]
+    shape = prism([points or outline(w, d)], high, high * .25)
+    sliced(shape, (1, 0, 0), np.linspace(-w / 2, w / 2, round(w / cell) + 1)[1:-1])
+    sliced(shape, (0, 1, 0), np.linspace(-d / 2, d / 2, round(d / cell) + 1)[1:-1])
+    return round_(piece(shape, looks, shift, move))
+
+
+def round_(thing):
+    thing.data.polygons.foreach_set('use_smooth', [True] * len(thing.data.polygons))
+    return thing
+
+
+def frayed(thing, name, high, sides, seed=1):
+    """Loose threads that stick out of a cut edge. For each side: its colour, how far one is from the next, how long and how thick."""
+    rng = np.random.default_rng(seed)
+    w, d, move = SOFT[name]
+    for (x, y), (tint, every, long, thick) in sides.items():
+        curve = bpy.data.curves.new('threads', 'CURVE')
+        curve.dimensions, curve.bevel_depth, curve.bevel_resolution = '3D', thick, 1
+        out, side, half = Vector((x, y, 0)), Vector((-y, x, 0)), (d if x else w) / 2
+        edge = (w if x else d) / 2
+        for at in np.arange(-half + .01, half - .01, every):
+            far, lean, curl = long * rng.uniform(.35, 1.) * (1.9 if rng.random() < .04 else 1), rng.normal(0, .22), rng.normal(0, 2.6)
+            points = [move(out * (edge - .02 + s * (far + .02)) + side * (at + s * far * lean + s * s * far * curl * .22 + .005 * math.sin(s * 7 + curl * 3) * s)
+                           + Vector((0, 0, high * (.5 + rng.uniform(-.2, .2)) + s * far * rng.uniform(-.05, .22)))) for s in np.linspace(0, 1, 10)]
+            line = curve.splines.new('NURBS')
+            line.points.add(len(points) - 1)
+            line.order_u, line.use_endpoint_u, line.resolution_u = 4, True, 3
+            for spot, p in zip(line.points, points):
+                spot.co = (p.x, p.y, max(p.z, thick), 1)
+        look = Look('thread', .95, Base_Color=tint, Sheen_Weight=.3)
+        curve.materials.append(look.mat)
+        threads = bpy.data.objects.new('threads', curve)
+        bpy.context.collection.objects.link(threads)
+        threads.parent = thing
+    return thing
+
+
+WHITE, BLUE = '#ecebe6', '#35567f'
+
+
+def with_roll(name, looks, high):
+    """The piece, and on it the roll it was cut from. Its good side is outside, as it comes from the shop, so its end shows the back in between."""
+    thing = sheet(name, looks, high)
+    w, d = 4.6, 1.8
+    roll = sliced(prism([outline(w, d)], high, high * .25), (1, 0, 0), np.linspace(-w / 2, w / 2, 400)[1:-1])
+    inside_out = {**looks, 'face': looks.get('back', looks['face']), 'back': looks['face']}
+    roll = round_(piece(roll, inside_out, (5, 0), ribbon(w, *spiral(w, .25, .12))))
+    roll.parent = thing
+    roll.matrix_local = Matrix.Translation((-.36, .46, high + .05)) @ Matrix.Rotation(math.radians(-74), 4, 'Z')
+    return thing
+
+
+def denim_piece(looks, high):
+    thread = {side: (tint, .0036, .014, .0011) for side, tint in {(0, -1): WHITE, (0, 1): WHITE, (1, 0): BLUE, (-1, 0): BLUE}.items()}
+    return frayed(sheet('denim', looks, high, cell=.024), 'denim', high, thread)
+
+
+def hide(w, d, seed, many=260):
+    """The outline of a hide: it is longer where the legs were, it goes in between them, and no side is like another."""
+    points = []
+    for n in range(many):
+        a = 2 * math.pi * n / many
+        x, y = math.cos(a), math.sin(a)
+        far = (abs(x) ** 3 + abs(y) ** 3) ** (-1 / 3)
+        legs = sum(much * math.exp(-(math.remainder(a - math.radians(at), 2 * math.pi) / .17) ** 2)
+                   for at, much in ((38, .15), (139, .12), (221, .15), (318, .12), (182, .07)))
+        rough = noise.fractal(Vector((x * 1.5, y * 1.5, seed)), 1., 2., 3) * .06
+        points.append((x * far * (.86 + legs + rough), y * far * (.86 + legs + rough)))
+    left, right, low, up = (pick(p[k] for p in points) for k in (0, 1) for pick in (min, max))
+    return [((x - (left + right) / 2) * w / (right - left), (y - (low + up) / 2) * d / (up - low)) for x, y in points]
+
+
+def leather_pieces(looks, high):
+    """The straight piece that is useful, on the hide it comes from."""
+    thing = sheet('leather', leather('#cdb9ab'), high, shift=(5.4, -1.8), points=hide(3.3, 2.5, 3.))
+    second = sheet('leather-second', looks, high, shift=(1.2, 2.6))
+    second.parent = thing
+    second.matrix_local = Matrix.Translation((.02, -.02, high + .045)) @ Matrix.Rotation(math.radians(-7), 4, 'Z')
+    return thing
+
+
+SHOP = {'photo': dict(target=(-.02, .08, .16), across=3.35, up=33, stop=9), 'close': dict(target=(.42, -.45, .1), across=1., up=28, stop=14)}
+
+
+def show_denim(looks, high):
+    put(denim_piece(looks, high), .0, .1, 0, 24)
+    return {'photo': dict(target=(.0, .06, .16), across=3., up=30, stop=9), 'close': dict(target=(-.42, -.74, .2), across=1., up=26, stop=14)}
+
+
+def show_fauxleather(looks, high):
+    put(with_roll('fauxleather', looks, high), .0, .1, 0, 18)
+    return SHOP
+
+
+def shiny(thing):
+    """Vinyl needs the glare of a second window, behind it, or one takes it for paper. It only shows in what shines.
+    It is low and narrow, so it draws a line on the roll and on the turned corner, and what lies flat keeps its colour."""
+    lamp = bpy.data.lights.new('glare', 'AREA')
+    lamp.shape, lamp.size, lamp.size_y, lamp.energy, lamp.diffuse_factor = 'RECTANGLE', 1.6, 1.2, 55, 0.
+    glare = bpy.data.objects.new('glare', lamp)
+    at = Vector((-2.1, 8., 2.2))
+    glare.matrix_world = Matrix.Translation(at) @ (-at).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
+    bpy.context.collection.objects.link(glare)
+    return thing
+
+
+def show_tarp(looks, high):
+    put(shiny(sheet('tarp', looks, high)), .0, .1, 0, -16)
+    return {'photo': dict(target=(.0, .08, .2), across=3.5, up=30, stop=9), 'close': dict(target=(.75, -.84, .26), across=1.2, up=26, stop=14)}
+
+
+def show_leather(looks, high):
+    put(leather_pieces(looks, high), .0, .1, 0, 18)
+    return {'photo': dict(target=(.0, .08, .1), across=3.9, up=36, stop=9), 'close': dict(target=(.35, -.35, .14), across=1., up=28, stop=14)}
+
+
 def show_pvc(looks, high):
     put(board(2.7, 1.7, high, looks, (0, 0)), .1, .3, 0, 20)
     put(board(2.5, 1.5, high, looks, (3, 0)), .12, .32, high + .002, 26)
@@ -1003,6 +1354,10 @@ SAMPLES = {
     'fibercement': lambda looks, high: chipped(looks, high, 3., 2., .55, seed=6.),
     'acrylic': lambda looks, high: board(3., 2., high, looks, corner=.12, holes=[disc(x, .82, .045, 40) for x in (-1.32, 1.32)]),
     'pvc': lambda looks, high: bowed(looks, high, 3., 2., 4.5),
+    'denim': denim_piece,
+    'fauxleather': lambda looks, high: with_roll('fauxleather', looks, high),
+    'tarp': lambda looks, high: shiny(sheet('tarp', looks, high)),
+    'leather': leather_pieces,
 }
 
 
@@ -1012,7 +1367,8 @@ def sample(name, looks, high):
 
 def fit_turn(thing, up=32.):
     """The nearest camera that never cuts the piece in any of its 36 positions."""
-    corners = [Vector(c) for c in thing.bound_box]
+    bpy.context.view_layer.update()
+    corners = [one.matrix_local @ Vector(c) if one.parent else Vector(c) for one in (thing, *thing.children) if one.type == 'MESH' for c in one.bound_box]
     points = [Matrix.Rotation(math.radians(n * 10), 4, 'Z') @ c for n in range(36) for c in corners]
     y, across = 0., 3.4
     while True:
@@ -1126,6 +1482,8 @@ def top(name, size=(960, 640), samples=400):
     eye.location = (0, 0, 6)
     bpy.context.collection.objects.link(eye)
     bpy.context.scene.camera = eye
+    if name == 'denim':
+        bpy.context.scene.cycles.filter_width = 2.4  # threads this thin weigh too much if each one is sharp
     return shoot()
 
 
@@ -1158,11 +1516,14 @@ def main():
     asked.add_argument('--draft', action='store_true', help='small and quick, to look at an arrangement')
     asked = asked.parse_args(sys.argv[sys.argv.index('--') + 1:])
     SCANS = asked.scans
+    asked.folder = os.path.abspath(asked.folder)  # Blender would count a relative one from the root of the disk
     for name in asked.materials or THICK:
         for view in asked.views:
             make, end, most = VIEWS[view]
             began = time.time()
             pixels = make(name, **({} if not asked.draft else dict(samples=24) if view == 'turn' else dict(size=(720, 480), samples=96)))
+            if (name, view) == ('denim', 'top'):
+                most = 90  # every thread is a line, and with less the twill is lost
             print(f'{name}{end}: {keep(pixels, f"{asked.folder}/{name}{end}.webp", most)}, {time.time() - began:.0f} s', flush=True)
 
 

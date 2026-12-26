@@ -1,8 +1,9 @@
 import type { Go } from '../App'
 import { FIT_TEXT, type Fit } from '../data/fit'
 import { ENOUGH, type Group } from '../data/groups'
-import { HAND_OVER, pageOf, type Offer } from '../data/offers'
+import { HAND_OVER, isSoft, pageOf, unitOf, type Offer, type Unit } from '../data/offers'
 import { useLanguage } from '../i18n'
+import type { TextKey } from '../i18n/texts'
 import { EMILY_DEAL } from '../purchase/demo'
 import { withFee } from '../purchase/money'
 import { useStore } from '../store'
@@ -16,6 +17,9 @@ export function OfferCard({ offer, go, fit }: { offer: Offer; go: Go; fit?: Fit 
   return <PostCard offer={offer} go={go} fit={fit} />
 }
 
+const UNITS = { sheet: ['unitSheets', 'oneSheet'], slab: ['unitSheets', 'oneSheet'], length: ['unitLengths', 'oneLength'], hide: ['unitHides', 'oneHide'] } as const satisfies Record<Unit, [TextKey, TextKey]>
+/** What an order is counted in, many and one. */
+export const unitsOf = ({ tiles, material }: Pick<Group, 'tiles' | 'material'>) => (tiles ? ['unitBoxes', 'oneBox'] as const : UNITS[unitOf(material)])
 /** How many units are still missing, in words. */
 export function useMissing() {
   const { t } = useLanguage()
@@ -28,7 +32,7 @@ export function GroupCount({ group, joined = group.joined }: { group: Group; joi
   return (
     <span className="count">
       <progress aria-hidden="true" max={ENOUGH} value={joined} />
-      <b>{t('groupCount', { n: joined, all: ENOUGH, units: t(group.tiles ? 'unitBoxes' : 'unitSheets') })}</b>
+      <b>{t('groupCount', { n: joined, all: ENOUGH, units: t(unitsOf(group)[0]) })}</b>
     </span>
   )
 }
@@ -52,7 +56,7 @@ function GroupCard({ offer, group, go }: { offer: Offer; group: Group; go: Go })
         </div>
       </button>
       <div className="details foot">
-        <small>{t('groupAlone', { price: amount(group.alone) })}</small>
+        <small>{t(isSoft(group.material) ? 'groupAloneSoft' : 'groupAlone', { price: amount(group.alone) })}</small>
         <div className="line"><b>{t('groupPrice', { price: amount(withFee(group.tiers.at(-1)!.price)) })}</b><Heart id={offer.id} of={pick(group.title)} /></div>
       </div>
     </div>

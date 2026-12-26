@@ -12,6 +12,8 @@ import { NoLaser, sizeText, useMaterialName } from './Basics'
 import { SheetPlan } from './SheetPlan'
 
 const FOR: Record<Purpose, TextKey> = { study: 'forStudy', gift: 'forGift', home: 'forHome', sell: 'forSell', play: 'forPlay' }
+/** What is not PVC is refused in its own words. Heat only harms the coated ones. */
+const WHY_OF = { laser: { coated: 'wishLaserCoated', leather: 'wishLaserLeather' }, hot: { coated: 'wishHotCoated', leather: 'wishHotCoated' } } as const satisfies Record<string, Record<string, TextKey>>
 const WHY: Record<Note['why'], TextKey> = {
   small: 'wishSmall', material: 'wishMaterial', cuts: 'wishCuts', weight: 'wishWeight', laser: 'wishLaser', hot: 'wishHot', crack: 'wishCrack', food: 'wishFood', heat: 'wishHeat', baby: 'wishBaby', price: 'wishPrice', tools: 'wishTools', unknown: 'wishUnknown',
 }
@@ -53,7 +55,7 @@ export function Ideas({ material: id, size, title = 'inspireTitle', open, next, 
   // With ideas on screen the step that follows is the main button, and asking again is not.
   const onward = shown.length > 0 && next
   const result = useKeepFocus<HTMLDivElement>(busy ? 'busy' : all ? 'all' : last)
-  const why = (note: Note) => [t(WHY[note.why], {
+  const why = (note: Note) => [t('of' in note && note.of ? WHY_OF[note.why][note.of] : WHY[note.why], {
     idea: 'idea' in note ? pick(note.idea.title) : '',
     size: 'size' in note ? sizeText(note.size) : '',
     // Three are enough to choose, and without their thickness.

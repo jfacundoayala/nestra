@@ -6,6 +6,8 @@ export interface Placed extends Size { x: number; y: number; piece: number }
 export const SHEET: Size = { w: 1200, h: 800 }
 export const GAP = 10
 const MAX_COPIES = 10
+/** `MAX_PIECES` of the contract (contracts/nestra/src/sheet.rs). */
+export const MAX_PIECES = 40
 
 const clear = (a: Placed, b: Placed) =>
   a.x + a.w + GAP <= b.x || b.x + b.w + GAP <= a.x || a.y + a.h + GAP <= b.y || b.y + b.h + GAP <= a.y
@@ -13,13 +15,18 @@ const clear = (a: Placed, b: Placed) =>
 const insideSheet = (p: Placed, sheet: Size) =>
   p.x >= GAP && p.y >= GAP && p.x + p.w <= sheet.w - GAP && p.y + p.h <= sheet.h - GAP
 
-/** True when every piece is inside the sheet and none is on top of another. */
-export const fits = (placed: Placed[], sheet = SHEET): boolean => !problemOf(placed, sheet)
+/** `mismatch`: no pieces, more than the contract takes, or one without a size. */
+export type Problem = 'mismatch' | 'outside' | 'overlap'
+/** What is wrong with a plan, in the order the contract looks at it (contracts/nestra/src/sheet.rs). It does not say whether straight cuts can make it. */
+export const problemOf = (placed: Placed[], sheet = SHEET): Problem | undefined =>
+  !placed.length || placed.length > MAX_PIECES ? 'mismatch' : misplaced(placed, sheet)
 
-export type Problem = 'outside' | 'overlap'
-/** What is wrong with a plan, in the order the contract looks at it (contracts/nestra/src/sheet.rs). */
-export function problemOf(placed: Placed[], sheet = SHEET): Problem | undefined {
+/** True when every piece has a size, is inside the sheet and none is on top of another. Cut can draw more pieces than the contract takes. */
+export const fits = (placed: Placed[], sheet = SHEET): boolean => !misplaced(placed, sheet)
+
+function misplaced(placed: Placed[], sheet: Size): Problem | undefined {
   for (const [i, p] of placed.entries()) {
+    if (p.w === 0 || p.h === 0) return 'mismatch'
     if (!insideSheet(p, sheet)) return 'outside'
     if (!placed.slice(0, i).every((q) => clear(p, q))) return 'overlap'
   }

@@ -53,6 +53,11 @@ test('next to the picture are the measurements of the sheet, the tile or the pie
   expect(shown('tiles-three').what).toBe('viewTile')
   expect(shown('tile-mural')).toEqual({ size: shown('tiles-three').size, what: 'viewTile' })
   expect(shown('plant-boxes')).toEqual({ size: { w: 1200, h: 800 }, what: 'viewEach' })
+  // Fabric is a length of a roll, and leather the useful part of a hide.
+  expect(shown('tarp-four')).toEqual({ size: { w: 3000, h: 1500 }, what: 'viewLength' })
+  expect(shown('leather-two')).toEqual({ size: { w: 1500, h: 800 }, what: 'viewHide' })
+  expect(shown('book-fair')).toEqual({ size: { w: 3000, h: 1400 }, what: 'viewEachLength' })
+  expect(shown('craft-fair')).toEqual({ size: { w: 1500, h: 800 }, what: 'viewEachHide' })
   expect(shown('eucalyptus')).toEqual({ size: { w: 300, h: 200 }, what: 'viewPiece' })
 })
 

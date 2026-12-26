@@ -40,7 +40,7 @@ From *Ready* on, each order is separate: a complaint freezes that order and no o
 | `deliver` | Shop | Says the goods are ready |
 | `confirm` | Buyer | "I picked it up": pays the shop and the workshop for that part |
 | `dispute` | Buyer | Reports a problem and freezes that part |
-| `resolve` | Arbiter | Pays the shop and the workshop for that part, or refunds the buyer |
+| `resolve` | Arbiter | Pays the shop and the workshop for that part, or refunds the buyer. Once the arbiter's time is over it answers `TooLate` |
 | `release` | Anyone | After the time to report a problem, pays the shop and the workshop for the orders of buyers who said nothing |
 | `collect_fees`, `collect_owed` | Anyone | Sends NESTRA its fee, or a workshop the money it could not receive |
 | `quote`, `get`, `get_config`, `check_layout` | Nobody | Read-only calls. They change nothing |

@@ -69,6 +69,7 @@ export function Happened({ which, go }: { which?: string; go: Go }) {
   // On this deployment her purchase has a number. Any other number is somebody else's.
   const mine = network && visit?.nestra === network.nestra ? visit.id : undefined
   const asked = which !== undefined && /^\d{1,9}$/.test(which) ? Number(which) : undefined
+  const unknown = !!which && which !== 'reference' && asked === undefined
   const target: number | 'reference' = !network ? 'reference' : which === 'reference' ? 'reference' : asked ?? mine ?? 'reference'
   const [read, setRead] = useState<Read>({ state: 'reading' })
   const [tries, setTries] = useState(0)
@@ -95,6 +96,7 @@ export function Happened({ which, go }: { which?: string; go: Go }) {
     const events = simulatedStory(step)
     return (
       <Page title={t('happenedTitle')} back={leave}>
+        {unknown && <p role="alert" data-testid="story-no-number">{t('storyNoNumber')}</p>}
         <p data-testid="whose">{which === 'reference' ? `${t('storyNotReference')} ` : asked !== undefined && `${t('storyNotOther', { n: asked })} `}{t(step === 'none' ? 'storyNoneSim' : 'storyMineSim')}</p>
         {realToo && which === 'reference' && <p><a className="link" href={link('#/happened/reference', false)}>{t('storySeeReference')}</a></p>}
         {realToo && asked !== undefined && <p><a className="link" href={link(location.hash, false)}>{t('storySeeOther', { n: asked })}</a></p>}
@@ -117,6 +119,7 @@ export function Happened({ which, go }: { which?: string; go: Go }) {
   const cast = demoCast(events, shop, target === 'reference' || target === mine || played.has(target) ? 'emily' : 'last')
   return (
     <Page title={t('happenedTitle')} back={leave}>
+      {unknown && <p role="alert" data-testid="story-no-number">{t('storyNoNumber')}</p>}
       <p>{target === 'reference' ? t('storyReference') : target === mine ? t('storyMine') : t('storyOther', { n: target })}</p>
       <div className="told-how" aria-live="polite">
         {read.state === 'reading' && <p role="status">{t('storyReading')}</p>}

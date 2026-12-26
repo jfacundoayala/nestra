@@ -19,6 +19,8 @@ const chain = vi.hoisted(() => ({
   /** Someone else takes the spot while this agent pays. */
   late: false,
   shop: 'demo',
+  /** Preparing a purchase waits for this. */
+  slow: undefined as Promise<void> | undefined,
   /** The payment library asks the network and nobody answers. */
   silent: '' as '' | 'verify' | 'settle',
   valid: true, settle: { success: true, transaction: 'paid-tx' } as { success: boolean; transaction: string; errorReason?: string },
@@ -57,14 +59,14 @@ vi.mock('@x402/stellar/exact/facilitator', () => ({
 }))
 vi.mock('../src/stellar/contract', async (original) => ({ ...await original<object>(), orderArg: () => 'order' }))
 vi.mock('../src/stellar/visit', () => ({
-  prepare: async () => { chain.prepared++; return 5 },
+  prepare: async () => { chain.prepared++; await chain.slow; return 5 },
   finish: async () => { chain.sent.push('finish') },
 }))
 vi.mock('../src/stellar/client', () => {
   class NoAnswer extends Error {}
   const same = (value: unknown) => value
   return {
-    NoAnswer, address: same, u32: same, i128: same, fund: async () => {},
+    NoAnswer, address: same, u32: same, i128: same, fund: async () => {}, server: { httpClient: { interceptors: { request: { use: () => 0 } } } },
     // Circle's test USDC, the asset the live site asks for: the official client knows it as a dollar.
     net: { gate: 'gate', nestra: 'nestra', demo: 'demo', usdc: 'CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA', usdcIssuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5', rpc: '', friendbot: 'https://friendbot.test', explorer: '' },
     read: async (_: string, { method }: { method: string }) => {
@@ -114,7 +116,8 @@ const later = () => Promise.all(chain.after)
 beforeEach(() => {
   vi.restoreAllMocks()
   vi.spyOn(console, 'error').mockImplementation(() => {})
-  Object.assign(chain, { down: [], sent: [], isIn: false, taken: false, paid: 200_000_000n, owner: '', late: false, shop: 'demo', mailbox: 0n, status: 'Open', returned: 0n, ready: 0n, silent: '', valid: true, settle: { success: true, transaction: 'paid-tx' }, after: [], back: 0n, transfers: [] })
+  vi.spyOn(console, 'log').mockImplementation(() => {})
+  Object.assign(chain, { slow: undefined, down: [], sent: [], isIn: false, taken: false, paid: 200_000_000n, owner: '', late: false, shop: 'demo', mailbox: 0n, status: 'Open', returned: 0n, ready: 0n, silent: '', valid: true, settle: { success: true, transaction: 'paid-tx' }, after: [], back: 0n, transfers: [] })
 })
 
 test('an agent pays, is in, gets the change, and the shop has it ready', async () => {
@@ -296,6 +299,50 @@ test('the USDC the demo gives the server goes back to the demo', async () => {
   expect(chain.transfers).toEqual([[expect.stringMatching(/^G/), 'demo', 200_000_000n]])
 })
 
+test('ten that ask while a purchase is being prepared get that one', async () => {
+  chain.saved = undefined
+  vi.resetModules()
+  const { handle: fresh } = await import('./agents')
+  const before = chain.prepared
+  let ready = () => {}
+  chain.slow = new Promise((done) => { ready = done })
+  const asked = Array.from({ length: 10 }, () => fresh(new Request('https://nestra.test/api/agents')))
+  await vi.waitFor(() => expect(chain.prepared).toBe(before + 1))
+  ready()
+  for (const answer of await Promise.all(asked)) expect((await answer.json() as { spots: { purchase: number }[] }).spots[0]!.purchase).toBe(5)
+  expect(chain.prepared).toBe(before + 1)
+  const lines = vi.mocked(console.log).mock.calls.map(([line]) => JSON.parse(line as string) as Record<string, unknown>)
+  expect(lines).toHaveLength(10)
+  expect(lines.filter(({ joined }) => !joined)).toHaveLength(1)
+  expect(lines.filter(({ cold_start }) => cold_start)).toHaveLength(1)
+  expect(chain.transfers).toHaveLength(1)
+})
+
+test('a purchase that could not be prepared is tried again by the next one who asks', async () => {
+  chain.saved = undefined
+  vi.resetModules()
+  const { handle: fresh } = await import('./agents')
+  chain.slow = Promise.reject(new Error('the network did not answer'))
+  expect((await fresh(new Request('https://nestra.test/api/agents'))).status).toBe(503)
+  chain.slow = undefined
+  expect((await fresh(new Request('https://nestra.test/api/agents'))).status).toBe(200)
+})
+
+test('each question to the list leaves one line with its times, and nothing of who asked', async () => {
+  chain.saved = undefined
+  vi.resetModules()
+  const { handle: fresh } = await import('./agents')
+  const ask = () => fresh(new Request('https://nestra.test/api/agents?refund=GSOMEBODY', { headers: { 'x-vercel-id': 'gru1::abc', 'x-real-ip': '203.0.113.9', 'PAYMENT-SIGNATURE': 'signed' } }))
+  await ask()
+  await ask()
+  const lines = vi.mocked(console.log).mock.calls.map(([line]) => line as string)
+  const [first, second] = lines.map((line) => JSON.parse(line) as Record<string, unknown>)
+  expect(Object.keys(first!)).toEqual(['route', 'request_id', 'status', 'cold_start', 'cache_hit', 'joined', 'is_free_ms', 'cache_read_ms', 'prepare_ms', 'rpc_count', 'total_ms'])
+  expect(first).toMatchObject({ request_id: 'gru1::abc', status: 200, cold_start: true, cache_hit: false })
+  expect(second).toMatchObject({ cold_start: false, cache_hit: true, prepare_ms: 0 })
+  expect(lines.join()).not.toMatch(/GSOMEBODY|203\.0|signed/)
+})
+
 test('the purchase is sold even if that USDC cannot go back', async () => {
   chain.down = ['transfer']
   const { status, spots } = await listOnNewServer()
@@ -362,5 +409,5 @@ test('the list says what an agent needs before it can pay, and the 402 says why 
     expect.stringMatching(/20\.00 USDC of test USDC: https:\/\/faucet\.circle\.com/),
   ])
   const { status, body } = await get()
-  expect([status, body.error]).toEqual([402, 'Payment required. The deposit is 20.00 USDC, above the default limit of 1 dollar per payment of the official x402 client: see howToPay at https://nestra.test/api/agents'])
+  expect([status, body.error]).toEqual([402, 'Payment required, with x402 v2: the payment goes in the header PAYMENT-SIGNATURE, not in X-PAYMENT. The deposit is 20.00 USDC, above the default limit of 1 dollar per payment of the official x402 client: see howToPay at https://nestra.test/api/agents'])
 })

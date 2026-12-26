@@ -24,7 +24,7 @@ const told: Told[] = [
 const SPANISH = /[áéíóúñ¿¡]|\b(el|los|las|una|con|para|que|del|cortá|placa)\b/i
 const ENGLISH = /\b(the|and|with|your|for|of|cut|sheet)\b/i
 /** Without the names that are the same in both languages and without the figures to fill in. */
-const named = (text: string) => text.replace(/\bCut\b|Lucía|VÉRTICE|\{\w+\}/g, '')
+const named = (text: string) => text.replace(/\bCut\b|Lucía|VÉRTICE|Olavarría|\{\w+\}/g, '')
 /** It names the other language on purpose. */
 const IN_THE_OTHER = ['otherLanguage', 'otherLanguageLabel']
 
@@ -56,6 +56,22 @@ test('I9: the laser warning of PVC says the same in both languages: never, why a
   }
   // Nothing else about it offers a laser as a tool.
   for (const idea of WRITTEN.filter((one) => suits(one, 'pvc'))) expect(JSON.stringify(forMaterial(idea, 'pvc')), idea.slug).not.toMatch(/l[aá]ser/i)
+})
+
+test('I9: the warnings of faux leather, tarpaulin and leather say the same in both languages: never, why and what to use', () => {
+  const both = [
+    [TEXTS.noLaserCoatedTitle, /^Nunca la cortes con láser$/, /^Never cut it with a laser$/],
+    [TEXTS.noLaserCoated, /PVC.+gases tóxicos.+tijera.+trincheta y regla de metal.+Tampoco la calientes/, /PVC.+toxic gases.+scissors.+craft knife and a metal ruler.+Do not heat it either/],
+    [TEXTS.noLaserLeatherTitle, /^Nunca cortes este cuero con láser$/, /^Never cut this leather with a laser$/],
+    [TEXTS.noLaserLeather, /cromo.+a simple vista no se nota.+trincheta y regla de metal/, /chromium.+cannot tell by looking.+craft knife and a metal ruler/],
+    [TEXTS.wishLaserCoated, /^Con láser no\..+gases tóxicos.+tijera/, /^Not with a laser\..+toxic gases.+scissors/],
+    [TEXTS.wishLaserLeather, /^Con láser no\..+gases tóxicos.+trincheta/, /^Not with a laser\..+toxic gases.+craft knife/],
+    [TEXTS.wishHotCoated, /^No las calientes\..+gases tóxicos\.$/, /^Do not heat them\..+toxic gases\.$/],
+  ] as const
+  for (const [[spanish, english], es, en] of both) {
+    expect(spanish).toMatch(es)
+    expect(english).toMatch(en)
+  }
 })
 
 test('what a person reads of the ideas and the materials follows the same rules as the rest', () => {

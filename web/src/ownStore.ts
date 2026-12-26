@@ -16,6 +16,9 @@ export function keptOwn(nestra: string): KeptSheet | undefined {
   }
 }
 
+/** Whether the browser refused to keep the sheet, as a full one does. */
+export const ownLoose = () => !!unsaved
+
 export function keepOwn(sheet: KeptSheet | undefined) {
   unsaved = undefined
   try {

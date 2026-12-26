@@ -1,6 +1,6 @@
 import type { Go } from '../App'
 import { FIT_TEXT, type Fit } from '../data/fit'
-import { allOffers, isStone, pageOf, sampleOf, type Offer } from '../data/offers'
+import { allOffers, pageOf, sampleOf, unitOf, type Offer } from '../data/offers'
 import { costOf, cutsNear, drawnOf, mineOf, missingOf, NEAR, openSpots, peopleOf, pieceIn, placedOf, SHOPS, type Row } from '../data/shops'
 import { useLanguage } from '../i18n'
 import type { Placed } from '../layout/pack'
@@ -19,7 +19,7 @@ export function RowPlan({ row, tall, mine }: { row: Row; /** A small one, inside
   const name = (spot: number) => (people[spot]!.you ? t('you') : tall ? '' : (people[spot]!.who ?? t(row.box ? 'openTile' : 'freeSpot')))
   const seats = row.spots.length
   const words = usePlanText()
-  const kind: PlanOf = row.box ? 'box' : isStone(row.material) ? 'slab' : 'sheet'
+  const kind: PlanOf = row.box ? 'box' : unitOf(row.material)
   const theirs = (mine?.placed ?? []).map((one) => ({ ...one, piece: seats + one.piece }))
   const label = ({ piece }: Placed) => (piece >= seats ? mine!.letter(piece - seats) : mine && !people[piece]!.who && !people[piece]!.you ? '' : name(piece))
   return (

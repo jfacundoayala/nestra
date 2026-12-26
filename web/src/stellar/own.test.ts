@@ -7,11 +7,14 @@ import type { Visit } from '../store'
 
 const contract = (n: number) => StrKey.encodeContract(Buffer.alloc(32, n))
 const [nestra, usdc, person] = [contract(1), contract(2), contract(3)]
-const sent = vi.hoisted(() => ({ list: [] as { by: string; what: string; args?: unknown[] }[], campaign: undefined as unknown, waiting: undefined as bigint | undefined, fails: [] as Error[] }))
+const sent = vi.hoisted(() => ({ list: [] as { by: string; what: string; args?: unknown[] }[], campaign: undefined as unknown, waiting: undefined as bigint | undefined, fails: [] as Error[], down: '' }))
 
 vi.mock('./network', () => ({ network: { rpc: 'https://rpc.test', passphrase: Networks.TESTNET, nestra, usdc, usdcIssuer: Keypair.random().publicKey() } }))
+/** What is about to leave, said the moment before. */
+interface Options { leaving?: (sent: { hash: string; until: number }) => void }
 vi.mock('./account', () => ({
-  sendAs: async (account: { address: string }, _payer: string, call: { method: string; args: xdr.ScVal[] }, { money }: { money?: { method: string; args: xdr.ScVal[] } }) => {
+  sendAs: async (account: { address: string }, _payer: string, call: { method: string; args: xdr.ScVal[] }, { money, leaving }: Options & { money?: { method: string; args: xdr.ScVal[] } }) => {
+    leaving?.({ hash: 'hash-take', until: 9 })
     sent.list.push({ by: account.address, what: `fingerprint ${call.method}`, args: money && [money.method, ...money.args.map((arg) => scValToNative(arg))] })
     return 'hash-take'
   },
@@ -22,12 +25,15 @@ vi.mock('./client', async (original) => ({
   trustUsdc: async (signer: Keypair) => { sent.list.push({ by: signer.publicKey(), what: 'trust' }); return 'hash-trust' },
   buyUsdc: async (signer: Keypair, xlm: string, atLeast: string) => { sent.list.push({ by: signer.publicKey(), what: 'buy', args: [xlm, atLeast] }) },
   read: async (_: string, { method }: { method: string }) => {
+    if (sent.down === 'read' && sent.list.some(({ what }) => what === 'settle')) throw new Error('down')
     const answer = method === 'get' ? sent.campaign : sent.waiting
     if (answer === undefined) throw new (await original<typeof import('./client')>()).NoAnswer(method)
     return answer
   },
-  send: async (signer: Keypair, { method, args }: { method: string; args: xdr.ScVal[] }) => {
+  send: async (signer: Keypair, { method, args }: { method: string; args: xdr.ScVal[] }, { leaving }: Options = {}) => {
+    leaving?.({ hash: `hash-${method}`, until: 9 })
     if (method === 'create' && sent.fails.length) throw sent.fails.shift()
+    if (method === sent.down) throw new (await original<typeof import('./client')>()).Unsure(`hash-${method}`)
     sent.list.push({ by: signer.publicKey(), what: method, args: args.map((arg) => scValToNative(arg)) })
     if (method === 'settle') Object.assign(sent.campaign as object, { status: ['Settled', 390_000_000n] })
     return { hash: `hash-${method}`, value: method === 'create' ? 41 : undefined }
@@ -44,7 +50,7 @@ const entries = (value: xdr.ScVal) => (value.type === 'scvMap' ? value.map ?? []
 const items = (value: xdr.ScVal) => (value.type === 'scvVec' ? value.vec ?? [] : [])
 const fields = (value: xdr.ScVal) => entries(value).map(({ key }) => scValToNative(key) as string)
 
-beforeEach(() => { sent.list = []; sent.campaign = undefined; sent.waiting = undefined })
+beforeEach(() => { sent.list = []; sent.campaign = undefined; sent.waiting = undefined; sent.down = '' })
 const visitor = (): Visit => ({ nestra, demo: contract(9), secret: Keypair.random().secret(), links: {} })
 const keyOf = ({ secret }: Visit) => Keypair.fromSecret(secret).publicKey()
 
@@ -158,7 +164,7 @@ test('the deposit says what it is doing, and closing names the change it takes o
   expect(said).toEqual([['ownStepMoney'], ['doingDeposit', { deposit: 5n }]])
   said.length = 0
   Object.assign(sent, { campaign: campaign(), waiting: 3n })
-  await closeOwn(visitor(), 41, person, say)
+  await closeOwn(visitor(), 41, person, () => {}, say)
   expect(said).toEqual([['doingClose'], ['doingBack', { amount: 3n }]])
 })
 
@@ -180,6 +186,23 @@ const campaign = ({ status = 'Open', second = null as string | null, returned = 
   deadline: 1_800n, delivery_secs: 3_600n, deliver_by: 0n, review_until: 0n, status: [status], orders: [{ buyer: contract(7), qty: 1, max_price: GROUP_DEPOSIT, returned: 0n, state: 0 }],
   shared: [{ seats: [{ plan: { weight: 60, work: 2n }, buyer: person, limit: 75n, returned, state: 0 }, { plan: { weight: 40, work: 1n }, buyer: second, limit: second ? 50n : 0n, returned: 0n, state: 0 }] }],
   ...rest,
+})
+
+test('what moves the money of the person is written down before it leaves, and the steps of the example people are not', async () => {
+  const noted: unknown[] = []
+  const note = (_: { method: string }, step: string, purchase: number, buyer?: string) => ({ hash }: { hash: string }) => { noted.push([step, purchase, buyer, hash]) }
+  const [visit, shop] = [visitor(), Keypair.random()]
+  const me = keyOf(visit)
+  await openOwn(visit, plan, () => {}, undefined, note)
+  await joinOwn({ ...visit, account: { address: person, credential: 'c' } }, 41, 5n, () => {}, undefined, note)
+  await takeAgain(visit, { id: 41, seat: MINE, buyer: me, deposit: 5n }, () => {}, undefined, note)
+  expect(noted.splice(0)).toEqual([['take', 41, me, 'hash-take'], ['take', 41, person, 'hash-take'], ['take', 41, me, 'hash-take']])
+  Object.assign(sent, { campaign: campaign(), waiting: 3n })
+  await closeOwn(visit, 41, person, () => {}, undefined, note)
+  await readyOwn(shop.secret(), 41, note)
+  await sayOwn(visit, 41, me, 'confirm', undefined, note)
+  await sayOwn(visit, 41, me, 'report', undefined, note)
+  expect(noted).toEqual([['close', 41, person, 'hash-settle'], ['back', 41, person, 'hash-claim'], ['ready', 41, undefined, 'hash-deliver'], ['confirm', 41, me, 'hash-confirm'], ['report', 41, me, 'hash-dispute']])
 })
 
 test('what the contract keeps says which spot is theirs, the price for everybody and what it already gave back', async () => {
@@ -253,15 +276,23 @@ test('a deposit that nobody knows about is tried again in the same spot, and onl
 test('closing asks for what is theirs only when there is something, and only closes once', async () => {
   const visit = visitor()
   const did = () => sent.list.map(({ what }) => what)
+  const close = async () => { const told: string[][] = []; await closeOwn(visit, 41, person, (...one) => told.push(one)); return told }
   sent.campaign = campaign({ second: other })
   sent.waiting = 3n
-  expect(await closeOwn(visit, 41, person)).toEqual({ close: 'hash-settle', back: 'hash-claim' })
+  expect(await close()).toEqual([['close', 'hash-settle'], ['back', 'hash-claim']])
   expect(did()).toEqual(['fund', 'settle', 'claim'])
   sent.list = [] // the other person closed it
-  expect(await closeOwn(visit, 41, person)).toEqual({ close: undefined, back: 'hash-claim' })
+  expect(await close()).toEqual([['back', 'hash-claim']])
   expect(did()).toEqual(['fund', 'claim'])
   sent.list = [] // the deposit was exactly the cost, so there is no change
   sent.waiting = undefined
-  expect(await closeOwn(visit, 41, person)).toEqual({ close: undefined })
+  expect(await close()).toEqual([])
   expect(did()).toEqual(['fund'])
+})
+
+test.each([['the claim after it has no answer', 'claim'], ['the network goes down between both', 'read']])('the proof of closing is told although %s', async (_, down) => {
+  Object.assign(sent, { campaign: campaign({ second: other }), waiting: 3n, down })
+  const told: string[][] = []
+  await expect(closeOwn(visitor(), 41, person, (...one) => told.push(one))).rejects.toThrow()
+  expect(told).toEqual([['close', 'hash-settle']])
 })

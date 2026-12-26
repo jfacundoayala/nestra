@@ -16,7 +16,7 @@ export function StoredSpots({ own, stored }: { own: KeptSheet; stored: StoredSpo
         {stored.map((spot, index) => (
           <li key={index} className={spot.mine ? 'mine' : undefined}>
             <b>{piecesIn(own, index).map((piece) => `${piece.label} · ${sizeText(piece)}`).join(' + ')}</b>
-            <span>{t('ownRow', { percent: percent((Number(spot.weight) / all) * 100), area: Number(spot.weight).toLocaleString(english ? 'en-US' : 'es-AR'), work: usdc(spot.work) })}</span>
+            <span>{t(Number(spot.work) ? 'ownRow' : 'ownRowNoCut', { percent: percent((Number(spot.weight) / all) * 100), area: Number(spot.weight).toLocaleString(english ? 'en-US' : 'es-AR'), work: usdc(spot.work) })}</span>
             <span>{spot.limit === undefined ? t('freeSpot') : t(spot.mine ? 'ownTaken' : 'ownTakenOther', { deposit: usdc(spot.limit) })}</span>
             <small>{t(network ? 'ownExact' : 'ownExactSim', { weight: spot.weight })}</small>
           </li>

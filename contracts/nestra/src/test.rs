@@ -1433,6 +1433,208 @@ fn a_shop_that_cuts_its_own_sheets_opens_a_plan_by_area_and_a_lone_buyer_gets_al
     assert_eq!((t.c.claim(&id, &b), t.held()), (151_840_000, 0));
 }
 
+// ---- Whole units, exact moments and complaints: nothing is lost by one stroop ----
+
+/// What the contract still has to give for one purchase, worked out from what it
+/// keeps of each buyer, plus the fees nobody collected and what waits for the workshop.
+fn owes(t: &T, id: u32, workshop: &Address) -> i128 {
+    let c = t.c.get(&id);
+    t.env.as_contract(&t.c.address, || {
+        let cfg = config(&t.env);
+        let kept = all(&t.env, &c).iter().map(|(kind, a, b)| {
+            let at = if kind == 0 { At::Order(a) } else { At::Seat(a, b) };
+            let sl = slot(&c, at);
+            let spent = if sl.state == OrderState::Paid { bought(&cfg, &c, at).unwrap().cost } else { 0 };
+            sl.deposit - sl.returned - spent
+        }).sum::<i128>();
+        let fees: i128 = t.env.storage().instance().get(&Key::Fees).unwrap_or(0);
+        kept + fees + t.env.storage().persistent().get(&Key::Owed(workshop.clone())).unwrap_or(0)
+    })
+}
+
+/// P7 for every small price, where the rounding is as big as the parts.
+#[test]
+fn seat_parts_preserve_every_base_unit() {
+    let e = Env::new_with_config(EnvTestConfig { capture_snapshot_at_drop: false });
+    e.cost_estimate().budget().reset_unlimited();
+    for weights in [&[1u32, 1, 1][..], &[1, 2, 7], &[1, 1, 1, 1, 1, 1], &[1, 999, 1]] {
+        let mut seats = Vec::new(&e);
+        for w in weights { seats.push_back(Seat { plan: SeatPlan { reserved: None, weight: *w, work: 0 }, buyer: None, limit: 0, returned: 0, state: OrderState::Held }); }
+        let sh = Shared { seats };
+        for price in 1..=10_000i128 {
+            let parts: std::vec::Vec<i128> = (0..sh.seats.len()).map(|j| seat_part(&sh, j, price)).collect();
+            assert!(parts.iter().all(|p| *p >= 0), "{weights:?} at {price}: {parts:?}");
+            assert_eq!(parts.iter().sum::<i128>(), price, "{weights:?}");
+        }
+    }
+}
+
+/// P12: split in three, a price of 3 is 1 + 1 + 1 and a price of 2 is 0 + 0 + 2.
+/// The last spot costs one more at the cheaper price, and its deposit covers it.
+#[test]
+fn cheaper_tier_can_raise_last_seat_by_one_unit() {
+    let t = setup();
+    let tiers = vec![&t.env, Tier{min_qty:1,unit_price:3}, Tier{min_qty:2,unit_price:2}];
+    let id = t.c.create(&t.sup, &tiers, &2, &1, &END, &DELIVERY);
+    t.c.set_workshop(&id, &t.sup);
+    let sh = t.c.open_shared(&id, &plan(&t.env, &[(1, 0), (1, 0), (1, 0)]));
+    let whole = t.join_raw(id, 1, 3);
+    let who = [t.buyer(), t.buyer(), t.buyer()];
+    for j in 0..2u32 { t.c.take(&id, &sh, &j, &who[j as usize], &1); }
+    fails!(t.c.try_take(&id, &sh, &2, &who[2], &1), LimitTooLow);
+    t.c.take(&id, &sh, &2, &who[2], &2);
+    assert_eq!(t.c.settle(&id), Status::Settled(2)); // nothing is left to sell
+    for b in [&whole, &who[0], &who[1]] { assert_eq!(t.c.claim(&id, b), 1); }
+    fails!(t.c.try_claim(&id, &who[2]), NothingToClaim);
+    t.c.deliver(&id);
+    for b in [&whole, &who[0], &who[1], &who[2]] { t.c.confirm(&id, b); }
+    assert_eq!([&whole, &who[0], &who[1], &who[2]].map(|b| 10_000*U - t.bal(b)), [2, 0, 0, 2]);
+    assert_eq!((t.bal(&t.sup), t.held()), (4, 0));
+}
+
+/// After each step, what was deposited is what went back, what was paid, the fees and
+/// what is still owed. Taking the change before or after the pickup ends the same.
+#[test]
+fn claims_and_payouts_conserve_integer_balances() {
+    let run = |change_first: bool| {
+        let t = setup_with(None, 400, 400);
+        let tiers = vec![&t.env, Tier{min_qty:1,unit_price:1_000_003}, Tier{min_qty:2,unit_price:1_000_000}]; // neither can be split by 7
+        let id = t.c.create(&t.sup, &tiers, &2, &1, &END, &DELIVERY);
+        let w = Address::generate(&t.env);
+        t.c.set_workshop(&id, &w);
+        let sh = t.c.open_shared(&id, &plan(&t.env, &[(3, 100_001), (3, 50_003), (1, 25_007)]));
+        let all = [t.join_raw(id, 1, 1_100_000), t.buyer(), t.buyer(), t.buyer()];
+        for j in 0..3u32 { t.c.take(&id, &sh, &j, &all[1 + j as usize], &700_000); }
+        let deposited = 1_100_000 + 3 * 700_000;
+        let check = |returned: i128| {
+            assert_eq!(t.held(), owes(&t, id, &w));
+            assert_eq!(returned + t.bal(&t.sup) + t.bal(&w) + t.bal(&t.treasury) + owes(&t, id, &w), deposited);
+        };
+        let mut returned = 0;
+        check(returned);
+        assert_eq!(t.c.settle(&id), Status::Settled(1_000_000)); check(returned);
+        for change in [change_first, !change_first] {
+            if change {
+                for b in &all { returned += t.c.claim(&id, b); check(returned); }
+            } else {
+                t.c.deliver(&id);
+                for b in &all { t.c.confirm(&id, b); check(returned); }
+            }
+        }
+        t.c.collect_fees();
+        assert_eq!((t.held(), owes(&t, id, &w)), (0, 0));
+        (all.map(|b| t.bal(&b)), t.bal(&t.sup), t.bal(&w), t.bal(&t.treasury))
+    };
+    let ends = run(true);
+    assert_eq!(ends, run(false));
+    // The whole unit pays 1,040,000. The parts are 428,571 + 428,571 + 142,858, each with its work and 4 % rounded up.
+    assert_eq!(ends.0.map(|b| 10_000*U - b), [1_040_000, 549_715, 497_717, 174_580]);
+}
+
+/// The change went back first and the complaint was won later: the two together are
+/// the deposit, once. It is the same when the arbiter never answers.
+#[test]
+fn dispute_after_surplus_claim_cannot_refund_twice() {
+    for arbiter_answers in [true, false] {
+        let s = shared_with(400, 400, 10); let (t, id) = (&s.t, s.id);
+        let (sh, all) = before_emily(&s);
+        t.c.take(&id, &sh, &2, &all[4], &(20*U));
+        t.end(); t.c.settle(&id);
+        // A spot and an order of two whole units, with what each one costs.
+        let who = [(&all[4], 20*U, 146_848_000), (&all[0], 100*U, 811_200_000)];
+        for (b, deposit, cost) in who { assert_eq!(t.c.claim(&id, b), deposit - cost); }
+        t.c.deliver(&id);
+        for (b, ..) in who { t.c.dispute(&id, b); fails!(t.c.try_claim(&id, b), NothingToClaim); }
+        if arbiter_answers { for (b, ..) in who { t.c.resolve(&id, b, &false); } } else { t.at(END + REVIEW + ARBITER); }
+        for (b, _, cost) in who {
+            assert_eq!(t.c.claim(&id, b), cost);
+            assert_eq!(t.bal(b), 10_000*U);
+            fails!(t.c.try_claim(&id, b), NothingToClaim);
+            fails!(t.c.try_confirm(&id, b), WrongState);
+        }
+        assert_eq!((t.bal(&t.sup), t.bal(&s.w), t.held()), (0, 0, owes(t, id, &s.w)));
+    }
+}
+
+/// One second before each date and on the date itself.
+#[test]
+fn deadline_boundaries_preserve_exclusive_settlement() {
+    let (deliver_by, review_until) = (END + DELIVERY, END + DELIVERY - 1 + REVIEW);
+    let open = || {
+        let s = shared_with(0, 0, 10); let (t, id) = (&s.t, s.id);
+        let (sh, all) = before_emily(&s);
+        t.at(END - 1);
+        t.c.take(&id, &sh, &2, &all[4], &(20*U));
+        t.c.open_shared(&id, &demo_plan(&t.env));
+        fails!(t.c.try_settle(&id), TooEarly);
+        t.at(END);
+        fails!(t.c.try_take(&id, &1, &0, &t.buyer(), &(60*U)), Closed);
+        fails!(t.c.try_join(&id, &t.buyer(), &1, &(50*U)), Closed);
+        assert_eq!(t.c.settle(&id), Status::Settled(39*U));
+        (s, all)
+    };
+    // The goods are late by one second: nobody pays and everybody gets everything back.
+    let (s, all) = open(); let (t, id) = (&s.t, s.id);
+    t.at(deliver_by); fails!(t.c.try_deliver(&id), TooLate);
+    for b in &all { t.c.claim(&id, b); assert_eq!(t.bal(b), 10_000*U); }
+    assert_eq!((t.bal(&t.sup), t.bal(&s.w), t.held()), (0, 0, 0));
+    // In time by one second.
+    let (s, all) = open(); let (t, id) = (&s.t, s.id); let [sign, maker, sarah, mike, emily] = &all;
+    t.at(deliver_by - 1); fails!(t.c.try_claim(&id, &t.buyer()), NotFound);
+    for b in &all { t.c.claim(&id, b); } // only the change
+    t.c.deliver(&id);
+    t.at(review_until - 1);
+    fails!(t.c.try_release(&id), TooEarly);
+    for b in [mike, sarah, emily] { t.c.dispute(&id, b); }
+    t.at(review_until);
+    fails!(t.c.try_dispute(&id, sign), TooLate);
+    assert_eq!(t.c.release(&id), 4 * 39*U); // the two orders that said nothing, and no complaint
+    fails!(t.c.try_release(&id), NothingToClaim);
+    for b in [sign, maker] { fails!(t.c.try_claim(&id, b), NothingToClaim); }
+    t.at(review_until + ARBITER - 1);
+    fails!(t.c.try_claim(&id, emily), NothingToClaim);
+    t.c.resolve(&id, mike, &true);
+    t.at(review_until + ARBITER);
+    fails!(t.c.try_resolve(&id, emily, &true), TooLate);
+    let paid = (t.bal(&t.sup), t.bal(&s.w));
+    assert_eq!(paid, (4 * 39*U + 39*U * 24 / 100, 113_200_000));
+    // Nobody answered Emily: it all goes back, and after that nothing can be paid with it.
+    t.c.claim(&id, emily);
+    fails!(t.c.try_confirm(&id, emily), WrongState);
+    assert_eq!((t.bal(emily), t.bal(&t.sup), t.bal(&s.w)), (10_000*U, paid.0, paid.1));
+    // Sarah takes back her complaint instead: it is paid, and after that nothing goes back.
+    t.c.confirm(&id, sarah);
+    fails!(t.c.try_claim(&id, sarah), NothingToClaim);
+    assert_eq!((t.bal(&t.sup), t.bal(&s.w), t.held()), (paid.0 + 39*U * 60 / 100, paid.1 + 198_000_000, 0));
+}
+
+/// Whole units, a full sheet and one that did not fill, with a workshop that cannot
+/// receive for a while. The contract always has what it owes, and in the end nothing is left.
+#[test]
+fn mixed_partial_units_and_owed_workshop_remain_solvent() {
+    let s = shared_with(400, 400, 10); let (t, id) = (&s.t, s.id);
+    let solvent = || assert_eq!(t.held(), owes(t, id, &s.w));
+    let (sh, all) = before_emily(&s);
+    t.c.take(&id, &sh, &2, &all[4], &(20*U));
+    let half = t.c.open_shared(&id, &demo_plan(&t.env));
+    let alone = t.buyer(); t.c.take(&id, &half, &0, &alone, &(60*U)); solvent();
+    let sac = StellarAssetClient::new(&t.env, &t.tok);
+    sac.set_authorized(&s.w, &false);
+    t.end(); assert_eq!(t.c.settle(&id), Status::Settled(39*U));
+    assert_eq!(t.c.claim(&id, &alone), 60*U); solvent(); // that sheet never counted
+    for b in &all { t.c.claim(&id, b); solvent(); }
+    t.c.deliver(&id);
+    fails!(t.c.try_confirm(&id, &alone), WrongState);
+    for b in &all { t.c.confirm(&id, b); solvent(); }
+    let work = (198_000_000 + 113_200_000 + 78_800_000) * 96 / 100;
+    assert_eq!((t.bal(&t.sup), t.bal(&s.w), t.bal(&alone)), (5 * 39*U * 96 / 100, 0, 10_000*U));
+    assert!(t.c.try_collect_owed(&s.w).is_err()); solvent();
+    sac.set_authorized(&s.w, &true);
+    assert_eq!(t.c.collect_owed(&s.w), work); solvent();
+    t.c.collect_fees(); solvent();
+    assert_eq!((t.bal(&s.w), t.held()), (work, 0));
+}
+
 // ---------- any step, in any order ----------
 
 mod any_order;

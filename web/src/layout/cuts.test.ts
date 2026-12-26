@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { PIECES } from '../purchase/demo'
 import { money, show } from '../purchase/money'
 import { fewest, orders, PASS_EXAMPLE, passCost, passes, passPrice } from './cuts'
-import { fits, GAP, pack, SHEET, type Piece, type Placed } from './pack'
+import { fits, GAP, pack, problemOf, SHEET, type Piece, type Placed } from './pack'
 
 const at = (x: number, y: number, w: number, h: number, piece = 0): Placed => ({ x, y, w, h, piece })
 
@@ -39,6 +39,15 @@ test('N4: a plan no straight cut can start is not counted', () => {
   expect(passes(wheel, sheet)).toBeNull()
   // The same wheel next to a piece that can be cut off: the part that cannot be counted hides nothing.
   expect(passes([...wheel, at(320, 10, 100, 300, 4)], { w: 430, h: 320 })).toBeNull()
+})
+
+test('N4: the contract takes a pinwheel on the sheet of the demo, and straight cuts cannot make it', () => {
+  // Four pieces turn around a fifth. Every line across the sheet goes through one of them.
+  const pinwheel = [at(10, 10, 390, 190), at(410, 10, 200, 390, 1), at(220, 410, 390, 200, 2), at(10, 220, 200, 390, 3), at(220, 210, 180, 190, 4)]
+  expect(problemOf(pinwheel)).toBeUndefined()
+  expect(passes(pinwheel)).toBeNull()
+  // Without one of the arms there is a line to start with.
+  for (const arm of [0, 1, 2, 3]) expect(passes(pinwheel.filter((_, i) => i !== arm))).not.toBeNull()
 })
 
 test('N4: the smaller of the two directions is the one counted', () => {

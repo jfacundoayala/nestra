@@ -16,7 +16,7 @@ Testnet is reset from time to time. If a link stops working, that is why. Making
 | Person, the demo's automatic buyers | Uploaded Wasm `c7c1d5e36e806f19e0e3cff1a1d8b2b55f84fdbfe12c441233fdb9caae69165a`. One current demo person: [`CDVB6E6QFT3KKEE4WLI5T3ZXYEWJN3BZNULQUSGRSV3AKOXCZLY4APVH`](https://stellar.expert/explorer/testnet/contract/CDVB6E6QFT3KKEE4WLI5T3ZXYEWJN3BZNULQUSGRSV3AKOXCZLY4APVH) |
 | Circle's test USDC | [`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
 
-GitHub compared all six NESTRA contracts with this source in [verification run 51732581974](https://github.com/jfacundoayala/nestra/actions/runs/51732581974).
+GitHub compared all six NESTRA contracts with this source in [verification run 51842942854](https://github.com/jfacundoayala/nestra/actions/runs/51842942854).
 
 The names of the people in the demo changed on 23 December, and with them its contract. "The group does not fill up" and "A buyer complains and the arbiter decides" were made with [the one before](https://stellar.expert/explorer/testnet/contract/CAEWCW2FORYCNOZDPLHDELKRZ6LR6BSFDGKJX7ZPMLUJTSK6P73JFR7R). The rest were made with the contracts in this table. The one that holds the money has always been the same.
 
@@ -34,7 +34,9 @@ These amounts are rounded to two decimals and USDC has seven. Stellar Expert wri
 
 Emily's account was opened with a fingerprint, simulated by the browser. We have not yet tested the fingerprint account on a real phone. The account is [`CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX`](https://stellar.expert/explorer/testnet/contract/CCVTQB3HJO4F2AGWDP4R6HWD4NWYW5FN6UZJSOG5I5PLHXS42JZM25AX).
 
-Stellar archives what nobody renews. On 25 December 2026 we renewed the two fingerprint accounts of these examples until about the end of February 2027, [Emily's](https://stellar.expert/explorer/testnet/tx/1b8ae37c19155e6ec2c24866cea121a73b78230b5637380a72dd446558416c77) and [the one of the agent's owner](https://stellar.expert/explorer/testnet/tx/63ce9f4c428cee26de90737628bbc888d18706201dd585a9ac1d56debebb6375).
+## The example accounts were renewed
+
+Stellar archives what nobody renews. On 25 December 2026 we renewed the two fingerprint accounts of these examples, [Emily's](https://stellar.expert/explorer/testnet/tx/1b8ae37c19155e6ec2c24866cea121a73b78230b5637380a72dd446558416c77) and [the one of the agent's owner](https://stellar.expert/explorer/testnet/tx/63ce9f4c428cee26de90737628bbc888d18706201dd585a9ac1d56debebb6375). The contract of each account is renewed until late February 2027. The records of its key and its rules are renewed only until about 22 January 2027. Archived is not deleted, and a later transaction can [restore it](https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival). We have not tested that.
 
 ## Your own plan in Cut
 
@@ -118,7 +120,11 @@ stellar contract invoke --network testnet --source <any account with test XLM> \
   -- claim --id <purchase> --buyer <the buyer's address>
 ```
 
-It works once the purchase is closed and there is something to give back.
+It works once the purchase is closed and there is something to give back. If its closing date passed and nobody closed it, `claim` answers `NotSettled`. Anyone can close it first with the same command and this last line:
+
+```sh
+  -- settle --id <purchase>
+```
 
 ## An AI agent buys with x402
 

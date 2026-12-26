@@ -172,6 +172,33 @@ We also read 12 shops abroad with both prices. In 11 of the 12 shops abroad ever
 
 We found no pair of prices for glass or stone, so we promise no saving on them. We do not know yet how the shops of Resistencia charge. Two of them offer cutting to size and none publishes a price or a rule.
 
+### Fabric, faux leather, tarpaulin and leather
+
+These materials do not come in sheets, so the question changes. These three shops that sell fabric by the metre charge less for each metre when you take more. We read these prices on 25 December 2026, in pesos. Each row is one product in one shop.
+
+| Material and shop | One metre | Each metre when you take more | Less per metre |
+|---|---:|---:|---:|
+| Heavy cotton gabardine 10 oz, 1.60 m wide, [Telas.com.ar](https://www.telas.com.ar/productos/gabardina-bull-soft-10-oz-cruda-lavada/) | 11,900 | 9,520 from 40 m | **20%** |
+| Raw cotton canvas, 1.60 m wide, [Telas.com.ar](https://www.telas.com.ar/productos/lienzo-crudo-20-20-160-m/) | 4,300 | 3,700 from 100 m and 3,440 from 500 m | **14%** and **20%** |
+| White cotton gabardine 8 oz, 1.50 m wide, [Trapitos](https://www.trapitos.com.ar/tipos-de-telas-por-metro/tela-gabardina/) | 14,000 | 12,000 above 10 m | **14%** |
+| Faux leather, 1.40 m wide, [Telas.com.ar](https://www.telas.com.ar/productos/cuerina-milano-ceniza/) | 9,500 | 7,600 from 50 m | **20%** |
+| White faux leather, 1.40 m wide, [Trapitos](https://www.trapitos.com.ar/tipos-de-telas-por-metro/tela-cuerina/) | 4,140 | 3,565 above 10 m | **14%** |
+| PVC tarpaulin 800 g, 1.40 m wide, [Telas.com.ar](https://www.telas.com.ar/telas/lona/lona-zonda/) | 9,700 | 9,310 from 10 m and 8,540 from 50 m | **4%** and **12%** |
+| PVC tarpaulin, 1.50 m wide, [Teltap](https://www.teltapflorida.com.ar/productos/lona-cobertura-exterior-pvc-ancho-1-50mts/) | 12,420 on offer | 7% off from 40 m and 10% off from 90 m | **7%** and **10%** |
+
+The colours of the tarpaulin with those three prices at Telas.com.ar were out of stock that day. The only one in stock was on offer at 6,790 for any amount, with no discount for more. The page of Teltap calls its product PVC tarpaulin and also polyethylene.
+
+**Shops that do not sell a small part.** They say it on their own pages, read on the same day:
+
+| Shop | What it says |
+|---|---|
+| [Textil CCB](https://textilccb.com.ar/), a fabric mill | It sells closed rolls of 50 to 90 m and does not divide them. Its [raw gabardine 8 oz](https://textilccb.com.ar/producto/gabardina-rigida-8oz-crudo/), 1.75 m wide, costs 3,450 per metre by bank transfer. The smallest roll in stock had 50 m, which is 172,500 |
+| [Génova Textil](https://genovatextil.com/) | Gabardine, denim and faux leather by the closed roll and no retail sale. Prices on request |
+| [Grevy](https://tienda.grevy.com.ar/productos/cuero-riviera-tapiceria), upholstery leather | The leather is not divided. The least you can buy is half a hide of about 2.50 m², at 189,275 |
+| [LEDER](https://lederhd.com/productos/cuero-vacuno-con-pelo-para-tapiceria-y-marroquineria/), cowhide with hair | Whole hides only, at 79,990 per m² on offer. The size and the total are known after you choose the colour |
+
+**What this does not show.** These are published prices and not savings that somebody got through NESTRA. They leave out our 4%, the cutting and the delivery. Telas.com.ar and Trapitos sell from one metre, so there a group gains only the lower price and needs 10, 40 or 50 metres among all. The case is stronger where the shop sells only the roll or half a hide. A hide has an irregular outline and uneven quality, so people can share only the straight rectangle marked inside it. We found nobody who had split a hide or a roll of tarpaulin. This is not a survey.
+
 ### Where each price comes from
 
 Published online and read on 23 December 2026, in pesos.
@@ -291,7 +318,7 @@ A shop that sells whole sheets and does not cut can still be a first shop if a w
 
 ## Who does this by hand today
 
-People already share sheets, or group their orders, without us. These public threads are from people who make things:
+People already share sheets, or group their orders, without us. These public threads and news stories are about people who make things. None of them has any relation with NESTRA:
 
 | Where | What happened |
 |---|---|
@@ -302,7 +329,10 @@ People already share sheets, or group their orders, without us. These public thr
 | London, [2023](https://discourse.southlondonmakerspace.org/t/buying-wood-gang-up/24887/11) | Four members of a shared workshop put their materials in one order with a spreadsheet. One needed only half of a sheet of birch plywood and another agreed to split it. One of them arranged the delivery, worked out what each person owed and asked for the money. The first message was in December and the amounts came four weeks later |
 | London, [2024](https://discourse.southlondonmakerspace.org/t/anyone-want-to-go-in-on-a-timber-order-from-acrelane-timber/32443/6) | In the same workshop someone needed one sheet of 25 pounds and the shop only delivered orders of 100. One person joined and it was not enough |
 | Glowforge forum, [2021](https://community.glowforge.com/t/split-cost-of-gold-mirror-cast-acrylic-1-8/90736) | Someone looked for a person to split a sheet of mirror acrylic. Nobody joined |
-| Resistencia, [2025](https://medios.unne.edu.ar/2025/09/19/con-insumos-locales-estudiantes-de-diseno-industrial-confeccionaron-sus-delantales-de-trabajo-y-suenan-con-una-cooperativa) | First-year Industrial Design students at UNNE pooled their money to buy leftover denim for their work aprons, and began to talk about a cooperative for materials |
+| Resistencia, [2025](https://medios.unne.edu.ar/2025/09/19/con-insumos-locales-estudiantes-de-diseno-industrial-confeccionaron-sus-delantales-de-trabajo-y-suenan-con-una-cooperativa) ([saved copy](https://web.archive.org/web/20260819145805/https://medios.unne.edu.ar/2025/09/19/con-insumos-locales-estudiantes-de-diseno-industrial-confeccionaron-sus-delantales-de-trabajo-y-suenan-con-una-cooperativa/)) | First-year Industrial Design students at UNNE, our own school, pooled their money to buy leftover denim for their work aprons, and began to talk about a cooperative for materials. Their teachers helped to find the denim and arranged the pickup |
+| Olavarría, [2026](https://enlineanoticias.com.ar/ciudad/realizaron-una-nueva-compra-conjunta-de-telas-para-productoras-textiles-de-olavarria/) | Seven textile workers bought fabric together in a purchase organized by the municipality. It was the second fabric purchase of the year. The joint purchases [began in April 2025](https://www.olavarria.gov.ar/el-municipio-continua-acompanando-las-compras-colectivas-del-sector-textil/). [A municipal note of April 2026](https://www.olavarria.gov.ar/el-municipio-continua-impulsando-las-compras-colectivas-con-el-sector-textil/) counts eight and says that the latest one saved 60% on average against buying alone. It does not say if that one was fabric or other supplies |
+| A rug hooking group, [2025](https://ajournalofdays.blogspot.com/2025/05/primitive-linen.html). The post does not say where | One person ordered a bolt of 25 yards of linen for 625 dollars with the delivery included and cut it into individual orders. Each yard came to 25 dollars. Bought one at a time it costs up to 43.50. Usually ten or twelve people want some. The post does not say who paid first |
+| San Rafael, [2023](https://www.sanrafael.gov.ar/el-polo-textil-organiza-una-compra-comunitaria-de-materiales/) | The municipality called people who work with textiles and leather goods to a joint purchase, because wholesalers ask for more than one small business can buy. It said that it would not handle the money or make the purchase and would only put people in contact. We found no report of the result |
 
 Others needed one piece and the shop sold the whole sheet:
 
@@ -310,6 +340,8 @@ Others needed one piece and the shop sold the whole sheet:
 - London, [2020](https://discourse.southlondonmakerspace.org/t/18mm-mdf/17612/1). Someone needed 63 × 36 cm of MDF, did not want to buy a sheet and waste most of it, and offered to pay for an offcut. Another member knew a shop that cuts to size and sends it, for about 20 pounds with the delivery.
 
 And in Buenos Aires, [a lumberyard states it as a condition of sale](https://ventremaderas.com/producto/servicio-de-corte-hasta-20-piezas): it cuts what you ask for, but the sheet is sold whole, and you take the leftovers.
+
+In all of them somebody has to order, collect the money or cut. San Rafael says it openly: the municipality did not want to hold the money. That is the part NESTRA does. The contract holds each deposit until the pickup or gives it back and a workshop cuts the pieces. The site shows each open sheet and gives a link to share it. The pilot has to show if that is enough to fill it.
 
 They show that some people have the need, that somebody has to volunteer to organize it and that the hard part is finding enough people. They do **not** show that people would pay 4% for it, that they would do it with strangers, or that it would work with boards in Resistencia. That is for more conversations and the pilot. The first four conversations are in [the field notes](field-notes.md).
 

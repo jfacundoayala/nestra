@@ -93,19 +93,27 @@ export class Unsure extends Error {
   constructor(readonly hash: string, options?: ErrorOptions) { super(hash, options) }
 }
 
-/** Whether something that was sent got in. While it still can it waits for it, and without an answer it says so instead of a no. */
+/** From when a transaction leaves until the network cannot take it: its 60 seconds, and 10 more for the answer. */
+const LIFE = 70_000
+/**
+ * Whether something that was sent got in. While it still can it waits for it, and without an answer it says so instead of a no.
+ * A clock that was put right since then can place the end hours away. Nobody waits for that: it says that it does not know.
+ */
 export async function happened({ hash, until }: Sent): Promise<boolean> {
-  const more = patience(Math.max(0, until - Date.now()) + 20_000)
-  for (;;) {
+  const more = patience(Math.min(LIFE, Math.max(0, until - Date.now())) + 20_000)
+  let lost: unknown
+  do {
     const late = Date.now() >= until
     try {
       const { status } = await server.getTransaction(hash)
       if (status !== rpc.Api.GetTransactionStatus.NOT_FOUND || late) return status === rpc.Api.GetTransactionStatus.SUCCESS
+      lost = undefined
     } catch (error) {
-      if (!more()) throw error
+      lost = error
     }
     await pause(1000)
-  }
+  } while (more())
+  throw new Unsure(hash, { cause: lost })
 }
 
 /** What the network charged for one transaction, in stroops of XLM. It only remembers the last few days. */

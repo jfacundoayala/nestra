@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { Go } from '../App'
 import { Line, NoLaser, Page, sizeText, useMaterialName } from '../components/Basics'
-import { GroupCount, OfferCard, useMissing } from '../components/OfferCard'
+import { ByHand } from '../components/ByHand'
+import { GroupCount, OfferCard, unitsOf, useMissing } from '../components/OfferCard'
 import { OpenRow } from '../components/Rows'
 import { Uses } from '../components/Uses'
 import { Tell, Viewer } from '../components/Viewer'
@@ -35,6 +36,7 @@ export function Bulk({ which, go }: { which?: string; go: Go }) {
       <p>{t('bulkUnitsLead', { n: ENOUGH })}</p>
       <small className="notice">{t('groupsMadeUp')}</small>
       <div className="gallery groups">{OFFERS.map((one) => <OfferCard key={one.id} offer={one} go={go} />)}</div>
+      <ByHand />
     </Page>
   )
 }
@@ -57,7 +59,7 @@ function Order({ offer, group, go }: { offer: Offer; group: Group; go: Go }) {
   const { cost } = orderDeal(unitPrice(group.tiers, Math.max(total, last.minUnits))!, mine)
   const deposit = /^\d+(\.\d+)?$/.test(limit) ? money(limit) : 0n
   const enough = deposit >= cost
-  const units = t(group.tiles ? 'unitBoxes' : 'unitSheets')
+  const units = t(unitsOf(group)[0])
   const shop = SHOPS.find(({ id }) => id === group.shop)!
   const choose = (n: number) => { setMine(n); setLimit(limitFor(n)); setNote('') }
   const save = () => {
@@ -80,7 +82,7 @@ function Order({ offer, group, go }: { offer: Offer; group: Group; go: Go }) {
             <input type="range" min={1} max={MAX_MINE} value={mine} onChange={(e) => choose(+e.target.value)} />
           </label>
           <GroupCount group={group} joined={total} />
-          <small>{total < last.minUnits ? `${missing(last.minUnits - total)} ${t('groupElse', { n: last.minUnits })}` : t('groupReached', { n: last.minUnits, price: amount(withFee(last.price)), one: t(group.tiles ? 'oneBox' : 'oneSheet') })}</small>
+          <small>{total < last.minUnits ? `${missing(last.minUnits - total)} ${t('groupElse', { n: last.minUnits })}` : t('groupReached', { n: last.minUnits, price: amount(withFee(last.price)), one: t(unitsOf(group)[1]) })}</small>
           <label>{t('myLimit')} ({t('testMoney')})
             <input type="number" inputMode="decimal" min={0} step="0.01" value={limit} onChange={(e) => { setLimit(e.target.value); setNote('') }} />
           </label>

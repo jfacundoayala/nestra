@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { cutByShop, examples, fitIn, forMaterial, goodFor, needs, noLaser, pictureFile, suits, TOOLS, USES, WRITTEN } from './ideas'
+import { cutByShop, examples, fitIn, forMaterial, goodFor, needs, noHeat, noLaser, pictureFile, suits, TOOLS, USES, WRITTEN } from './ideas'
 import { allOffers, MATERIALS, pieceOf } from './offers'
 import { answer } from './wish'
 
@@ -87,9 +87,9 @@ test('I8: everything in the market says what it is for and shows three finished 
     const { good, care, first } = USES[offer.material]!
     expect([...good, ...care].every(Boolean)).toBe(true)
     const shown = examples(offer.material, pieceOf(offer), 3)
-    // Of a tiny piece there is only what uses it whole: one thing of most of these, two of fiber cement, and none of glass and PVC.
+    // Of a tiny piece there is only what uses it whole: one thing of most of these, two of fiber cement, and none of glass, PVC and what is sewn.
     const tiny = offer.size?.w === 60
-    expect(shown, offer.id).toHaveLength(!tiny || ['mdf', 'eucalyptus', 'greyboard', 'acrylic'].includes(offer.material) ? 3 : ({ glass: 0, pvc: 0, fibercement: 2 } as Record<string, number>)[offer.material] ?? 1)
+    expect(shown, offer.id).toHaveLength(!tiny || ['mdf', 'eucalyptus', 'greyboard', 'acrylic'].includes(offer.material) ? 3 : ({ glass: 0, pvc: 0, fibercement: 2, denim: 0, fauxleather: 0, tarp: 0, leather: 0 } as Record<string, number>)[offer.material] ?? 1)
     for (const { idea } of shown) expect(existsSync(`public${pictureFile(idea, offer.material)}`)).toBe(true)
     // On what is published today, what the text names is what they see.
     if (!small.some((one) => one.id === offer.id)) expect(shown.map(({ idea }) => idea.slug)).toEqual(first.slice(0, 3))
@@ -115,7 +115,12 @@ test('each material has its own ideas, and no other', () => {
   expect(slugs('eucalyptus')).toEqual(['bookends', 'coasters', 'display', 'key-rack', 'model-base', 'painted-sign', 'panels', 'photos', 'relief', 'signs', 'tangram'])
   for (const material of ['mdf', 'greyboard', 'acrylic'])
     expect(slugs(material), material).toEqual(['box', 'clock', 'coasters', 'display', 'frame', 'model-base', 'organizer', 'painted-sign', 'panels', 'phone-stand', 'photos', 'relief', 'signs', 'tags', 'tangram'])
-  expect(WRITTEN).toHaveLength(33)
+  const sewn = ['cable-wraps', 'laptop-sleeve', 'notebook-cover', 'pouch', 'tool-roll', 'tote']
+  expect(slugs('denim')).toEqual([...sewn, 'cushion', 'pennants'].sort())
+  expect(slugs('fauxleather')).toEqual([...sewn, 'cushion', 'desk-mat'].sort())
+  expect(slugs('tarp')).toEqual([...sewn, 'desk-mat', 'pennants'].sort())
+  expect(slugs('leather')).toEqual([...sewn, 'desk-mat'].sort())
+  expect(WRITTEN).toHaveLength(42)
   // What a box suits does not name the boards for building.
   const note = answer('eucalyptus', { w: 300, h: 200 }, false, { question: 'una caja' }).note
   expect(note?.why === 'material' && note.materials).toEqual(['mdf', 'greyboard', 'acrylic', 'pvc'])
@@ -157,7 +162,7 @@ test('nobody drills aluminium with gloves on or holding the piece by hand', () =
 })
 
 test('I9: PVC is cut with a craft knife, glued with its own adhesive and never cut with a laser', () => {
-  expect(MATERIALS.map(({ id }) => id as string).filter(noLaser)).toEqual(['pvc'])
+  expect(MATERIALS.map(({ id }) => id as string).filter(noLaser)).toEqual(['pvc', 'fauxleather', 'tarp', 'leather'])
   // It is cut at home, so it is not one of those the shop always cuts.
   expect(cutByShop('pvc')).toBe(false)
   for (const { slug, steps } of ideas('pvc')) {
@@ -170,6 +175,39 @@ test('I9: PVC is cut with a craft knife, glued with its own adhesive and never c
   // Wherever its tools or how it behaves are told, the laser is refused. The sentence that offers one is only for others.
   for (const text of [...TOOLS.pvc!, ...USES.pvc!.care]) expect(text).toMatch(/Nunca lo cortes con láser porque suelta gases tóxicos|Never cut it with a laser because it gives off toxic gases/)
   expect(MATERIALS.map(({ id }) => id as string).filter((id) => /^Láser|Se corta con láser/.test(`${TOOLS[id]![0]}`) || /Se corta con láser/.test(USES[id]!.care[0]))).toEqual(['mdf', 'acrylic'])
+})
+
+test('I9: fabric and leather are cut with scissors or a craft knife, sewn, and never put near a laser or heat', () => {
+  expect(['pvc', 'fauxleather', 'tarp', 'leather', 'denim', 'mdf'].filter(noHeat)).toEqual(['pvc', 'fauxleather', 'tarp'])
+  for (const material of ['denim', 'fauxleather', 'tarp', 'leather']) {
+    expect(cutByShop(material)).toBe(false)
+    for (const { slug, steps } of ideas(material)) {
+      const [spanish, english] = steps!.map((one) => one.join(' ')) as [string, string]
+      const what = `${slug} ${material}`
+      expect(`${spanish} ${english}`, what).not.toMatch(/l[aá]ser|planch|\biron|calor|\bheat|lij|\bsand|cola |white glue/i)
+      // The holes of a needle stay in leather and in plastic, so those are held with clips or glue.
+      if (material !== 'denim') expect(`${spanish} ${english}`, what).not.toMatch(/sujetá con alfileres|\bpin it/i)
+      if (material === 'leather') expect([spanish, english], what).toEqual([expect.stringMatching(/trincheta y regla de metal/), expect.stringMatching(/craft knife and a metal ruler/)])
+    }
+  }
+  for (const material of ['fauxleather', 'tarp', 'leather']) for (const text of [TOOLS[material]!, USES[material]!.care]) expect(text, material).toEqual([expect.stringMatching(/Nunca l[oa] cortes con láser/), expect.stringMatching(/Never cut it with a laser/)])
+  // Denim frays, so every idea deals with its edges.
+  for (const { slug, steps } of ideas('denim')) expect(steps!.map((one) => one.join(' ')), slug).toEqual([expect.stringMatching(/zigzag|costura recta/), expect.stringMatching(/zigzag|straight line/i)])
+})
+
+test('what is sewn closes: the parts leave room for the seams', () => {
+  const parts = (slug: string, material = 'fauxleather') => forMaterial(WRITTEN.find((idea) => idea.slug === slug)!, material).versions
+  // The two parts of the back of a cushion cover overlap by 14 cm.
+  for (const [front, back] of parts('cushion')) expect([front!.w, back!.w, back!.h * 2 - front!.h, back!.count]).toEqual([front!.h, front!.w, 140, 2])
+  // The open notebook, two flaps of 5 cm or more, and room for a seam at the top and the bottom. A4, A5 and A6.
+  for (const [i, [cover]] of parts('notebook-cover').entries()) {
+    const [w, h] = [[210, 297], [148, 210], [105, 148]][i]! as [number, number]
+    expect(cover!.w - 2 * w).toBeGreaterThanOrEqual(110)
+    expect(cover!.h - h).toBeGreaterThanOrEqual(20)
+  }
+  // The pocket is as wide as the roll, and not as tall. A strap of leather is one layer, and the others are folded in two.
+  for (const [main, pocket] of parts('tool-roll')) expect([pocket!.w === main!.w, pocket!.h < main!.h]).toEqual([true, true])
+  expect(['denim', 'leather'].map((material) => parts('tote', material)[0]![1]!.h)).toEqual([60, 30])
 })
 
 test('acrylic is scored or cut with a laser, painted without its film, glued with its own adhesive and never drilled near an edge at home', () => {
@@ -196,6 +234,8 @@ test('a sign that water ruins says to keep it dry, and what is screwed has its t
 
 test('each material has its own steps only where it is worked in another way, and the others keep the common ones', () => {
   const apart = ['pvc', 'acrylic', 'aluminium']
+  // Every idea of these is told for them. The common steps are the ones of faux leather and tarpaulin.
+  const sewn = ['denim', 'leather']
   for (const idea of WRITTEN) for (const material of idea.only) {
     const own = idea.own?.[material]
     expect(forMaterial(idea, material).steps, `${idea.slug} ${material}`).toBe(own ?? idea.steps)
@@ -204,8 +244,10 @@ test('each material has its own steps only where it is worked in another way, an
   }
   for (const { slug, only, own } of WRITTEN) for (const material of Object.keys(own ?? {})) expect(only, slug).toContain(material)
   // The other ones with steps of their own, so that nobody gives them to wood by mistake.
-  const rest = WRITTEN.flatMap(({ slug, own }) => Object.keys(own ?? {}).filter((material) => !apart.includes(material)).map((material) => `${slug} ${material}`))
+  const rest = WRITTEN.flatMap(({ slug, own }) => Object.keys(own ?? {}).filter((material) => ![...apart, ...sewn].includes(material)).map((material) => `${slug} ${material}`))
   expect(rest.sort()).toEqual(['bookends granite', 'bookends marble', 'painted-sign fibercement', 'panels fibercement', 'soap-base glass', 'tic-tac-toe fibercement'])
+  const common = WRITTEN.flatMap(({ slug, only, own }) => sewn.filter((material) => only.includes(material) && !own?.[material]).map((material) => `${slug} ${material}`))
+  expect(common).toEqual(['cable-wraps leather'])
 })
 
 test('nobody cuts or drills stone, tile or fiber cement at home, and nobody sands it dry', () => {

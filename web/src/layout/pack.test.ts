@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { PIECES } from '../purchase/demo'
-import { around, asOne, coverage, fits, pack } from './pack'
+import { around, asOne, coverage, fits, MAX_PIECES, pack, problemOf } from './pack'
 
 const DEMO = [{ w: 690, h: 760, count: 1 }, { w: 460, h: 456, count: 1 }, { w: 460, h: 304, count: 1 }]
 
@@ -39,4 +39,14 @@ test('they stay apart, and in one colour, when they do not fill that place or so
   const near = [at(10, 10, 0), at(340, 10, 2)]
   expect(asOne(near, [])).toHaveLength(1)
   expect(asOne(near, [at(320, 10, 1, 10)])).toEqual([at(10, 10, 0), at(340, 10, 0)])
+})
+test('the page refuses the same plans as the contract: nothing to cut, a side of zero and more than 40 pieces', () => {
+  const strips = (count: number) => Array.from({ length: count }, (_, i) => ({ x: 20 + (i % 21) * 40, y: 20 + Math.floor(i / 21) * 200, w: 20, h: 100, piece: 0, turned: false }))
+  expect(MAX_PIECES).toBe(40)
+  expect(problemOf(strips(40))).toBeUndefined()
+  expect(problemOf(strips(41))).toBe('mismatch')
+  expect(problemOf([])).toBe('mismatch')
+  for (const side of [{ w: 0 }, { h: 0 }]) expect(problemOf([{ ...strips(1)[0]!, ...side }])).toBe('mismatch')
+  // Cut still draws a longer list that fits. Only the contract has that limit.
+  expect(fits(strips(41))).toBe(true)
 })

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { alone, Elsewhere } from './alone'
 import { keepOwn, keptOwn, forgetOwn, ownPending, watchOwn } from './ownStore'
+import { askPending, noting, pendingIn, type Note } from './pending'
 import { ANSWERS, approved, type Say } from './purchase/doing'
 import { askAfter, cannotGetIn, closesAt, holds, mayForget, type KeptSheet, type OwnAct } from './purchase/own'
 import { DISPUTED, PAID } from './purchase/states'
@@ -20,7 +21,7 @@ const DONE: Record<OwnAct, (own: KeptSheet) => boolean> = {
   report: ({ told }) => told?.state === DISPUTED,
 }
 
-export type Begin = (visit: Visit, tell: (step: KeptSheet['done'][number], told: StepResult) => void, say: Say) => Promise<void>
+export type Begin = (visit: Visit, tell: (step: KeptSheet['done'][number], told: StepResult) => void, say: Say, note: Note) => Promise<void>
 
 /** The sheet this browser has in the contract, opened from Cut or joined from a link, and what can be done with it. */
 export function useOwn() {
@@ -48,14 +49,24 @@ export function useOwn() {
     if (mine?.id === undefined || !mine.buyer) return
     const asked = Date.now()
     const { deadline, stored, told, returned } = await (await stellar()).readOwn(mine.id, mine.buyer)
-    // An answer that took longer than a newer one says nothing new.
-    write((was) => !was || was.id !== mine.id || (was.asked ?? 0) > asked ? was : {
+    // An answer that took longer than a newer one says nothing new. One from the future comes from a clock that was put right.
+    write((was) => !was || was.id !== mine.id || ((was.asked ?? 0) > asked && was.asked! <= Date.now()) ? was : {
       ...was, deadline, stored, told, asked,
       ...(stored.some((spot) => spot.mine) && !was.done.includes('take') && { done: [...was.done, 'take'] }),
       ...(returned !== undefined && { returned: String(returned) }),
       // Somebody else has their spot, and it never changes hands. So their deposit is not there and cannot get in.
       ...(stored[was.seat]?.limit !== undefined && !stored.some((spot) => spot.mine) && { unsent: true }),
     })
+  }
+
+  /** How what has no answer ended, with the proof of what did get in. Until the network says it, nothing else is sent. False when there was nothing to ask. */
+  async function settle(): Promise<boolean> {
+    const id = current()?.id
+    if (!pendingIn(id).length) return false
+    saying()('doingAsk')
+    await askPending(id, (await stellar()).happened, ({ step, hash }) => write((was) => was && was.id === id ? { ...was, links: { ...was.links, [step]: hash } } : was))
+    await refresh()
+    return true
   }
 
   /** What was sent is done, so an answer that does not come is not a failure of it. The page asks again by itself. */
@@ -68,6 +79,7 @@ export function useOwn() {
     } catch (error) {
       await refresh().catch(() => {}) // the first error is the one to tell
       if (!last.current || !done(last.current)) throw error
+      await settle().catch(() => {}) // the contract has it, so only its proof is missing
     }
   }
 
@@ -79,6 +91,7 @@ export function useOwn() {
     if (current()?.buyer) {
       saying()('sellerReading')
       await refresh()
+      await alone(async () => { await settle() }).catch((error) => { if (!(error instanceof Elsewhere)) throw error })
       // The page was closed while the deposit was on its way. No other tab is sending it, so the doubt starts now.
       if (current()?.unsure === undefined) await alone(async () => doubt()).catch((error) => { if (!(error instanceof Elsewhere)) throw error })
       return
@@ -154,7 +167,7 @@ export function useOwn() {
       try {
         const who = await visitor()
         signed = !!who.account
-        await work(who, tell, saying())
+        await noting((note) => work(who, tell, saying(), note))
       } catch (error) {
         // Or nothing was signed: there was nobody to deposit yet, or the person did not approve it.
         if (!current()?.buyer || cannotGetIn((error as Error)?.name, signed) || ['cancelled', 'refused'].includes(whyOf(error))) write((was) => was && { ...was, unsent: true })
@@ -171,6 +184,7 @@ export function useOwn() {
    */
   const retry = () => run(async () => {
     await orAsk(() => alone(async () => {
+      await settle()
       await refresh()
       const mine = current()
       if (mine?.id === undefined || !mine.buyer || mine.unsent || holds(mine)) return
@@ -178,7 +192,8 @@ export function useOwn() {
       // Another deposit is about to be signed, so the wait for certainty starts again when this one ends.
       write((was) => was && { ...was, unsure: undefined })
       try {
-        await (await stellar()).takeAgain(await visitor(), { id, seat, buyer, deposit: BigInt(deposit) }, tell, saying())
+        const [{ takeAgain }, who] = [await stellar(), await visitor()]
+        await noting((note) => takeAgain(who, { id, seat, buyer, deposit: BigInt(deposit) }, tell, saying(), note))
       } catch (error) {
         doubt()
         throw error
@@ -193,14 +208,14 @@ export function useOwn() {
     const { id, buyer, shop } = mine
     const { closeOwn, readyOwn, sayOwn } = await stellar()
     await orAsk(() => alone(async () => {
+      if (await settle() && DONE[what](current()!)) return // the last one got in after all
       const visit = await visitor()
       const signs = (what === 'confirm' || what === 'report') && visit.account?.address === buyer
       const say = saying(what === 'close' ? ['doingClose', 'doingBack'] : signs ? approved(ANSWERS[what]) : [])
       if (what === 'ready') say('doingReady')
-      const links = what === 'close' || what === 'back' ? await closeOwn(visit, id, buyer, say)
-        : { [what]: what === 'ready' ? await readyOwn(shop!, id) : await sayOwn(visit, id, buyer, what, say) }
-      const sent = Object.fromEntries(Object.entries(links).filter(([, hash]) => hash))
-      write((was) => was && { ...was, links: { ...was.links, ...sent } })
+      const did = (step: OwnAct, hash: string) => write((was) => (was?.id === id ? { ...was, links: { ...was.links, [step]: hash } } : was))
+      await noting(async (note) => what === 'close' || what === 'back' ? closeOwn(visit, id, buyer, did, say, note)
+        : did(what, what === 'ready' ? await readyOwn(shop!, id, note) : await sayOwn(visit, id, buyer, what, say, note)))
     }), DONE[what])
     await look()
   })

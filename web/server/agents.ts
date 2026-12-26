@@ -1,7 +1,11 @@
+import { server } from '../src/stellar/client'
 import { json, listSpots } from './agent-answers'
 import { takeSpot } from './agent-order'
 import { openPurchase } from './agent-purchase'
 import { mayAsk } from './agent-server'
+import { countCalls, measured } from './timing'
+
+countCalls(server.httpClient)
 
 /**
  * The door for AI agents: any of them can find the open spot and take it by
@@ -21,7 +25,7 @@ export async function handle(request: Request): Promise<Response> {
   if (request.method !== 'GET') return json(405, { error: 'Only GET' }, { allow: 'GET, HEAD, OPTIONS' })
   if (!mayAsk(request)) return json(429, { error: 'Too many requests. This request did not charge you anything. If you had already paid, open the same link in a minute: you will not pay twice.' }, { 'retry-after': '60' })
   try {
-    if (url.pathname === '/api/agents') return listSpots(url.origin, await openPurchase())
+    if (url.pathname === '/api/agents') return await measured(request, async () => listSpots(url.origin, await openPurchase()))
     if (url.pathname === '/api/agents/order') return await takeSpot(request, url)
     return json(404, { error: 'Not found', start: `${url.origin}/api/agents` })
   } catch (error) {

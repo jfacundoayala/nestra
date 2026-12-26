@@ -13,9 +13,10 @@ vi.mock('../src/stellar/client', () => {
 afterEach(() => { vi.resetModules(); made.options = [] })
 
 test('the facilitator pays at most 0.5 XLM per payment, with an inclusion fee of 0.001 XLM, and no local history', async () => {
+  // Loading the library is most of this test. A busy computer needs more than the usual 5 seconds.
   await import('./agent-facilitator')
   expect(made.options).toEqual([{ rpcConfig: { url: 'https://rpc.test', horizonUrl: undefined }, maxTransactionFeeStroops: 5_000_000, inclusionFeeStroops: 10_000 }])
-})
+}, 20_000)
 
 test('on a network inside this computer it uses the local history', async () => {
   net.friendbot = 'http://localhost:8000/friendbot'

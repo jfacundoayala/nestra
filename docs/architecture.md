@@ -44,7 +44,7 @@ Fitting parts is hard work and checking them is cheap. That is why they are done
 |---|---|---|
 | [`nestra`](../contracts/nestra) | The purchase: price steps, shared units, refunds, complaints and payments. See [The contract](contract.md) | Yes, until the pickup |
 | [`gate`](../contracts/gate) | Gives the address of the mailbox of an agent's order, and creates it once the money is there | No |
-| [`mailbox`](../contracts/mailbox) | Takes one spot with the payment it received, or sends it back. Obeys only the order's owner | Only on the way |
+| [`mailbox`](../contracts/mailbox) | Takes one spot with the payment it received, or sends it back. Anyone may call `enter` and `collect`, because they can only take the spot of that order or send money to its refund address. Only the order's owner can call `confirm` and `dispute` | Only on the way |
 | [`permit`](../contracts/permit) | A person's limit for their agent, in one shop. It moves the person's USDC to the mailbox of that person's own order, and can do nothing else with it. See [Agents](agents.md#with-a-limit) | No |
 | [`demo`](../contracts/demo) | Prepares a purchase for each visitor in one transaction. NESTRA gives it no special rights: to the contract, it is just another shop | Test USDC for visitors |
 | [`person`](../contracts/person) | One automatic person of the demo, such as Sarah or Mike | Test USDC |
@@ -95,8 +95,8 @@ Three functions, each with a single file and no state that matters.
 
 | Function | What it does | If it fails |
 |---|---|---|
-| `/api/agents` | Lists the open spot and acts as its own x402 facilitator. It verifies and settles the payments with a fee account that Friendbot funds, so it runs on testnet only. It also plays the made-up shop for that order. See [Agents](agents.md) | The money is in the order's mailbox, and anyone can finish the order |
-| `/api/inspire` | Asks Gemini or Groq, whichever key is set, for ideas for that material and that request, and keeps only those whose parts fit | The page shows the ideas we wrote, with a 3D picture of each one finished |
+| `/api/agents` | Lists the open spot and acts as its own x402 facilitator. It verifies and settles the payments with a fee account that Friendbot funds, so it runs on testnet only. It also plays the made-up shop for that order. Each request for the list leaves one line in the log with the time of each phase, and no key, signature or address. See [Agents](agents.md) | The money is in the order's mailbox, and anyone can finish the order |
+| `/api/inspire` | Asks Gemini or Groq, whichever key is set, for ideas for that material and that request, and keeps only those whose parts fit | The page shows the ideas we wrote, with a 3D picture of each one finished. The same happens when the AI provider has no room for more questions |
 | `/api/picture` | A concept picture of one idea. Off by default | The idea is shown without it |
 
 ## What we decided, and what we left out

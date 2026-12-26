@@ -7,7 +7,7 @@ import { costFor, depositFor, groupsOf, lastsOf, MAX_PIECES, MIN_PIECES, MINE, M
 import { network } from '../stellar/network'
 import { useStore } from '../store'
 import { useOwn } from '../useOwn'
-import { Line, sizeText } from './Basics'
+import { Line, sizeText, useSheetText } from './Basics'
 import { OwnTold } from './OwnTold'
 import { SharedPlan } from './SharedPlan'
 import { Trouble } from './Trouble'
@@ -19,6 +19,7 @@ import { Trouble } from './Trouble'
  */
 export function OwnSheet({ plan, material, sheet, placed, labels, cutting }: { plan: string; material: string; sheet: Size; placed: Placed[] | null; labels: string[]; cutting: Money }) {
   const { t, amount } = useLanguage()
+  const say = useSheetText(material)
   const { visit } = useStore()
   const mineNow = useOwn()
   const { own, busy, problem, write, begin } = mineNow
@@ -40,7 +41,7 @@ export function OwnSheet({ plan, material, sheet, placed, labels, cutting }: { p
   function open() {
     if (!placed || !seats || deposit === undefined) return
     const about = { plan, pieces, mine, seat: MINE, deposit: String(deposit) }
-    if (network) return void begin(about, async (visit, tell, say) => (await import('../stellar/own')).openOwn(visit, { sheet, placed, seats, deposit, minutes }, tell, say))
+    if (network) return void begin(about, async (visit, tell, say, note) => (await import('../stellar/own')).openOwn(visit, { sheet, placed, seats, deposit, minutes }, tell, say, note))
     write(() => ({
       nestra: '', links: {}, done: [], ...about,
       stored: seats.map(({ weight, work }, index) => ({ weight: String(weight), work: String(work), mine: index === MINE, ...(index === MINE && { limit: String(deposit) }) })),
@@ -49,11 +50,11 @@ export function OwnSheet({ plan, material, sheet, placed, labels, cutting }: { p
 
   return (
     <div className="box own" data-testid="own">
-      <b ref={title} tabIndex={-1}>{t('ownTitle')}</b>
+      <b ref={title} tabIndex={-1}>{say('ownTitle')}</b>
       <small>{t(network ? 'ownWhat' : 'ownWhatSim')}</small>
       {own ? <OwnTold mine={mineNow} left={() => setLeft(left + 1)} /> : placed && (
         <>
-          {piecesWrong(pieces.length) ? <small role="status">{t('ownSpots', { min: MIN_PIECES, max: MAX_PIECES, n: pieces.length })}</small> : (
+          {piecesWrong(pieces.length) ? <small role="status">{say('ownSpots', { min: MIN_PIECES, max: MAX_PIECES, n: pieces.length })}</small> : (
             <>
               <fieldset className="own-pick">
                 <legend>{t('ownMine')}</legend>
@@ -72,7 +73,7 @@ export function OwnSheet({ plan, material, sheet, placed, labels, cutting }: { p
                   </>
                 )}
               </div>
-              <small>{t('ownPrices', { first: amount(withFee(OWN_TIERS[0]!.price)), next: amount(withFee(OWN_TIERS[1]!.price)) })}</small>
+              <small>{say('ownPrices', { first: amount(withFee(OWN_TIERS[0]!.price)), next: amount(withFee(OWN_TIERS[1]!.price)) })}</small>
               <small>{t('ownExample')}</small>
               <fieldset className="own-lasts">
                 <legend>{t('ownLasts')}</legend>
@@ -84,7 +85,7 @@ export function OwnSheet({ plan, material, sheet, placed, labels, cutting }: { p
               </fieldset>
               <small>{t(network ? 'ownLastsNote' : 'ownLastsSim')}</small>
               <Trouble problem={problem} busy={busy} patience={150_000} />
-              <button className="cta" disabled={busy || !seats || over} onClick={open}>{t(network ? 'ownOpen' : 'ownOpenSim')}</button>
+              <button className="cta" disabled={busy || !seats || over} onClick={open}>{say(network ? 'ownOpen' : 'ownOpenSim')}</button>
               {network && visit?.account && <small>{t('approveHelp')}</small>}
             </>
           )}

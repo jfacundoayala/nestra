@@ -22,9 +22,9 @@ With a database each of these would be a promise of ours. Here anyone can check 
 | What you get | Check it yourself |
 |---|---|
 | Nobody has a key to take the money | The contract has [no administrator](contract.md#functions). `node scripts/judge.mjs` tries ten forbidden calls on the live contract and all ten are refused |
-| The rules cannot change after you pay | GitHub [compares the code on testnet with this source](https://github.com/jfacundoayala/nestra/actions/runs/51732581974) and looks for any call that could replace it |
+| The rules cannot change after you pay | GitHub [compares the code on testnet with this source](https://github.com/jfacundoayala/nestra/actions/runs/51842942854) and looks for any call that could replace it |
 | Once an order closes you can get back what is yours, even if our site is gone | [A refund](transactions.md#taking-money-back-without-our-site) sent by an account with no role in that order. The money still went to its buyer |
-| The contract holds what it owes | `node scripts/solvency.mjs` adds up every purchase and compares the sum with the balance |
+| The contract holds what it owes | `node scripts/solvency.mjs`, after `npm ci` in `web`, adds up every purchase and compares the sum with the balance |
 | One confirmation pays the shop and the workshop | [One transaction](https://stellar.expert/explorer/testnet/tx/2fc084665281401210f15703b0b29978649d3fc827a14edf90a038f061ceeffc) that pays 5.99 and 7.56 |
 | A shop does not need our permission | Opening a group order asks only for [the signature of the shop](contract.md#functions) |
 
@@ -40,6 +40,18 @@ These are the fees that Stellar's test network charged in one run of each. They 
 | [An agent's order with x402](transactions.md#an-ai-agent-buys-with-x402), four transactions | 0.127 XLM | 1.5 |
 
 The cents use XLM at 0.115 dollars (CoinGecko, 23 December 2026). The main network may charge a different amount. Setting up the whole demo for one visitor costs more, [0.32 XLM](https://stellar.expert/explorer/testnet/tx/f134dcf841fca3bc76e32ee76ace656d769961edbfc5535f394a49e0ca35593a), because it also creates the made-up buyers.
+
+**The usual cost, not one lucky run.** `node scripts/costs.mjs`, after `npm ci` in `web`, reads the newest transactions of our contracts on testnet, up to 20 of each step from about two days, and takes the middle one. This is what it printed on 25 December 2026, with the same price of XLM.
+
+| What | Network fee | In US cents | Part of it that is storage |
+|---|---:|---:|---:|
+| Publishing a group order | 0.108 XLM | 1.2 | 99% |
+| Opening three spots on one sheet | 0.083 XLM | 1.0 | 99% |
+| Each buyer of a spot, from the deposit to the pickup | 0.010 XLM | 0.1 | 68% |
+| A shared sheet for three people, from opening it to the last pickup | 0.233 XLM | 2.7 | 95% |
+| A whole visit to our demo, with its made-up buyers | 0.329 XLM | 3.8 | 97% |
+
+Almost everything we pay is storage. Stellar charges rent for keeping data, and each step that changes a purchase pays to keep it for 110 days or more. The work itself is small. The heaviest step, preparing the demo, asks for about 13 million instructions, and [the limit of the main network](https://developers.stellar.org/docs/networks/resource-limits-fees) is 400 million for one transaction. So a cheaper version would store less, not calculate less.
 
 **Is it efficient?** On Emily's piece NESTRA charges 1.13 and in that run the network charged about 0.004 dollars. So the network costs around 0.4% of what we earn on that order. That is why a purchase of 14.68 can be split among three recipients, with the change sent back, and still make sense.
 

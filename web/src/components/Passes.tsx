@@ -4,7 +4,7 @@ import { useLanguage } from '../i18n'
 import { PASS_EXAMPLE, PASS_MAX, passCost, passPrice } from '../layout/cuts'
 import { coverage, type Piece, type Placed, type Size } from '../layout/pack'
 import { money, type Money } from '../purchase/money'
-import { Line } from './Basics'
+import { Line, useSheetText } from './Basics'
 
 /** What a workshop charges for cutting, as the person typed it. */
 export function useCuttingCost() {
@@ -24,7 +24,8 @@ export function useCuttingCost() {
 interface Cuts { mine: number | null; without: number | null; tried: boolean; other?: { passes: number; pieces: Piece[]; placed: Placed[] } }
 
 /** How many passes of the saw a plan needs and what cutting it would cost. */
-export function Passes({ cuts, used, usedWithout, sheet, cost, onUse }: {
+export function Passes({ material, cuts, used, usedWithout, sheet, cost, onUse }: {
+  material: string
   cuts: Cuts
   /** How much of the sheet the plan covers, and without its spare piece. */
   used: number; usedWithout?: number
@@ -33,14 +34,15 @@ export function Passes({ cuts, used, usedWithout, sheet, cost, onUse }: {
   onUse: (pieces: Piece[]) => void
 }) {
   const { t, percent, amount } = useLanguage()
+  const say = useSheetText(material)
   const { price, setPrice, fixed, setFixed, rate, once } = cost
   /** One plan and what cutting it would cost. Without a number of passes there is no amount. */
   const way = (label: string, n: number | null, used: number) => (
     <div className="pass-plan">
       <b>{label}</b>
       {n === null ? <span>{t('passesNone')}</span>
-        : rate === undefined || once === 'bad' ? <span>{t(n === 1 ? 'passesOne' : 'passesLine', { n, used: percent(used) })}</span>
-        : <Line label={t(n === 1 ? 'passesOne' : 'passesLine', { n, used: percent(used) })}>{amount(passCost(rate, n, once))}</Line>}
+        : rate === undefined || once === 'bad' ? <span>{say(n === 1 ? 'passesOne' : 'passesLine', { n, used: percent(used) })}</span>
+        : <Line label={say(n === 1 ? 'passesOne' : 'passesLine', { n, used: percent(used) })}>{amount(passCost(rate, n, once))}</Line>}
     </div>
   )
   return (

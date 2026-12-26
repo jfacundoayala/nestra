@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, type ReactNode } from 'react'
 import { network } from './stellar/network'
 import { onMove } from './address'
 import { alone, Elsewhere } from './alone'
+import { askPending, noting, pendingIn } from './pending'
 import { approved, EMILY_DOES, type Doing, type Say } from './purchase/doing'
 import type { TextKey } from './i18n/texts'
 import { inThat, latest, NOTHING, useStore, type Step, type Visit } from './store'
@@ -30,6 +31,8 @@ interface VisitState {
   /** The account they made on another device, and the purchase it is in (rule W7). `join`: if it is in none, one is prepared. */
   openKnown: (join?: boolean) => void
   advance: (next: keyof typeof EMILY_DOES) => void
+  /** Asks Stellar again how the last step ended, when its answer never came. */
+  ask: () => void
 }
 
 const NEW_ACCOUNT: TextKey[] = ['doingXlm', 'doingApprove', 'doingAccount']
@@ -54,15 +57,34 @@ export function VisitProvider({ children }: { children: ReactNode }) {
     if (mine?.id !== visit?.id || latest().step !== step) throw new Elsewhere('another tab moved')
   }
 
-  // What the browser remembers may be old: the contract has the last word. If another tab is acting, it writes the answer itself.
-  useEffect(() => {
-    if (network && visit?.id !== undefined) void run(async (mine) => {
-      if (mine?.id === undefined) return
-      saying()('sellerReading')
-      const step = await (await stellar()).readStep(mine)
-      update(inThat(mine, (now) => ({ step, visit: { ...now, paying: undefined } })))
-    }, false)
-  }, [])
+  /** How what has no answer ended. The proof of a step that did get in goes with the others. */
+  const settle = async (mine: Visit) => askPending(mine.id, (await stellar()).happened, ({ step, hash }) => update(inThat(mine, (now) => ({ visit: { ...now, links: { ...now.links, [step]: hash } } }))))
+
+  /**
+   * What the browser remembers may be old: the contract has the last word. A step without an answer may still get in, so the
+   * screen shows what there is and the page asks for that step. Until it knows how it ended, nothing else is sent.
+   */
+  async function look(mine: Visit): Promise<Step> {
+    const { readStep } = await stellar()
+    const read = async () => {
+      const step = await readStep(mine)
+      update(inThat(mine, (now) => ({ step, visit: { ...now, ...(!pendingIn(mine.id).length && { paying: undefined }) } })))
+      return step
+    }
+    const step = await read()
+    if (!pendingIn(mine.id).length) return step
+    saying()('doingAsk')
+    await settle(mine)
+    return read()
+  }
+
+  // If another tab is acting, it writes the answer itself.
+  const ask = (asked: boolean) => run(async (mine) => {
+    if (mine?.id === undefined) return
+    saying()('sellerReading')
+    await look(mine)
+  }, asked)
+  useEffect(() => { if (network && visit?.id !== undefined) void ask(false) }, [])
   // What went wrong belongs to the screen where it happened.
   useEffect(() => onMove(forgive), [])
 
@@ -135,6 +157,8 @@ export function VisitProvider({ children }: { children: ReactNode }) {
       void run(async (mine) => {
         sameAsSeen(mine)
         if (!mine) return
+        // The last step has no answer yet. If it got in after all, there is nothing to send.
+        if (pendingIn(mine.id).length && await look(mine) !== step) return
         const { advance, finish, readStep } = await stellar()
         let done: Step | undefined
         let problem: unknown
@@ -142,7 +166,7 @@ export function VisitProvider({ children }: { children: ReactNode }) {
         update(inThat(mine, (now) => ({ visit: { ...now, paying: true } })))
         try {
           const { doing, signed } = EMILY_DOES[next]
-          const hash = await advance(mine, next, saying(mine.account && signed ? approved(doing) : []))
+          const hash = await noting((note) => advance(mine, next, saying(mine.account && signed ? approved(doing) : []), note))
           done = next
           update(inThat(mine, (now) => ({ visit: { ...now, links: { ...now.links, [next]: hash } } })))
           if (next === 'picked') void finish(mine).catch(console.error) // she does not have to wait for it
@@ -151,10 +175,12 @@ export function VisitProvider({ children }: { children: ReactNode }) {
         }
         // Also after an error: the network may have done it all the same, and then there is nothing to tell.
         const now = await readStep(mine).catch(() => done)
-        if (now) update(inThat(mine, (was) => ({ step: now, visit: { ...was, paying: undefined } })))
+        if (problem && now === next) await settle(mine).catch(() => {}) // the contract has it, so only its proof is missing
+        if (now) update(inThat(mine, (was) => ({ step: now, visit: { ...was, ...(!pendingIn(mine.id).length && { paying: undefined }) } })))
         if (problem && now !== next) throw problem
       })
     },
+    ask: () => void ask(true),
   }
   return <VisitContext value={state}>{children}</VisitContext>
 }

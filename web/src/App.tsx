@@ -1,10 +1,11 @@
-import { Suspense, useEffect, useRef, useState, type RefObject } from 'react'
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 import { move, onMove } from './address'
 import { useLanguage } from './i18n'
 import { late, warm } from './late'
 import { Home } from './screens/Home'
 import { network, realToo } from './stellar/network'
-import { useStore } from './store'
+import { watchOwn } from './ownStore'
+import { remembers, useStore } from './store'
 import { useVisit } from './visit'
 
 // Only the home comes with the page. The rest of the screens weigh more than it does.
@@ -115,7 +116,9 @@ const rememberTold = () => { try { localStorage.setItem(TOLD, '1') } catch { /* 
 export function App() {
   const { t, english, link, switchLanguage } = useLanguage()
   const { restart } = useStore()
-  const { real, busy } = useVisit()
+  /** Writing the sheet of Cut can fail in a browser that kept everything until then. */
+  const keeps = useSyncExternalStore(watchOwn, remembers)
+  const { real, busy, account } = useVisit()
   const [screen, go] = useScreen()
   const shown = useRef(screen)
   // Said once, on the first screen of the first visit. After that the foot of every page says it.
@@ -137,6 +140,7 @@ export function App() {
           ))}
         </nav>
         <div className="actions">
+          {account && network?.explorer && <a className="small account" href={`${network.explorer}/contract/${account}`} target="_blank" rel="noreferrer" aria-label={`${t('stellarAccount')} C…${account.slice(-4)}`}><span>{t('stellarAccount')} </span>C…{account.slice(-4)}<span> ↗</span></a>}
           <button className="small" lang={english ? 'es' : 'en'} aria-label={t('otherLanguageLabel')} onClick={switchLanguage}>{t('otherLanguage')}</button>
           <button className="small" aria-current={screen === 'project' ? 'page' : undefined} onClick={() => go('project')}>{t('myProject')}</button>
         </div>
@@ -148,8 +152,10 @@ export function App() {
             {realToo && <a href={link(location.hash, false)}>{t('backToNetwork')}</a>}
           </p>
         )}
-        {/* On the network it is one quiet line at the top of the first page, with the words of the foot. */}
-        {network && screen === 'home' && <p className="pretend" role="note" data-testid="on-testnet"><span>{t('testnetDemo')}</span></p>}
+        {/* On the network it is one quiet line at the top of the pages where people arrive, with the words of the foot. */}
+        {network && ['home', 'last-spot', 'judge'].includes(screen) && <p className="pretend" role="note" data-testid="on-testnet"><span>{t('testnetDemo')}</span></p>}
+        {/* Where somebody can leave a deposit that this browser would forget. */}
+        {network && ['last-spot', 'cut', 'join', 'agent'].includes(screen.split('/')[0]!) && !keeps && <p className="pretend" role="note" data-testid="no-store"><span>{t('noStore')}</span></p>}
         <Suspense fallback={<p className="wait" role="status">{t('loading')}</p>}><Current screen={screen} go={go} /><Arrived screen={screen} shown={shown} /></Suspense>
       </main>
       <footer>

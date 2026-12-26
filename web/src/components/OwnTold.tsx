@@ -11,6 +11,7 @@ import { useProgress } from './Progress'
 import { StoredSpots } from './StoredSpots'
 import { Trouble } from './Trouble'
 import { TxLink } from './TxLink'
+import { Unanswered } from './Unanswered'
 
 const STEP: Record<OwnStep, TextKey> = { shop: 'ownStepShop', create: 'ownStepCreate', workshop: 'ownStepWorkshop', layout: 'ownStepLayout', open: 'ownStepOpen', group: 'ownStepGroup', money: 'ownStepMoney', take: 'ownStepTake' }
 const ACT: [OwnAct, TextKey][] = [['close', 'ownDidClose'], ['back', 'ownDidBack'], ['ready', 'proofReady'], ['report', 'proofReported'], ['confirm', 'proofPicked']]
@@ -57,6 +58,7 @@ export function OwnTold({ mine: { own, busy, doing, problem, now, closed, openin
         </>
       )}
       <Trouble problem={problem} busy={busy} patience={own.joined || taken ? undefined : 150_000} />
+      <Unanswered purchase={own.id} busy={busy} ask={refresh} />
       {network && own.returned !== undefined && <p className="say" ref={say} tabIndex={-1}>{t('ownReturned', { amount: usdc(own.returned) })}</p>}
       {network && own.returned === undefined && (taken || moment === 'paid') && (
         <div className="own-now" data-testid="own-now">
